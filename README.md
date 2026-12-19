@@ -14,7 +14,7 @@ The experiments make claims about constructed media. Their historical sources, n
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The six rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The seven rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -24,6 +24,11 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Resonance](docs/resonance/README.md) | Give two emitters equal optical histories | In one selected run only one sends an extra probe. The other crossed the threshold too soon. |
 | [Continuity](docs/continuity/README.md) | Remove persistent particles | A peak divides. A world born with two peaks can later give the same rounded reading. |
 | [Reunion](docs/fusion/README.md) | Give the two peaks different pasts | A single crest forms. It divides again. Each new aperture responds to both histories. |
+| [The price of looking](docs/backaction/README.md) | Let the shutters absorb light | Ten readings remove two thirds of the light. With five each the motion divides again. With eight and two it stays together through time 64. |
+
+## Can reading a past change its future?
+
+In the [new experiment](docs/notes/ETHER_BACKACTION.md), each patch of the medium has its own strain and receives only signals that have had time to arrive. At one speed the unobserved pair stays apart. A single exposure allows a reunion in all nine preparations. At another speed, repeated readings can keep a reunited peak from dividing. [Compare the same ten withdrawals at equal cost](docs/backaction/index.html#equal). Both light profiles stay below the original detection threshold, including the one whose motion divides.
 
 ## A two-process experiment
 
@@ -34,9 +39,12 @@ cargo build --release --offline --locked -p aether-sea -j 1
 s=target/release/sea
 "$s" fusion measure +- fused | "$s" fusion read 5
 "$s" fusion measure +- fused | "$s" fusion read 5 fold
+
+# Withdrawing light in the local medium
+"$s" backaction measure +- b 0.25 | "$s" backaction read 5
 ```
 
-Both recover the pair of inputs `+-`. The first also assigns them in order. The second reports `unknown` for the order. See [the equations, counterexamples and precision limits](docs/notes/ETHER_FUSION.md) before treating a successful calibration as memory.
+Both passive readers recover the pair of inputs `+-`. The first also assigns them in order. The second reports `unknown` for the order. See [the equations, counterexamples and precision limits](docs/notes/ETHER_FUSION.md) before treating a successful calibration as memory. The third pipe transmits only B’s three absorbed amounts. It identifies B as `-` and A as `+` under [nominal calibration](docs/backaction/README.md).
 
 [![Measured phase profiles before contact, during the bridge, as one crest and after division.](docs/paper/reunion.svg)](docs/notes/ETHER_FUSION.md#3-fusion-is-stricter-than-connection)
 
@@ -45,6 +53,7 @@ Both recover the pair of inputs `+-`. The first also assigns them in order. The 
 Use current stable Rust on macOS or Linux. The root workspace has **no third-party crates** and forbids unsafe code. No broker, account, remote service or GPU is needed for these commands.
 
 ```sh
+cargo test --offline --locked -p aether-sea --test backaction -j 1
 cargo test --offline --locked -p aether-sea --test fusion -j 1
 cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 ```
