@@ -75,6 +75,7 @@ pub fn run(args: &[String]) -> Check {
         }
         ["matrix"] => trials::matrix()?,
         ["controls"] => trials::controls()?,
+        ["equal"] => optics::feedback::equal()?,
         ["stops"] => optics::feedback::stops()?,
         ["transfer"] => optics::feedback::transfer()?,
         ["reach"] => trials::reach()?,

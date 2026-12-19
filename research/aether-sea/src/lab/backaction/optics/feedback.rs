@@ -4,6 +4,9 @@
 //! No instantaneous side-to-side wire or laboratory truth enters a vote.
 use super::*;
 
+mod equal;
+pub(in crate::lab::backaction) use equal::equal;
+
 const TAPS: usize = 8;
 
 struct Clock {
@@ -24,7 +27,15 @@ impl Clock {
     }
 
     fn sample(&self, run: &mut Run, enabled: [bool; 2]) -> Result<Pair> {
-        let mut fractions = mask(run.sea.cells(), Action::repeat(0.5, self.protocol), None);
+        self.expose(run, enabled, 0.5)
+    }
+
+    fn expose(&self, run: &mut Run, enabled: [bool; 2], fraction: f64) -> Result<Pair> {
+        let mut fractions = mask(
+            run.sea.cells(),
+            Action::repeat(fraction, self.protocol),
+            None,
+        );
         let n = fractions.len();
         for (i, f) in fractions.iter_mut().enumerate() {
             if i == 0 || 2 * i == n || !enabled[usize::from(2 * i < n)] {
