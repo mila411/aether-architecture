@@ -8,7 +8,7 @@ An eye takes light out of a moving medium. Suppose that payment sets the eye its
 
 ## 1. Which part came from a source?
 
-In [*On the Change of Refrangibility of Light* (1852), p. 552, ``232–233](https://upload.wikimedia.org/wikipedia/commons/b/bc/On_the_Change_of_Refrangibility_of_Light_%28IA_jstor-108550%29.pdf#page=90), G. G. Stokes considers molecular motion giving up its energy to surrounding matter and to the luminiferous ether. The interesting possibility here is that an absorber can continue to move and disturb the medium again.
+In [*On the Change of Refrangibility of Light* (1852), p. 552, §232](https://upload.wikimedia.org/wikipedia/commons/b/bc/On_the_Change_of_Refrangibility_of_Light_%28IA_jstor-108550%29.pdf#page=90), G. G. Stokes considers molecular motion giving up its energy to surrounding matter and to the luminiferous ether. The interesting possibility here is that an absorber can continue to move and disturb the medium again.
 
 A much later experiment by [Fiore, Dong, Kuzyk and Wang (2013)](https://arxiv.org/abs/1302.0557) used external writing and readout pulses to exchange an optical excitation with a mechanical mode. They tested optical coherence. Our incoming variables are two **energies**. They have already lost the optical carrier phase. Our phase is the angle of an internal mechanical oscillation constructed from them.
 
