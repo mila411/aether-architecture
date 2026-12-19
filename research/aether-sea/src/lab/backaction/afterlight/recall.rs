@@ -5,7 +5,9 @@ use aether_sea::continuity::local::{
     afterlight::recall::{Bench, Body, Clock, Flow, Material, Mount, Packet, Port, Status, Tape},
     Cell,
 };
+mod histories;
 mod probes;
+mod reader;
 mod source;
 mod world;
 
@@ -163,14 +165,25 @@ const NAMES: [&str; 13] = [
 pub fn run(args: &[String]) -> Check {
     let words: Vec<_> = args.iter().map(String::as_str).collect();
     match words.as_slice() {
+        ["read"] => reader::read("8", "exact")?,
+        ["read", digits] => reader::read(digits, "exact")?,
+        ["read", digits, rule] => reader::read(digits, rule)?,
+        ["calibrate"] => reader::calibrate("docs/recall/histories.csv".as_ref())?,
+        ["calibrate", file] => reader::calibrate(file.as_ref())?,
+        ["scores"] => reader::scores("docs/recall".as_ref())?,
+        ["scores", root] => reader::scores(root.as_ref())?,
         ["source"] => source::survey()?,
         ["course"] => source::course()?,
         ["spectra"] => probes::spectra()?,
         ["twins"] => probes::twins()?,
+        ["histories"] => histories::table(None)?,
+        ["histories", group] => histories::table(Some(group))?,
+        ["past", a, b] => histories::measure(a, b, "base")?,
+        ["past", a, b, group] => histories::measure(a, b, group)?,
         ["world"] => world::survey(false)?,
         ["timeline"] => world::survey(true)?,
         ["measure", name] => world::measure(named(name)?)?,
-        _ => return Err("expected recall source, course, world, timeline or measure CASE".into()),
+        _ => return Err("see sea help for recall commands".into()),
     }
     Ok(())
 }
