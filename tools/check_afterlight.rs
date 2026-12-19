@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 //! Compare the thirteen plain CSV tables with a fresh run, without
 //! changing the evidence or recalibrating a reader. See docs/afterlight.
-use std::{env, fs, path::Path, process::ExitCode};
+mod compare_tables;
 
 const FILES: [(&str, usize); 13] = [
     ("course", 2592),
@@ -86,72 +86,8 @@ fn compare(table: &str, key: &str, a: &str, b: &str) -> Result<f64, &'static str
     Ok(delta)
 }
 
-fn table(name: &str, rows: usize, original: &str, fresh: &str) -> Result<f64, String> {
-    let mut before = original.lines();
-    let mut after = fresh.lines();
-    let header = before.next().ok_or("empty reference")?;
-    if after.next() != Some(header) {
-        return Err("different header".into());
-    }
-    let keys: Vec<_> = header.split(',').collect();
-    let mut peak = 0_f64;
-    for i in 0..rows {
-        let line = i + 2;
-        let mut a = before
-            .next()
-            .ok_or_else(|| format!("missing reference line {line}"))?
-            .split(',');
-        let mut b = after
-            .next()
-            .ok_or_else(|| format!("missing new line {line}"))?
-            .split(',');
-        for &key in &keys {
-            let (Some(x), Some(y)) = (a.next(), b.next()) else {
-                return Err(format!("short line {line}"));
-            };
-            let error =
-                compare(name, key, x, y).map_err(|why| format!("line {line}, {key} ({why})"))?;
-            peak = peak.max(error);
-        }
-        if a.next().is_some() || b.next().is_some() {
-            return Err(format!("extra field on line {line}"));
-        }
-    }
-    if before.next().is_some() || after.next().is_some() {
-        return Err("extra row".into());
-    }
-    Ok(peak)
-}
-
-fn run(dir: &Path) -> Result<(), String> {
-    let mut total = 0;
-    for (name, rows) in FILES {
-        let file = format!("{name}.csv");
-        let load = |root: &Path| {
-            let p = root.join(&file);
-            fs::read_to_string(&p).map_err(|e| format!("{} ({e})", p.display()))
-        };
-        let saved = load(Path::new("docs/afterlight"))?;
-        let new = load(dir)?;
-        let d = table(name, rows, &saved, &new).map_err(|e| format!("{file}, {e}"))?;
-        total += rows;
-        println!("{name:12} {rows:5} rows  max |difference| {d:.6e}");
-    }
-    println!("Verified {total} rows");
-    Ok(())
-}
-
-fn main() -> ExitCode {
-    let args: Vec<_> = env::args_os().collect();
-    let [_, fresh] = args.as_slice() else {
-        eprintln!("usage: check_afterlight PATH_TO_NEW_AFTERLIGHT_DIRECTORY");
-        return ExitCode::FAILURE;
-    };
-    if let Err(message) = run(Path::new(fresh)) {
-        eprintln!("{message}");
-        return ExitCode::FAILURE;
-    }
-    ExitCode::SUCCESS
+fn main() -> std::process::ExitCode {
+    compare_tables::check("afterlight", &FILES, compare)
 }
 
 #[cfg(test)]
@@ -179,7 +115,10 @@ mod tests {
     #[test]
     fn preserve_rows_order_and_exact_settings() {
         let reference = "code,retained\n00,1\n0+,0\n";
-        assert_eq!(table("power", 2, reference, reference), Ok(0.));
+        assert_eq!(
+            compare_tables::table(compare, "power", 2, reference, reference),
+            Ok(0.)
+        );
         for bad in [
             "code,retained\n00,1",
             "code,retained\n0+,0\n00,1",
@@ -188,7 +127,7 @@ mod tests {
             "code,retained\n00,1\n0+,0,0",
             "code,retained\n00,1\n0+",
         ] {
-            assert!(table("power", 2, reference, bad).is_err());
+            assert!(compare_tables::table(compare, "power", 2, reference, bad).is_err());
         }
     }
 }
