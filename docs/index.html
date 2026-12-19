@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="A computational study of the luminiferous aether. Replay the stopped clock, indistinguishable worlds and two pasts in one luminous body. Rust, data and a paper.">
+<meta name="description" content="A computational study of the luminiferous aether. Replay the stopped clock, indistinguishable worlds and two pasts in one luminous body. Rust, data and two papers.">
 <meta name="referrer" content="no-referrer">
 <title>Aether Architecture · The observatories</title>
 <style>
@@ -69,10 +69,12 @@ a.solid:hover,button.solid:hover{background:#c3f8ec}
 .route b{display:block;font:normal clamp(1.48rem,2.16vw,2.03rem)/1.12 var(--serif);margin-bottom:8px}
 .route .explain{font-size:.96rem;color:var(--dim);display:block}
 .route .arr{color:var(--sea);font-size:1.38rem}
-.chapter{background:#e9ebdf;color:var(--bg);display:grid;grid-template-columns:1.2fr 1fr;gap:5vw;padding:clamp(25px,4vw,62px);align-items:center}
+.chapter{background:#e9ebdf;color:var(--bg);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5vw;padding:clamp(25px,4vw,62px)}
+.chapter article{display:flex;flex-direction:column}
+.chapter article div:last-child{margin-top:auto}
 .chapter .cap,.chapter a:hover{color:#20604e}
-.chapter p{color:#304b52;font-size:1.05rem}
-.chapter h2{font-size:clamp(2.3rem,3.6vw,3.5rem);letter-spacing:-.03em;margin-top:24px}
+.chapter p{color:#304b52;font-size:1.05rem;margin-top:18px}
+.chapter h2{font-size:clamp(1.94rem,3.15vw,3rem);letter-spacing:-.03em;margin-top:18px}
 .chapter a{display:inline-block;margin:18px 18px 0 0;font-weight:600}
 .chapter :focus-visible{outline-color:#006050}
 .foot{padding:30px 0 36px;color:var(--dim);font-size:.92rem}
@@ -91,7 +93,10 @@ a.solid:hover,button.solid:hover{background:#c3f8ec}
  .lead p{font-size:1.17rem}.actions{margin-top:20px}.detail,.archive{padding:35px 0;gap:34px}
  .detail > :nth-child(2){border-left:none;border-top:1px solid var(--line);padding:30px 0 0}
  .scope{padding:12px 14px 16px}.route a{gap:15px}.foot{gap:15px 21px}
- .foot :first-child{width:100%}.chapter{gap:22px}.gloss{font-size:.76rem}
+ .foot :first-child{width:100%}.chapter{gap:30px}.gloss{font-size:.76rem}
+ .chapter .cap{font-size:.7rem;letter-spacing:.065em}
+ .chapter article+article{border-top:1px solid #b8c4ba;padding-top:28px}
+ .chapter a{margin-right:14px}
 }
 </style>
 <noscript><style>#dial,.rim,.playback,.gloss{display:none}</style></noscript>
@@ -102,7 +107,7 @@ a.solid:hover,button.solid:hover{background:#c3f8ec}
 <a class="brand" href="./index.html">
 <svg aria-hidden="true" viewBox="0 0 44 44" fill="none" stroke-width="1.65" stroke="#89e5d0"><circle cx="22" cy="22" r="20"/><ellipse cx="22" cy="22" rx="20" ry="9" transform="rotate(34 22 22)"/><ellipse cx="22" cy="22" rx="20" ry="9" transform="rotate(-34 22 22)"/><circle cx="22" cy="22" r="2" fill="#89e5d0"/></svg>
 Aether Architecture</a>
-<nav aria-label="Explore"><a href="#rooms">Observatories</a><a href="paper/index.html">Paper</a><a href="https://github.com/mila411/aether-architecture">GitHub ↗</a></nav>
+<nav aria-label="Explore"><a href="#rooms">Observatories</a><a href="#papers">Papers</a><a href="https://github.com/mila411/aether-architecture">GitHub ↗</a></nav>
 </header>
 <main>
 <section class="intro" aria-labelledby="title">
@@ -110,7 +115,7 @@ Aether Architecture</a>
 <div class="label">An experiment in Rust</div>
 <h1 id="title">A clock that can’t time its own <i>silence.</i></h1>
 <p>Build a world where light needs an aether. Make its clocks out of that same medium. After <strong>25,366 encounters</strong>, every grain in one ring waits for its right neighbour. Even the clock that could measure the delay has stopped.</p>
-<div class="actions"><a class="solid" href="frames/index.html#clocks">Enter the ring &nbsp; →</a><a class="text" href="paper/index.html">Read the paper</a><a class="text" href="recall/index.html#chain">New · Recall</a></div>
+<div class="actions"><a class="solid" href="frames/index.html#clocks">Enter the ring &nbsp; →</a><a class="text" href="paper/sigbovik/index.html">SIGBOVIK draft</a><a class="text" href="recall/index.html#chain">New · Recall</a></div>
 </div>
 <figure class="scope">
 <div class="rim"><label for="mode" class="cap">32 grains / replay</label>
@@ -152,11 +157,19 @@ Aether Architecture</a>
 <a href="recall/index.html#chain"><span class="number">08</span><span><b>Who decides when to shine?</b><span class="explain">Let two old impacts stir in the dark. Change the distance to the next body and watch a clock start or stay still.</span></span><span class="arr" aria-hidden="true">→</span></a>
 </div>
 </section>
-<section class="chapter">
-<div><div class="cap">Research paper &nbsp; / &nbsp; Open edition</div>
-<h2>Building a medium from its contradictions</h2></div>
-<div><p>How the search for a luminiferous aether became a series of experiments on what its inhabitants could ever know.</p>
-<a href="paper/index.html">Read online</a><a href="paper/index.html#recall">Recall</a><a href="paper/aether-architecture.pdf">Download PDF</a></div>
+<section class="chapter" id="papers" aria-label="Papers">
+<article>
+<div class="cap">SIGBOVIK draft / 6&nbsp;pages</div>
+<h2>The Luminiferous Aether as a Runtime Dependency</h2>
+<p>Who reports an outage when the failed medium also runs the clock? Follow the proof, the optical records and one reproducibly wrong answer.</p>
+<div><a href="paper/sigbovik/index.html">Read the draft</a><a href="paper/sigbovik/aether-runtime-dependency.pdf">Draft PDF</a></div>
+</article>
+<article>
+<div class="cap">Research edition 04 / 16&nbsp;pages</div>
+<h2>Building a medium from its contradictions</h2>
+<p>How the search for a luminiferous aether became a series of experiments on what its inhabitants could ever know.</p>
+<div><a href="paper/index.html">Read the report</a><a href="paper/index.html#recall">Recall</a><a href="paper/aether-architecture.pdf">Report PDF</a></div>
+</article>
 </section>
 </main>
 <footer class="foot"><div class="cap">Aether Architecture · Computational experiment</div>

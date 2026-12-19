@@ -1,12 +1,20 @@
 # Serving the observatories
 
-The site is a plain static tree. Open [index.html](index.html) directly or serve this directory under any path prefix. The landing page reads a small adjacent [script](dial.js). The nine individual rooms each embed their own measurements and drawing code. The [paper](paper/index.html) uses five local vector figures. No build service, application server, cookies, analytics, access tokens, custom domain or external font is needed.
+The site is a plain static tree. Open [index.html](index.html) directly or serve this directory under any path prefix. The landing page reads a small adjacent [script](dial.js). The nine individual rooms each embed their own measurements and drawing code. The [long report](paper/index.html) uses five local vector figures and the [short manuscript](paper/sigbovik/index.html) uses three. No build service, application server, cookies, analytics, access tokens, custom domain or external font is needed.
 
 ## GitHub Pages
 
 After the publication changes have merged, an administrator can select **Settings → Pages → Build and deployment → Deploy from a branch → main → /docs → Save**. The [GitHub Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) describes these settings. This checkout prepares the files and leaves the account setting to the owner. No deployment workflow is installed. The empty `.nojekyll` file keeps the tree static.
 
 With the default project address, check `https://mila411.github.io/aether-architecture/` **after** the first deployment. Navigate to `frames/index.html#clocks`, `origin/index.html#cover`, `fusion/index.html#future`, `backaction/index.html#equal`, `afterlight/index.html#shared` and `recall/index.html#leak`, and open the PDF. Test deep links from the address bar as well as from the landing page. Code links point back to the repository. Data links and the Markdown evidence links in Recall stay in the project path, so the same files are accessible from an offline copy. A fork should update the GitHub links.
+
+## Short manuscript
+
+The [draft for SIGBOVIK](paper/sigbovik/README.md) has its own HTML, three monochrome figures and a six-page PDF. Use the figure check in the draft guide before printing. The original report below keeps its own layout and historical sequence.
+
+Open [the manuscript](paper/sigbovik/index.html) in Chromium with Times New Roman, Arial and Courier New available. Wait for the SVGs and fonts. Print at 100% using the CSS page size (US Letter), backgrounds on and browser headers and footers off. Keep tagging and document outlines enabled when supported. The screen navigation stays out of the print. The five figure and table labels link to data at the recorded revision.
+
+Inspect all six pages. The title and opening figure share the first page. Section 4, including Table 2, should fit on one page. The final page contains the runnable example and all eleven references. Check the title, collective byline, headings in the PDF outline, embedded fonts, internal citations and HTTPS links. Some Chromium builds duplicate a heading in the outline at a page break. For the checked-in PDF, the outline was matched to the HTML headings and bibliographic metadata added with pypdf, leaving every printed page stream unchanged. The viewer and the Rust checks need no PDF tools.
 
 ## Refreshing the figures
 
