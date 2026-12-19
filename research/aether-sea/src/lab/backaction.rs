@@ -1,5 +1,8 @@
 //! The cost of a measurement and the travel time of a response.
-use crate::{lab::fusion::ALL, Check};
+use crate::{
+    lab::{fusion::ALL, replay},
+    Check,
+};
 use aether_sea::{
     continuity::local::{Budget, Cell, Coupling, Law, Medium},
     Result,
@@ -65,16 +68,10 @@ pub fn run(args: &[String]) -> Check {
         ["run", code, channel, side, dose, protocol, extra @ ..]
             if extra.is_empty() || extra == ["stop"] =>
         {
+            let exposure = action(side, dose, protocol)?;
             let start = Prep::new(law(channel)?).start(code)?;
             trials::header(false);
-            trials::record(
-                &start,
-                code,
-                channel,
-                action(side, dose, protocol)?,
-                !extra.is_empty(),
-                false,
-            )?;
+            trials::record(&start, code, channel, exposure, !extra.is_empty(), false)?;
         }
         ["matrix"] => trials::matrix()?,
         ["controls"] => trials::controls()?,
@@ -97,6 +94,40 @@ pub fn run(args: &[String]) -> Check {
         ["receipts"] => optics::receipts_table()?,
         ["feedback"] => optics::feedback::feedback()?,
         ["trials"] => optics::trials()?,
+        ["report", rest @ ..] if rest.len() <= 1 => replay::compile(
+            rest.first().copied().unwrap_or("docs"),
+            include_str!("backaction/observatory.html"),
+            &[
+                "backaction/course",
+                "backaction/profiles",
+                "backaction/cone",
+                "backaction/long",
+                "backaction/blackout",
+                "backaction/feedback",
+                "backaction/stops",
+            ],
+            |p, n| {
+                let data = replay::table(p, n, None)?;
+                // The display only needs one blackout port and the final
+                // decision per listener. Keep the full tapes in the archive.
+                if !matches!(n, "backaction/blackout" | "backaction/feedback") {
+                    return Ok(data);
+                }
+                let mut compact = String::new();
+                for (i, line) in data.lines().enumerate() {
+                    let keep = if n == "backaction/blackout" {
+                        line.split(',').nth(8) == Some("a") && !line.contains(",none,")
+                    } else {
+                        line.split(',').nth(5) == Some("1")
+                    };
+                    if i == 0 || keep {
+                        compact.push_str(line);
+                        compact.push('\n');
+                    }
+                }
+                Ok(compact)
+            },
+        )?,
         _ => return Err("unknown backaction command or arguments, see sea help".into()),
     }
     Ok(())

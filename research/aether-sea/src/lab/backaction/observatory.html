@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>The price of looking · Aether Architecture</title>
+<style>
+:root{--bg:#08181e;--panel:#0e242b;--ink:#f6f0e2;--dim:#b1c5c9;--rule:#34505a;--sea:#8deacc;--fire:#ffc092;--lilac:#bfbbff;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.53 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:var(--sea);color:var(--bg)}
+a{color:inherit;text-underline-offset:.22em}
+a:hover{color:var(--sea)}
+main,header,footer{width:min(92%,1240px);margin:auto}
+header,footer,nav,.line,.keys,.actions,.buttons,.tools,.control,.stats{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}
+header,footer,.line{justify-content:space-between}
+header,footer{padding:23px 0}
+header{border-bottom:1px solid var(--rule)}
+header a{text-decoration:none}
+nav{font-size:.93rem}
+.word,.tag,label,.stamp,dt,.tick{font:500 .76rem/1.4 var(--mono);text-transform:uppercase;letter-spacing:.095em}
+.word{font-size:.87rem;display:flex;gap:13px;align-items:center}
+.word svg{width:35px;height:35px}
+section{padding:42px 0;border-bottom:1px solid var(--rule);scroll-margin-top:8px}
+.tag{color:var(--sea);display:flex;align-items:center;gap:13px}
+.tag:before{width:32px;height:1px;background:currentColor;content:""}
+.stamp,dt,label,.tick{color:var(--dim)}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1,h2,h3{font:normal 2rem/1.08 var(--serif);text-wrap:balance;letter-spacing:-.025em}
+h1{font-size:clamp(2.95rem,5.7vw,5.15rem);letter-spacing:-.045em;margin:.17em 0 .16em}
+h2{font-size:clamp(2.05rem,3.7vw,3.45rem);margin:.35em 0}
+h3{font-size:1.7rem}
+i,.mint{color:var(--sea)}
+.gold{color:var(--fire)}
+p{color:var(--dim);max-width:62ch}
+p strong{color:var(--ink);font-weight:590}
+.deck{font:normal clamp(1.14rem,1.65vw,1.39rem)/1.42 var(--serif);max-width:74ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(300px,1fr);gap:24px 34px;align-items:start}
+.exhibit{margin-top:26px}
+.scope{min-width:0;padding:clamp(14px,2vw,24px);background:var(--panel);border:1px solid var(--rule);border-radius:5px}
+button,select,input{font:inherit;cursor:pointer;accent-color:var(--sea);max-width:100%;min-width:0}
+button,select{border:1px solid #50707b;background:#102933;border-radius:4px;padding:8px 12px;min-height:42px;color:var(--ink)}
+select{display:block;font:500 .95rem/1.4 system-ui,sans-serif;text-transform:none;letter-spacing:0;margin-top:6px}
+button{font-size:.92rem}
+button:hover,select:hover{border-color:var(--sea)}
+button[aria-pressed=true],button.play{background:var(--sea);color:var(--bg);border-color:transparent;font-weight:625}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--fire);outline-offset:4px}
+.actions{gap:8px;margin:20px 0 0}
+.keys{gap:8px 17px;color:var(--dim);font-size:.83rem}
+.keys span{display:flex;align-items:center;gap:7px}
+.keys span:before{width:22px;height:0;content:"";border-top:solid 2px var(--sea)}
+.keys .goldkey:before{border-color:var(--fire)}
+.keys .free:before{border-top:2px dashed #b8cbd0}
+figure svg{display:block;width:100%;height:auto;overflow:visible;margin:12px auto 0}
+svg text{font-family:var(--mono);fill:var(--dim);font-size:14px}
+#now{font:1rem var(--mono);color:var(--ink)}
+.buttons{gap:9px;margin:12px 0}
+.buttons input{margin:0;flex:1}
+.play{min-width:74px}
+.small,figcaption,footer{font-size:.88rem;color:var(--dim)}
+figcaption{margin-top:13px}
+.tools{gap:15px;align-items:stretch;display:grid;grid-template-columns:1fr}
+.tools select{width:100%}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:18px 15px;border-block:1px solid var(--rule);padding:19px 0;margin:22px 0}
+dd{font:normal clamp(1.65rem,2.2vw,2rem)/1.1 var(--serif);margin-top:6px}
+.control{margin:20px 0 12px;gap:12px 18px;align-items:flex-end}
+.fine{font-family:var(--mono);letter-spacing:-.035em}
+.feature{padding:15px 0 0}
+.note{margin:14px 0 0;border-left:2px solid var(--fire);padding-left:15px;color:var(--ink);font:normal 1.12rem/1.45 var(--serif)}
+.stories{display:grid;grid-template-columns:1fr 1.33fr;align-items:start;gap:24px 6%}
+.stories>*,.grid>*,.readout>*{min-width:0}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+caption{color:var(--dim);text-align:left;margin:0 0 12px}
+td,th{text-align:right;border-bottom:1px solid var(--rule);padding:11px 8px}
+th{font-weight:530;color:var(--dim)}
+td{font-family:var(--mono)}
+tr>*:first-child{text-align:left;padding-left:0}
+tr>*:last-child{padding-right:0}
+tbody tr:last-child>*{border-bottom:0}
+.small+*,p+p{margin-top:12px}
+#world{min-height:4.5em}
+#rounds td{vertical-align:top}
+#black-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin:16px 0}
+.tile{padding:10px 4px;text-align:center;font:1rem/1.45 var(--mono);border-top:3px solid var(--tone);background:#0a1b22}
+.tile em{display:block;font:normal .8rem/1.45 var(--mono);color:var(--tone)}
+#distinct{font:normal 2.9rem/1.1 var(--serif);color:var(--sea)}
+#counter{margin-bottom:18px}
+#black-form{display:grid;grid-template-columns:1fr 1fr;align-items:end}
+#black-form select{width:100%}
+#decision{margin:14px 0 0}
+.endlinks{margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px 22px}
+#schedule{display:grid;grid-template-columns:1.5em repeat(9,minmax(0,1fr));gap:5px;align-items:center;text-align:center;margin:16px 0;font:normal .86rem var(--mono);color:var(--dim)}
+#schedule button{padding:0;min-height:0;aspect-ratio:1.2;border-color:transparent;font:normal 1rem var(--mono)}
+#schedule button.returns{color:var(--sea);background:#194441}
+#schedule button.alone{color:var(--fire);background:#462f27}
+#schedule button[aria-pressed=true]{color:var(--bg);background:var(--ink);outline:2px solid var(--ink)}
+#schedule button:hover{border-color:var(--ink)}
+@media(max-width:930px){
+ .grid,.stories{grid-template-columns:1fr}
+ .deck{max-width:60ch}.tools{grid-template-columns:1fr 1fr}
+ section{padding:34px 0}.exhibit{gap:20px}
+}
+@media(max-width:570px){
+ body{font-size:15px}main,header,footer{width:91%}
+ header,footer{padding:16px 0}nav{font-size:.84rem;gap:8px 14px}
+ h1{font-size:clamp(2.66rem,10vw,3.8rem)}.deck{font-size:1.13rem}
+ section{padding:28px 0}.tag,label,.stamp,dt,.tick{font-size:.71rem}
+ #schedule{gap:3px;font-size:.76rem}
+ #schedule button{aspect-ratio:1;font-size:.85rem}
+ .scope svg text{font-size:20px}
+ .scope{padding:14px 12px}.tools{grid-template-columns:1fr}
+ .keys{font-size:.76rem;gap:5px 11px}.keys span:before{width:13px}
+ .buttons{gap:6px}.buttons button{padding:7px 10px}
+ .actions button{font-size:.84rem;padding:7px 10px;min-height:39px}
+ #black-grid{grid-template-columns:repeat(3,1fr)}
+ #black-form{gap:12px 8px}.control{gap:10px}select{padding:7px;font-size:.87rem}
+ td,th{font-size:.8rem;padding:10px 5px}
+ #world{min-height:0}
+ .endlinks{gap:9px 16px}
+}
+</style>
+</head>
+<body>
+<header>
+<a class="word" href="../index.html">
+<svg aria-hidden="true" viewBox="0 0 44 44" fill="none" stroke-width="1.65" stroke="#89e5d0"><circle cx="22" cy="22" r="20"/><ellipse cx="22" cy="22" rx="20" ry="9" transform="rotate(34 22 22)"/><ellipse cx="22" cy="22" rx="20" ry="9" transform="rotate(-34 22 22)"/><circle cx="22" cy="22" r="2" fill="#89e5d0"/></svg>
+Aether Architecture</a>
+<nav aria-label="Observations"><a href="#delay">Delay</a><a href="#asking">Ask again</a><a href="#stops">Tap counts</a><a href="#dark">Blackout</a><a href="../paper/index.html#afterword">Paper</a></nav>
+</header>
+<main>
+<section id="return" aria-labelledby="heading">
+<div class="tag">Observatory 06 &nbsp; / &nbsp; Measurement</div>
+<h1 id="heading">The price of <i>looking.</i></h1>
+<p class="deck">Two peaks carry different pasts. At time 8.75 we copy the entire medium, including signals still in flight. In one copy the eyes take light. In the other they leave it alone.</p>
+<noscript>JavaScript displays the archived measurements. Read the <a href="https://github.com/mila411/aether-architecture/blob/main/docs/notes/ETHER_BACKACTION.md">experiment note</a> without it.</noscript>
+<div class="actions" aria-label="Selected comparisons">
+<button id="promote">Make a reunion</button><button id="prevent">Lose the next division</button><button id="recover">Close in darkness</button>
+</div>
+<div class="grid exhibit">
+<figure class="scope">
+<div class="line">
+<div class="keys"><span class="free">Unobserved</span><span>Activity</span><span class="goldkey">Remaining light</span></div>
+<output id="now" for="frame"></output>
+</div>
+<svg id="shape" viewBox="0 0 680 320" role="img" aria-label="Activity and light against internal phase"></svg>
+<div class="buttons">
+<button class="play" id="play">Play</button>
+<button id="prev" aria-label="Previous profile">−</button>
+<input type="range" id="frame" min="0" max="30" value="14" aria-label="Profile time">
+<button id="next" aria-label="Next profile">+</button>
+</div>
+<div class="line"><span class="tick">8.75 · first tap</span><span class="tick">16.00</span></div>
+<figcaption id="shape-note"></figcaption>
+</figure>
+<div>
+<div class="tools">
+<label>Propagation<select id="speed"><option value="wave">Half turn in 0.5</option><option value="fast">Half turn in 0.0625</option><option value="instant">Instantaneous control</option></select></label>
+<label>Shutter on both sides<select id="policy"><option value="quarter">One tap · 25%</option><option value="half">One tap · 50%</option><option value="train">Eight taps · 50%</option><option value="bright">Only while bright · 50%</option><option value="ask">Reopen on a deposit · 50%</option><option value="reply">Return part of a tap · 50%</option><option value="pass">No extraction</option></select></label>
+</div>
+<dl class="readout">
+<div><dt>Held in detectors</dt><dd class="gold" id="stored"></dd></div>
+<div><dt>Centre strain</dt><dd id="strain"></dd></div>
+<div><dt>Motion now</dt><dd class="mint" id="form"></dd></div>
+<div><dt>Light now</dt><dd class="gold" id="optical"></dd></div>
+</dl>
+<p id="world"></p>
+<p id="comment" class="small"></p>
+</div>
+</div>
+<div class="grid feature">
+<div class="scope">
+<table id="events">
+<caption>First sampled changes in the motion of the +− world</caption>
+<thead><tr><th>Copy</th><th>One peak</th><th>Two again</th><th>Through</th></tr></thead>
+<tbody id="comparison"></tbody></table>
+</div>
+<p class="small">The peaks are made of conserved rotational activity. Each tap removes a fraction of the light at locally active sites. A single peak needs one region above 2.5 and one maximum anywhere on the circle. A bridge still has two bright maxima. A blank event means no qualifying frame in the stated window.</p>
+</div>
+</section>
+<section id="delay" aria-labelledby="h2">
+<div class="stories">
+<div>
+<div class="tag">01 &nbsp; / &nbsp; Causal reach</div>
+<h2 id="h2">When does A first feel B?</h2>
+<p>Open only B’s shutter in one copy. Watch a fixed cell at −π/4 in both. The first possible change in a finite run is one step per cell between that receiver and the nearest deposit.</p>
+<div class="control">
+<label>Propagation<select id="travel"><option value="wave">0.5 per half turn</option><option value="fast">0.0625 per half turn</option><option value="instant">Instantaneous</option></select></label>
+<label>Source<select id="sender"><option value="point">One cell at +π/4</option><option value="eye">All of B’s aperture</option></select></label>
+</div>
+<p class="note" id="first-arrival"></p>
+</div>
+<figure class="scope">
+<div class="line"><div class="tag">Difference at A</div><a class="small" href="cone.csv">Data</a></div>
+<svg id="front" viewBox="0 0 590 232" role="img" aria-label="Activity difference at the receiver by integration step"></svg>
+<figcaption id="cone-text"></figcaption>
+</figure>
+</div>
+</section>
+<section id="asking" aria-labelledby="h3">
+<div class="stories">
+<div>
+<div class="tag">02 &nbsp; / &nbsp; Feedback</div>
+<h2 id="h3">Ask until the other past is clear.</h2>
+<p>Each side sees only its own accumulated three-band deposit. If matching records disagree about the opposite side, or nothing matches, it can try again. It must wait for a return signal. There are at most eight attempts.</p>
+<p class="small">The half-circle detectors stay in place. They can persist after the original pair has gone dark. The signs give A then B. A question mark means the circuit never resolved the opposite sign.</p>
+<div class="control">
+<label>History<select id="code"></select></label>
+<label>Decimals<select id="precision"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>5</option></select></label>
+<label>Capacity to read<select id="sensor"><option value="train">Follow activity</option><option value="bright">Require brightness</option></select></label>
+<label>Travel time<select id="travel-feedback"><option value="fast">0.0625</option><option value="wave">0.5</option></select></label>
+</div>
+</div>
+<div class="scope">
+<div class="line"><div class="tag">Two independent counters</div><a class="small" href="feedback.csv">Data</a></div>
+<table id="rounds" style="margin-top:18px">
+<thead><tr><th>Reader</th><th>Attempts</th><th>Paid</th><th>Answer</th><th>Truth</th></tr></thead>
+<tbody id="answers"></tbody>
+</table>
+<dl class="readout">
+<div><dt>Light taken</dt><dd id="cost"></dd></div>
+<div><dt>Correct</dt><dd class="mint" id="correct"></dd></div>
+<div><dt>Reunion</dt><dd id="joined"></dd></div>
+<div><dt>Two again</dt><dd id="split"></dd></div>
+</dl>
+<p id="decision"></p>
+<p class="small">The calibration assumes both sides keep asking. A listener can change the other’s evidence simply by stopping early. Calibration covers nine known inputs.</p>
+</div>
+</div>
+</section>
+<section id="stops" aria-labelledby="h6">
+<div class="stories">
+<div>
+<div class="tag">03 &nbsp; / &nbsp; Prescribed requests</div>
+<h2 id="h6">What if one side stops?</h2>
+<p>Remove the decision circuits. Choose how many times A and B tap their own side of the +− world. Each shutter follows activity and takes up to half the local light. The fast medium carries signals over half a turn in 0.0625.</p>
+<p class="small">Each square is an independent fork of the same field. Both ports start at 8.75 if enabled. Attempts are 0.25 apart. Symbols report the return of two structural peaks through time 64.</p>
+<div class="actions"><button id="only-a">Only A · 8 taps</button><button id="unequal">A 8 · B 2</button><button id="each">Both · 8 taps</button></div>
+<p id="fate" class="note" aria-live="polite"></p>
+</div>
+<div class="scope">
+<div class="line"><div class="tag">B ↓ &nbsp; / &nbsp; A →</div><a class="small" href="stops.csv">Data</a></div>
+<div id="schedule" aria-label="Tap counts. Rows are B, columns are A."></div>
+<p class="small"><span class="mint">2 &nbsp; Pair returns</span> &nbsp; <span class="gold">1 &nbsp; No return after reunion</span> &nbsp; · &nbsp; No reunion</p>
+</div>
+</div>
+</section>
+<section id="dark" aria-labelledby="h4">
+<div class="stories">
+<div>
+<div class="tag">04 &nbsp; / &nbsp; A second source</div>
+<h2 id="h4">Everything is dark.<br>Is the past gone?</h2>
+<p>Take all the light at 8.75. Leave the old deposits sealed. Wait in darkness. Send the same fresh test light into each of nine worlds. After one time unit, take a quarter of it with a flat shutter. Compare the three bands at A.</p>
+<div class="control" id="black-form">
+<label>New light<select id="beam"><option value="striped">Patterned</option><option value="flat">Uniform</option></select></label>
+<label>Time in darkness<select id="wait"></select></label>
+<label>At blackout<select id="cut"><option value="keep">Keep all motion</option><option value="strain">Zero strain &amp; rate</option><option value="rays">Clear in-flight samples</option><option value="both">Clear both</option></select></label>
+<label>Propagation<select id="dark-speed"><option value="wave">0.5 per half turn</option><option value="instant">Instantaneous</option></select></label>
+</div>
+</div>
+<div class="scope">
+<div class="line"><div class="tag">Distinct readings at A</div><a href="blackout.csv" class="small">Data</a></div>
+<div class="line" id="counter">
+<output id="distinct"></output>
+<label>Decimals<select id="digits"><option>3</option><option>5</option><option selected>7</option><option>9</option><option>12</option></select></label>
+</div>
+<div id="black-grid"></div>
+<p class="small">Top row of each tile gives the history. Matching group letters mean exactly equal triples at this precision.</p>
+<p id="difference" class="note"></p>
+<p id="dark-note" class="small">Each world receives the same total energy. The patterned test can respond to a stored strain. Very fine digits can also expose numerical differences.</p>
+</div>
+</div>
+</section>
+<section id="scope" aria-labelledby="h5">
+<div class="tag">Reading the record</div><h2 id="h5">What the detector can change</h2>
+<div class="grid"><p>Discarding a receipt after absorption leaves the same trajectory. Letting the surviving light drive the strain changes the subsequent motion. A threshold can hide a separation that still occurs in activity. None of these observations requires a quantum measurement rule.</p>
+<p class="small">All controls replay recorded Rust runs. Time and energy are dimensionless. The phase geometry, clock, apparatus and driving work are supplied. The optical account is finite. The mechanical system is open.</p></div>
+<div class="endlinks">
+<a href="https://github.com/mila411/aether-architecture/blob/main/docs/notes/ETHER_BACKACTION.md">Results &amp; limits</a>
+<a href="https://github.com/mila411/aether-architecture/blob/main/docs/backaction/METHODS.md">Equations</a>
+<a href="https://github.com/mila411/aether-architecture/blob/main/docs/backaction/README.md">Reproduce</a>
+<a href="course.csv">Motion</a><a href="dense.csv">All steps</a><a href="long.csv">Long runs</a><a href="effects.csv">Traces</a>
+</div>
+</section>
+</main>
+<footer><a href="../fusion/index.html">← Reunion</a><a href="../index.html">All observatories</a><span>Aether Architecture · Research edition 02</span></footer>
+<script type="text/plain" id="records">@@RECORDS@@</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const value=id=>el(id).value;
+const text=(id,v)=>{el(id).textContent=v};
+const parts=el('records').textContent.trim().split('@backaction/').slice(1);
+const data=Object.fromEntries(parts.map(section=>{
+  const [name,header,...lines]=section.trim().split(/\r?\n/);
+  const columns=header.split(',');
+  const rows=lines.map(line=>{
+    const values=line.split(',');
+    return Object.fromEntries(columns.map((c,i)=>[c,values[i]]));
+  });
+  return [name,rows];
+}));
+const number=(x,d=2)=>(+x).toFixed(d);
+const pct=x=>number(x*100)+'%';
+const amount=x=>x?number(x):'—';
+const osc={quarter:['once',.25],half:['once',.5],train:['train',.5],bright:['bright',.5],ask:['ask',.5],reply:['reply',.5],pass:['once',0]};
+const matching=(key,mode)=>data[key].filter(r=>r.law===value('speed')&&r.action===osc[mode][0]&&+r.dose===osc[mode][1]&&r.code==='+-');
+function state(r,lit=false){
+  const n=+(lit?r.lit_regions:r.regions), m=+(lit?r.lit_peaks:r.peaks), all=+(lit?r.lit_raw:r.raw);
+  if(!n)return 'Below gate';
+  if(n===1&&all===1&&m===1)return 'One peak';
+  if(n===2&&m===2)return 'Pair';
+  if(n===1&&m===2)return 'Bridge';
+  return 'Unresolved';
+}
+function events(mode){
+  const long=matching('long',mode)[0];
+  if(long)return [long.a_one,long.a_two,long.end];
+  const rows=matching('course',mode);
+  const one=rows.find(r=>state(r)==='One peak');
+  const pair=one&&rows.find(r=>+r.t>+one.t&&state(r)==='Pair');
+  return [one?.t,pair?.t,rows.at(-1).t];
+}
+const tone=['#8deacc','#ffc092','#bfbbff','#9cc7ff','#f6ea94','#f8becf','#d5ebb1','#d6ddea','#d4bb83'];
+const line=(x1,y1,x2,y2,col='#365761',dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-dasharray="${dash}"/>`;
+const label=(x,y,s,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>`;
+const path=(d,col,dash='',w=2.6)=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const plot=(a,x,y)=>a.map((v,i)=>(i?'L':'M')+number(x(i))+' '+number(y(v))).join(' ');
+const plotFrame=el('frame');
+let timer,frames=[],series=[],free=[],reference=[];
+function pause(){
+  clearInterval(timer);timer=undefined;
+  text('play',plotFrame.value===plotFrame.max?'Replay':'Play');
+}
+function draw(){
+  const i=+plotFrame.value,r=frames[i],p=series.find(x=>x.t===r.t),ctrl=reference.find(x=>x.t===r.t);
+  text('now','t = '+number(r.t));
+  plotFrame.setAttribute('aria-valuetext','Time '+number(r.t));
+  el('prev').disabled=i===0;el('next').disabled=i===frames.length-1;
+  const sample=(s,c)=>Array.from({length:61},(_,k)=>+s[c+k]);
+  const a=sample(r,'a'),e=sample(r,'e'),baseline=sample(free[i],'a');
+  const x=k=>49+610*k/60,y=z=>274-24.5*z;
+  let svg='';
+  for(let v=0;v<=10;v+=2.5)svg+=line(49,y(v),659,y(v),v===2.5?'#97aab0':'#365761',v===2.5?'5 5':'')+label(40,y(v)+5,v,'end');
+  for(let j=0;j<=4;j++)svg+=line(x(15*j),29,x(15*j),274,'#294750')+label(x(j*15),299,['−π/2','−π/4','0','π/4','π/2'][j]);
+  svg+=label(49,17,'Activity and light','start')+label(659,17,'Shared phase','end');
+  svg+=`<path d="${plot(a,x,y)} L659 274 L49 274Z" fill="#85e7c8" opacity=".075"/>`;
+  svg+=path(plot(a,x,y),tone[0],'',3.5)+path(plot(e,x,y),tone[1],'',2);
+  svg+=path(plot(baseline,x,y),'#c5d4d7','6 7',2);
+  el('shape').innerHTML=svg;
+  const report=`Time ${number(r.t)}. Unobserved motion · ${state(ctrl)}. Selected motion · ${state(p)}. Remaining light · ${state(p,true)}.`;
+  el('shape').setAttribute('aria-label',report);
+  text('shape-note','Central half of the circle. The dashed horizontal line marks 2.5. Peak counts use the full grid. Lines can coincide.');
+  text('stored',pct(p.stored));text('strain',number(p.q_center,3));
+  text('form',state(p));text('optical',state(p,true));
+  const old=events('pass'),paid=events(value('policy'));
+  const row=(what,[m,s,end])=>`<tr><th>${what}</th><td>${amount(m)}</td><td>${amount(s)}</td><td>${end}</td></tr>`;
+  el('comparison').innerHTML=row('Unobserved',old)+row('Selected',paid);
+  const msg= !old[0]&&paid[0]?'This exposure permits a reunion that the untouched copy never reaches in this run.':
+    old[1]&&paid[0]&&!paid[1]?'The untouched copy divides again. The selected copy reaches one peak and never resolves another pair in this window.':
+    paid[0]&&paid[1]?'A reunion and a later division both occur. Compare their times below.':
+    'The untouched peaks can share a bright interval and still retain two maxima.';
+  text('world',msg);
+  text('comment',`At this frame the free crest reaches ${number(ctrl.maximum,3)}. The selected crest reaches ${number(p.maximum,3)}. The brightest light is ${number(p.brightest,3)}.`);
+  if(i===frames.length-1||timer===undefined)pause();
+}
+function change(t){
+  pause();const m=value('policy');
+  frames=matching('profiles',m);free=matching('profiles','pass');
+  series=matching('course',m);reference=matching('course','pass');
+  plotFrame.max=frames.length-1;
+  if(t!==undefined)plotFrame.value=Math.max(0,frames.findIndex(x=>+x.t===t));
+  for(const [id,s,mode] of presets)el(id).setAttribute('aria-pressed',String(value('speed')===s&&m===mode));
+  draw();
+}
+const presets=[['promote','wave','quarter'],['prevent','fast','train'],['recover','fast','bright']];
+for(const [id,s,m] of presets)el(id).onclick=()=>{el('speed').value=s;el('policy').value=m;change(id==='recover'?15:12)};
+for(const id of ['speed','policy'])el(id).onchange=()=>change();
+plotFrame.oninput=()=>{pause();draw()};
+el('next').onclick=()=>{pause();plotFrame.stepUp();draw()};
+el('prev').onclick=()=>{pause();plotFrame.stepDown();draw()};
+el('play').onclick=()=>{
+  if(timer!==undefined){pause();return}
+  if(plotFrame.value===plotFrame.max)plotFrame.value=0;
+  text('play','Pause');
+  timer=setInterval(()=>{plotFrame.stepUp();draw()},180);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+change(12);
+
+function arrival(){
+  const rows=data.cone.filter(r=>r.law===value('travel')&&r.source===value('sender'));
+  const first=rows.find(r=>+r.density!==0),late=rows.find(r=>+r.p!==0);
+  const max=Math.max(...rows.map(r=>Math.abs(+r.density)));
+  const x=i=>58+510*i/(rows.length-1),y=z=>106-76*z/max;
+  let svg=line(58,106,568,106)+line(58,26,58,188);
+  for(let i=0;i<=72;i+=12)svg+=line(x(i),26,x(i),190,'#35525b','4 5')+label(x(i),209,i);
+  svg+=path(plot(rows.map(r=>+r.density),x,y),tone[0]);
+  svg+=line(x(+first.ticks),23,x(+first.ticks),190,tone[1],'4 4');
+  svg+=`<circle cx="${x(+first.ticks)}" cy="${y(+first.density)}" r="4.5" fill="${tone[1]}"/>`;
+  svg+=label(58,14,'Signed difference · peak magnitude '+max.toExponential(2),'start')+label(569,227,'Steps since absorption','end')+label(47,111,'0','end');
+  el('front').innerHTML=svg;
+  const sentence=`The motion changes at step ${first.ticks} (elapsed ${number(first.elapsed,6)}). The strain rate first changes at step ${late.ticks}.`;
+  text('first-arrival',sentence);
+  el('front').setAttribute('aria-label',sentence);
+  text('cone-text',`The nearest deposit is ${first.distance} cells away. ${value('travel')==='instant'?'This control uses a simultaneous whole-circle projection.':'All sampled cells outside the one-cell-per-step bound stayed identical.'} The vertical scale follows the selected run.`);
+}
+for(const id of ['travel','sender'])el(id).onchange=arrival;
+arrival();
+const options=(id,values,selected)=>{
+  for(const v of values)el(id).add(new Option(v,v));
+  el(id).value=selected;
+};
+const codes=['00','+0','-0','0+','0-','++','+-','-+','--'];
+options('code',codes,'+-');
+function decision(){
+  const rows=data.feedback.filter(r=>r.law===value('travel-feedback')&&r.gate===value('sensor')&&r.digits===value('precision')&&r.code===value('code'));
+  const a=rows[0];
+  el('answers').innerHTML=rows.map(r=>`<tr><th>${r.port.toUpperCase()}</th><td>${r.attempts}</td><td>${r.payments}</td><td class="${r.final===r.truth?'mint':'gold'}">${r.final}</td><td>${r.truth}</td></tr>`).join('');
+  text('cost',pct(a.cost));
+  const count=rows.filter(r=>r.final===r.truth).length;
+  text('correct',count+'/2');
+  text('joined',amount(a.a_one)); text('split',amount(a.a_two));
+  text('decision',`Through time ${a.end}, ${a.a_two?'the two peaks return.':'no later pair follows a single peak.'} ${a.e_two?'Light resolves a later pair at '+number(a.e_two)+'.':a.e_one?'Light records a single peak but no return.':'Light never records a single peak after the first extraction.'}`);
+}
+for(const id of ['code','sensor','precision','travel-feedback'])el(id).onchange=decision;
+decision();
+const tapGrid=el('schedule');
+function tapLabel(s){const l=document.createElement('span');l.textContent=s;tapGrid.append(l)}
+tapLabel('');
+for(let k=0;k<=8;k++)tapLabel(k);
+const buttons=new Map();
+function choose(a,b){
+  const r=data.stops.find(row=>+row.taps_a===a&&+row.taps_b===b);
+  for(const [row,button] of buttons)button.setAttribute('aria-pressed',String(row===r));
+  const motion=r.a_one?'One peak at '+amount(r.a_one)+(r.a_two?', two again at '+amount(r.a_two)+'.':'. No pair returns by 64.'):'No reunion through 64.';
+  text('fate','A '+a+' · B '+b+' · '+pct(r.cost)+' taken. '+motion+' '+(r.e_two?'Light resolves a returning pair at '+amount(r.e_two)+'.':'No visible return was recorded.'));
+}
+for(let b=0;b<=8;b++){
+  tapLabel(b);
+  for(let a=0;a<=8;a++){
+    const r=data.stops.find(row=>+row.taps_a===a&&+row.taps_b===b);
+    const button=document.createElement('button');
+    button.textContent=r.a_two?'2':r.a_one?'1':'·';
+    button.className=r.a_two?'returns':r.a_one?'alone':'absent';
+    button.title='A '+a+', B '+b+' · '+(r.a_two?'two again at '+amount(r.a_two):r.a_one?'no return':'no reunion');
+    button.setAttribute('aria-label',button.title);
+    button.onclick=()=>choose(a,b);
+    tapGrid.append(button);buttons.set(r,button);
+  }
+}
+el('only-a').onclick=()=>choose(8,0);
+el('unequal').onclick=()=>choose(8,2);
+el('each').onclick=()=>choose(8,8);
+choose(8,2);
+options('wait',['0','0.25','0.5','1','4','8','16','32','64'],'0.5');
+function blackout(){
+  const rows=data.blackout.filter(r=>r.law===value('dark-speed')&&r.cut===value('cut')&&r.wait===value('wait')&&r.pattern===value('beam'));
+  const groups=new Map(),bands=['inner','middle','outer'];
+  const tiles=rows.map(r=>{
+    const key=bands.map(b=>number(r[b],+value('digits'))).join(' · ');
+    if(!groups.has(key))groups.set(key,groups.size);
+    const i=groups.get(key),group='ABCDEFGHI'[i];
+    return `<div class="tile" style="--tone:${tone[i]}" title="${key}" aria-label="${r.code}, group ${group}, ${key}">${r.code}<em>${group}</em></div>`;
+  });
+  el('black-grid').innerHTML=tiles.join('');
+  text('distinct',groups.size+' / 9');
+  const byCode=code=>rows.find(r=>r.code===code);
+  const gap=bands.reduce((s,k)=>s+Math.abs(+byCode('+-')[k]- +byCode('-+')[k]),0);
+  text('difference','Exchanging +− and −+ changes A’s three bands by '+(gap<1e-15?'less than 10⁻¹⁵':gap.toExponential(4))+' in total absolute difference.');
+}
+for(const id of ['beam','digits','dark-speed','cut','wait'])el(id).onchange=blackout;
+blackout();
+</script>
+</body>
+</html>

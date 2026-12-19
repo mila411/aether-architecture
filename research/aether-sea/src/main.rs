@@ -23,6 +23,7 @@ const HELP: &str = "sea  |  an optical medium with moving phase boundaries
   sea backaction feedback                repeat until the other input is resolved
   sea backaction measure LR a|b DOSE     actual deposits of one eye, wave law
   sea backaction read [DIGITS]           infer own and opposite past from stdin
+  sea backaction report [DOCS]           compile the local offline observatory
 
   sea fusion [course]|profiles            spontaneous separation, fusion and return
   sea fusion scan|check                  alternatives, damping and resolution
