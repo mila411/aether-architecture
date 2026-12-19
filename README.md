@@ -59,6 +59,8 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 
 The [architecture](ARCHITECTURE.md) says which assumptions each model retains. The [contribution guide](CONTRIBUTING.md) explains how to add a counterexample without overwriting the run it challenges. The [transport roadmap](prototype/ROADMAP.md) keeps performance and reliability questions separate from the research program.
 
-## License
+## Citation and license
 
-MIT, as declared in the workspace manifests.
+[Building a medium from its contradictions](docs/paper/aether-architecture.pdf) is the research report for this edition. The [citation file](CITATION.cff) uses the project team name from the original workspace. When citing a measurement, include the commit, table and selection of rows.
+
+The workspace manifests declare the MIT license.

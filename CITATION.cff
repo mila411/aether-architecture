@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Please cite the research report and include the Git commit and data file names for any results you reproduce."
+type: software
+title: Aether Architecture
+authors:
+  - name: Aether Architecture Team
+repository-code: "https://github.com/mila411/aether-architecture"
+abstract: >-
+  Reproducible experiments in Rust on light, memory, clocks and observers
+  in constructed media. The archive includes the recorded trajectories,
+  numerical controls and six interactive observatories.
+keywords:
+  - computational experiments
+  - distributed systems
+  - luminiferous aether
+  - wave propagation
+  - collective dynamics
+preferred-citation:
+  type: report
+  title: "Building a medium from its contradictions"
+  authors:
+    - name: Aether Architecture Team
+  year: 2026
+  url: "https://github.com/mila411/aether-architecture/blob/main/docs/paper/aether-architecture.pdf"
