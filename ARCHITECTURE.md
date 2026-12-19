@@ -28,6 +28,7 @@ The two library crates and their experiments form a family of models. The rows b
 | [Before distance](research/aether-sea/src/origin.rs) | Local motion and memories of contacts | An opportunity process and local ordering | Do identical optical records determine population? |
 | [Resonance](research/aether-sea/src/origin/resonance.rs) | Six damped modes shared across contacts | Persistent grains and encounters | Can a stranger with the right state pass as a familiar contact? |
 | [Continuity](research/aether-sea/src/continuity.rs) and [reunion](research/aether-sea/src/continuity/inertia.rs) | A normalized density on an internal phase circle, optionally with shared response variables | Phase ordering, global coupling, integration time and apertures | Can one later reading assign two different histories or identify who returned? |
+| [Local phase dynamics](research/aether-sea/src/continuity/local.rs) | Directional activity and light, local strain and rate, stationary deposits, delayed samples | Phase distance, step clock, shutters, work source and calibration | Can absorbing a record change the next division? |
 
 ## Follow one observation through the code
 
@@ -51,12 +52,21 @@ two smooth displacements  ──────►  density + strain + rate
 
 A second process is useful because its input can be inspected. It does not make the reader autonomous. The experimenter still chose the sample, the calibration and how the phases are oriented. See the [measurement note](docs/notes/ETHER_FUSION.md) for the costs of changing those choices.
 
+## Follow a paid observation
+
+The [local phase law](research/aether-sea/src/continuity/local.rs) runs beside that earlier calculation. [Directed sums](research/aether-sea/src/continuity/local/signals.rs) evaluate retarded moments. Each phase advances its own strain. The moving activity and light can hop by one cell at most in an update. A checkpoint contains the fields and samples in flight. Cached sums can be reconstructed. Changing the propagation radius changes both which samples arrive and their weights.
+
+The [shutter](research/aether-sea/src/lab/backaction/detector.rs) transfers radiant energy to a stationary deposit. A [reader](research/aether-sea/src/lab/backaction/optics.rs) sees only the three bands taken by one aperture. The [feedback circuit](research/aether-sea/src/lab/backaction/optics/feedback.rs) can request a later opening. It knows its own integrated deposits and templates. It has no access to the other decision or the writer’s truth. Peak classification, residuals and scoring are laboratory observations. A [prescribed replay](docs/backaction/stops.csv) removes the circuits entirely.
+
+The [three balances](docs/backaction/METHODS.md#payment-work-and-the-next-exposure) separate activity, optical transfers and driven mechanical work. Once the incident light is spent, delayed signals can still drive strain. The [fresh source](research/aether-sea/src/lab/backaction/blackout.rs) is an explicit new input. Timing and phase references remain supplied by the laboratory.
+
 ## What is distributed?
 
 - In [Phase II](docs/notes/ETHER.md) a saved sheet outlives its creating process. New experiments can use that sheet without a list of former senders.
 - In [Phase III](docs/notes/ETHER_PHASE3.md) Unix processes advance different parts of an evolving field. The code for [a partition](research/aether-sea/src/lab/partition.rs) makes their interface explicit. The [pressure and gravity controls](docs/notes/ETHER_PARADOX.md) expose the cost of global solves.
 - In [the pause experiment](docs/notes/ETHER_ORIGIN.md#silence) a primary and standby are simulated roles. The standby counts its own flashes. The external causal audit has more information than either role.
 - In [continuity](docs/notes/ETHER_CONTINUITY.md) and [fusion](docs/notes/ETHER_FUSION.md) the solver, restricted reader and offline replay have distinct responsibilities. A distributed deployment of the global moments is outside the claim.
+- The [local phase experiment](docs/notes/ETHER_BACKACTION.md) tests a finite domain of dependence in a synchronous solver. Only the restricted reader runs across a process boundary. The feedback circuits are part of the experiment driver.
 
 ## Transport
 

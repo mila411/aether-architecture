@@ -5,6 +5,27 @@ use std::{error::Error, io};
 
 const HELP: &str = "sea  |  an optical medium with moving phase boundaries
 
+  sea backaction [course]|profiles      compare charged and undisturbed fields
+  sea backaction run LR LAW SIDE DOSE ACTION [stop]
+      LAW       instant, wave or fast
+      SIDE      a, b or both
+      DOSE      a local fraction in [0,1]
+      ACTION    once, blind, train, bright, ask or reply
+  sea backaction matrix|controls|long    forks, changes of law and extended runs
+  sea backaction reach                   narrow the arc only after the strokes
+  sea backaction equal                   match the total cost of ten exposures
+  sea backaction stops|transfer          set tap counts or change the calibration
+  sea backaction echo                    refine the new light after a blackout
+  sea backaction dense                   inspect every solver step through 64
+  sea backaction legacy                  charge the original fusion cell solver
+  sea backaction cone|effects            causal front and conditional contrasts
+  sea backaction receipts|trials         surviving records and recognition tests
+  sea backaction blackout                admit fresh light after total extraction
+  sea backaction feedback                repeat until the other input is resolved
+  sea backaction measure LR a|b DOSE     actual deposits of one eye, wave law
+  sea backaction read [DIGITS]           infer own and opposite past from stdin
+  sea backaction report [DOCS]           compile the local offline observatory
+
   sea fusion [course]|profiles            spontaneous separation, fusion and return
   sea fusion scan|check                  alternatives, damping and resolution
   sea fusion traces|transport|cuts       optical history and passive provenance
@@ -179,6 +200,7 @@ fn run(args: &[String]) -> Check {
         ("help" | "-h" | "--help", []) => println!("{HELP}"),
         ("dilemma", args) => lab::dilemma::run(args)?,
         ("paradox", args) => lab::paradox::run(args)?,
+        ("backaction", args) => lab::backaction::run(args)?,
         ("fusion", args) => lab::fusion::run(args)?,
         ("continuity", args) => lab::continuity::run(args)?,
         ("resonance", args) => lab::resonance::run(args)?,

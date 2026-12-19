@@ -13,7 +13,7 @@ pub(super) fn table(docs: &Path, name: &str, sample: Option<(usize, usize)>) -> 
     if input.len() > 1_000_000
         || !input
             .bytes()
-            .all(|c| c.is_ascii_alphanumeric() || b"\n\r,_.-+".contains(&c))
+            .all(|c| c.is_ascii_alphanumeric() || b"\n\r,_.-+?".contains(&c))
     {
         return Err(format!("invalid replay data in {name}").into());
     }

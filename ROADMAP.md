@@ -13,23 +13,28 @@ The project succeeds when a property of the medium has a consequence we can repr
 | A field without persistent particles can split and reunite. | A phase circle, global moments and a common integration time remain. The reunion is sensitive to damping. [Continuity](docs/notes/ETHER_CONTINUITY.md) · [Reunion](docs/notes/ETHER_FUSION.md) |
 | Even two regions that stay apart can each respond to both stimuli. | [Stopping the rate once](docs/notes/ETHER_FUSION.md#control) changes the whole trajectory. Cross-sensitivity alone cannot establish a reunion. |
 | Each returned aperture can depend on both earlier experiences. | Calibration, precision and orientation matter. A unique lineage is missing even at perfect optical resolution. [Inheritance](docs/notes/ETHER_FUSION.md#7-did-the-old-two-come-back) |
+| A paid exposure can allow a reunion or remove a later division. | [Equal-cost runs](docs/backaction/equal.csv) differ at four mesh settings. The first-return time and nearby schedules can depend on resolution. |
+| A dark field can act on fresh light. | [Clearing both strain and signals](docs/backaction/blackout.csv) removes the contrast. The old detector deposits are sealed. The new source and orientation are supplied. |
 
-## Next study · Can the observer afford to read?
+## What changed with paid observation?
 
-The current aperture samples the density without taking energy. Its timing can be tied to rising brightness, yet the experimenter still pairs the records. The highest priority is to let reading change the medium. Record the following plan before choosing another successful trajectory.
+The [initial design](docs/backaction/PROTOCOL.md), [local equations](docs/backaction/METHODS.md), [results](docs/notes/ETHER_BACKACTION.md) and [subsequent control](docs/backaction/FOLLOWUP.md) cover finite propagation, changes in reach, a priced exposure and a counter that asks again. The original instantaneous law remains available. An unobserved pair can fail to reunite at one speed. A quarter exposure lets all nine preparations reunite. In a faster medium the same number of readings at the same total cost can produce opposite structural returns.
 
-1. **Bound the measurement.** Freeze the nine preparations and the current law. Compare exact library repeats with held-out strengths, damping, ripple, time, detector gain and noise. Include a genuinely unfamiliar input and score false confidence as well as abstention. Report one row per world as well as per eye. A threshold-free explanation must survive a change of instrument.
-2. **Give detection a cost.** Specify a reservoir and a balance law. Keep normalized activity, energy and detector output in separate columns. Include a passive limit, an absorber without a reader and a reader that feeds a later emission. Check the ledger with smaller steps. If reading prevents reunion, preserve the trajectory that failed.
-3. **Let the measurement choose the next event.** Compare a fixed laboratory sample with local rising and falling levels, then remove laboratory pairing. Require the record itself to determine when to ask again. Count absent triggers, false reunions and ambiguous orientation explicitly.
-4. **Test a second division.** After the first reunion, change just one cause at a time. Report the effect of each old window on each new aperture, the odd part of the profile, and both accounts of transport. An unchanged profile with incompatible lineages remains an unresolved inference.
+This leaves a difficult distinction. In the equal-cost comparison only the first two withdrawals start with a visible pair. Instruments we have placed on the two halves keep operating after that. Calling them two continuous people would settle the question by definition.
 
-Deliver a new law alongside the existing one, a derivation, a bare restart, an independent numerical check, a light-only reader and a table of failures. Stop adding assumptions when the next one would hard-code the outcome under investigation.
+## Next study · Can the medium make the instrument?
 
-## Follow-up · How far must strain travel?
+1. **Give a detector a lifetime.** Generate an aperture and counter from local motion. Compare a detector that fades with light, one sustained by strain and the present fixed apparatus. At a merger determine where its stored energy can go. Keep a run in which the ability to measure disappears before the next event.
+2. **Remove the common appointment.** Generate attempts and their return signals locally. The current controller reserves travel time but assumes a working integrator and a common cadence. Compare it with explicit local relays, no global phase zero, no laboratory pairing and no knowledge of the number of opportunities. Preserve missing, late and simultaneous decisions.
+3. **Account for the work.** Drive the oscillator from an explicit finite reservoir. Charge the sender for a travelling disturbance, the detector for storing a distinction and the source for a reply. Check every boundary transfer. A world that cannot afford the next probe is a result.
+4. **Follow a second division.** Perturb each old stroke separately after the first return. Compare surviving strain, the odd part of the light profile, and both passive ancestry conventions. Ask whether a receiver made from this material can distinguish them. Keep incompatible lineages with identical records.
 
-The reunion law currently knows moments over the entire phase circle. Start with a finite-range kernel with a documented normalization. Use the global equation as its wide-range control. Keep response time and propagation range independent until a new law relates them. Record bridge duration, number of isolated maxima, first readable pair, recurrence and extinction for multiple resolutions and starting shapes.
+## Follow-up · Which results depend on the instrument?
 
-A shorter range might suppress reunion or make parts of the medium disagree about when it occurs. Compare simultaneous and local updates using matched preparations. A numerical scheduler that changes the answer is itself a result to publish. Introducing a kernel supplies a notion of distance. It cannot, on its own, demonstrate the emergence of space.
+- Repeat the [81 schedules](docs/backaction/stops.csv) at independent step and mesh resolutions. The 6 + 6 return appears at 480 cells for just 0.107 units. Track both time above the gate and prominence of a second maximum. Separate changes of the aperture from changes of the transport.
+- Keep the [same charge and count](docs/backaction/equal.csv) and hold the last exposure time fixed while redistributing the earlier ones. Compare an independently chosen charge with a preset calibrated on another preparation. The current experiment permits timing and location to change together.
+- Rotate the fresh beam and degrade its phase reference. Estimate what an uninformed, noisy detector can recover from the [small orientation contrast](docs/backaction/echo.csv). A finite number of rounded triples leaves the question of recoverability open.
+- Give a matched pair the same preparation with different receiving arcs. Change delay and coupling range independently, then replace synchronous updates. A phase distance was assumed in the local law. The emergence of distance is still a separate experiment.
 
 ## Independent checks that can begin today
 

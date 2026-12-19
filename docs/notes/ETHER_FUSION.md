@@ -1,6 +1,6 @@
 # When two histories share one crest
 
-[Reproduce the experiment](../fusion/README.md) · [Open the replay](../fusion/index.html) · [Previous experiment](ETHER_CONTINUITY.md) · [Paper](../paper/index.html)
+[Reproduce the experiment](../fusion/README.md) · [Open the replay](../fusion/index.html) · [Previous experiment](ETHER_CONTINUITY.md) · [Next experiment](ETHER_BACKACTION.md) · [Paper](../paper/index.html)
 
 At time 10.65 the three readings are **4.416122, 4.888731, 4.420175**. The earlier two eyes no longer exist as separate peaks. Reverse which window received which stimulus and the central value stays put. The two shoulders exchange places. Give the reader no way to tell one shoulder from the other and it can still recover the two kinds of experience in this example. It cannot assign them.
 

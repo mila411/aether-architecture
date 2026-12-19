@@ -10,7 +10,7 @@ use std::f64::consts::{PI, TAU};
 
 mod anatomy;
 mod field;
-mod grid;
+pub(super) mod grid;
 mod optics;
 use field::*;
 
@@ -33,7 +33,7 @@ const FUSED: f64 = 10.65;
 const APERTURE: f64 = 0.32;
 const AIM: f64 = 0.85;
 const GATE: f64 = 2.5;
-const ALL: [&str; 9] = ["00", "+0", "-0", "0+", "0-", "++", "+-", "-+", "--"];
+pub(super) const ALL: [&str; 9] = ["00", "+0", "-0", "0+", "0-", "++", "+-", "-+", "--"];
 
 #[derive(Clone, Copy)]
 struct Setup {
@@ -83,7 +83,7 @@ impl Setup {
     }
 }
 
-fn signs(code: &str) -> Result<[f64; 2]> {
+pub(super) fn signs(code: &str) -> Result<[f64; 2]> {
     if !ALL.contains(&code) {
         return Err("use one of +, - or 0 for each beam, e.g. +-");
     }
