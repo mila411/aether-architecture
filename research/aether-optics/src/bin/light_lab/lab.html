@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Light lab · Aether Architecture</title>
@@ -8,7 +9,7 @@
 --a:#60e4d0;--b:#ffba70;--violet:#c0adff;--blue:#69bdff;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
 main{width:min(1152px,94%);margin:0 auto;padding-bottom:2em}
 header,.row,nav,.transport,.tools{display:flex;align-items:center;gap:14px}
 header{padding:24px 0;border-bottom:1px solid var(--edge);justify-content:space-between}
@@ -68,8 +69,12 @@ nav{display:grid;grid-template-columns:repeat(5,1fr)}nav button[aria-pressed=tru
 .lead p{font-size:13px}.transport{gap:10px}.transport button{width:72px;padding:6px}
 .transport output{font-size:12px;min-width:66px}.tools button{font-size:12px;padding:5px 9px}
 .legend{font-size:11px;gap:6px 12px}canvas{height:320px}#screen,#points{height:305px}}
+header{flex-wrap:wrap}.portal{display:flex;gap:6px 18px;flex-wrap:wrap;padding:10px 0;font-size:14px}.portal a{color:var(--soft);text-underline-offset:4px}.portal a:first-child{margin-right:auto}
 </style>
+</head>
+<body>
 <main>
+<div class="portal" hidden><a href="../index.html">All observatories</a><a href="../paper/index.html">Paper</a><a href="../notes/LIGHT.md">Experiment</a><a href="README.md">Data</a></div>
 <header>
 <div class="brand">
 <svg width="38" height="30" viewBox="0 0 38 30" fill="none" stroke-width="1.6" aria-hidden="true">
@@ -214,6 +219,12 @@ nav{display:grid;grid-template-columns:repeat(5,1fr)}nav button[aria-pressed=tru
 </main>
 <script>
 'use strict';
+if (location.protocol==='https:' || location.pathname.includes('/docs/light/')) {
+    document.querySelector('.portal').hidden=false;
+    if(location.protocol==='https:') for (const a of document.querySelectorAll('.portal a[href$=".md"]')) {
+        a.href='https://github.com/mila411/aether-architecture/blob/main/docs/'+(a.getAttribute('href')==='README.md'?'light/README.md':'notes/LIGHT.md');
+    }
+}
 const lab = __RUST_DATA__;
 const $ = id => document.getElementById(id);
 const put = (id,value) => { $(id).textContent=value; };
@@ -565,4 +576,5 @@ window.addEventListener('resize',draw);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 draw();
 </script>
+</body>
 </html>
