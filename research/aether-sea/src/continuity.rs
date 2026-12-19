@@ -31,6 +31,7 @@
 //! # Ok::<(), &'static str>(())
 //! ```
 mod inertia;
+pub mod local;
 mod modes;
 pub use inertia::{Inertial, Relaxation};
 mod sight;
