@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="How to make a luminiferous aether visible by implementing its contradictions in Rust. Eleven pages of arguments, controls, data and reproduction instructions.">
+<title>Building a medium from its contradictions | Aether Architecture</title>
+<style>
+:root{--ink:#112b30;--text:#173239;--sea:#006454;--mute:#476067;--sep:#b7c9c5;--warm:#893e27;--paper:#fffef9;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{background:#e4ebe7;margin:0;color:var(--text);font:18px/1.6 Georgia,'Times New Roman',serif;counter-reset:leaf}
+a{color:var(--sea);text-underline-offset:.16em;text-decoration-thickness:1px}
+a:hover{color:var(--warm)}
+a:focus-visible{outline:2px solid var(--warm);outline-offset:3px}
+nav{background:#0b1c26;padding:18px 5vw}
+nav div,nav span,.bar,.folio{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+nav div{max-width:970px;margin:auto}
+nav a{color:#a1edd8;font:500 .93rem/1.4 system-ui,sans-serif}
+nav a:hover,nav a:focus-visible{color:#fff}
+nav span{gap:12px 24px}
+main{max-width:930px;width:95%;margin:28px auto}
+.leaf{background:var(--paper);padding:clamp(22px,6vw,82px);margin:0 0 28px;box-shadow:0 7px 22px #1e423c10}
+.bar,.folio,.kicker,dt{font:500 .73rem/1.45 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.bar{padding-bottom:11px;border-bottom:1px solid var(--ink);margin-bottom:30px}
+.bar a{text-decoration:none;font-weight:650}
+.folio{letter-spacing:.055em;border-top:1px solid var(--sep);padding-top:12px;margin-top:36px}
+.kicker{color:var(--warm);margin-bottom:1.25em}
+h1,h2,h3,p,figure,ul,ol,dl,dd,pre,table{margin:0}
+h1,h2{font-weight:400;color:var(--ink);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(2.56rem,6.1vw,4.55rem);margin:0 0 .35em}
+h2{font-size:clamp(2rem,4.4vw,3.05rem);margin-bottom:.44em}
+h3{color:var(--sea);font:650 .96rem/1.35 system-ui,sans-serif;margin:1.45em 0 .48em}
+strong{color:var(--ink)}
+p{margin:.74em 0}
+p,td,th,h1,h2,dd,li,code{overflow-wrap:anywhere}
+.deck{font:normal 1.2em/1.35 Georgia,serif;color:var(--sea);margin-bottom:1.3em}
+.drop{font-size:1.18em;line-height:1.45}
+.call{border-left:3px solid var(--sea);padding-left:1em;margin:1.35em 0;font-style:italic;font-size:1.12em;line-height:1.45}
+figure{margin:1.3em 0}
+figure img{display:block;width:100%;height:auto}
+figcaption,.small,.source,.refs,table{font:normal .88em/1.49 system-ui,sans-serif}
+figcaption,.source,.small{color:var(--mute)}
+figcaption{margin-top:9px}
+figcaption b,.source b{color:var(--sea)}
+.source{margin-top:1.1em;font-size:.8em}
+table{width:100%;border-collapse:collapse;margin:1.22em 0;font-variant-numeric:tabular-nums;line-height:1.36}
+th,td{text-align:left;vertical-align:top;padding:.6em .62em;border-bottom:1px solid var(--sep)}
+thead th{border-top:1px solid var(--sea);background:#e6f0eb;color:#123931;font-weight:650}
+tbody th{font-weight:600}
+.num :is(th,td):not(:first-child){text-align:right}
+.num th:first-child{width:32%}
+caption{font-weight:600;text-align:left;margin-bottom:.5em;color:var(--warm)}
+.eq{background:#edf3ef;padding:.72em 1em;line-height:1.55;margin:1em 0;color:var(--ink);font-size:1.035em;text-align:center;font-variant-numeric:lining-nums}
+sub,sup{font-size:.72em;line-height:0}
+sup a{text-decoration:none;font-family:system-ui,sans-serif}
+code,pre{font-family:var(--mono);font-size:.87em}
+pre{color:#173d3a;background:#e7f0eb;padding:1em;white-space:pre-wrap;line-height:1.5;margin:1em 0}
+.refs{padding-left:2em;line-height:1.42}
+.refs li{margin-bottom:.66em}
+.refs li::marker{font:normal .93em var(--mono);color:var(--sea)}
+.refs a{font-weight:500}
+.body>:last-child{margin-bottom:0}
+@media(max-width:640px){
+ main{width:100%;margin:0 auto}.leaf{margin:0 0 8px;padding:32px 5.2vw;box-shadow:none}
+ .bar,.folio{font-size:.64rem;letter-spacing:.035em;gap:4px 12px}
+ .bar{margin-bottom:23px}.folio{margin-top:22px}
+ table{font-size:.76em}th,td{padding:.58em .33em}pre{font-size:.75em;padding:.8em}
+ .eq{font-size:1em;padding:.8em .4em}body{font-size:17px}
+}
+@page{size:A4;margin:15mm 21mm 14mm}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff;font-size:11.3pt;line-height:1.415;color:#122b2f}
+ nav,.web{display:none}main{width:auto;max-width:none;margin:0}
+ .leaf{display:flex;flex-direction:column;min-height:266mm;margin:0;padding:0;box-shadow:none;background:#fff;break-before:page}
+ .leaf:first-child{break-before:auto}.body{flex:1 0 auto}
+ .bar,.folio,.kicker{font-size:8pt;letter-spacing:.085em}
+ .bar{margin-bottom:6.3mm;padding-bottom:2.8mm}.folio{margin-top:5.2mm;padding-top:2.8mm}
+ h1{font-size:35pt}h2{font-size:24.5pt}h3{font-size:11.3pt;margin:1.05em 0 .35em}
+ p{margin:.66em 0}.deck{font-size:14pt;margin-bottom:1em}
+ .drop{font-size:13pt}.call{margin:1em 0;font-size:12.5pt}
+ a{text-decoration:none}
+ figure{margin:1.1em 0}
+ table{font-size:9.5pt;margin:1em 0}
+ td,th{padding:.47em .55em}.eq{margin:.75em 0;padding:.6em 1em}
+ figcaption,.small,.source{font-size:9.3pt;line-height:1.4}.refs{font-size:9.5pt}
+ pre{font-size:9.4pt;line-height:1.45}
+ figure,table,pre{break-inside:avoid}
+ #first figure img{width:94%;margin:auto}#first .deck{margin-bottom:.72em}#first .kicker{margin-bottom:.76em}#inheritance .call{font-size:12pt;margin:.72em 0}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Reading tools"><div><a href="../index.html">← All observatories</a><span><a href="#reunion">Reunion</a><a href="#limits">Limits</a><a href="#sources">Sources</a><a href="aether-architecture.pdf">PDF ↓</a></span></div></nav>
+<main>
+
+<section class="leaf" id="first" aria-labelledby="h01">
+<header class="bar"><a href="#first">Aether Architecture</a><span>Experimental systems</span></header>
+<div class="body">
+<div class="kicker">Research paper &nbsp; / &nbsp; Computational experiment</div>
+<h1 id="h01">Building a medium from its contradictions</h1>
+<p class="deck">Light, memory and the limits of observation inside a constructed luminiferous aether</p>
+<p class="drop">In one experiment a clock stopped after 1.55811 turns. Its observer could still have a record of the wind. No instrument left in that world could say how long the silence lasted.</p>
+<h3>Abstract</h3>
+<p>We build finite worlds in Rust. A medium carries light, forms the bodies that intercept it and supplies the clocks that judge its passage. We compare what the solver records with what an instrument inside can learn.</p>
+<p>A ring of grains runs out of possible encounters. In another world, doubling a connected population preserves 17,562 optical records under paired contacts. Finally, two regions acquire distinct histories, merge and divide again. Both new regions respond to both histories. Equal light admits incompatible accounts of who came back.</p>
+<figure><img src="../frames/waiting.svg" alt="At 0, 25,088 and 25,366 encounters the ring has 10, 4 and 0 mutually ready pairs."><figcaption><b>Figure 1.</b> Only mutual choices can move. The last snapshot has none. The laboratory counts encounters. The internal dial needs one to advance. <a href="../frames/index.html#clocks">Replay</a> · <a href="../frames/waits.csv">Records</a></figcaption></figure>
+<p class="small">This paper describes invented media. It makes no claim about an aether in nature, consciousness or protocol safety.</p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 01</span><span>01 &nbsp; / &nbsp; 11</span></footer>
+</section>
+
+<section class="leaf" id="method" aria-labelledby="h02">
+<header class="bar"><a href="#first">Aether Architecture</a><span>01 / Method</span></header>
+<div class="body">
+<h2 id="h02">The price of a medium</h2>
+<p class="drop">Suppose the network between two services has a state of its own. What can arrive after the sender has gone? What can a late arrival learn about a disturbance that passed through the same place?</p>
+<p>The project began with an addressless broadcast prototype. Its programmers decided when a wave faded, which receiver captured it and what counted as a frame. Those decisions made a service possible. They also answered the very questions we wanted to ask. We kept the prototype as a historical control and moved the experiment down to the medium.</p>
+<h3>Three different debts to history</h3>
+<p>Huygens separated the progress of an agitation from the displacement of the particles that convey it.<sup><a href="#r1">1</a></sup> Stokes considered a material that could resist small vibrations and yield to progressive motion.<sup><a href="#r2">2</a></sup> Maxwell examined transverse electromagnetic disturbances, and Thomson asked whether organized vortical motion could supply matter.<sup><a href="#r3">3</a>, <a href="#r4">4</a></sup> These are distinct historical proposals. We borrow questions from each. The particular combinations of laws and tests below are ours.</p>
+<p>We use the word <em>contradiction</em> for demands that prove costly or incompatible in a specified construction. Contradictions enter through competing requirements. A conditional that simply orders the clock to stop would defeat the experiment.</p>
+<table>
+<caption>Table 1. The price of removing a primitive</caption>
+<thead><tr><th>World</th><th>What we stop supplying</th><th>What the calculation still supplies</th></tr></thead>
+<tbody>
+<tr><th>Optical sheet</th><td>Per-message ageing and route selection</td><td>Cells, boundaries, fields and sources</td></tr>
+<tr><th>Rotating sea</th><td>A list of bodies and a clock for each</td><td>Internal axes, an update rule and preparation</td></tr>
+<tr><th>Encounter ring</th><td>A global update tick</td><td>A ring, planned intervals and mutual choice</td></tr>
+<tr><th>Contact worlds</th><td>Positions and an initial neighbour map</td><td>Contact opportunities and local order</td></tr>
+<tr><th>Phase density</th><td>Persistent grains and family trees</td><td>A phase circle, shared moments and time</td></tr>
+</tbody>
+</table>
+<p>These models are alternatives. A later experiment can restore a global time removed by an earlier one. The test in each world is precise. Vary a hidden preparation, restrict the reader, then ask whether the observation can distinguish the two runs. Report both what breaks a match and what survives.</p>
+<p class="source"><b>Orientation.</b> <a href="https://github.com/mila411/aether-architecture/blob/main/ARCHITECTURE.md">Model boundaries</a> · <a href="https://github.com/mila411/aether-architecture/tree/main/prototype">Original transport</a> · <a href="https://github.com/mila411/aether-architecture/tree/main/research">Rust experiment book</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 01</span><span>02 &nbsp; / &nbsp; 11</span></footer>
+</section>
+
+<section class="leaf" id="material" aria-labelledby="h03">
+<header class="bar"><a href="#first">Aether Architecture</a><span>02 / Material</span></header>
+<div class="body">
+<h2 id="h03">Light in a yielding solid</h2>
+<p>Start with an apparently dark point. At the centre of a one-dimensional collision the electric components of the pulses cancel at tick 360. The scaled magnetic component is 2. The summed energy in cell units is still 54 to the displayed precision. Darkness describes one reading at that instant.</p>
+<p>A different ambiguity comes from the receiver. When the stronger of two orthogonally polarized fields has ten times the amplitude, the clipped receiver reads 4 both with and without the weaker beam at tick 576. A polarizer recovers a reading of 1 in the weak direction. Saturation is a poor way of destroying a history.</p>
+<h3>How stiff must the carrier be?</h3>
+<p>In the rotating sea, write <i>r</i> for the difference between the present and relaxed bond displacements. With lattice spacing <i>h</i>, shear modulus <i>G</i>, inertial density <i>ρ</i> and relaxation time <i>τ</i>, we let the relaxed displacement <i>a</i> follow the deformation faster at high strain. The added energy per bond is <i>G</i>|<i>r</i>|²/2.</p>
+<div class="eq">d<i>a</i>/d<i>t</i> = (<i>r</i>/<i>τ</i>)(1 + |<i>r</i>/<i>h</i>|²/<i>e</i><sub>0</sub>²) &nbsp; &nbsp; d<i>Q</i>/d<i>t</i> = <i>G</i> Σ <i>r</i> · d<i>a</i>/d<i>t</i> ≥ 0</div>
+<p>Linearization about the resting sea gives a damped wave equation for the optical velocity <i>v</i>. The high-frequency speed and the low-frequency viscosity of that bond are related.</p>
+<div class="eq">∂<sub>tt</sub><i>v</i> + <i>τ</i><sup>-1</sup> ∂<sub>t</sub><i>v</i> = (<i>G</i>/<i>ρ</i>) ∇²<i>v</i> &nbsp; &nbsp; <i>c</i><sub>∞</sub>² = <i>G</i>/<i>ρ</i> &nbsp; &nbsp; <i>η</i> = <i>Gτ</i></div>
+<p>Speed fixes a ratio. Quadrupling both <i>G</i> and <i>ρ</i> leaves a moving concentration at displacement 2.775111 at time 24. Heat rises from 0.186483 to 0.745932. The body itself shares the change of inertia. This result cannot bound drag on an independently massive planet.</p>
+<h3>The test of an answer</h3>
+<p>Two processes advance adjacent regions of the same sea. With all components sharing relaxation, a source clock shows a second deflection at 2.395571 turns. Remove the other clock. The deflection returns at 2.395576. A plausible echo survives the removal of its supposed author.</p>
+<p>The sheet offers another warning. A dense strip left by repeated flashes can span the interior. Restore the inlet and outlet and send a focused pulse. In all 15 matched tests, less energy crossed the matching strip at the final cut. A visible track alone cannot certify a better route.</p>
+<p class="source"><b>Records.</b> <a href="../light/crossing.csv">Crossing</a> · <a href="../light/glare.csv">Glare</a> · <a href="../dilemma/bodies.csv">Mass scaling</a> · <a href="../dilemma/echo.csv">Missing partner</a> · <a href="../records/plastic_aperture.csv">Cross sections</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/docs/notes/ETHER_DILEMMA.md#limit">Derivation</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 01</span><span>03 &nbsp; / &nbsp; 11</span></footer>
+</section>
+
+<section class="leaf" id="dilemmas" aria-labelledby="h04">
+<header class="bar"><a href="#first">Aether Architecture</a><span>03 / Dilemmas</span></header>
+<div class="body">
+<h2 id="h04">What a correction costs</h2>
+<p class="drop">A useful way to make this medium visible is to grant it the property it seems to need. Then ask what else the calculation has to do.</p>
+<h3>Mechanics. Remove compression.</h3>
+<p>Raising the longitudinal speed makes the disturbance travel faster. For exact incompressibility we instead project velocity onto the divergence-free subspace. A single pressure solve now couples the whole periodic mesh. Implementing this particular law across machines would require a path for information from distant cells.</p>
+<p>A related failure is exact. The sum of a periodic discrete Laplacian is zero. A gravitational source with positive mean cannot satisfy the proposed Poisson equation. The solver rejects it. Subtracting the mean makes the equation solvable and changes the model. With two concentrations, we remove 0.258611. At time 4 the separation is 11.93827 under contrast gravity and 12.00004 without it.</p>
+<h3>Motion. Let the entire sea follow the apparatus.</h3>
+<p>At an apparatus speed of one fifth of the wave speed, the uniform stationary model yields a local apparent angle of 0.19740 radians and a change of 0.04209 time units on rotating the two arms. Full entrainment eliminates both. A null round-trip result alone cannot select that explanation. In a separate dispersive sea, one imposed flow gives different phase responses at different frequencies.</p>
+<h3>Reaction and heat. Find the receiver of the loss.</h3>
+<p>Returning a contact impulse to the sheet leaves a summed impulse of about 2 × 10<sup>-17</sup>. Exporting the reaction leaves −0.03613 in the measured subsystem. This test balances one contact mechanism. The full lattice momentum diagnostic still drifts.</p>
+<p>In a frozen lattice we place one unit of energy in a reservoir. If it shares with <i>M</i> accessible momentum modes, equal partition predicts a remaining mean of 1/(1 + <i>M</i>). With shear and compression available, the three-seed mean drops from 0.007782 on 8 × 8 cells to 0.000503 on 32 × 32. With one circulation it stays 0.48849. Access to the modes matters. We have simulated no infinite spectrum.</p>
+<h3>Observation. Adjust every instrument.</h3>
+<p>In a uniform optical calculation we fit ruler length, clock rate and remote offsets separately in 17 candidate winds. At resolution 0.0001 the corrected travel times in three directions collapse to one record. Let the light wind around the periodic world and return to the same clock. All 17 become distinguishable again.</p>
+<p class="source"><b>Records.</b> <a href="../paradox/pressure.csv">Pressure</a> · <a href="../paradox/gravity.csv">Gravity</a> · <a href="../paradox/orbit.csv">Drag</a> · <a href="../paradox/colours.csv">Dispersion</a> · <a href="../paradox/contact.csv">Reaction</a> · <a href="../paradox/heat.csv">Heat</a> · <a href="../paradox/classes.csv">17 winds</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 01</span><span>04 &nbsp; / &nbsp; 11</span></footer>
+</section>
+<section class="leaf" id="clock" aria-labelledby="h05">
+<header class="bar"><a href="#first">Aether Architecture</a><span>04 / Time</span></header>
+<div class="body">
+<h2 id="h05">The rest frame of the machine</h2>
+<p>A rigid interferometer tested against a moving medium was a historical way to look for drift.<sup><a href="#r5">5</a></sup> A computational laboratory supplies another source of drift. We move its mesh while leaving the observer and medium at rest. We also keep the mesh fixed and move the medium. The instrument compares two measured periods using their difference divided by their sum.</p>
+<table class="num">
+<caption>Table 2. Period asymmetry with 64 time steps per unit</caption>
+<thead><tr><th>Mesh</th><th>Moving grid, still sea</th><th>Fixed grid, moving sea</th></tr></thead>
+<tbody>
+<tr><th>16 × 16</th><td>+0.139792</td><td>+0.111002</td></tr>
+<tr><th>32 × 32</th><td>+0.032526</td><td>+0.176333</td></tr>
+<tr><th>64 × 64</th><td>+0.007963</td><td>+0.193977</td></tr>
+<tr><th>Linear continuum</th><td>0</td><td>+0.200000</td></tr>
+</tbody></table>
+<p>In each moving case the speed is +0.4 in laboratory units. On the coarsest mesh the numerical effect exceeds the signal we seek. The two columns separate under refinement. Inferring a wind from a single run would have been premature.</p>
+<h3>Can a clock agree with itself around a loop?</h3>
+<p>Remove the mesh in favour of a ring. Each end of a bond converts one bond interval into a local wait, using factors <i>L</i><sub>i</sub> and <i>R</i><sub>i</sub>. Each grain chooses its next appointment. An encounter requires mutual choice. Free motion advances in the grain’s units. Stress relaxes in the bond’s units. The mismatch now enters the dynamics.</p>
+<p>Constant clock rates <i>s</i><sub>i</sub> can fit every bond precisely when the product of the required ratios closes around the ring.</p>
+<div class="eq"><i>s</i><sub>i+1</sub>/<i>s</i><sub>i</sub> = <i>R</i><sub>i</sub>/<i>L</i><sub>i</sub> = <i>q</i><sub>i</sub> &nbsp; &nbsp; <i>H</i> = Π<sub>i</sub> <i>q</i><sub>i</sub> = 1</div>
+<p>The two ages on an edge, converted back to bond units, must occupy the same appointment interval of width at most Δ. Thus |<i>A</i><sub>i+1</sub> − <i>q</i><sub>i</sub><i>A</i><sub>i</sub>| ≤ <i>R</i><sub>i</sub>Δ. Iterating around the ring and summing the geometric series for aligned <i>L</i> = 1 − ε, <i>R</i> = 1 + ε gives a finite age bound when 0 &lt; |ε| &lt; 1.</p>
+<div class="eq"><i>A</i><sub>i</sub> ≤ (1 − ε²)Δ / (2|ε|)</div>
+<p>Positive minimum gaps preclude infinitely many meetings below this bound. With ε = 0.0002, Δ = 1/64 and seed 211 the ring stops as in Figure 1 under three scheduling orders. Alternating the bias leaves ten ready pairs after 32,618 encounters. The bound disappears in this control. Indefinite progress remains an open question.</p>
+<p class="source"><b>Records.</b> <a href="../frames/slide.csv">Mesh velocity</a> · <a href="../frames/clocks.csv">Ring outcomes</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/docs/notes/ETHER_FRAMES.md#clocks">Age bound and controls</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 01</span><span>05 &nbsp; / &nbsp; 11</span></footer>
+</section>
+
+<section class="leaf" id="size" aria-labelledby="h06">
+<header class="bar"><a href="#first">Aether Architecture</a><span>05 / Space</span></header>
+<div class="body">
+<h2 id="h06">Twice the world, the same sky</h2>
+<p>Take 24 grains with no coordinates or initial neighbours. Contact strengthens relationships. Each grain still remembers its partners. Build a second world with two copies of each grain. For each new pair of partners the laboratory chooses whether the corresponding contacts in the larger world run straight or cross between copies. It reuses that choice whenever the pair meets again. This is a two-fold graph cover with paired dynamics.<sup><a href="#r6">6</a></sup></p>
+<p>The construction has a short proof. Corresponding grains begin alike. Given equal physical states and corresponding contact memories in the same order, a pair update receives equal inputs. Partner numbers contribute no force. Induction preserves the equality. Crossing the copies can nevertheless change connectivity and distances.</p>
+<p>All eight crossed trials reached all 48 grains. All <strong>17,562</strong> corresponding emission and reception records matched exactly, counting both copies. One extra probe by only one counterpart broke the match. Making both send it restored agreement. The laboratory supplied the asymmetry. These eight runs say nothing about the chance that independent worlds coincide.</p>
+<h3>A practical consequence of an identical prefix</h3>
+<p>A standby writes after three dim intervals following a detection. Its clock counts its own flashes. In one run we pause the primary’s work and light after interval 24 while contacts continue. In the other we stop them permanently. We lift the pause after 48. The standby has already started writing at 38.</p>
+<figure><img src="../origin/silence.svg" alt="In trial 2 both sides write at interval 50. Records at the standby match the crash case through 51. The first optical difference is at 52."><figcaption><b>Figure 2.</b> Two writes in interval 50 have no causal path between them in the contact audit. The first distinguishing light reaches the standby at interval 52. <a href="../origin/index.html#silence">Replay</a> · <a href="../origin/silence.csv">Intervals</a></figcaption></figure>
+<p>Across eight pause trials, six had overlapping write intervals and five had a causally unordered pair.<sup><a href="#r7">7</a></sup> Even the live control had one. This detector mistakes silence for permission. The model abstracts a pause. It measures no deployed runtime.</p>
+<p class="source"><b>Records.</b> <a href="../origin/cover.csv">Double world</a> · <a href="../origin/service.csv">Interventions</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/docs/notes/ETHER_ORIGIN.md#silence">Failure detector</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 01</span><span>06 &nbsp; / &nbsp; 11</span></footer>
+</section>
+
+<section class="leaf" id="person" aria-labelledby="h07">
+<header class="bar"><a href="#first">Aether Architecture</a><span>06 / Observation</span></header>
+<div class="body">
+<h2 id="h07">What persists when a body goes?</h2>
+<p class="drop">Give a body a permanent number and its survival is easy to check. We want the medium to bear the cost of that answer.</p>
+<h3>From motion to instruments</h3>
+<p>In a sheet with two internal displacements we prepare a nearly uniform state with a ripple of at most 1%. By time 40, twelve regions exceed three times the mean internal spin density. With two localized excitations initially twelve units apart, changing their relative phase from zero to half a cycle changes their separation at time 24 from 10.936 to 12.743. The law has local springs and no pair potential. Extended trials on candidate rulers show drift after apparent recovery.</p>
+<p>In a related exchange experiment the observers use their own rotation as a clock. Each tips that motion to illuminate the field. Each then reports a judgement about a previous illumination through the sign of another emission. We score both the judgement at transmission and reception of the other observer’s answer.</p>
+<table class="num">
+<caption>Table 3. Agreement, accuracy and transmission in 32 matched cases per row</caption>
+<thead><tr><th>Emitter variations</th><th>Both right</th><th>Disagree</th><th>Both wrong</th><th>Both replies read</th></tr></thead>
+<tbody><tr><th>Strength only</th><td>32</td><td>0</td><td>0</td><td>32</td></tr>
+<tr><th>Also width, time and position</th><td>17</td><td>5</td><td>10</td><td>32</td></tr></tbody></table>
+<p>In all ten shared errors the past flash had never occurred. The receivers correctly heard one another say it had. The second waveform provided further evidence. A control with optical coupling disabled also exposed a slower disturbance from the old emitters.</p>
+<h3>From partners to vibrations</h3>
+<p>We next replace the grain’s partner table with six damped modes shared across contacts. A familiar partner ranks above a matched stranger in 189 of 256 immediate tests. A different grain with identical physical state can give an exact false reunion.</p>
+<p>In trial 113 two observers receive identical light through the first extra probe. At the crest, their emitter amplitudes are +0.728873 and −0.690804. Only the first clears the absolute threshold of 0.72. The second cleared it two contacts earlier. Holding that crossing until the crest makes both emit. The selected combination of equal input and sustained one-sided emission occurred once in 64 trials at this setting. Full symmetry of the medium remained intact in the symmetric controls.</p>
+<p>Remove the grains themselves. In a <a href="../continuity/index.html#self">first density experiment</a>, two peaks read an earlier asymmetry of their common crest. At brightness 3.2 their joint rule answers correctly in 24 of 31 scored cases and abstains in seven. At 3.6 it abstains every time.</p>
+<p class="source"><b>Records.</b> <a href="../records/matter_pattern.csv">Formation</a> · <a href="../records/pair_contact.csv">Pairs</a> · <a href="../exchange/talk/lab.csv">Exchange</a> · <a href="../exchange/late.csv">Late signal</a> · <a href="../resonance/memory.csv">Recognition</a> · <a href="../resonance/remnant.csv">Trial 113</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 01</span><span>07 &nbsp; / &nbsp; 11</span></footer>
+</section>
+
+<section class="leaf" id="reunion" aria-labelledby="h08">
+<header class="bar"><a href="#first">Aether Architecture</a><span>07 / Fusion</span></header>
+<div class="body">
+<h2 id="h08">Two histories, one crest</h2>
+<p>Finally remove persistent grains. Let the state be a density of motion <i>ρ</i> over internal phase <i>θ</i>, with mean 1. Its complex moments are <i>Z</i><sub>m</sub> = ⟨<i>ρ</i> exp(<i>imθ</i>)⟩, averaging over the circle. A first harmonic gathers the motion. A second can oppose it. We borrow the two-harmonic drift and diffusion framework<sup><a href="#r8">8</a></sup> and introduce one shared, underdamped strain <i>q</i> with rate variable <i>p</i>.</p>
+<div class="eq">∂<sub>t</sub><i>ρ</i> = −∂<sub>θ</sub>(<i>ρv</i>) + 0.1 ∂<sub>θθ</sub><i>ρ</i><br>
+<i>v</i> = 1 + Im(2<i>Z</i><sub>1</sub> exp(−<i>iθ</i>) − 16<i>q</i>²<i>Z</i><sub>2</sub> exp(−2<i>iθ</i>))<br>
+d<i>q</i>/d<i>t</i> = <i>p</i> &nbsp; &nbsp; d<i>p</i>/d<i>t</i> = |<i>Z</i><sub>1</sub>|² − <i>q</i> − 2<i>ζp</i></div>
+<p>Start from 1 + 0.02 cos <i>θ</i>, zero strain and rate, and <i>ζ</i> = 0.05. Integrate 48 positive harmonics with fourth-order Runge-Kutta, step 0.005, factoring out rigid rotation. Reconstruct the peaks afresh. One connected region brighter than 2.5 with a single maximum supplies one passive aperture. Two peaks joined above the gate supply no single reading.</p>
+<p>A single peak becomes visible at 4.40 and two distinct regions at 6.15. At 7.5 and 8.5, displace the density in two fixed, co-rotating windows centred at −0.85 and +0.85 radians. Each receives an outward then inward push (+), the reverse (−), or neither (0). The smooth window has peak displacement 0.08 radians. From 8.5 onward no one drives the medium.</p>
+<figure><img src="reunion.svg" alt="Measured profiles at 8.75, 9.8, 10.65 and 12. The bright intervals join before the centre becomes a single peak."><figcaption><b>Figure 3.</b> Opposite histories. Horizontal position is phase relative to the first moment, from −π to π. All vertical scales run from 0 to 5. The dashed line marks the 2.5 gate. <a href="../fusion/index.html">Replay</a> · <a href="../fusion/profiles.csv">Profiles</a></figcaption></figure>
+<p>At 9.80 the intervening valley clears the gate. At 10.40 one maximum remains. Two maxima return at 11.05, two readable regions at 11.35. Times are first detections on a 0.05 sampling grid. An unlit pair also reunites at 10.45. Illumination changes a reunion the medium can already produce.</p>
+<p class="source"><b>Methods.</b> <a href="https://github.com/mila411/aether-architecture/blob/main/docs/notes/ETHER_FUSION.md">Pulse map and equations</a> · <a href="../fusion/course.csv">Course</a> · <a href="../fusion/check.csv">Window leakage</a> · <a href="../fusion/scan.csv">Response controls</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 01</span><span>08 &nbsp; / &nbsp; 11</span></footer>
+</section>
+
+<section class="leaf" id="inheritance" aria-labelledby="h09">
+<header class="bar"><a href="#first">Aether Architecture</a><span>08 / Inheritance</span></header>
+<div class="body">
+<h2 id="h09">Who came back?</h2>
+<p>We distinguish sensitivity to a stimulus, identification of its source, and continuity of the motion that received it. Preparation and readout are separate operations.<sup><a href="#r9">9</a></sup></p>
+<h3>What the fused aperture can read</h3>
+<p>Measure intensity at offsets of −0.32, 0 and +0.32 radians from a resolved peak. The +− history at 10.65 gives</p>
+<div class="eq">4.41612224 &nbsp; &nbsp; &nbsp; 4.88873135 &nbsp; &nbsp; &nbsp; 4.42017482</div>
+<p>Reversing the histories swaps the shoulders. The crest changes by less than 10<sup>-12</sup>. Given only three rounded values, a reader requires the nearest matches in a library of 126 records to agree. At five decimals it recognizes all nine ordered preparations. Sorting the shoulders keeps all nine unordered answers but loses the assignment in six.</p>
+<h3>What affects each later aperture</h3>
+<p>At time 12, reversing A with B positive changes the new A crest by 0.000789. Reversing B with A positive changes it by 0.000810. The mixed difference of 0.000301 rules out simple addition. Both apertures respond to both interventions.</p>
+<table class="num">
+<caption>Table 4. Fractions of each receiving interval at time 12, marked at 7.25</caption>
+<thead><tr><th>Accounting rule</th><th>From old A</th><th>From old B</th><th>From outside</th></tr></thead>
+<tbody>
+<tr><th>Diffusion into A</th><td>42.43%</td><td>16.73%</td><td>40.84%</td></tr>
+<tr><th>Diffusion into B</th><td>16.64%</td><td>42.35%</td><td>41.01%</td></tr>
+<tr><th>Rank into A</th><td>99.97%</td><td>0%</td><td>0.03%</td></tr>
+<tr><th>Rank into B</th><td>0%</td><td>99.97%</td><td>0.03%</td></tr>
+</tbody></table>
+<p>One audit carries marked portions by advection and diffusion under the actual velocity. The other carries rank with the total probability current, preserving cyclic order.<sup><a href="#r10">10</a></sup> The fractions measure activity. Both audits see exactly the same light. They disagree about the origin of the moving activity. Moving the mark to 8.75, after the strokes, still gives cross-contributions of 15.07% and 16.05% under diffusion and zero under rank.</p>
+<p class="call">The light reveals a dependence on two histories. It supplies no unique rule for being the same observer.</p>
+<p class="source"><b>Records.</b> <a href="../fusion/traces.csv">Apertures</a> · <a href="../fusion/effects.csv">Interventions</a> · <a href="../fusion/transport.csv">Full accounting</a> · <a href="../fusion/cuts.csv">Selective erasure</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 01</span><span>09 &nbsp; / &nbsp; 11</span></footer>
+</section>
+
+<section class="leaf" id="limits" aria-labelledby="h10">
+<header class="bar"><a href="#first">Aether Architecture</a><span>09 / Limits and conclusions</span></header>
+<div class="body">
+<h2 id="h10">What the light leaves out</h2>
+<p>At 10.65 copy the complete +− distribution, preserving every harmonic and the shared strain. Keep, zero or reverse its rate. The entire optical profile agrees at the cut. By 11.35 the free trajectory shows two regions, the zero-rate control a bridge and the reversed control one eye. Only the first continues without intervention.</p>
+<h3>The cost of a calibration</h3>
+<p>We selected the response after searching for reversals. In unlit controls with instantaneous or first-order relaxation we saw no reunion after the pair through time 20. For opposite histories, the number of single-eye intervals through time 64 fell from ten at damping 0.025 to four at 0.05, one at 0.06 and zero at 0.07. The effect is conditional on the medium and on the aperture.</p>
+<p>Recognizing a known input is a calibration check. To challenge the library, we vary the preparation or damping at four levels and replay all nine codes. The local alternative uses rising brightness to choose a reading. Each scheme has its own fixed calibration. The laboratory still chooses the observation window.</p>
+<table class="num">
+<caption>Table 5. Correct unordered answers for the returning pair, five decimals</caption>
+<thead><tr><th>Variation</th><th>At time 12</th><th>Rising through 3.50</th></tr></thead>
+<tbody>
+<tr><th>Pulse strength</th><td>72 / 72</td><td>72 / 72</td></tr>
+<tr><th>Initial ripple</th><td>8 / 72</td><td>72 / 72</td></tr>
+<tr><th>Damping</th><td>60 / 72</td><td>34 / 72</td></tr>
+</tbody></table>
+<p>The change helps one family and harms another. The two eyes in each trial are correlated. A separate 512-cell flux solver recovers the first reunion, yet its returned A crest differs from the spectral value by about 0.000312. Exchanging histories changes that crest by only 0.0000214. A five-decimal library cannot be assumed portable across solvers.</p>
+<h3>Conclusion</h3>
+<p>Our construction repeatedly allows different worlds to present the same evidence. Some matches break with finer measurement or an asymmetric act. Some require a rule for what counts as the same object. In the stopped ring the operation needed to ask again has itself disappeared.</p>
+<p>The next experiment is to give strain a finite range and the aperture an energy cost. If the act of reading prevents reunion, that failure belongs in the work. Its artistic constraint is also its experimental discipline. Every instrument we put inside this world must live with what we made it out of.</p>
+<p class="source"><b>Controls.</b> <a href="../fusion/futures.csv">Three futures</a> · <a href="../fusion/episodes.csv">Damping</a> · <a href="../fusion/scores.csv">Fixed time</a> · <a href="../fusion/trigger.csv">Brightness</a> · <a href="../fusion/grid.csv">Independent solver</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 01</span><span>10 &nbsp; / &nbsp; 11</span></footer>
+</section>
+
+<section class="leaf" id="sources" aria-labelledby="h11">
+<header class="bar"><a href="#first">Aether Architecture</a><span>10 / Reproduction and sources</span></header>
+<div class="body">
+<h2 id="h11">Repeat the observation</h2>
+<p>Use a current Rust toolchain and a checkout of <a href="https://github.com/mila411/aether-architecture">mila411/aether-architecture</a>. The research workspace uses the standard library. The original message transport has a separate manifest. Run from the repository root on a Unix host.</p>
+<pre>cargo build --release --offline --locked -p aether-sea -j 1
+s=target/release/sea
+"$s" fusion measure +- fused | "$s" fusion read 5
+"$s" fusion measure +- fused | "$s" fusion read 5 fold
+"$s" frames waits | sed -n '1,4p'</pre>
+<p>Read the first two outputs side by side. The ordered answer changes from <code>+-</code> to <code>unknown</code>. The content stays <code>+-</code>. The last command displays the ring choices. Keep stimulus codes as strings in any external analysis.</p>
+<p class="small">The <a href="https://github.com/mila411/aether-architecture/tree/main/docs/notes">stage notes</a> specify initial conditions, equations and controls. The <a href="https://github.com/mila411/aether-architecture/tree/main/docs/fusion">fusion archive</a> lists all 15 tables and commands. The <a href="https://github.com/mila411/aether-architecture/tree/main/tools">figure code</a> reads the same records as the observatories. Use a commit permalink when citing a run. This is a project research paper, without external peer review.</p>
+<h3>Sources and scope</h3>
+<ol class="refs">
+<li id="r1">C. Huygens. <a href="https://www.gutenberg.org/files/14725/14725-h/14725-h.htm">Treatise on Light</a>, chapter I. Propagation of motion through successive material constituents.</li>
+<li id="r2">G. G. Stokes. <a href="https://en.wikisource.org/wiki/On_the_Constitution_of_the_Luminiferous_%C3%86ther">On the Constitution of the Luminiferous Æther</a> (1846). Small vibrations and progressive motion.</li>
+<li id="r3">J. C. Maxwell. <a href="https://en.wikisource.org/wiki/A_Dynamical_Theory_of_the_Electromagnetic_Field/Part_VI">A Dynamical Theory of the Electromagnetic Field</a>, part VI. Transverse disturbances and light.</li>
+<li id="r4">W. Thomson. <a href="https://www.cambridge.org/core/journals/proceedings-of-the-royal-society-of-edinburgh/article/abs/4-on-vortex-atoms/12A04500F99264C9BFB6B029DF7F798E">On Vortex Atoms</a>. A historical precedent for material structure as organized motion.</li>
+<li id="r5">A. A. Michelson and E. W. Morley. <a href="https://en.wikisource.org/wiki/On_the_Relative_Motion_of_the_Earth_and_the_Luminiferous_Ether">On the Relative Motion of the Earth and the Luminiferous Ether</a> (1887). Interference and expected displacement.</li>
+<li id="r6">Y. Bilu and N. Linial. <a href="https://arxiv.org/abs/math/0312022">Constructing expander graphs by 2-lifts</a>. A. Casteigts, Y. Métivier and J. M. Robson. <a href="https://arxiv.org/abs/2101.01409">Revisiting the Role of Coverings in Anonymous Networks</a>. Graph construction and recognition.</li>
+<li id="r7">L. Lamport. <a href="https://lamport.azurewebsites.net/pubs/time-clocks.pdf">Time, Clocks, and the Ordering of Events in a Distributed System</a>. T. D. Chandra and S. Toueg. <a href="https://ecommons.cornell.edu/entities/publication/7948ff49-7263-49f8-a29b-d062e7cbb240">Unreliable Failure Detectors for Reliable Distributed Systems</a>. Causal order and suspicion.</li>
+<li id="r8">V. Vlasov, M. Komarov and A. Pikovsky. <a href="https://arxiv.org/abs/1411.3204">Synchronization transitions in ensembles of noisy oscillators with bi-harmonic coupling</a>, equation 7. We add the shared strain dynamics.</li>
+<li id="r9">N. C. Keim and colleagues. <a href="https://arxiv.org/abs/1810.08587">Memory formation in matter</a>. Experimental distinctions in writing and reading material memory.</li>
+<li id="r10">N. M. Boffi and E. Vanden-Eijnden. <a href="https://arxiv.org/abs/2206.04642">Probability flow solution of the Fokker-Planck equation</a>. Deterministic transport of the same density.</li>
+</ol>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 01</span><span>11 &nbsp; / &nbsp; 11</span></footer>
+</section>
+</main>
+</body>
+</html>
