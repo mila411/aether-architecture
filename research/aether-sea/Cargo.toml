@@ -1,0 +1,14 @@
+[package]
+name = "aether-sea"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Phase III. Moving holes in one optical medium"
+
+[[bin]]
+name = "sea"
+path = "src/main.rs"
+
+[lints.rust]
+unsafe_code = "forbid"

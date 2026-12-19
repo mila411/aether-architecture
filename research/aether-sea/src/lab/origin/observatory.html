@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Before distance · Aether Observatory</title>
+<style>
+:root{--ink:#ebf3f4;--fog:#a4bbc6;--line:#2c4554;--panel:#102430;--lit:#74e6cf;--ice:#92bbff;--sun:#ffbd7d;--rose:#fe929a;--deep:#091620;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--deep);color:var(--ink);font:15px/1.8 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1200px;padding:30px 36px 36px;margin:auto}
+header,nav,.tools,.row,.legend,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+.brand,.tag{font:600 12px/1.5 var(--mono);color:var(--lit);letter-spacing:.14em}
+.brand i{display:block;width:10px;height:10px;border-radius:50%;background:var(--lit);box-shadow:0 0 14px #74e6cf80}
+header small,footer{color:var(--fog);font-size:13px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3.25vw,40px);letter-spacing:.065em;line-height:1.42;margin:18px 0 5px;font-weight:600}
+header+p{color:var(--fog);margin-bottom:22px}
+nav{gap:24px;border-bottom:1px solid var(--line);margin-bottom:24px}
+nav a{position:relative;color:var(--fog);font-weight:600;padding:10px 2px;text-decoration:none;display:inline-flex;gap:9px;align-items:baseline}
+nav a[aria-current]{color:var(--lit)}
+nav a[aria-current]:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--lit)}
+nav b{font:12px var(--mono)}
+h2{font-size:clamp(19px,2.2vw,25px);font-weight:600;line-height:1.5}
+h3{font-size:17px;font-weight:600;margin:0 0 8px}
+.intro p,aside p,details p,.sub{color:var(--fog);font-size:14px;line-height:1.75}
+.intro{margin:0 0 17px}
+.intro p{margin-top:5px}
+button,select,input{font:inherit;accent-color:var(--lit);cursor:pointer}
+button,select{min-height:38px;background:#172f3e;color:var(--ink);border:1px solid #3b5969;padding:4px 13px;border-radius:6px}
+button:disabled{opacity:.48;cursor:default}
+button:not(:disabled):hover,select:hover{border-color:var(--lit)}
+button[aria-pressed="true"],.main{background:#123f42;color:var(--lit);border-color:#3e887e}
+:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
+label{display:flex;align-items:center;gap:9px;color:var(--fog);font-size:14px}
+input[type=range]{display:block;min-width:92px;flex:1;margin:0;height:34px}
+.tools{margin:0 0 16px}
+.tools:last-child{margin:12px 0 0}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(290px,31%)}
+figure,aside,details{margin:0;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:20px}
+figure{background:#0d1f2a}
+aside{display:flex;flex-direction:column;gap:13px}
+aside .tag{margin:0}
+aside strong{font-size:22px;font-weight:550;line-height:1.55}
+aside em{font-style:normal;color:var(--lit)}
+hr{border:none;border-top:1px solid var(--line);margin:3px 0;width:100%}
+svg{display:block;width:100%;overflow:visible}
+svg text{font-family:var(--mono);font-size:12px;fill:var(--fog)}
+.key::before{display:inline-block;content:"";width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+.legend{font-size:13px;color:#c6d6dd;gap:5px 16px}
+.legend .square::before{border-radius:2px}
+.legend .dash::before{height:0;border-top:2px dashed var(--c);background:none;width:21px;border-radius:0;vertical-align:middle}
+.legend .solid::before{height:3px;width:21px;border-radius:0;vertical-align:middle}
+.value,output{font:500 16px/1.55 var(--mono);color:var(--ink)}
+.cyan{color:var(--lit)}.orange{color:var(--sun)}.ice{color:var(--ice)}
+.brief{margin-top:18px;line-height:1.75}
+dl{display:grid;gap:8px;grid-template-columns:1fr auto;font-size:14px;margin:0}
+dt{color:var(--fog)}
+dd{margin:0;text-align:right}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details[open] summary{margin-bottom:13px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}th{font-weight:500;color:var(--fog)}
+footer{margin-top:18px;line-height:1.8}
+#field svg{touch-action:pan-y}
+#marks{margin-left:auto}
+[hidden]{display:none!important}
+@media(max-width:860px){.grid{grid-template-columns:1fr}main{padding:22px}nav{gap:18px}aside{gap:11px}}
+@media(max-width:570px){
+main{padding:14px}header{gap:4px}header small{font-size:11px}body{font-size:14px}
+h1{margin:12px 0 4px;letter-spacing:.03em}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px;margin-bottom:18px}nav a{justify-content:center}
+nav a{padding:10px 0;font-size:clamp(12px,3.7vw,14px)}nav b{display:none}figure,aside,details{padding:13px}header+p{margin-bottom:10px}
+button,select{padding:5px 9px;min-height:42px;font-size:14px}.legend{font-size:12px;gap:4px 12px}.tools{gap:8px}
+.intro p,aside p,details p,.sub{font-size:13px}table{font-size:12px}td,th{padding:5px 3px}
+input[type=range]{flex-basis:100%}.grid{gap:12px}aside strong{font-size:19px}
+}
+.portal{display:flex;gap:8px 22px;align-items:center;flex-wrap:wrap;font:500 14px/1.5 system-ui,sans-serif;margin:0 0 16px}.portal a{color:inherit;text-decoration:underline;text-underline-offset:4px}.portal a:first-child{margin-right:auto}button,select{max-width:100%}p,th,dt,h1,h2,h3{overflow-wrap:break-word}
+@media(max-width:520px){.portal{gap:8px 11px;font-size:13px}.portal a:first-child{margin-right:4px}header{flex-wrap:wrap;gap:6px}nav button{white-space:normal}}
+</style>
+</head>
+<body>
+<main>
+<div class="portal"><a href="../index.html">All observatories</a><a href="../paper/index.html">Paper</a><a href="../notes/ETHER_ORIGIN.md">Experiment</a><a href="README.md">Data</a></div>
+<header><div class="brand"><i></i>AETHER&nbsp; / &nbsp;SEA ORIGIN</div><small>24 grains · Recorded trials</small></header>
+<h1>Before distance</h1>
+<p class="sub">Grains meet without maps or clocks. What you can measure depends on whose light you follow.</p>
+<nav aria-label="Experiments">
+<a href="#birth"><b>01</b>Bonds</a>
+<a href="#light"><b>02</b>My light</a>
+<a href="#distance"><b>03</b>Clocks and range</a>
+<a href="#cover"><b>04</b>Double world</a>
+<a href="#silence"><b>05</b>Silence</a>
+</nav>
+<div id="stage"></div>
+<footer>Embedded measurements. Positions and axes were assigned after each run to make the records legible. Each trial has its own conditions.</footer>
+<noscript>This replay needs JavaScript. The research note and CSV files contain the results.</noscript>
+</main>
+<script id="log" type="text/plain">@@RECORDS@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const rows={};
+function value(v){
+  if(v==="")return null;
+  if(v==="true"||v==="false")return v==="true";
+  return Number.isFinite(Number(v))?Number(v):v;
+}
+for(const s of $("log").textContent.trim().split("@origin/").slice(1)){
+  const [key,head,...lines]=s.trim().split("\n"),names=head.split(",");
+  rows[key]=lines.map(line=>Object.fromEntries(line.split(",").map((v,i)=>[names[i],value(v)])));
+}
+const mint="#74e6cf",amber="#ffbd7d",blue="#92bbff",rose="#fe929a",edge="#304957";
+const tag=(name,attrs,text="")=>"<"+name+" "+attrs+">"+text+"</"+name+">";
+const label=(x,y,t,anchor="middle")=>tag("text",`x="${x}" y="${y}" text-anchor="${anchor}"`,t);
+const path=(d,c,w=1,dash="")=>tag("path",`d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash||"none"}"`);
+const box=(x,y,w,h,c,r=0)=>tag("rect",`x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}"`);
+const dot=(x,y,r,c)=>tag("circle",`cx="${x}" cy="${y}" r="${r}" fill="${c}"`);
+const legend=(name,color,style="")=>`<span class="key ${style}" style="--c:${color}">${name}</span>`;
+const option=(v,t=v)=>`<option value="${v}">${t}</option>`;
+const nf=n=>n===0?"0":n.toExponential(3);
+const fmt=n=>n.toLocaleString("en-US");
+const perc=(x,n)=>n?(100*x/n).toFixed(1)+"%":"—";
+const dl=pairs=>"<dl>"+pairs.map(([k,v])=>"<dt>"+k+"</dt><dd>"+v+"</dd>").join("")+"</dl>";
+function mount(title,lead,controls,body,extra=""){
+  $("stage").innerHTML=`<div class="intro"><h2>${title}</h2><p>${lead}</p></div><div class="tools">${controls}</div><div class="grid"><figure>${body}</figure><aside id="audit" aria-live="polite"></aside></div>${extra}`;
+}
+function view(w,h,body,desc){
+  $("field").innerHTML=`<svg role="img" aria-label="${desc}" viewBox="0 0 ${w} ${h}" style="height:${h}px">${body}</svg>`;
+}
+const slider=(min,max,start,title)=>`<div class="tools"><label for="cursor">${title}</label><output id="num" for="cursor">${start}</output><input id="cursor" type="range" min="${min}" max="${max}" value="${start}"></div>`;
+let paint=()=>{},timer;
+
+// Presentation coordinates only. Derive the layout after the last
+// contact. The Rust simulation never sees this document.
+const ids=Array.from({length:24},(_,i)=>i);
+function drawing(kind,w,h){
+  const radius=w<440?10:14;
+  let p=ids.map(i=>[0.5*w+(w/2-23)*Math.sin(2*Math.PI*i/24),0.5*h-(h/2-23)*Math.cos(2*Math.PI*i/24)]);
+  if(kind==="ring")return p;
+  const last=rows.bonds.filter(r=>r.kind==="bind"&&r.weight===1);
+  const scale=Math.sqrt(w*h/24)*.85;
+  for(let step=0;step<160;step++){
+    let f=p.map(([x,y])=>[(w/2-x)*.035,(h/2-y)*.045]);
+    function push(i,j,fn){
+      const x=p[j][0]-p[i][0],y=p[j][1]-p[i][1],d=Math.max(1,Math.hypot(x,y));
+      const a=fn(d)/d;f[i][0]+=a*x;f[i][1]+=a*y;f[j][0]-=a*x;f[j][1]-=a*y;
+    }
+    for(const i of ids)for(let j=0;j<i;j++)push(i,j,d=>-scale*scale*.13/d-Math.max(0,2.8*radius-d)*.8);
+    for(const {i,j} of last)push(i,j,d=>.29*(d-scale*.59));
+    p=p.map(([x,y],i)=>f[i].map((u,t)=>{
+      const bound=t?h:w;
+      return Math.min(bound-radius-8,Math.max(radius+8,(t?y:x)+Math.min(7,Math.max(-7,u))*(1-step/170)));
+    }));
+  }
+  return p;
+}
+function birth(){
+  const log=rows.bonds;
+  const totals=rows.leak.filter(r=>r.case==="open").reduce((s,r)=>s+r.outside_hits,0);
+  const demo=rows.release.filter(r=>r.seed===1);
+  const names={cold:"No meeting",one:"First pair",grown:"Mutual wait",forward:"Receiver picks"};
+  const more=`<details class="brief"><summary>Who moves after the external draw stops?</summary>
+    <p>Trial 1. Each member of the first pair has one possible partner. The bottom rows branch from the same 37 links and vary only the choice rule. Limit 512 layers.</p>
+    <table><thead><tr><th>After draws</th><th>Contacts</th><th>Active grains</th><th>Emitters</th><th>Next pairs</th></tr></thead>
+    <tbody>${demo.map(r=>`<tr><td>${names[r.case]}</td><td>${r.events}</td><td>${r.participants}</td><td>${r.sources}</td><td>${r.remaining_pairs}</td></tr>`).join("")}</tbody></table>
+    <p>Contacts within a layer share no grain. If only the receiver chooses, one pair moves per layer.</p></details>
+    <details class="brief"><summary>Can memory alone draw a boundary?</summary>
+    <p>Eight trials at each bond budget of 1 and 2 counted returns from partners outside the remembered component. Allowing unfamiliar contacts in matched initial states raised the count from zero to ${totals}.</p>
+    <table><thead><tr><th>128 grains · 8 trials</th><th>Mean largest group</th><th>Repeat rate</th></tr></thead><tbody>${[["mix","No memory"],["open","Memory · open"],["bind","Memory · gated"]].map(([k,name])=>{
+      const samples=rows.scale.filter(r=>r.n===128&&r.case===k);
+      return `<tr><td>${name}</td><td>${(samples.reduce((s,r)=>s+r.largest,0)/samples.length).toFixed(1)}</td><td>${perc(samples.reduce((s,r)=>s+r.shared/r.union,0),samples.length)}</td></tr>`;
+    }).join("")}</tbody></table><p>Retained links define groups. The repeat rate is the intersection divided by the union of pair sets in adjacent windows of 384 contacts.</p></details>`;
+  mount("When did neighbors appear?","Every grain starts alike. Lines appear when two grains remember an encounter. With enough rotation a grain lights up.",
+    `<button id="play" class="main">Restart</button><button id="first">First flash</button><button id="end">End</button>
+     <label>Layout<select id="layout">${option("relax","Spread links")}${option("ring","By number")}</select></label>`,
+    `<div class="legend">${legend("Dark","#678395")}${legend("Send probe",mint)}${legend("Return in another color",amber,"square")}</div>
+     <div id="field"></div>${slider(0,log.length,log.length,"Record")}<p class="sub">The final links determine this layout. Width encodes the amount stored by the pair. Line length has no physical meaning.</p>`,more);
+  let cache="",positions;
+  const stop=()=>{clearInterval(timer);timer=0;$("audit").setAttribute("aria-live","polite");$("play").textContent=+$("cursor").value===log.length?"Restart":"Play";};
+  paint=()=>{
+    const k=+$("cursor").value,w=$("field").clientWidth,h=w<440?326:384,layout=$("layout").value;
+    const key=w+layout;
+    if(cache!==key){positions=drawing(layout,w,h);cache=key;}
+    $("num").textContent=`${k} / ${log.length}`;
+    const links=new Map(),spins=new Map(),e=log[k-1];
+    for(const m of log.slice(0,k)){
+      if(m.kind==="flash")spins.set(m.i,m.spin);
+      else links.set([m.i,m.j].sort().join("-"),m);
+    }
+    let plot="";
+    for(const bond of links.values()){
+      const {i,j,weight}=bond;
+      plot+=path(`M${positions[i]}L${positions[j]}`,bond===e?mint:"#527787",weight*1.2+.6);
+    }
+    for(const i of ids){
+      const [x,y]=positions[i],r=w<440?10:14,s=spins.get(i);
+      const fill=s>0?mint:s<0?amber:"#3e596b";
+      if(e&&(e.i===i||e.j===i))plot+=dot(x,y,r+5,"#75e4d04d");
+      plot+=s<0?box(x-r,y-r,r*2,r*2,fill,4):dot(x,y,r,fill);
+      plot+=tag("text",`x="${x}" y="${y+4}" text-anchor="middle" style="font-weight:600;fill:${s?"#102430":"#eff6ff"}"`,i);
+    }
+    view(w,h,plot,`${links.size} links · ${spins.size} emitters`);
+    const event=!e?"No encounters yet":e.kind==="flash"?`First light from grain ${e.i}`:`Grains ${e.i} and ${e.j} ${e.weight===1?"formed a bond":"reinforced a bond"}`;
+    const c=rows.causal.find(r=>r.case==="bind"&&r.seed===1);
+    $("audit").innerHTML=`<div class="tag">Trial 01 · Outside log</div><strong>${event}</strong>${dl([["Contacts",fmt(e?.contact||0)+" events"],["Remembered",links.size+" pairs"],["Ever lit",spins.size+" / 24"]])}
+     <hr><h3>Was there one order of events?</h3><p>The first ${c.events} contacts contained ${fmt(c.unrelated)} pairs with no causal order.</p>
+     <p>We moved ${c.moved} contacts while preserving the order at each grain. All ${c.flashes} flash records and the final state <em>matched</em>.</p>`;
+  };
+  function move(k){$("cursor").value=k;paint();}
+  $("play").onclick=()=>{
+    if(timer){stop();return;}
+    if(+$("cursor").value===log.length)move(0);
+    $("play").textContent="Pause";
+    $("audit").setAttribute("aria-live","off");
+    timer=setInterval(()=>{move(+$("cursor").value+1);if(+$("cursor").value===log.length)stop();},160);
+  };
+  $("cursor").oninput=()=>{stop();paint();};
+  $("first").onclick=()=>{move(log.findIndex(x=>x.kind==="flash")+1);stop();};
+  $("end").onclick=()=>{move(log.length);stop();};
+  $("layout").onchange=paint;
+}
+
+// An optical energy graph. The domain and the sampling intervals are
+// read from the record. The logarithm is for display only.
+function energies(series,k,lo,hi,extra){
+  const w=$("field").clientWidth,h=246,start=49,end=w-14,last=series[0].data.length-1,step=(end-start)/last;
+  const x=i=>start+i*step;
+  const y=p=>20+(hi-Math.max(lo,Math.min(hi,Math.log10(Math.max(p,1e-30)))))*(h-50)/(hi-lo);
+  let plot=extra?.shade?.(x,step,h)||"";
+  for(let e=lo;e<=hi;e++){
+    const line=y(10**e);
+    plot+=path(`M${start} ${line}H${end}`,extra?.threshold===e?amber:edge,1,extra?.threshold===e?"4 4":"");
+    plot+=label(start-8,line+4,e===lo?"≤1e"+e:"1e"+e,"end");
+  }
+  const stride=last===16?(w<420?4:2):(w<420?20:10);
+  const shift=extra?.shift||0;
+  for(let i=0;i<=last;i++)if((i+shift)%stride===0)plot+=label(x(i),h-8,i+shift);
+  for(const s of series){
+    const line=s.data.map((v,i)=>`${i?"L":"M"}${x(i)},${y(v)}`).join("");
+    plot+=path(line,s.color,s.dash?2:2.5,s.dash);
+  }
+  const trails=extra?.tracks?.(x,step,h)||"";
+  const height=h+(trails?74:0);
+  plot+=trails+path(`M${x(k)} 10V${trails?height:h-26}`,"#b9cbd8",1,"2 4");
+  for(const s of series)plot+=dot(x(k),y(s.data[k]),s.dash?3:5,s.color);
+  view(w,height,plot,"Red energy per emission interval on a log scale. The selected value also appears beside the plot.");
+  $("field").onclick=ev=>{
+    const i=Math.max(0,Math.min(last,Math.round((ev.clientX-$("field").getBoundingClientRect().left-start)/step)));
+    $("cursor").value=i+shift;paint();
+  };
+}
+function light(){
+  const emitters=[...new Set(rows.voices.map(m=>m.source))];
+  mount("Was that my light coming back?","Release one probe and collect red light between successive flashes of your own. Interval 0 ends just before the probe.",
+   `<label>Observer<select id="observer">${emitters.map(i=>option(i,"Grain "+i)).join("")}</select></label>
+    <button id="unmix" aria-pressed="false">Compare emitters</button>`,
+   `<div class="legend" id="legend"></div><div id="field"></div>${slider(0,16,1,"Interval")}
+   <p class="sub">One probe sets the energy unit. Zero and values below the log scale occupy the bottom edge.</p>`);
+  $("observer").value=17;
+  let open=false;
+  paint=()=>{
+    const source=+$("observer").value,values=rows.voices.filter(m=>m.source===source),k=+$("cursor").value,r=values[k];
+    $("num").textContent=k;
+    const lines=[{name:"All emit",color:mint,data:values.map(m=>m.together)}];
+    if(open)lines.push({name:"Self only",color:blue,dash:"8 5",data:values.map(m=>m.self_only)},
+      {name:"Others only",color:amber,dash:"3 4",data:values.map(m=>m.others_only)});
+    $("legend").innerHTML=lines.map(s=>legend(s.name,s.color,s.dash?"dash":"solid")).join("");
+    energies(lines,k,-7,0);
+    const first=values.find(m=>m.interval>0&&m.together>=1e-5);
+    const reading=first?`Interval ${first.interval}`:"Undetected";
+    const title=r.together<r.others_only?"My flash dims the return":r.together>r.others_only?"My flash brightens it":"No visible effect of my flash";
+    $("audit").innerHTML=`<div class="tag">${open?"Outside audit":"Inside record"} · Interval ${k}</div>
+      <strong>${open?title:"Red light "+nf(r.together)}</strong>
+      ${open?dl([["All emit",nf(r.together)],["Self only",nf(r.self_only)],["Others only",nf(r.others_only)],["Interference",nf(r.cross)]]):dl([["Probe",k===0?"Once":"None"],["First red",reading],["Floor","1e−5"]])}
+      <hr><p>${open?"Replay the same contacts with different emitters. The interference term is the all-source result less both separate measurements. An observer has no access to this comparison.":"Only sent and received light are available locally. The red light carries no signature of the original probe."}</p>
+      <p>${open?"Only the all-source value was visible in this world.":"Grain numbers select a record for inspection. The observer learns neither seconds nor the number of partners."}</p>`;
+  };
+  $("unmix").onclick=()=>{open=!open;$("unmix").setAttribute("aria-pressed",String(open));$("unmix").textContent=open?"Return to my record":"Compare emitters";paint();};
+  $("observer").onchange=$("cursor").oninput=paint;
+}
+
+function distance(){
+  const people=[...new Set(rows.radar.map(r=>r.source))].sort((a,b)=>a-b);
+  const peopleOptions=people.map(i=>option(i,"Grain "+i)).join("");
+  mount("Whose round trip sets the scale?","The laboratory assigns one emitter and one reflector at a time. Color counts the emission intervals until the first return.",
+    `<label>Emitter<select id="from">${peopleOptions}</select></label>
+    <label>Reflector<select id="to">${peopleOptions}</select></label>
+    <label>Floor<select id="floor">${option("low","1e−10")}${option("normal","1e−5")}${option("high","1e−3")}</select></label>`,
+    `<div class="legend">${legend("1",mint,"square")}${legend("2–3","#489cb1","square")}${legend("4–6",blue,"square")}${legend("7–16",amber,"square")}${legend("Undetected","#364757","square")}</div>
+    <div id="field"></div><p class="sub">Rows emit, columns reflect. White marks the selection and orange the reverse. The diagonal is excluded. Trials end at 16 intervals.</p>`,
+    `<details class="brief" open><summary>Can a clock conversion reconcile distances?</summary><div id="witness"></div></details>`);
+  const lookup=(a,b)=>rows.radar.find(r=>r.source===a&&r.mirror===b);
+  $("from").value=5;$("to").value=19;$("floor").value="normal";
+  paint=()=>{
+    const i=+$("from").value,j=+$("to").value,unit=$("floor").value,col={low:"first_low",normal:"first",high:"first_high"}[unit];
+    const w=$("field").clientWidth,h=Math.min(w,452),side=h-36,step=side/people.length;
+    const l=(w-side)/2+9,t=28;
+    const coord=k=>people.indexOf(k)*step;
+    let plot="";
+    for(const r of rows.radar){
+      const x=l+coord(r.mirror),y=t+coord(r.source),v=r[col];
+      const c=v===null?"#364757":v===1?mint:v<=3?"#489cb1":v<=6?blue:amber;
+      plot+=box(x+.7,y+.7,step-1.4,step-1.4,c,1.2);
+    }
+    for(const a of people){
+      const mid=coord(a)+.5*step;
+      if(step>14||a===i||a===j){
+        plot+=label(l+mid,t-7,a);plot+=label(l-6,t+mid+4,a,"end");
+      }
+    }
+    for(const [a,b,color] of [[i,j,"#fff"],[j,i,amber]]){
+      const x=l+coord(b),y=t+coord(a);
+      plot+=tag("rect",`x="${x}" y="${y}" width="${step}" height="${step}" fill="none" stroke="#07121a" stroke-width="5"`);
+      plot+=tag("rect",`x="${x}" y="${y}" width="${step}" height="${step}" fill="none" stroke="${color}" stroke-width="2"`);
+    }
+    view(w,h,plot,"First detection interval for every ordered emitter and reflector");
+    $("field").onclick=e=>{
+      const r=$("field").getBoundingClientRect();
+      const a=people[Math.floor((e.clientY-r.top-t)/step)],b=people[Math.floor((e.clientX-r.left-l)/step)];
+      if(a!==undefined&&b!==undefined&&a!==b){$("from").value=a;$("to").value=b;paint();}
+    };
+    const p=lookup(i,j),q=lookup(j,i);
+    const first=r=>r[col]===null?"Undetected":r[col]+" interval";
+    const half=v=>v===null?"—":`(${(v-1)/2}, ${v/2}]`;
+    const stats=rows.clocks.find(r=>r.schedule===0&&r.unit===unit);
+    const missing=rows.radar.filter(r=>r[col]===null).length;
+    const measured=[[i,j,p],[j,i,q]].map(([a,b,r])=>`<div class="row"><h3>${a} → ${b} → ${a}</h3><em>${first(r)}</em></div>
+    ${dl([["Half trip",half(r[col])],["Local contacts to path",r.participations+" contacts"]])}`).join("<hr>");
+    $("audit").innerHTML=`<span class="tag">Two rulers</span><strong>${p.hops} edges either way</strong>
+    ${measured}<hr><p>Half trips use emitter units and exclude the lower bound. The earliest possible path comes from the outside contact log and is hidden from the observer.</p>
+    <p>Of 506 directions, <em>${missing}</em> were undetected. Among ${stats.both} reciprocal detections, ${stats.different} pairs have unequal intervals.</p>`;
+    const legs=[[stats.i,stats.j],[stats.j,stats.k],[stats.k,stats.i]];
+    const proof=stats.blocked?`<p>Consider ${stats.i} → ${stats.j} → ${stats.k} → ${stats.i}. Symmetric distances would require the forward lower product ${stats.lo} to be less than the reverse upper product ${stats.hi}.</p>
+      <table><thead><tr><th>Emitter → reflector</th><th>First return</th><th>Reverse</th></tr></thead><tbody>${legs.map(([a,b])=>`<tr><td>${a} → ${b}</td><td>${first(lookup(a,b))}</td><td>${first(lookup(b,a))}</td></tr>`).join("")}</tbody></table>`:"<p>No counterexample in these readable triples. Undetected partners are excluded.</p>";
+    $("witness").innerHTML=`<p>Of ${fmt(stats.triples)} mutually visible triples, <span class="orange">${stats.blocked}</span> admit no positive clock scale per observer that equalizes the distances.</p>${proof}`;
+  };
+  for(const id of ["from","to","floor"])$(id).onchange=()=>{
+    if($("from").value===$("to").value)$(id==="from"?"to":"from").value=people[(people.indexOf(+$("from").value)+1)%people.length];
+    paint();
+  };
+}
+
+
+function cover(){
+  const d=rows.twins,matched=rows.cover.filter(r=>r.case==="joined");
+  const n=matched.reduce((a,r)=>a+r.compared,0),r=matched[0];
+  const groups=matched.map(row=>`<tr><td>${row.seed}</td><td>${row.home} → ${row.reach}</td><td>${fmt(row.compared)}</td><td>${row.first_request_red}</td></tr>`).join("");
+  mount("Could I tell if my world doubled?","Each contact among 24 grains becomes two matched contacts in a world of 48, sometimes crossing copies. Compare the light received at corresponding grains.",
+    `<label>Probe<select id="choice">
+    ${option("natural","All emit as usual")}${option("active","I emit one more")}${option("mute","Silence my other copy once")}
+    </select></label><button id="peak">Largest difference</button>`,
+    `<div class="legend">${legend("24 grains",mint,"solid")}${legend("48 grains",amber,"dash")}<span>Both worlds connected</span></div><div id="field"></div>
+    ${slider(0,d.length-1,8,"Interval")}
+    <p class="sub">Trial 1, grain ${r.source}. Upper plot on a log scale. Lower bars give the absolute difference, up to 0.006.</p>`,
+    `<details class="brief" open><summary>When the symmetry holds and when it breaks</summary>
+    <p>With ordinary emissions all ${fmt(n)} corresponding records agree. The last column shows the first discrepancy of at least 1e−5 after only the selected observer adds a probe in each world.</p>
+    <table><thead><tr><th>Trial</th><th>Group size</th><th>Matches</th><th>First change</th></tr></thead><tbody>${groups}</tbody></table>
+    <p>The laboratory pairs opportunities and compares worlds. An observer has one record.</p></details>`);
+  const values=()=>d.map(m=>{
+    const action=$("choice").value;
+    const a=action==="active"?m.active_24:m.natural_24;
+    const b=action==="active"?m.active_48:action==="mute"?m.muted_48:m.natural_48;
+    return {a,b,difference:Math.abs(a-b)};
+  });
+  paint=()=>{
+    const k=+$("cursor").value,samples=values(),pair=samples[k],action=$("choice").value;
+    $("peak").disabled=action==="natural";$("num").textContent=k;
+    const peak=Math.max(...samples.map(s=>s.difference));
+    const series=[{color:mint,data:samples.map(s=>s.a)},{color:amber,dash:"5 4",data:samples.map(s=>s.b)}];
+    energies(series,k,-7,0,{tracks:(x,step,h)=>{
+      let chart=label(33,h+38,"|Δ|","end")+path(`M${x(0)} ${h+60}H${x(d.length-1)}`,edge);
+      for(const [i,item] of samples.entries()){
+        const height=item.difference/.006*52;
+        chart+=box(x(i)-step*.42,h+60-height,step*.84,height,blue,1);
+      }
+      return chart;
+    }});
+    const explanation=action==="natural"?"When both copies send the same probes, every interval matches.":
+      action==="active"?"At the end of interval 1 only the selected copy adds a probe. Let the other copy do the same in the larger world and agreement returns.":
+      "One corresponding copy in the larger world skips one probe. The selected observer emits as usual.";
+    $("audit").innerHTML=`<span class="tag">Comparison · Interval ${k}</span>
+    <strong>${pair.difference===0?"Equal light here":"Readings differ"}</strong>
+    ${dl([["Light in 24",nf(pair.a)],["Light in 48",nf(pair.b)],["Difference now",nf(pair.difference)],["Maximum difference",nf(peak)]])}
+    <hr><p>${explanation}</p>
+    <p>The longest shortest path from here grew from ${r.radius} to ${r.larger_radius} links. This count is absent from the optical record.</p>`;
+  };
+  $("cursor").oninput=$("choice").onchange=paint;
+  $("peak").onclick=()=>{const delta=values().map(s=>s.difference);$("cursor").value=delta.indexOf(Math.max(...delta));paint();};
+}
+
+function silence(){
+  const cases={pause:"Pause",crash:"Permanent stop",shutter:"Light blocked",delay:"Hold contacts",live:"No fault",gone:"Remove primary",frozen:"Stop standby"};
+  const about={
+    pause:"B suspends work and emission during intervals 25–48. Its body keeps making contact.",
+    crash:"B stops work and emission from interval 25 onward. Earlier light persists.",
+    shutter:"Block only the light of B during intervals 25–48. Writes continue.",
+    delay:"Hold contacts across the boundary of the group containing B in both directions. Release them in order after interval 48.",
+    live:"No intervention. Steady service can still give an uneven signal.",
+    gone:"Remove all contacts involving primary B after interval 24.",
+    frozen:"Remove all contacts involving standby A after interval 24. Its record ends there."
+  };
+  mount("What stopped, the light or the sender?","A measures light at every flash of its own. Once it has detected B, three consecutive intervals below threshold make it start writing.",
+    `<label>Trial<select id="seed">${option(1,"01")}${option(2,"02")}</select></label>
+     <label>Condition<select id="fault">${Object.entries(cases).map(([k,c])=>option(k,c)).join("")}</select></label>
+     <button aria-pressed="true" id="reveal">Inside record only</button>`,
+     `<div class="legend" id="legend"></div><div id="field"></div>${slider(1,80,50,"Flashes of A")}
+       <p class="sub" id="legend2"></p>`,
+    `<details class="brief" open><summary>Count trials with two writers in one interval</summary>
+     <p>Audit intervals 25–80 over eight trials, including recovery after pauses and blackouts. Once the observer stops there are no further local intervals.</p>
+     <div id="summary"></div></details>`);
+  $("seed").value=2;
+  let open=true;
+  paint=()=>{
+    const seed=+$("seed").value,mode=$("fault").value;
+    const get=c=>rows.silence.filter(r=>r.seed===seed&&r.case===c);
+    const data=get(mode),crash=get("crash"),summary=rows.service.find(r=>r.case===mode&&r.seed===seed&&r.floor===.001&&r.patience===3);
+    $("cursor").max=data.length;
+    const k=+$("cursor").value,r=data[k-1];
+    $("num").textContent=k;
+    const compare=open&&mode!=="crash"&&mode!=="frozen";
+    $("legend").innerHTML=legend(open?cases[mode]:"Received at A",mint,"solid")+(compare?legend("Permanent stop",amber,"dash"):"")+"<span>Floor 1e−3</span>";
+    const series=[{color:mint,data:data.map(d=>d.red)}];
+    if(compare)series.push({color:amber,dash:"5 5",data:crash.map(d=>d.red)});
+    const extra={threshold:-3,shift:1,tracks:(x,step,h)=>{
+      let image="";
+      for(const [who,y,color,test] of [["A",h+14,mint,d=>d.write_a],["B",h+39,blue,d=>d.writes_b>0]]){
+        if(!open&&who==="B")continue;
+        image+=label(28,y+12,who);
+        for(const d of data)image+=box(x(d.k-1)-step*.43,y,step*.86,16,test(d)?color:edge,1.25);
+      }
+      return image;
+    }};
+    if(open&&["pause","delay","shutter","gone","crash"].includes(mode))extra.shade=(x,step,h)=>box(x(24)-step/2,12,step*(["gone","crash"].includes(mode)?56:24),h-36,"#254152");
+    energies(series,k-1,-7,0,extra);
+    $("legend2").innerHTML="Energy on a log scale. Bottom strips show write intervals."+(open?" A is standby, B is primary. Shading marks the intervention.":" Only the decision at A is shown.");
+    const who=r.write_a?(r.writes_b?"Both wrote":"Standby A wrote"):(r.writes_b?"Primary B wrote":"No writes here");
+    $("audit").innerHTML=`<span class="tag">Flash ${k} of A</span><strong>${open?who:r.write_a?"Standby A writes":"Standby A waits"}</strong>
+      ${dl([["Energy now",nf(r.red)],["Decision",r.above?"Detected":"Below floor"],["Writes by A",r.write_a?"1":"0"]])}
+      ${open?`<hr>${dl([["Writes by B",r.writes_b+" writes"],["Unordered with A",r.unrelated+" pairs"]])}
+      <p>${about[mode]}</p><p class="cyan">${mode==="frozen"?`The outside record contains ${summary.outside_b} later writes by B.`:mode==="crash"?`In interval ${summary.last_light} light from before the stop still exceeded the floor.`:`The record matched permanent failure through flash ${summary.matching_crash}.`}</p>`:"<hr><p>The decision uses no remote state, other writes or external clock. Without a flash there is no new decision.</p>"}`;
+    const count=(floor,patience,key)=>rows.service.filter(d=>d.case===key&&d.floor===floor&&d.patience===patience&&d.both>0).length;
+    $("summary").innerHTML=`<table><thead><tr><th>Condition</th><th>Baseline</th><th>Wait 8</th><th>Floor 1e−5</th></tr></thead>
+      <tbody>${["live","pause","crash","shutter","delay","gone"].map(c=>`<tr><td>${cases[c]}</td><td>${count(.001,3,c)} / 8</td><td>${count(.001,8,c)} / 8</td><td>${count(.00001,3,c)} / 8</td></tr>`).join("")}</tbody></table>
+      <p>Baseline uses a floor of 1e−3 for three intervals. The contact record separately tests whether two writes lack causal order.</p>`;
+  };
+  $("seed").onchange=$("cursor").oninput=paint;
+  $("fault").onchange=()=>{if($("fault").value!=="frozen"&&+$("cursor").max===24){$("cursor").max=80;$("cursor").value=50;}paint();};
+  $("reveal").onclick=()=>{open=!open;$("reveal").setAttribute("aria-pressed",String(open));$("reveal").textContent=open?"Inside record only":"Include outside log";$("summary").parentElement.hidden=!open;paint();};
+}
+function show(){
+  clearInterval(timer);timer=0;
+  const hash=location.hash.slice(1),pages={birth,light,distance,cover,silence};
+  const name=Object.hasOwn(pages,hash)?hash:"birth";
+  for(const a of document.querySelectorAll("nav a")){
+    if(a.hash==="#"+name)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+  }
+  pages[name]();paint();
+}
+addEventListener("hashchange",show);
+addEventListener("resize",()=>paint());
+show();
+</script>
+<script>
+if(location.protocol==='https:')for(const a of document.querySelectorAll('a[href]')){
+ const path=a.getAttribute('href');
+ if(path.endsWith('.md')||path.endsWith('.rs'))a.href='https://github.com/mila411/aether-architecture/blob/main/'+(path==='README.md'?'docs/origin/README.md':path.startsWith('../../')?path.slice(6):'docs/'+path.slice(3));
+}
+</script>
+</body></html>

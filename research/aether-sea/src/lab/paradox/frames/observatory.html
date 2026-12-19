@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Two rest frames · Aether Observatory</title>
+<style>
+:root{--ink:#e8f1f0;--mute:#aac0c6;--dim:#79969e;--border:#2b454d;--field:#07151e;--plate:#0e242e;--signal:#75e3db;--other:#ffb578;--violet:#c9acf9;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+html{background:#081921;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:16px;line-height:1.65;font-variant-numeric:tabular-nums;word-break:normal;overflow-wrap:anywhere}
+body,h1,h2,h3,p,figure{margin:0}
+body{min-height:100vh;background:radial-gradient(ellipse at top left,#103039 0,transparent 65%) no-repeat;background-size:100% 680px}
+main{max-width:1260px;margin:auto;padding:24px clamp(16px,4vw,58px) 28px}
+button,input,select{font:inherit;cursor:pointer;accent-color:var(--signal)}button,select{color:inherit;border:1px solid var(--border);background:#0a1c25;border-radius:6px;padding:6px 12px;line-height:1.4;font-weight:550;font-size:.88rem}button:hover,select:hover{background:#153743;border-color:var(--dim)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--other);outline-offset:3px}
+button[aria-pressed=true]{color:#092023;background:var(--signal);border-color:var(--signal)}
+a{color:var(--signal);text-underline-offset:.3em}
+header,.mark,.bar,.section,.axis,.slider,.tagline,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:15px;border-bottom:1px solid var(--border)}
+.mark{font:600 .85rem var(--mono);letter-spacing:.17em;color:var(--signal);justify-content:start}
+.mark svg{color:var(--signal)}
+.meta,.idx,.num,.scale,.cite{font-family:var(--mono)}
+.meta,.idx,.cite{font-size:.76rem;letter-spacing:.07em;color:var(--mute)}
+h1{font-size:clamp(1.45rem,3vw,2.2rem);letter-spacing:.055em;font-family:Georgia,serif;font-weight:600;line-height:1.3}
+h2{text-wrap:balance;font-size:clamp(1.2rem,2.35vw,1.65rem);letter-spacing:.03em;line-height:1.5;font-weight:580}
+h3{font-size:1rem;line-height:1.55;font-weight:570}
+.tagline{padding:23px 0 21px;align-items:baseline}.tagline p{color:var(--mute);font-size:.92rem}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--border)}
+nav button,nav button[aria-pressed=true]{font-size:.93rem;display:flex;align-items:center;justify-content:center;gap:.65em;padding:13px 2px;border:0;border-radius:0;border-bottom:2px solid transparent;background:transparent;color:var(--mute);font-weight:500}
+nav button[aria-pressed=true]{border-bottom-color:var(--signal);background:linear-gradient(transparent,#15383f);color:var(--ink)}
+nav button:hover{border-color:var(--dim)}
+nav button[aria-pressed=true] .idx,.accent{color:var(--signal)}
+.idx{font-size:.75rem;color:var(--dim)}
+.section{margin:25px 0 17px}.section p{color:var(--mute);font-size:.92rem;max-width:75ch;margin-top:5px}
+.board{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(290px,1fr);border:1px solid var(--border);border-radius:13px;overflow:hidden;background:var(--field)}
+.board>*{min-width:0}.plate{padding:22px 24px;position:relative}.panel{background:var(--plate);border-left:1px solid var(--border);padding:22px 23px}
+.panel h3{margin-bottom:12px;color:var(--mute);font-size:.9rem;font-weight:450}
+.panel form,.controls{display:grid;gap:12px}
+.choose{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:.9rem}
+.options{display:flex;gap:5px;flex-wrap:wrap}.options button{min-width:48px;padding:7px 10px}
+select{max-width:100%}
+.result{margin-top:20px;border-top:1px solid var(--border);padding-top:18px}
+.big{font:500 clamp(1.8rem,4.1vw,2.75rem) var(--mono);letter-spacing:-.055em;line-height:1.3}
+.label{color:var(--mute);font-size:.82rem;line-height:1.6}
+.notes{font-size:.91rem;color:var(--ink);line-height:1.85;margin-top:12px}
+.info{padding:18px 0 20px;display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.info p,.small,figcaption{font-size:.84rem;color:var(--mute);line-height:1.8}
+.info h3{margin-bottom:5px;color:var(--ink);font-size:.88rem}
+.info article{min-width:0}
+.figures{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 10px}
+figure{min-width:0}
+canvas{display:block;width:100%;background:var(--field)}
+figcaption,.axis{margin:6px 0;font-size:.79rem}
+.scale,.axis{font-size:.76rem;color:var(--mute)}
+.axis{gap:5px}
+.cyan{color:var(--signal)}.amber{color:var(--other)}.violet{color:var(--violet)}
+.scale{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:center;margin:13px 0 0}
+.gradient{background:linear-gradient(to right,#ffb578,#07151e,#75e3db);height:8px;width:min(28vw,140px);border-radius:2px}
+.swatch{height:3px;width:24px;display:inline-block;vertical-align:middle;margin:0 6px 0 3px;background:currentColor}
+.slider{flex-wrap:nowrap;margin-top:13px;gap:10px}.slider input{min-width:35px;flex:1;width:0}.slider output{font: .85rem var(--mono);min-width:5em;text-align:right}
+.slider button{min-width:5em}
+.track{height:8px;border-radius:2px;background:#193540;position:relative;flex:1;margin:5px 0;overflow:hidden}
+.track i{position:absolute;top:0;height:100%;display:block;background:var(--signal)}
+.track b{position:absolute;left:50%;width:1px;height:100%;background:var(--mute)}
+.rule{display:flex;align-items:center;gap:10px;font-size:.82rem;margin-top:10px}
+.rule>span{min-width:5em}.rule>em{font:normal .84rem var(--mono);min-width:6.4em;text-align:right}
+.block{margin-top:17px;padding-top:16px;border-top:1px solid var(--border)}
+.summary{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;margin:14px 0}
+.summary strong{display:block;font:500 1.25rem var(--mono);margin-top:3px}
+table{border-collapse:collapse;width:100%;font-size:.86rem;line-height:1.5;margin:10px 0 5px}
+td,th{border-bottom:1px solid var(--border);padding:8px 5px;text-align:right;font-weight:400}
+th{color:var(--mute);font-size:.8rem}td{font-family:var(--mono);font-size:.85rem}th:first-child,td:first-child{text-align:left;font-family:inherit}
+td.fail{color:var(--other);background:#3a2822}td.hit{color:var(--signal)}td.held{background:#16343d}
+footer{border-top:1px solid var(--border);padding-top:15px;color:var(--mute);font-size:.78rem}.cite{letter-spacing:0}
+[hidden]{display:none!important}
+@media(max-width:970px){.plate,.panel{padding:18px}.board{grid-template-columns:minmax(0,1.6fr) minmax(265px,1fr)}nav button{font-size:.84rem;gap:6px}.tagline p{font-size:.84rem}.panel .choose{gap:6px}.options button{padding:7px 9px;min-width:45px}}
+@media(max-width:790px){.board{grid-template-columns:1fr}.panel{border:0;border-top:1px solid var(--border)}.info{grid-template-columns:1fr;gap:14px}.section{margin:20px 0 14px}.tagline{padding:18px 0 13px}.idx{display:none}main{padding-top:16px}.options button,.slider button,select{min-height:40px}}
+@media(max-width:610px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:.86rem;min-height:44px}.plate,.panel{padding:15px}.figures{gap:10px}.bar{gap:5px}.tagline p{margin:0}.meta{font-size:.7rem}.axis,figcaption{font-size:.75rem}td,th{font-size:.78rem;padding:8px 3px}.big{font-size:2.15rem}.summary{gap:8px}.summary strong{font-size:1rem}.mark{font-size:.78rem}.options button{min-height:44px}.slider input{height:36px}.slider button{min-width:4em;padding:8px}.rule{gap:6px}.rule>span{min-width:4em}.rule>em{min-width:5.6em}.scale{font-size:.72rem}}
+@media(max-width:380px){main{padding:10px}.plate,.panel{padding:12px}.mark{letter-spacing:.1em}.meta{display:none}.axis{font-size:.72rem}.tagline{gap:7px}.figures{gap:7px}.rule>em{font-size:.76rem}.info p,.notes{font-size:.83rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.portal{display:flex;gap:8px 22px;align-items:center;flex-wrap:wrap;font:500 14px/1.5 system-ui,sans-serif;margin:0 0 16px}.portal a{color:inherit;text-decoration:underline;text-underline-offset:4px}.portal a:first-child{margin-right:auto}button,select{max-width:100%}p,th,dt,h1,h2,h3{overflow-wrap:break-word}
+@media(max-width:520px){.portal{gap:8px 11px;font-size:13px}.portal a:first-child{margin-right:4px}header{flex-wrap:wrap;gap:6px}nav button{white-space:normal}}
+</style>
+</head>
+<body>
+<main>
+<div class="portal"><a href="../index.html">All observatories</a><a href="../paper/index.html">Paper</a><a href="../notes/ETHER_FRAMES.md">Experiment</a><a href="README.md">Data</a></div>
+<header>
+ <div class="mark"><svg width="42" height="24" viewBox="0 0 42 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12Q6 -5 11 12T21 12T31 12T41 12"/><path opacity=".5" d="M1 12Q6 29 11 12T21 12T31 12T41 12"/></g></svg>AETHER / SEA</div>
+ <span class="meta">RUST · AETHER OBSERVATORY</span>
+</header>
+<div class="tagline"><h1>Two rest frames</h1><p>How much of the wind comes from the medium, and how much from the machine?</p></div>
+<nav aria-label="Select experiment" id="nav"></nav>
+<noscript>This replay needs JavaScript. Find results and commands in README.md alongside the data.</noscript>
+<section id="exhibit"></section>
+<footer><span>Dimensionless trials of a luminiferous aether</span><span class="cite" id="source"></span></footer>
+</main>
+<script type="text/plain" id="data">@@RECORDS@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const db={};
+for(const block of $('data').textContent.trim().split('@').slice(1)){
+  const [file,head,...rows]=block.trim().split('\n'), keys=head.split(',');
+  db[file.split('/')[1]]=rows.map(line=>{
+    const parts=line.split(',');
+    return Object.fromEntries(keys.map((key,i)=>[key,parts[i]]));
+  });
+}
+const cols={cyan:'#75e3db',amber:'#ffb578',light:'#e8f1f0',grid:'#24424c',muted:'#aac0c6',violet:'#c9acf9',dark:'#07151e'};
+const f=(x,d=4)=>Number(x).toFixed(d).replace('-','−');
+const signed=(x,d=4)=>((+x>0.5*10**-d)?'+':'')+(Math.abs(+x)<0.5*10**-d?f(0,d):f(x,d));
+const sci=x=>+x===0?'0':(+x).toExponential(2).replace('-', '−');
+const num=x=>Number(x).toLocaleString('en-US');
+const get=(kind,fields)=>db[kind].find(r=>Object.entries(fields).every(([k,v])=>r[k]==v));
+const pick=(kind,fields)=>db[kind].filter(r=>Object.entries(fields).every(([k,v])=>r[k]==v));
+const state={page:0,n:16,wind:0.4,grid:-0.4,frame:17,cut:0,law:'memory',shadow:'pressure',bath:'both',size:32,backing:'Mutual',phase:'calibrated',subject:'translate',mode:'slide',ticks:64,clockPage:'waits',rate:'aligned',contact:-1,solver:'smooth'};
+const pages=['Grid and wind','Grain clocks','Pressure','Drag and memory','Heat and recoil','Detection limits'];
+const sections=['A','B','01','02','03','04'];
+const buildNav=()=>{$('nav').innerHTML=pages.map((name,i)=>`<button data-page="${i}" aria-pressed="${state.page===i}"><span class="idx">${sections[i]}</span>${name}</button>`).join('')};
+const button=(key,choices)=>`<span class="options">${choices.map(([v,name])=>`<button data-key="${key}" data-value="${v}" aria-pressed="${state[key]==v}">${name}</button>`).join('')}</span>`;
+const field=(label,key,choices)=>`<div class="choose"><span>${label}</span><span role="group" aria-label="${label}">${button(key,choices)}</span></div>`;
+const select=(label,key,choices)=>`<label class="choose">${label}<select data-control="${key}">${choices.map(([v,text])=>`<option value="${v}" ${state[key]==v?'selected':''}>${text}</option>`).join('')}</select></label>`;
+const heading=(title,sub)=>`<div class="section"><div><h2>${title}</h2><p>${sub}</p></div></div>`;
+const details=rows=>`<div class="info">${rows.map(([k,v])=>`<article><h3>${k}</h3><p>${v}</p></article>`).join('')}</div>`;
+const outcome=(label,value,note,color='cyan')=>`<div class="result" aria-live="polite"><div class="label">${label}</div><div class="big ${color}">${value}</div><p class="notes">${note}</p></div>`;
+const split=(left,right)=>`<div class="board"><div class="plate">${left}</div><div class="panel">${right}</div></div>`;
+const scale=(l,r)=>`<div class="scale"><span>${l}</span><i class="gradient"></i><span>${r}</span></div>`;
+const metric=(label,value,cl='')=>`<div class="${cl}"><span class="label">${label}</span><strong>${value}</strong></div>`;
+const table=(head,body)=>`<table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${body.map(row=>`<tr>${row.map((item,i)=>`<td class="${Array.isArray(item)?item[1]:''}">${Array.isArray(item)?item[0]:item}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const rule=(name,value,max,txt,zero=true)=>{const width=Math.min(1,Math.abs(value/max))*(zero?50:100),left=zero?(value<0?50-width:50):0;
+return `<div class="rule"><span>${name}</span><span class="track"><i style="left:${left}%;width:${width}%;background:${value<0?cols.amber:cols.cyan}"></i>${zero?'<b></b>':''}</span><em>${txt}</em></div>`;};
+const slider=(key,label,max)=>`<div class="slider"><button id="play" aria-pressed="false">Play</button><input id="position" type="range" min="0" max="${max}" step="1" value="${state[key]}" data-slider="${key}" aria-label="${label}"><output for="position" id="place"></output></div>`;
+const figure=(id,title,caption='')=>`<figure><figcaption>${title}</figcaption><canvas id="${id}" role="img" aria-label="${title}"></canvas>${caption}</figure>`;
+function area(id,height){
+ const c=$(id),w=c.clientWidth,h=Math.round(typeof height==='function'?height(w):height),d=Math.min(2,window.devicePixelRatio||1);
+ c.style.height=h+'px'; c.width=Math.round(w*d); c.height=Math.round(h*d);
+ const g=c.getContext('2d');g.scale(d,d);g.font='12px ui-monospace, monospace';return {g,w,h};
+}
+function line(g,x,y,x1,y1,color,width=1,dash=[]){g.beginPath();g.strokeStyle=color;g.lineWidth=width;g.setLineDash(dash);g.moveTo(x,y);g.lineTo(x1,y1);g.stroke();g.setLineDash([])}
+function label(g,t,x,y,color=cols.muted,align='left'){g.fillStyle=color;g.textAlign=align;g.fillText(t,x,y)}
+function dot(g,x,y,r,c,outline){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();if(outline){g.strokeStyle=outline;g.lineWidth=1.5;g.stroke()}}
+const palette=Array.from({length:256},(_,i)=>{const a=i>=128?[117,227,219]:[255,181,120],base=[7,21,30];return 'rgb('+a.map((v,j)=>Math.round(base[j]+(v-base[j])*Math.abs(i-128)/127)).join(',')+')'});
+const hex=s=>s.match(/../g).map(x=>parseInt(x,16));
+function raster(g,w,h,arr,n){
+ const dx=w/n,dy=h/(arr.length/n);
+ arr.forEach((v,i)=>{g.fillStyle=palette[v];g.fillRect((i%n)*dx,Math.floor(i/n)*dy,dx+.5,dy+.5)});
+}
+
+function sliding(){
+ const {n,wind,grid}=state, row=get('slide',{n,along:wind,grid,case:wind===0?'still':'wind'});
+ const grids=[-.4,0,.4], crosses=+row.asymmetry<0&&wind>0;
+ const tools=field('Sites per side','n',[[16,'16'],[32,'32'],[64,'64']])+field('Medium U','wind',[[0,'Still'],[.4,'+0.4']])+field('Grid G','grid',[[-.4,'−0.4'],[0,'0'],[.4,'+0.4']]);
+ const r=heading('Slide only the grid','A stationary observer times two opposite beams with the same hand.');
+ const plot=`<div class="bar"><h3>Light traces</h3><span class="label">Dashed line · detector. Time runs down.</span></div>
+ <div class="figures">${figure('right','Forward →',`<div class="axis"><span>Period P₊</span><span>${f(row.plus_turns,6)} turns</span></div>`)}
+ ${figure('left','Reverse ←',`<div class="axis"><span>Period P₋</span><span>${f(row.minus_turns,6)} turns</span></div>`)}</div>
+ ${scale('− Light displacement','＋')}<div class="block"><div class="bar"><h3>One wind on three grids</h3><span class="label">Asymmetry D from −0.30 to +0.30</span></div>
+ ${grids.map(v=>{const other=get('slide',{case:row.case,n,grid:v}),a=+other.asymmetry;return rule((v===grid?'▸ ':'')+'G '+signed(v,1),a,.3,signed(a,5))}).join('')}</div>`;
+ const err=+row.minus_limit;
+ const note=crosses?'The medium flows forward. Moving the grid backwards made the measured difference negative.':wind===0&&grid!==0?'The medium and observer are at rest. Moving the grid alone creates a signal.':wind===0?'Grid, observer and medium are at rest. Only rounding error remains.':'Advection relative to the grid combines with sampling at a moving position. Finer grids approach the continuum result.';
+ const panel=`<div class="controls">${tools}</div>${outcome('Measured asymmetry D',signed(row.asymmetry,5),note,crosses||(!wind&&grid)?'amber':'cyan')}
+ <div class="summary">${metric('Elastic limit',signed(row.limit,3))}${metric('Residual',signed(err,5))}</div>
+ <p class="small">D = (P₋ − P₊) / (P₋ + P₊)<br>Each P runs between consecutive falling zero crossings, marked in white.</p>`;
+ return r+split(plot,panel);
+}
+function drawStrips(){
+ const {n,wind,grid}=state;
+ for(const [id,sign] of [['right',1],['left',-1]]){
+   const rows=pick('strips',{n,wind,grid,sign});
+   const {g,w,h}=area(id,w=>Math.min(265,Math.max(184,w*.79)));
+   raster(g,w,h,rows.flatMap(r=>hex(r.strip)),n);
+   const x=r=>(+r.probe_cell+.5)*w/n;
+   const y=i=>(i+.5)*h/rows.length;
+   const path=(color,dash,width)=>line(g,x(rows[0]),y(0),x(rows.at(-1)),y(rows.length-1),color,width,dash);
+   path('#05121ccc',[],3);path(cols.light,[5,4],1.5);
+   // White dots are display interpolations from every other clock sample.
+   let seen=0;
+   for(let i=1;i<rows.length&&seen<2;i++){
+     const a=+rows[i-1].reading,b=+rows[i].reading;
+     if(a>0&&b<=0){
+       const z=a/(a-b);dot(g,x(rows[i-1])+z*(x(rows[i])-x(rows[i-1])),y(i-1+z),4.3,cols.light,cols.dark);seen++;
+     }
+   }
+ }
+}
+function angle(){
+ const {ticks}=state;
+ const value=(tag,size,t=64)=>+get('grid',{case:tag,n:size,ticks:t,mx:4,my:3,...(tag==='parallel'?{along:.4}:{across:.4})}).asymmetry;
+ const leak=value('time',32,ticks);
+ const routes=[16,32,64].map(m=>[m+'²',signed(get('grid',{case:'parallel',n:m,mx:5,along:.4}).asymmetry,5),signed(value('parallel',m),5),[signed(value('normal',m),5),'amber']]);
+ const p=`<div class="bar"><h3>One wavelength, different grid angles</h3><span class="label">Wind 0.4 · Light 2</span></div>
+ ${figure('angle','Beam and crosswind relative to the grid')}
+ ${table(['Sites','Along 0°','Along 36.9°','Across 36.9°'],routes)}
+ <p class="small">Step 1/64. The continuum predicts +0.20 along the beam and 0 across it.</p>`;
+ const panel=`<div class="controls">${field('Time step','ticks',[[32,'1/32'],[64,'1/64'],[128,'1/128']])}</div>
+ ${outcome('Crosswind signal on a 32² grid with an oblique beam',signed(leak,6),'Turn light and wind together. Reversal also reverses the grid signal. Smaller time steps alone leave it in place.','amber')}
+ ${[32,64,128].map(t=>rule('1/'+t,value('time',32,t),.005,f(value('time',32,t),6),false)).join('')}
+ <div class="block"><span class="label">Spatial stencil prediction</span><div class="num">${signed(get('grid',{case:'time',n:32,ticks,across:.4}).symbol,7)}</div></div>`;
+ return heading('A crosswind reads as a tailwind','Wave numbers (5, 0) and (4, 3) have the same wavelength in this square.')+split(p,panel);
+}
+function drawAngle(){
+ const {g,w,h}=area('angle',w=>Math.min(212,w*.5+5));
+ for(let k=0;k<2;k++){
+   const cx=w*(k===0?.25:.75),cy=h*.47,r=Math.min(w*.18,h*.39),th=k?-Math.atan2(3,4):0;
+   const xx=cx-r,yy=cy-r;
+   for(let i=0;i<=10;i++){line(g,xx+2*r*i/10,yy,xx+2*r*i/10,cy+r,cols.grid);line(g,xx,yy+2*r*i/10,cx+r,yy+2*r*i/10,cols.grid)}
+   g.save();g.translate(cx,cy);g.rotate(th);
+   for(let j=-4;j<=4;j++){const a=j*r*.21,b=Math.sqrt(r*r-a*a);line(g,a,-b,a,b,'#75e3db44',4)}
+   const arrow=(color,text,angle)=>{
+    g.save();g.rotate(angle);line(g,0,0,r*.88,0,color,2);line(g,.88*r,0,.88*r-7,-5,color,2);line(g,.88*r,0,.88*r-7,5,color,2);
+    g.translate(.64*r,-10);g.rotate(-th-angle);label(g,text,0,0,color,'center');g.restore();
+   };
+   arrow(cols.cyan,'Light',0);arrow(cols.amber,'Wind',-Math.PI/2);
+   dot(g,0,0,3,cols.light);g.restore();
+   label(g,k?'(4, 3)':'(5, 0)',cx,h-3,cols.light,'center');
+ }
+}
+function platform(){
+ const switcher=`<div class="bar" style="margin-top:18px">${button('mode',[['slide','Translation'],['angle','Orientation']])}<span class="label">Elastic control · Side 8, wavelength 1.6</span></div>`;
+ return switcher+(state.mode==='slide'?sliding():angle())+details([
+ ['Grid frame','Wind in grid coordinates is U − G. The detector moves at −G. Spatial differencing and local interpolation can change the apparent wind direction.'],
+ ['Medium frame','For weak elastic waves the remaining difference approaches relative speed along the beam divided by wave speed. This leaves the external coordinate speed undetermined.']
+ ]);
+}
+function dynamics(){
+ const fwd=get('balance',{law:'memory',cadence:'local',ticks:64,order:'Front'}),back=get('balance',{law:'memory',cadence:'local',ticks:64,order:'Back'});
+ const plate=`<div class="bar"><h3>Ring of 32 moving grains</h3><span class="label">Latest contact of each grain</span></div>
+ ${figure('ring','Angle is periodic position. Radial excursions show light displacement. The white line marks the detector.')}
+ ${slider('frame','Observer turns',64)}
+ <div class="summary" id="stats"></div>`;
+ const passed=db.relays.filter(r=>r.raw_equal==='true').length;
+ const panel=`<h3>Change the execution order</h3>${table(['Choice','Events','Mismatches'],['front','back','shuffled','other_schedule'].map((key,i)=>{let r=get('order',{case:key});return [['Earliest','Latest','Random','Retimed'][i],num(r.events),[r.changed+' / '+r.compared,+r.changed?'amber':'cyan']]}))}
+ <p class="small">A separate weak-light run ended after two observer turns. The last row also changes the contact intervals.</p>
+ ${outcome('8 separate threads · Raw records matched',passed+' / '+db.relays.length,'Neighbors decide contacts with no shared tick or central queue. They share the initial state and a time unit.')}
+ <div class="block"><h3>Energy residual including heat</h3>${table(['Audit','Earliest','Latest'],[['Latest',[sci(fwd.mixed_residual),'amber'],[sci(back.mixed_residual),'amber']],['Aligned',sci(fwd.residual),sci(back.residual)]])}</div>`;
+ return heading('No common now','Motion changes positions and spacing. When the hand advances, remote grains can still be at different times.')+
+ split(plate,panel)+details([['How to read the ring','This run includes compression. Radius exaggerates displacement. Neighbor order is fixed. Age sums the waits each grain has experienced.'],['When alignment matters','An audit with strong light and stress memory reconstructed time 4 after all grains had passed it. Combining different times entangles the balance with execution order.']]);
+}
+function drawRing(){
+ const rows=pick('grains',{frame:state.frame});
+ const {g,w,h}=area('ring',w=>Math.min(398,w*.92)),cx=w/2,cy=h/2,r=Math.min(w,h)*.378,tau=2*Math.PI;
+ const age=rows.map(q=>+q.age),wide=Math.max(...age)-Math.min(...age);
+ const coord=(x,m)=>[cx+Math.sin(tau*x/8)*m,cy-Math.cos(tau*x/8)*m];
+ for(const a of [.74,1,1.26]){g.strokeStyle=a===1?'#527480':cols.grid;g.beginPath();g.arc(cx,cy,a*r,0,tau);g.stroke()}
+ const loc=+rows[0].aperture;
+ line(g,...coord(loc,r*.65),...coord(loc,r*1.3),cols.light,1.6,[4,3]);
+ for(let i=0;i<rows.length;i++){
+   let t=rows[i],next=rows[(i+1)%rows.length];
+   const pos=q=>coord(+q.position,r*(1+.24*+q.light*1e6));
+   const v=+t.light>=0?cols.cyan:cols.amber;
+   line(g,...pos(t),...pos(next),'#8babb588',1.4);
+   line(g,...coord(t.position,r),...pos(t),v,2);dot(g,...pos(t),Math.min(4,w/90),v,cols.dark);
+ }
+ label(g,'Clock hand',cx,cy-17,cols.muted,'center');g.font='500 '+Math.min(25,w/18)+'px ui-monospace,monospace';
+ label(g,f(rows[0].turn,3),cx,cy+9,cols.light,'center');g.font='12px sans-serif';label(g,'turns',cx,cy+29,cols.muted,'center');
+ $('place').textContent=state.frame+' / 64';
+ $('stats').innerHTML=metric('Contacts',num(rows[0].events))+metric('Age spread',f(wide,5))+metric('Light × 10⁶',signed(+rows[0].reading*1e6,3));
+}
+
+// Local choices on the directed wait graph. Edges are drawn from
+// the saved choices, independent of the run's recorded ready count.
+const variants={
+ aligned:['Uniform bias 0.02%','aligned',.0002,211],
+ alternating:['Alternating 0.02%','alternating',.0002,211],
+ halves:['Opposed halves 0.02%','halves',.0002,211],
+ reversed:['Reverse bias 0.02%','aligned',-.0002,211],
+ large:['Uniform bias 0.2%','aligned',.002,211],
+ small:['Uniform bias 0.002%','aligned',.00002,211],
+ even:['Equal spacing 0.02%','aligned',.0002,'even']
+};
+function encounters(){
+ const [,pattern,bias,schedule]=variants[state.rate];
+ return {film:pick('waits',{pattern,bias,schedule}),
+   total:get('clocks',{pattern,bias,schedule,n:32,ticks:64,wind:.4,window:state.rate==='small'?64:2,order:'front'})};
+}
+function waiting(){
+ const {film,total:r}=encounters(),last=film.length-1;
+ if(state.contact<0||state.contact>last) state.contact=last;
+ const stall=r.stalled_plus==='true',bias=Math.abs(+r.bias);
+ const plate=`<div class="bar"><h3>Waiting for a partner</h3><span class="label">32 grains · Arrows point toward a chosen neighbor</span></div>
+ ${figure('waiting','A cyan edge marks a mutual choice. Positions show only adjacency.')}
+ ${last?slider('contact','Contact order',last):'<p class="small">No initial pair can meet. There is nothing to replay.</p>'}
+ <div id="waitStats" class="summary"></div>`;
+ const note=state.rate==='even'?'With equal intervals the bias makes every grain wait in the same direction from the start.':
+  state.rate==='small'?'D was measurable after two turns. Extending the run stopped the hand after '+f(r.turns_plus,3)+' turns.':
+  stall?'Each grain has two neighbors. All wait to the '+(+r.waiting_right?'right':'left')+'. No pair chooses each other.':
+  'The clock conversions close around the ring. Some pairs could still meet after two complete turns.';
+ const panel=select('Clock arrangement','rate',Object.entries(variants).map(([v,[name]])=>[v,name]))+
+ outcome('Forward run · Final record',stall?'Circular wait':'Read complete',note,stall?'amber':'cyan')+
+ `<div class="summary">${metric('Final contacts',num(r.events_plus))}${metric('Asymmetry D',r.asymmetry===''?'Missing':signed(r.asymmetry,5))}</div>
+ <div class="block"><h3>Clock advances per unit of edge time</h3>
+ <div class="num">${f(1-bias,5)} ↔ ${f(1+bias,5)}</div>
+ <div class="summary">${metric('One circuit',f(Math.exp(+r.log_ratio),6),stall?'amber':'cyan')}</div>
+ <p class="small">All arrangements have equal counts of fast and slow ends. D combines two opposite runs.</p></div>`;
+ return heading('The ring waits and the world stops','Each edge sets the rates of its two endpoint clocks. A meeting requires mutual choice.')+
+ split(plate,panel)+details([
+ ['From inside','An observer sees a hand and light. If another tick never arrives, the observer cannot time the stoppage with that hand.'],
+ ['From outside','Biased local clock conversion can block the contact rule. Arrows show actual choices. Playback speed has no physical meaning.']
+ ]);
+}
+function drawWaiting(){
+ const film=encounters().film,a=film[state.contact],blocked=+a.ready===0;
+ const {g,w,h}=area('waiting',x=>Math.min(388,x)),cx=w/2,cy=h/2,r=Math.min(w,h)*.41;
+ const n=a.choices.length,da=Math.PI*2/n,orb=(i,d=r)=>[cx+d*Math.sin(i*da),cy-d*Math.cos(i*da)];
+ const s=Math.min(1,r/138);
+ for(let i=0;i<n;i++){
+   const sign=a.choices[i]==='R'?1:-1;
+   const pair=a.choices[(i+sign+n)%n]!==a.choices[i];
+   const ink=blocked?cols.amber:pair?cols.cyan:cols.muted;
+   line(g,...orb(i),...orb(i+1),cols.grid,1);
+   if(pair&&sign===1)line(g,...orb(i),...orb(i+1),cols.cyan,4*s);
+   g.save();g.translate(...orb(i,r+12*s));g.rotate(i*da+(sign===1?0:Math.PI));g.scale(s,s);
+   line(g,-8,0,8,0,ink,2);line(g,2,-5,8,0,ink,2);line(g,2,5,8,0,ink,2);g.restore();
+ }
+ for(let i=0;i<n;i++)dot(g,...orb(i),4.5*s,cols.light,cols.dark);
+ label(g,'Ready pairs',cx,cy-32,cols.muted,'center');
+ g.font='500 '+Math.round(45*s)+'px ui-monospace,monospace';
+ label(g,a.ready,cx,cy+16,blocked?cols.amber:cols.cyan,'center');g.font='13px sans-serif';
+ label(g,blocked?'Circular wait':a.final==='true'?'Read complete':'Ready',cx,cy+42,blocked?cols.amber:cols.light,'center');
+ if($('place'))$('place').textContent=state.contact+' / '+(film.length-1);
+ $('waitStats').innerHTML=metric('Contacts',num(a.events))+metric('Waiting right',a.right+' / '+n)+metric('Clock hand',f(a.turn,4)+' turns');
+}
+function particles(){
+ const tabs=`<div class="bar" style="margin-top:18px">${button('clockPage',[['waits','Circular wait'],['motion','Light and motion']])}<span class="label">Moving grains · No central clock</span></div>`;
+ return tabs+(state.clockPage==='waits'?waiting():dynamics());
+}
+function mechanical(){
+ const {shadow}=state,r=get('pulse',{case:shadow,n:32,ticks:32});
+ const plate=`<div class="bar"><h3>Difference between opposite impulses</h3><span class="label">Transverse Δvₓ</span></div>
+ <div class="figures">${figure('one','Finite compression', '<div class="axis" id="first"></div>')}
+ ${figure('two',shadow==='pressure'?'Incompressible':'Mean-free gravity','<div class="axis" id="second"></div>')}</div>
+ ${scale('Negative −10⁻¹','+10⁻¹ positive')}<div class="small" style="text-align:center">Center |Δvₓ| ≲ 10⁻¹² · Signed log scale</div>
+ ${slider('cut','Time since impulse',24)}
+ <div class="summary" id="probes"></div>`;
+ const panel=`${field('Sea on the right','shadow',[['pressure','Incompressible'],['gravity','Gravity']])}
+ ${outcome('Largest change in light or slope at B · Early window',sci(r.local_optical_gap),
+ 'An impulse arrived at 1/8 turn of A. By 3/16 turn of B an ordinary longitudinal wave could travel roughly '+f(r.reference_distance,2)+'. The minimum gap was '+r.minimum_gap+' units.')}
+ <div class="block"><h3>What connected the world?</h3>
+ <p class="small">${shadow==='pressure'?'Enforcing zero divergence everywhere also changed distant velocities in the same update.':'Velocity alone leaves the gravitational source unchanged. Deformation changes density and the global solve reaches remote regions.'} Color shows change in the field. The numbers above come from the hand.</p></div>`;
+ return heading('A local impulse moves an entire sea','In two identical 32² seas, apply opposite impulses with zero total at A and subtract the velocity fields.')+split(plate,panel)+details([
+   ['White circles A and B','A marks the impulse and B the distant observer. The off-center cross measures transverse velocity difference. Both axes wrap around.'],
+   ['An instantaneous constraint','Exact incompressibility requires a simultaneous pressure solve across the domain. This imposed coupling explains the distant response. The light has no such shortcut.']
+ ]);
+}
+function drawSurface(){
+ const t=state.cut*8;
+ const data=['finite',state.shadow].map((name,i)=>{
+   const r=get('surface',{case:name,step:t});
+   const a=hex(r.velocity),n=+r.n, {g,w,h}=area(i?'two':'one',w=>w);
+   raster(g,w,h,a,n);
+   for(const [j,labelText] of [[8,'A'],[24,'B']]){
+     const x=w*16.5/n,y=h*(j+.5)/n;
+     g.beginPath();g.arc(x,y,w*2/n,0,2*Math.PI);g.strokeStyle=cols.light;g.lineWidth=1.5;g.stroke();
+     g.fillStyle='#05121cdd';g.fillRect(x-w*2/n-21,y-10,17,20);label(g,labelText,x-w*2/n-12,y+4,cols.light,'center');
+   }
+   const x=w*17.5/n,y=h*24.5/n;
+   for(let sign of [-1,1]){line(g,x-3,y-sign*3,x+3,y+sign*3,cols.dark,3);line(g,x-3,y-sign*3,x+3,y+sign*3,cols.light,1.3)}
+   $(i?'second':'first').innerHTML='<span>Sample</span><span>'+num(a.filter(v=>v!==128).length)+' / 1,024</span>';
+   return r;
+ });
+ $('place').textContent='t + '+f(t/32,2);
+ $('probes').innerHTML=metric('× Finite wave',sci(data[0].wing))+metric('× Alternative',sci(data[1].wing),'cyan');
+}
+function memory(){
+ const {law}=state;
+ const name=law[0].toUpperCase()+law.slice(1);
+ const smooth=get('continuous',{law:name,per_turn:2048,mode:1,wind:.4,observer:0});
+ const particles=law==='preloaded'?null:get('free',{case:law==='memory'?'memory':'irregular',wind:.4,n:64});
+ const granular=particles&&state.solver==='strand';
+ const sample=granular?{law,solver:'strand',n:64}:{law,solver:'smooth'};
+ const list=pick('recurrence',sample);
+ const count=side=>list.filter(r=>r.launch===side).length;
+ const intervals=list.filter(r=>r.launch==='plus'&&r.interval!=='');
+ const r=granular?particles:smooth;
+ const plate=`<div class="bar"><h3>Read one hand twice</h3><span class="label">Displacement × 10⁶</span></div>
+ ${figure('signal','Opposite beams. White circles mark falling zero crossings in the forward run.')}
+ <div class="scale"><span class="cyan"><i class="swatch"></i>Forward</span><span class="amber"><i class="swatch"></i>Reverse</span><span>○ Falling, forward</span></div>
+ <div class="block"><div class="bar"><h3>Forward intervals</h3><span class="label">Observer turns</span></div>
+ ${intervals.slice(0,3).map((r,i)=>rule('Interval '+(i+1),+r.interval,2.6,f(r.interval,5),false)).join('')}</div>`;
+ const note={elastic:'Almost regular crossings in both directions let the first interval reveal a wind component here.',memory:'Tracking the same wave gives a later interval about '+f(+intervals.at(-1).interval/+intervals[0].interval,1)+' times the first. Residual deformation passes the observer and invalidates the wind estimate.',preloaded:'Preloading stress cancels the final displacement. The apparent wind approaches its earlier value while the medium velocity stays fixed.'}[law];
+ const other=granular?smooth:particles;
+ const panel=`${select('Initial state and memory','law',[['elastic','Elastic'],['memory','Transport memory'],['preloaded','Cancel residual']])}
+ <div style="margin-top:12px">${particles?field('Solver','solver',[['smooth','Continuum'],['strand','64 grains']]):'<span class="label">Continuum solver</span>'}</div>
+ ${outcome('D from the first two crossings',signed(r.asymmetry,5),note,law==='memory'?'amber':'cyan')}
+ <div class="summary">${metric('Forward',count('plus')+' crossings')+metric('Reverse',count('minus')+' crossings')}</div>
+ <div class="block"><h3>Cross-check</h3><p class="small">${other?(granular?'Continuum D = ':'64 grains at the same weak forcing give D = ')+signed(other.asymmetry,5)+'. Independently moving grains check the gridless continuum solution.':'Only the continuum control includes this preparation.'}</p></div>`;
+ return heading('Deformation returns after the light fades','The wind stays at +0.4. The hand tracks a weak wave without a fixed lattice.')+split(plate,panel)+details([
+    ['Moving memory','Both optical displacement and the stress-free reference move with the medium. Their overlap changes crossing intervals as the light fades.'],
+    ['Preload','The initial reference was chosen to remove residual displacement. Recorded readings were left untouched.']
+ ]);
+}
+function drawSignal(){
+ const law=state.law,solver=law==='preloaded'?'smooth':state.solver;
+ const rows=pick('signals',{law,solver}),ev=pick('recurrence',{law,solver,n:solver==='smooth'?0:64,launch:'plus'});
+ const {g,w,h}=area('signal',w=>Math.max(205,Math.min(290,w*.48)));
+ const x=a=>33+(w-46)*a/4,y=a=>15+(1.05-a)*(h-57)/2.1;
+ for(let i=-2;i<=2;i++){line(g,x(0),y(i/2),x(4),y(i/2),i===0?'#779192':cols.grid);if(i%2===0) label(g,signed(i/2,0),x(0)-7,y(i/2)+4,cols.muted,'right')}
+ for(let i=0;i<=4;i++){line(g,x(i),y(-1),x(i),y(1),cols.grid);label(g,i,x(i),h-25,cols.muted,'center')}
+ label(g,'Observer turns',x(2),h-3,cols.muted,'center');
+ for(const key of ['minus','plus']){
+   g.strokeStyle=key==='plus'?cols.cyan:cols.amber;g.lineWidth=2;g.beginPath();
+   rows.forEach((s,i)=>g[i===0?'moveTo':'lineTo'](x(+s.turn),y(+s[key]*1e6)));
+   g.stroke();
+ }
+ ev.forEach(a=>dot(g,x(+a.local_turn),y(0),4,cols.light,cols.dark));
+}
+function thermal(){
+ const {size,bath,backing}=state;
+ const avg=n=>{
+    const rows=pick('heat',{case:bath,n});
+    return rows.reduce((s,x)=>s+ +x.thermometer_mean,0)/rows.length;
+ };
+ const t=get('heat',{case:bath,n:size}),r=get('contact',{case:'both',n:32,ticks:32,backing});
+ const plate=`<div class="bar"><h3>Where does one unit of energy go?</h3><span class="label">Mean energy left in the calorimeter</span></div>
+ ${figure('thermal','Number of modes that can exchange heat. The bright cell is the calorimeter.')}
+ <div class="axis"><span>□ 1 calorimeter</span><span>${num(t.modes)} modes</span></div>
+ ${table(['Grid','Modes','Equal share','Measured'],[8,16,32].map(n=>{const k=get('heat',{case:bath,n});return [n+'²',num(k.modes),f(k.thermal_prediction,6),[f(avg(n),6),n===size?'held':'']]}))}
+ <div class="small">Each cell represents one momentum. Area gives the predicted equal share. The right column gives measurements.</div>`;
+ const panel=`<div class="controls">${field('Sites','size',[[8,'8²'],[16,'16²'],[32,'32²']])}
+ ${select('Exchanges','bath',[['both','Shear and compression'],['transverse','Shear only'],['local','One local loop'],['isolated','Isolated']])}</div>
+ ${outcome('Fraction retained',f(avg(size)*100,3)+' %','Adding modes does not drain the calorimeter unless a coupling transfers heat to them.')}
+ <div class="block">${field('Reaction','backing',[['Mutual','Return'],['Clamped','External']])}
+ <p class="notes">Net contact impulse <span class="num amber">${sci(r.missing_x)}</span>. ${backing==='Mutual'?'The medium recoils.':'The apparent loss belongs to a support outside the account.'}</p>
+ <p class="small">A separate contact trial, independent of calorimeter settings.</p></div>`;
+ return heading('More resolution gives heat more places to go','How many independent motions share a finite amount of heat? Change the grid and coupling.')+split(plate,panel)+details([
+ ['The cost of classical sharing','Keeping these modes at one temperature requires '+f(t.fixed_temperature_energy,1)+' units. This finite momentum experiment computes no blackbody spectrum.'],
+ ['An electromagnetic direction','A separate quasistatic pair at speed ratio 0.2 and 45° on 128² retained a torque of '+f(get('torque',{n:128,angle_deg:45,v_over_c:.2}).total_torque,6)+' . The calculation omits supporting stress and retarded radiation.']]);
+}
+function drawHeat(){
+ const m=+get('heat',{case:state.bath,n:state.size}).modes+1;
+ const {g,w,h}=area('thermal',w=>Math.min(240,w*.52+25));
+ const colsN=Math.min(m,Math.ceil(Math.sqrt(m*w/h))),rowsN=Math.ceil(m/colsN),cell=Math.min((w-8)/colsN,(h-8)/rowsN);
+ let middle=Math.floor(m/2);
+ for(let i=0;i<m;i++){
+   const x=(w-colsN*cell)/2+i%colsN*cell,y=(h-rowsN*cell)/2+Math.floor(i/colsN)*cell;
+   g.fillStyle=i===middle?cols.amber:'#275d67';
+   g.fillRect(x+.5,y+.5,Math.max(1,cell-1),Math.max(1,cell-1));
+   if(i===middle&&cell<20){g.beginPath();g.arc(x+cell/2,y+cell/2,10,0,2*Math.PI);g.strokeStyle=cols.light;g.stroke()}
+ }
+}
+
+const cases=[['training','Original'],['quarter','Rotate 90°'],['tilt','Rotate 36.9°'],['tilt_matched','Rotate · equal energy'],['whole_cell','Shift 1 cell'],['translate','Shift 0.375 cells'],['translate_matched','Shift · equal energy'],['time','Half time step'],['fine','Refine grid and time'],['fine_matched','Refine · equal energy'],['translate_fine','Refine and shift'],['tilt_fine','Refine and rotate'],['audit_211','Local steps'],['audit_37','Other local steps'],['peers_211','Two processes'],['carried','Transport memory'],['normal','Orthogonal'],['dark','Dark'],['linear','Too few ticks']].filter(([v])=>db.body.some(r=>r.case===v));
+function observer(){
+ const {phase,subject}=state;
+ const rows=pick('body',{case:subject}),r=rows[2],available=r.available==='true';
+ const correct=rows.filter(r=>r.correct==='true').length;
+ const classes=pick('classes',{resolution:.0001}),selected=classes.find(r=>r.instrument===phase);
+ const shade=r=>r.available==='false'?['Missing','']:r.prediction==='tie'?['Tie','amber']:[signed(+r.prediction,2),r.correct==='true'?'hit':'fail'];
+ const model=[['round','Round trip'],['separated','Separate legs'],['calibrated','Three calibrated axes'],['second_colour','Another color'],['aberration','Aberration'],['winding','Closed loop']];
+ const mass=get('identity',{trial:'original',case:'add_heat'});
+ const plate=`<div class="bar"><h3>Read the wind with fixed templates</h3><span class="label">Two rotating bodies</span></div>
+ ${table(['Device','−0.25','Still','+0.25'],cases.filter(([v])=>['training','quarter','whole_cell','translate','translate_matched','time','fine','normal','dark','linear',subject].includes(v)).map(([v,s])=>[[s,v===subject?'held':''],...pick('body',{case:v}).map(shade)]))}
+ <p class="small">Columns give true winds. Cells show estimates. <span class="amber">Orange marks errors</span>. Original records also serve as templates. Even darkness can receive a nearest match.</p>
+ <div class="block"><h3>Control with ideal uniform light</h3>
+ <div class="bar" style="margin:12px 0">${select('Instrument','phase',model)}<span class="num cyan">${selected.distinct} records / 17 worlds</span></div>
+ ${rule('Distinct records',+selected.distinct,17,selected.distinct+' types',false)}
+ <p class="small">Calibrating clocks and rods in each world can merge records. A loop back to the same clock distinguishes some again.</p></div>`;
+ const missing='The trace ended before the prescribed window. No zero can be inferred.';
+ const note=available?(+r.opposite_changed===0?'Reversing the wind leaves this optical record unchanged. Some hits are coincidences.':correct===3?'This device distinguished three templates. Other speeds remain untested.':'The classifier still answers when a grid or apparatus change exceeds wind reversal. The previous calibration can fail to transfer.'):missing;
+ const panel=`${select('Device','subject',cases)}
+ <p class="small" style="margin-top:9px">Initial light energy <span class="num">${f(100*+r.flash_energy / +get('body',{case:'training'}).flash_energy,2)} %</span> (relative to original)</p>
+ ${outcome('Correct with fixed calibration',available?correct+' / 3':'Missing',note,correct<3?'amber':'cyan')}
+ ${available?`<div class="block"><h3>Points changed by wind reversal</h3>
+ ${rule('Emitter',+r.opposite_changed-r.remote_changed,44,(+r.opposite_changed-r.remote_changed)+' / 44',false)}
+ ${rule('Receiver',+r.remote_changed,44,r.remote_changed+' / 44',false)}
+ <p class="small">Resolution 10⁻⁸. A signal at the emitter alone gives the receiver no knowledge of the wind.</p></div>`:''}`;
+ return heading('Whose clock detected the wind?','The reader received only hand position, slope and light. The first 32² sea fixed all three templates.')+split(plate,panel)+details([
+ ['What disappears from inside','In another trial, multiplying density and stiffness by four and matching gravity, charge coupling and heat changed '+mass.different+' readings out of '+mass.compared+'. Some material properties cannot be identified internally.'],
+ ['Three limits','Grid artifacts, material memory and blindness of the instrument can coexist. No discrepancy here defines a unique absolute rest frame.']]);
+}
+let timer=null;
+function stop(){
+ if(timer!==null)window.clearInterval(timer);
+ timer=null;
+ const play=$('play');if(play){play.textContent='Play';play.setAttribute('aria-pressed','false')}
+}
+function draw(){
+ [state.mode==='slide'?drawStrips:drawAngle,state.clockPage==='waits'?drawWaiting:drawRing,drawSurface,drawSignal,drawHeat,()=>{}][state.page]();
+}
+function render(){
+ stop();
+ let active=document.activeElement;
+ const prior=active?.dataset?.key, control=active?.dataset?.control,page=active?.dataset?.page;
+ buildNav();
+ $('exhibit').innerHTML=[platform,particles,mechanical,memory,thermal,observer][state.page]();
+ $('source').textContent=['slide · grid · strips',state.clockPage==='waits'?'clocks · waits':'grains · order · relays · balance','surface · pulse','signals · recurrence · continuous · free','heat · contact · torque','body · classes · identity'][state.page]+'  /  CSV';
+ draw();
+ const focusKey=prior?'[data-key="'+prior+'"][aria-pressed=true]':control?'[data-control="'+control+'"]':page!=null?'[data-page="'+page+'"]':null;
+ if(focusKey)document.querySelector(focusKey)?.focus({preventScroll:true});
+}
+document.addEventListener('click',event=>{
+ const el=event.target.closest('button'); if(!el)return;
+ if(el.id==='play'){
+   if(timer!==null){stop();return}
+   const slider=$('position');
+   if(slider.value===slider.max){slider.value=0;state[slider.dataset.slider]=0;draw()}
+   el.textContent='Pause';el.setAttribute('aria-pressed','true');
+   timer=window.setInterval(()=>{
+     slider.stepUp();state[slider.dataset.slider]=slider.valueAsNumber;draw();
+     if(slider.value===slider.max)stop();
+   },state.page===1?150:320);
+   return;
+ }
+ if(el.dataset.page!=null)state.page=Number(el.dataset.page);
+ else if(el.dataset.key){
+    const k=el.dataset.key;state[k]=typeof state[k]==='number'?Number(el.dataset.value):el.dataset.value;
+ } else return;
+ render();
+});
+document.addEventListener('change',event=>{if(event.target.dataset.control){if(event.target.dataset.control==='rate')state.contact=-1;state[event.target.dataset.control]=event.target.value;render()}});
+document.addEventListener('input',event=>{if(event.target.dataset.slider){stop();state[event.target.dataset.slider]=event.target.valueAsNumber;draw()}});
+window.addEventListener('resize',draw);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+function openSection(){
+ const titles={grid:0,angle:0,clocks:1,grains:1,pressure:2,memory:3,heat:4,observer:5};
+ const name=location.hash.slice(1);
+ if(Object.hasOwn(titles,name)){
+   state.page=titles[name];
+   state.mode=name==='angle'?'angle':'slide';
+   state.clockPage=name==='grains'?'motion':'waits';
+ }
+ render();
+}
+window.addEventListener('hashchange',openSection);
+openSection();
+</script>
+<script>
+if(location.protocol==='https:')for(const a of document.querySelectorAll('a[href]')){
+ const path=a.getAttribute('href');
+ if(path.endsWith('.md')||path.endsWith('.rs'))a.href='https://github.com/mila411/aether-architecture/blob/main/'+(path==='README.md'?'docs/frames/README.md':path.startsWith('../../')?path.slice(6):'docs/'+path.slice(3));
+}
+</script>
+</body>
+</html>
