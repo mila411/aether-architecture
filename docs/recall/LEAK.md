@@ -1,0 +1,8 @@
+# When does the eye see the leak?
+
+The [source experiment](spectra.csv) already shows a weak early escape whenever the sharp yield is rounded. The [travelling tests](world.csv) use a sharp yield. They cannot tell us if a real receiver would start recording the leak. This is a follow-up planned after the two separate tests, before coupling these interventions.
+
+* Keep the local spring, guide, loss, transport and ten-unit horizon. No change of transducer during a run. Combine the nominal pilot energy of 1e−6 with 1e−9 and 1e−12. Use widths 0, 0.0001, 0.001, 0.01 and 0.1. Test both kinds of return, the opposite phase train, equal old frequencies, the separate port and one old unit alone. These last four were silent at zero width.
+* Measure the first radiated amount, the first withdrawal at the eye, first crossing of the old sharp yield on the actual trajectory, activation, completed bins and sealed reading. A crossing never controls the apparatus. The detector can finish without any crossing. Also check whether its clock can start **before** the earliest possible arrival from a crossing. Complete absence of a crossing is a different outcome.
+* Repeat both kinds of return and the two old equal frequencies on the other three grids. Preserve missing records. Compare shifts of wake time at fixed resolution with shifts in the first nonzero payment. Keep changes of the receiving law separate from changes in the source.
+* Use a same-energy comparison of the two sealed records at eight decimal places when both exist. A difference of laboratory timestamps alone cannot let a clock infer when it first moved. No promise of monotone response. Weak radiation can itself change the motion that might otherwise have made a strong return.
