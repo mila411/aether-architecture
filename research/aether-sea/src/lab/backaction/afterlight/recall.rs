@@ -1,6 +1,7 @@
 //! Exercise an autonomous optical return. Laboratory time only labels
 //! observation rows and bounds the run. An input is a spatial preparation.
 use super::{hosts, written, Check, Law, Medium, Prep, Result, TAU};
+use crate::lab::replay;
 use aether_sea::continuity::local::{
     afterlight::recall::{
         Bench, Body, Clock, Flow, Lamp, Material, Mount, Packet, Port, Status, Tape,
@@ -168,6 +169,39 @@ const NAMES: [&str; 13] = [
 pub fn run(args: &[String]) -> Check {
     let words: Vec<_> = args.iter().map(String::as_str).collect();
     match words.as_slice() {
+        ["report", rest @ ..] if rest.len() <= 1 => replay::compile(
+            rest.first().copied().unwrap_or("docs"),
+            include_str!("recall/observatory.html"),
+            &[
+                "recall/chain",
+                "recall/course",
+                "recall/source",
+                "recall/spectra",
+                "recall/world",
+                "recall/histories",
+                "recall/twins",
+                "recall/scores",
+                "recall/library",
+            ],
+            |p, name| {
+                if name != "recall/course" {
+                    return replay::table(p, name, None);
+                }
+                let full = replay::bounded(p, name, None, 3_000_000)?;
+                let mut cut = String::from("case,step,p1,p2,projection,return,emitted\n");
+                for line in full.lines().skip(1) {
+                    let v = line.split(',').collect::<Vec<_>>();
+                    if v.len() != 12 {
+                        return Err("invalid mechanical trace".into());
+                    }
+                    if v[1].parse::<usize>()? <= RATE * 4 {
+                        cut.push_str(&[v[0], v[1], v[4], v[6], v[7], v[8], v[9]].join(","));
+                        cut.push('\n');
+                    }
+                }
+                Ok(cut)
+            },
+        )?,
         ["read"] => reader::read("8", "exact")?,
         ["read", digits] => reader::read(digits, "exact")?,
         ["read", digits, rule] => reader::read(digits, rule)?,

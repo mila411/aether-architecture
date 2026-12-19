@@ -13,6 +13,8 @@ const HELP: &str = "sea  |  an optical medium with moving phase boundaries
   sea recall read [DIGITS [exact|near]]  infer an ordered history from stdin
   sea recall calibrate [CSV]           build the mixed library from histories
   sea recall scores [DIR]              test known and changed receiving conditions
+  sea recall chain                     let a third body supply the entire prompt
+  sea recall report [DOCS]             compile the offline Recall observatory
   sea recall measure CASE              eight local clock bins, if the eye finishes
 
   sea afterlight measure LR direct|reverse [CASE]
