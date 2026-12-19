@@ -35,7 +35,7 @@ fn push(p: &mut [f64], dx: f64, kick: [f64; 2]) {
     }
 }
 
-fn euler(
+pub(in crate::lab) fn euler(
     grid: &Grid,
     law: Relaxation,
     p: &[f64],
@@ -93,7 +93,7 @@ pub(super) const GRIDS: [(usize, usize); 3] = [(128, 400), (256, 800), (512, 240
 // The caller can branch from the measured state after the last stroke.
 // Both trajectories then use the same grid, step and face fluxes.
 #[derive(Clone)]
-pub(super) struct Cells<'a> {
+pub(in crate::lab) struct Cells<'a> {
     grid: &'a Grid,
     rate: usize,
     tick: usize,
@@ -163,6 +163,10 @@ impl<'a> Cells<'a> {
             }
         }
         Ok(())
+    }
+
+    pub(in crate::lab) fn density(&self) -> &[f64] {
+        &self.rho
     }
 
     pub fn look(&self) -> (usize, usize, Vec<Light>) {
