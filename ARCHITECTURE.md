@@ -29,6 +29,7 @@ The two library crates and their experiments form a family of models. The rows b
 | [Resonance](research/aether-sea/src/origin/resonance.rs) | Six damped modes shared across contacts | Persistent grains and encounters | Can a stranger with the right state pass as a familiar contact? |
 | [Continuity](research/aether-sea/src/continuity.rs) and [reunion](research/aether-sea/src/continuity/inertia.rs) | A normalized density on an internal phase circle, optionally with shared response variables | Phase ordering, global coupling, integration time and apertures | Can one later reading assign two different histories or identify who returned? |
 | [Local phase dynamics](research/aether-sea/src/continuity/local.rs) | Directional activity and light, local strain and rate, stationary deposits, delayed samples | Phase distance, step clock, shutters, work source and calibration | Can absorbing a record change the next division? |
+| [Afterlight](research/aether-sea/src/continuity/local/afterlight.rs) | A local displacement and velocity per absorbing site, coupled to the same optical streams | Directional capture rule, hold and release, an independent or continuous receiving sea and eight integration windows | Can returned light transmit an old distinction when local brightness is controlled? |
 
 ## Follow one observation through the code
 
@@ -60,13 +61,21 @@ The [shutter](research/aether-sea/src/lab/backaction/detector.rs) transfers radi
 
 The [three balances](docs/backaction/METHODS.md#payment-work-and-the-next-exposure) separate activity, optical transfers and driven mechanical work. Once the incident light is spent, delayed signals can still drive strain. The [fresh source](research/aether-sea/src/lab/backaction/blackout.rs) is an explicit new input. Timing and phase references remain supplied by the laboratory.
 
+## Follow a return from an absorber
+
+[Capture](research/aether-sea/src/continuity/local/afterlight.rs) at the first aperture debits the two local streams and excites an initially empty pair of coordinates. The squared norm is the local energy. Rotation can turn deformation into radiating velocity. Loss divides the payment between heat and local light. The original stationary deposit cannot also pay for this source.
+
+In the [isolation experiment](research/aether-sea/src/lab/backaction/afterlight/field.rs), only those coordinates pass into a newly prepared receiving world on the same phase mesh. A separate [control](research/aether-sea/src/lab/backaction/afterlight/hosts.rs) clips their energy to a common spatial profile. In the [continuous experiment](research/aether-sea/src/lab/backaction/afterlight/shared.rs), the counter first opens after a half-turn of the original world. It can take any surviving light. The [passive audit](research/aether-sea/src/continuity/local/afterlight/trace.rs) follows additions on a second copy under the same total optical drive. This attribution is valid only when activity cannot change either drive. A prescribed aperture from a parallel run is a separate laboratory intervention.
+
+The [reader](research/aether-sea/src/lab/backaction/afterlight/reader.rs) accepts eight charges. Its compiled templates and decision rule come from the laboratory. The calibrated answer cannot feed the optical update. A receipt can carry a difference without identifying which body supplied it. See [the continuous comparison](docs/notes/ETHER_AFTERLIGHT.md#7-put-the-counter-back-in-the-original-sea).
+
 ## What is distributed?
 
 - In [Phase II](docs/notes/ETHER.md) a saved sheet outlives its creating process. New experiments can use that sheet without a list of former senders.
 - In [Phase III](docs/notes/ETHER_PHASE3.md) Unix processes advance different parts of an evolving field. The code for [a partition](research/aether-sea/src/lab/partition.rs) makes their interface explicit. The [pressure and gravity controls](docs/notes/ETHER_PARADOX.md) expose the cost of global solves.
 - In [the pause experiment](docs/notes/ETHER_ORIGIN.md#silence) a primary and standby are simulated roles. The standby counts its own flashes. The external causal audit has more information than either role.
 - In [continuity](docs/notes/ETHER_CONTINUITY.md) and [fusion](docs/notes/ETHER_FUSION.md) the solver, restricted reader and offline replay have distinct responsibilities. A distributed deployment of the global moments is outside the claim.
-- The [local phase experiment](docs/notes/ETHER_BACKACTION.md) tests a finite domain of dependence in a synchronous solver. Only the restricted reader runs across a process boundary. The feedback circuits are part of the experiment driver.
+- The [local phase experiment](docs/notes/ETHER_BACKACTION.md) tests a finite domain of dependence in a synchronous solver. Only the restricted reader runs across a process boundary. The feedback circuits are part of the experiment driver. In [Afterlight](docs/afterlight/README.md) the optional reader again runs across a pipe. The transfer of a mechanical state between experimental worlds happens inside the solver process.
 
 ## Transport
 

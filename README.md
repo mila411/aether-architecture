@@ -14,7 +14,7 @@ The experiments make claims about constructed media. Their historical sources, n
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The seven rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The eight rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -25,10 +25,17 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Continuity](docs/continuity/README.md) | Remove persistent particles | A peak divides. A world born with two peaks can later give the same rounded reading. |
 | [Reunion](docs/fusion/README.md) | Give the two peaks different pasts | A single crest forms. It divides again. Each new aperture responds to both histories. |
 | [The price of looking](docs/backaction/README.md) | Let the shutters absorb light | Ten readings remove two thirds of the light. With five each the motion divides again. With eight and two it stays together through time 64. |
+| [Afterlight](docs/afterlight/README.md) | Equalize the energy at every emitting site | Nine pasts give nine readings. Erasing the internal phase leaves one. |
+
+## Can one eye pass on a past the other never saw?
+
+In [Afterlight](docs/notes/ETHER_AFTERLIGHT.md), absorbed light becomes local motion in the first eye. Only that motion enters a second, dark world. The new eye sees eight successive amounts of re-emitted light. Give its reader the wrong waiting time and it can report a stroke that never occurred. [Try the false history](docs/afterlight/index.html#age).
+
+Keep the [original world](docs/afterlight/index.html#shared) instead. In one run the new light supplies only **0.0355%** of the second eye’s intake. It changes how much of the *old* light reaches that eye. The increase in charge is **25.92 times** the directly returned share. Even a silent first eye can leave nine distinguishable records in an illuminated room.
 
 ## Can reading a past change its future?
 
-In the [new experiment](docs/notes/ETHER_BACKACTION.md), each patch of the medium has its own strain and receives only signals that have had time to arrive. At one speed the unobserved pair stays apart. A single exposure allows a reunion in all nine preparations. At another speed, repeated readings can keep a reunited peak from dividing. [Compare the same ten withdrawals at equal cost](docs/backaction/index.html#equal). Both light profiles stay below the original detection threshold, including the one whose motion divides.
+In [the price of looking](docs/notes/ETHER_BACKACTION.md), each patch of the medium has its own strain and receives only signals that have had time to arrive. At one speed the unobserved pair stays apart. A single exposure allows a reunion in all nine preparations. At another speed, repeated readings can keep a reunited peak from dividing. [Compare the same ten withdrawals at equal cost](docs/backaction/index.html#equal). Both light profiles stay below the original detection threshold, including the one whose motion divides.
 
 ## A two-process experiment
 
@@ -42,9 +49,15 @@ s=target/release/sea
 
 # Withdrawing light in the local medium
 "$s" backaction measure +- b 0.25 | "$s" backaction read 5
+
+# Equal energy at every site, with original and erased mechanical phases
+"$s" afterlight measure +- direct phase | "$s" afterlight read phase 8
+"$s" afterlight measure +- direct level | "$s" afterlight read level 8
 ```
 
 Both passive readers recover the pair of inputs `+-`. The first also assigns them in order. The second reports `unknown` for the order. See [the equations, counterexamples and precision limits](docs/notes/ETHER_FUSION.md) before treating a successful calibration as memory. The third pipe transmits only B’s three absorbed amounts. It identifies B as `-` and A as `+` under [nominal calibration](docs/backaction/README.md).
+
+The last two pipes carry eight charges each. One matches `+-` direct alone. The other matches all 18 cases. These are calibration repeats. See [what a changed recipient does](docs/notes/ETHER_AFTERLIGHT.md#5-a-reader-can-inherit-a-mistake).
 
 [![Measured phase profiles before contact, during the bridge, as one crest and after division.](docs/paper/reunion.svg)](docs/notes/ETHER_FUSION.md#3-fusion-is-stricter-than-connection)
 
@@ -53,6 +66,7 @@ Both passive readers recover the pair of inputs `+-`. The first also assigns the
 Use current stable Rust on macOS or Linux. The root workspace has **no third-party crates** and forbids unsafe code. No broker, account, remote service or GPU is needed for these commands.
 
 ```sh
+cargo test --offline --locked -p aether-sea --test afterlight --test afterlight_cli -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-sea --test backaction -j 1
 cargo test --offline --locked -p aether-sea --test fusion -j 1
 cargo test --offline --locked -p aether-optics --bin light_lab -j 1

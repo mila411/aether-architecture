@@ -19,5 +19,6 @@ To use the observatories, open [index.html](index.html) from an extracted copy o
 | Motion without persistent particles | [Continuity](continuity/README.md) | [One past, two eyes](continuity/index.html#birth) |
 | Reunion, redivision and ancestry | [Fusion](fusion/README.md) | [Two pasts, one eye](fusion/index.html) |
 | Local strain, absorbed light and measurement backaction | [Data and equations](backaction/README.md) | [The price of looking](backaction/index.html) |
+| Light stored as motion and radiated to a new eye | [Reproduce the two worlds](afterlight/README.md) | [Phase and memory](afterlight/index.html#phase) · [The original sea](afterlight/index.html#shared) |
 
-The current edition contains **359 CSV files**, including raw instrument rows, summaries, numerical controls, metadata and nested trial directories. They are not independent trials. Read the local data guide before counting. A blank field can stand for an unavailable measurement. Codes with leading zeros and signs must remain strings. Archived traces from separate stages can have different dimensions and incompatible time units.
+The current edition contains **372 CSV files**, including raw instrument rows, summaries, numerical controls, metadata and nested trial directories. They are not independent trials. Read the local data guide before counting. A blank field can stand for an unavailable measurement. Codes with leading zeros and signs must remain strings. Archived traces from separate stages can have different dimensions and incompatible time units.
