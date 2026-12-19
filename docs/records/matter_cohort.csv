@@ -1,0 +1,25 @@
+cells_per_unit,region,x,y,clock_turns,ruler,echo,x_plus,x_minus,y_plus,y_minus
+2,1,-15.7500,22.2500,incomplete,unresolved or non-forward clock,not tested,,,,
+2,2,-12.2500,-9.7500,6,intact,mark outran the optical probe,,,,
+2,3,0.2500,-13.7500,incomplete,unresolved or non-forward clock,not tested,,,,
+2,4,13.7500,-11.7500,6,intact,complete,0.44338805,1.15079546,1.22444719,1.61634917
+2,5,23.7500,-10.2500,incomplete,unresolved or non-forward clock,not tested,,,,
+2,6,-8.2500,1.7500,incomplete,unresolved or non-forward clock,not tested,,,,
+2,7,2.7500,2.2500,6,intact,complete,1.25754705,0.51255551,1.43701172,1.19695292
+2,8,15.2500,4.2500,incomplete,unresolved or non-forward clock,not tested,,,,
+2,9,-19.7500,7.7500,6,intact,complete,1.00078137,1.09856158,0.53867679,1.11495508
+2,10,-4.2500,16.2500,6,intact,complete,1.09856158,1.00078137,1.11495508,0.53867679
+2,11,8.7500,19.7500,incomplete,unresolved or non-forward clock,not tested,,,,
+2,12,21.2500,21.7500,6,intact,complete,0.51255551,1.25754705,1.19695292,1.43701172
+3,1,-15.8333,22.5000,6,intact,complete,0.82336719,1.11327876,1.00640788,0.61609454
+3,2,-12.5000,-8.8333,6,intact,complete,0.74329614,0.67128486,0.58451327,2.18190150
+3,3,0.5000,-13.5000,incomplete,unresolved or non-forward clock,not tested,,,,
+3,4,13.5000,-11.8333,6,intact,complete,0.49196292,1.06743492,1.29910511,1.59449351
+3,5,23.5000,-10.5000,incomplete,unresolved or non-forward clock,not tested,,,,
+3,6,-8.1667,1.5000,6,intact,complete,1.11327876,0.82336719,0.61609454,1.00640788
+3,7,2.8333,2.1667,6,intact,complete,1.25735749,0.53554826,1.48513321,1.18745228
+3,8,15.1667,4.1667,incomplete,unresolved or non-forward clock,not tested,,,,
+3,9,-19.5000,7.8333,6,mark lost its supporting spin,not tested,,,,
+3,10,-4.5000,16.1667,6,mark lost its supporting spin,not tested,,,,
+3,11,8.8333,19.8333,incomplete,unresolved or non-forward clock,not tested,,,,
+3,12,21.1667,21.8333,6,intact,complete,0.53554826,1.25735749,1.18745228,1.48513321

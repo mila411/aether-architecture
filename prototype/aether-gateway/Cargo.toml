@@ -1,0 +1,23 @@
+[package]
+name = "aether-gateway"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+aether-core = { path = "../aether-core" }
+tokio.workspace = true
+tracing.workspace = true
+anyhow.workspace = true
+jemallocator = { workspace = true, optional = true }
+
+[features]
+otlp = ["aether-core/otlp"]
+jemalloc = ["jemallocator", "aether-core/jemalloc"]
+
+[[bin]]
+name = "gateway"
+path = "src/main.rs"
+
+[lints]
+workspace = true

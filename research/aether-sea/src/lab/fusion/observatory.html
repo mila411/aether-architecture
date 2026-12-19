@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>When two histories share one crest · Aether</title>
+<style>
+:root{color-scheme:dark;--ink:#f6f5ec;--dim:#adbec3;--bg:#0a171d;--panel:#10242c;--edge:#34505a;--a:#88edd6;--b:#ffb48b;--d:#65808b;--face:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.58 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1160px,93%);margin:auto;padding:18px 0 60px}
+header,footer,.line,nav,.wrap,.measure{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{font-size:.9rem;padding:10px 0 20px}
+nav{gap:1.25rem}
+a{color:var(--a);text-underline-offset:.2em;text-decoration-thickness:1px}
+h1,h2,h3,p{margin:0}
+h1,h2{font:400 clamp(2.1rem,4.1vw,3.65rem)/1.08 Georgia,serif;letter-spacing:-.034em;text-wrap:balance}
+h1{margin:.24em 0}
+h2{font-size:clamp(1.65rem,3.2vw,2.8rem);margin:.15em 0 .36em}
+h3{font:500 1.18rem/1.4 system-ui,sans-serif}
+p{max-width:75ch;color:var(--dim)}
+.intro{padding:26px 0 24px;display:grid;grid-template-columns:1.65fr 1fr;gap:16px;align-items:center}
+header,.rule{border-bottom:1px solid var(--edge)}
+.kicker,.mono,output,code{font:500 .82rem/1.5 var(--face)}
+.kicker{letter-spacing:.12em;text-transform:uppercase;color:var(--a)}
+section{padding:35px 0 40px;border-top:1px solid var(--edge)}
+section:first-of-type{padding-top:12px}
+button,select{background:var(--panel);color:var(--ink);border:1px solid var(--edge);font:500 .9rem/1.4 system-ui,sans-serif;padding:.56rem .86rem;border-radius:5px;cursor:pointer;min-height:40px}
+button:hover,select:hover{border-color:var(--a)}
+:focus-visible{outline:3px solid var(--b);outline-offset:4px}
+button[aria-pressed=true],#play{background:var(--a);color:var(--bg);border-color:var(--a)}
+#play{width:90px}
+.choices{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.choices button{font:600 1rem/1.4 var(--face)}
+input{accent-color:var(--a);cursor:pointer}
+input[type=range]{min-width:4rem;flex:1;width:100%;height:34px}
+label{color:var(--dim);font-size:.94rem}
+.display{margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) 18rem;gap:0;background:var(--panel);border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+.chart{padding:16px 18px 18px;align-self:center;min-width:0}
+.chart svg{width:100%;height:auto;overflow:visible;display:block}
+.figure{border-left:1px solid var(--edge);padding:22px}
+figure{margin:0}
+.axis{display:flex;justify-content:space-between;font:12px var(--face);color:var(--dim);margin:6px 0 10px}
+#events{width:100%;height:22px;display:block}
+#clock{min-width:5.25rem;font:500 1.1rem var(--face);text-align:right}
+#stage{display:block;font:400 2.15rem/1.1 Georgia,serif;letter-spacing:-.03em;margin:5px 0 10px}
+#stageNote{font-size:.91rem;min-height:4.5em}
+dl{margin:14px 0 0;font-size:.9rem}
+dl div,.barlabels{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--edge);padding:8px 0}
+dt{color:var(--dim)}
+dd{margin:0;font-family:var(--face)}
+.quick{margin:14px 0 9px;justify-content:start;gap:8px}
+.small,figcaption,summary{font-size:.88rem;color:var(--dim)}
+.a{color:var(--a)}.b{color:var(--b)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,4vw,52px);margin-top:24px}
+.box{border:1px solid var(--edge);background:var(--panel);border-radius:8px;padding:clamp(14px,2.2vw,26px)}
+.wrap{justify-content:start;align-items:center;margin:14px 0}
+.measure{gap:6px;margin:20px 0}
+.measure div{flex:1;border-top:1px solid var(--edge);padding-top:8px}
+.measure b{display:block;font:500 clamp(1rem,1.8vw,1.35rem)/1.5 var(--face)}
+.bar{display:flex;width:100%;height:26px;border-radius:3px;margin:12px 0 5px;overflow:hidden;background:var(--d)}
+.bar i{height:100%}
+.bar i:first-child{background:var(--a)}
+.bar i:nth-child(2){background:var(--b)}
+.barlabels{border:0;font:500 .88rem var(--face);padding:5px 0 14px;flex-wrap:wrap}
+#mix{min-height:180px}#periods{width:100%;display:block}#advance{margin:14px 0 5px}
+#verdict{color:var(--ink);font-family:var(--face)}
+details{margin-top:18px}
+summary{cursor:pointer;text-decoration:underline;text-underline-offset:.25em}
+code{overflow-wrap:anywhere}
+@media(max-width:850px){.display,.intro,.grid{grid-template-columns:1fr}.figure{border-left:0;border-top:1px solid var(--edge)}.figure dl{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}#stageNote{min-height:0}.intro{padding:18px 0;gap:4px}.chart{padding:14px}.wrap{gap:9px}}
+@media(max-width:480px){body{font-size:15px}.figure dl{grid-template-columns:1fr}button,select{padding:.5rem .63rem}.chart,.figure{padding:12px}.line{gap:6px}#play{width:68px}header,footer{padding:7px 0 12px}nav{gap:.9rem}main{width:92%}#stage{font-size:1.9rem}.measure b{font-size:.88rem}.small{font-size:.82rem}.barlabels{font-size:.8rem}}
+</style>
+</head>
+<body>
+<main>
+<header><a class="kicker" href="../index.html">Aether / Observatory</a><nav><a href="../continuity/index.html">Earlier division</a><a href="../paper/index.html">Paper</a><a href="README.md" data-git="docs/fusion/README.md">Records</a></nav></header>
+<div class="intro">
+<div><div class="kicker">05 &nbsp; / &nbsp; The return</div><h1>When two histories share one crest</h1></div>
+<p>Two bright regions receive different pulses. Then the source stops. Follow the motion until only one peak remains, and ask what survives when it divides again.</p>
+</div>
+<noscript>This replay needs JavaScript. The <a href="course.csv">measurements</a> and <a href="../paper/index.html">paper</a> are readable without it.</noscript>
+<section id="motion" aria-label="Phase distribution">
+<div class="line"><div class="choices" id="histories" role="group" aria-label="Two exposure sequences">
+<button data-code="+-" aria-pressed="true">+ −</button><button data-code="-+">− +</button><button data-code="++">+ +</button><button data-code="--">− −</button><button data-code="00">0 0</button></div>
+<p class="small"><span class="a">+</span> outward then inward &nbsp; <span class="b">−</span> reverse &nbsp; 0 unlit</p></div>
+<figure class="display">
+<div class="chart">
+<div class="line"><span class="kicker">Relative intensity</span><span class="mono" id="codeNote"></span></div>
+<svg viewBox="0 0 760 270" role="img" aria-label="Light profile in the rotating phase frame" id="profile" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="glaze" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#88edd6" stop-opacity=".45"/><stop offset="1" stop-color="#88edd6" stop-opacity=".01"/></linearGradient></defs>
+<g id="ruling" fill="none" stroke="#34505a" stroke-dasharray="3 5"></g>
+<path id="shade" fill="url(#glaze)"/><path id="curve" fill="none" stroke="#88edd6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 0 138 H 760" stroke="#ffb48b" stroke-width="1.6" stroke-dasharray="6 6"/>
+<text x="5" y="127" fill="#ffb48b" font-family="monospace" font-size="18">2.50</text>
+</svg>
+<div class="axis"><span>−π</span><span>Rotating phase</span><span>+π</span></div>
+<svg id="events" viewBox="0 0 800 20" preserveAspectRatio="none" role="img" aria-label="Resolved observations from time zero to twenty"></svg>
+<div class="line"><button id="play">Play</button><input type="range" id="scrub" min="0" step="1" value="0" max="400" aria-label="Sample time"><output id="clock" for="scrub"></output></div>
+<div class="axis"><span>0</span><span class="b">1 crest</span><span class="a">2 crests</span><span>20</span></div>
+</div>
+<div class="figure">
+<span class="kicker">Snapshot audit</span><strong id="stage" aria-live="polite"></strong>
+<p id="stageNote"></p>
+<dl><div><dt>Bright regions</dt><dd id="zones"></dd></div><div><dt>All maxima</dt><dd id="peaks"></dd></div><div><dt>Readable eyes</dt><dd id="eyes"></dd></div><div><dt>Strain q</dt><dd id="q"></dd></div><div><dt>Rate p</dt><dd id="p"></dd></div></dl>
+</div>
+</figure>
+<div class="line quick" id="jumps"><button data-t="5">First light</button><button data-t="8.75">Two pasts</button><button data-t="10">Bridge</button><button data-t="10.65">Reunion</button><button data-t="12">Division</button><button data-t="16">Next reunion</button><button data-t="18">Later pair</button></div>
+<p class="small" id="scanNote"></p>
+<details><summary>What counts as one observer?</summary><p>One connected interval above 2.5 with one resolved maximum can give one optical reading. A bright bridge with two maxima cannot. Fusion also requires a single maximum over the sampled circle. Faint extrema near numerical zero can inflate the raw count later. The amber line is the detector threshold. The strip counts usable eyes. Gray covers both darkness and unresolved bridges. The graph runs along the phase circle. A and B refer to the negative and positive offsets from the current first moment.</p></details>
+</section>
+<section id="light">
+<div class="kicker">01 &nbsp; / &nbsp; Optical evidence</div><h2>Can an eye tell whose past it sees?</h2>
+<p>Hold the history selected above. Give a reader one crest and its two shoulders. It knows nine possible preparations and eight sampling times. It receives no time, name, phase or second eye.</p>
+<div class="grid">
+<div class="box">
+<h3>One exposure</h3>
+<div class="wrap">
+<select id="when" aria-label="Optical exposure time"><option value="8.75">After the pulses · 8.75</option><option value="9.5">Before the bridge · 9.50</option><option value="10.65" selected>Reunion · 10.65</option><option value="11.5">Early pair · 11.50</option><option value="12">Later pair · 12.00</option><option value="14">Fading · 14.00</option><option value="16">Reunion · 16.00</option><option value="18">Later pair · 18.00</option></select>
+<select id="side" aria-label="Eye to sample"><option value="a">A</option><option value="b">B</option></select>
+</div>
+<div class="measure" id="bands"></div>
+<div class="wrap"><label><input type="checkbox" id="fold"> Hide orientation</label>
+<select id="digits" aria-label="Decimal places"><option>3</option><option selected>5</option><option>7</option></select><span class="small">decimals</span></div>
+<dl><div><dt>Content</dt><dd id="pair"></dd></div><div><dt>Ordered A, B</dt><dd id="order"></dd></div><div><dt>Current side’s past</dt><dd id="near"></dd></div></dl>
+<p id="verdict" aria-live="polite"></p>
+</div>
+<div><h3>Change the instrument</h3><p>Try + − at reunion. Hide the orientation of the two shoulders, then exchange the histories. A tie can leave the contents intact and the order undecided. At the next reunion even an oriented eye loses that distinction at five decimals.</p>
+<div class="wrap"><label for="stress">Test on</label><select id="stress"><option value="gain">Changed pulse strength</option><option value="onset" selected>Changed initial ripple</option><option value="damping">Changed damping</option><option value="timing">Shifted reading time</option><option value="refined">Finer integration</option></select></div>
+<p id="test" class="a"></p><p class="small" id="trigger"></p>
+<details><summary>What is the reader allowed to know?</summary><p>Rows come from a finite calibration library. We round three intensities, find the closest rows by squared distance and answer each question only where all ties agree. Folding sorts the shoulders first. Unordered contents use +, −, 0 in that order. A side is a phase convention. Successful matching here cannot identify a person. The stress test uses all nine input codes, including single-sided pulses.</p></details>
+</div>
+</div>
+</section>
+<section id="lineage">
+<div class="kicker">02 &nbsp; / &nbsp; Material evidence</div><h2>One light record, two accounts of descent</h2>
+<p>The laboratory marks two bright intervals. Follow their portions under drift and diffusion, or preserve the circular order of infinitesimal amounts. Both accounts leave the visible motion untouched.</p>
+<div class="wrap">
+<label>Mark <select id="mark"><option value="7.25">before writing · 7.25</option><option value="8.75">after writing · 8.75</option></select></label>
+<label>Inspect <select id="inspect"><option>9</option><option>10.65</option><option>11.5</option><option selected>12</option><option>14</option><option>16</option><option>18</option><option>32</option><option>64</option></select></label>
+</div>
+<div class="grid" id="mix"></div>
+<div class="wrap small"><span class="a">■ From old A</span><span class="b">■ From old B</span><span>■ Outside both at marking</span></div>
+<p class="small">Each bar is normalized within its current bright interval. The two audits use different assumptions about following motion. Neither is an identity stored by the medium. Light, provenance and recall answer different questions.</p>
+</section>
+<section id="future">
+<div class="kicker">03 &nbsp; / &nbsp; Laboratory intervention</div><h2>One present, three futures</h2>
+<p>Freeze the + − run at 10.65. Keep every harmonic and the shared strain. Only the rate of strain changes. All three copies begin with exactly the same optical record. The first row continues freely. The others are interventions.</p>
+<div class="grid">
+<div class="box">
+<div class="line"><label for="advance">Advance the copies</label><output id="at" for="advance"></output></div>
+<input type="range" id="advance" min="0" max="107" value="14" aria-label="Time since branching">
+<dl id="alternatives"></dl><div class="wrap"><button id="start">Same light</button><button id="split">Three outcomes</button><select id="orderN" aria-label="Spectral resolution"><option value="48">48 modes</option><option value="64">64 modes</option></select></div>
+<p id="shared" class="small"></p>
+</div>
+<div><h3>Does reunion last?</h3>
+<p>In a separate uninterrupted + − run, count single-eye episodes through time 64. Change only the damping. The initial pair must already exist at time 8.75.</p>
+<div class="wrap"><label for="damp">Damping</label><select id="damp"></select></div>
+<svg viewBox="0 0 640 54" id="periods" role="img" aria-label="Single-eye intervals from time 8.75 to 64"></svg>
+<div class="axis"><span>8.75</span><span>64</span></div>
+<p class="a" id="periodNote" aria-live="polite"></p>
+<p class="small">The bars count optically resolved intervals. The full table also counts frames with a single raw maximum. Late numerical extrema can change the second count.</p>
+</div>
+</div>
+</section>
+<section id="control">
+<div class="kicker">04 &nbsp; / &nbsp; A fork before contact</div><h2>Can two pasts mix without a reunion?</h2>
+<p>At 8.75, after both strokes, take two copies. Set the shared strain rate to zero once in the second copy. The light is identical at that instant. Watch both copies through time 12. Ask each aperture separately which history its own side experienced.</p>
+<div class="wrap">
+<label>Inputs A, B <select id="inputPair"></select></label>
+<label>Calculation <select id="resolution"></select></label>
+</div>
+<div class="grid" id="copies" aria-live="polite"></div>
+<div class="wrap small"><a href="control.csv">Starting resolutions</a><a href="refinement.csv">Finer cells</a><a href="../notes/ETHER_FUSION.md#control" data-git="docs/notes/ETHER_FUSION.md#control">Interpretation</a></div>
+<p>Switch between 48 modes and 512 cells for + −. The same reader can assign the same past to both sides. Its library was made with 48 modes and uninterrupted motion. A precise answer can be wrong.</p>
+<details><summary>How to read the comparison</summary>
+<p>Each card counts frames at intervals of 0.05. A single eye here requires one maximum on the entire circle. Frames with an unresolved bridge count towards neither total. Every answer uses three intensities at five decimals, with orientation. The scores cover all nine inputs at time 12. Each pair comes from one world. A and B designate current phase order. No observer is tracked across the fork.</p>
+<p>For the change in A’s crest, hold A positive and reverse B from − to +. This test uses the same two preparations regardless of the selected history. A nonzero result even with the two regions apart shows how early the medium can carry both effects. Changing the rate also changes subsequent motion.</p></details>
+</section>
+<section id="method">
+<div class="kicker">05 &nbsp; / &nbsp; Limits</div><h2>Try taking the light away</h2>
+<p>Choose 0 0. Reunion still occurs. In this model one shared strain can overshoot. Raise damping from 0.05 to 0.075 and the bright intervals touch without losing the two maxima in the measured window. The original instantaneous and delayed laws also fail to produce this reunion by time 20.</p>
+<div class="wrap small"><a href="scan.csv">Alternatives</a><a href="grid.csv">Independent grid</a><a href="episodes.csv">Recurrence</a><a href="futures.csv">Equal light</a><a href="effects.csv">One history at a time</a><a href="cuts.csv">Interventions</a><a href="transport.csv">Provenance</a><a href="trials.csv">Stress trials</a><a href="trigger.csv">Local triggers</a></div>
+<p class="small">Offline replay of recorded Rust measurements. Regenerate from the repository root with <code>target/release/sea fusion report &gt; docs/fusion/index.html</code>.</p>
+</section>
+<footer class="rule"><a href="../index.html">All observatories</a><a href="../notes/ETHER_FUSION.md" data-git="docs/notes/ETHER_FUSION.md">Read the experiment</a><a href="https://github.com/mila411/aether-architecture/tree/main/research/aether-sea/src/lab/fusion">Source</a></footer>
+</main>
+<script type="text/plain" id="records">@@RECORDS@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+if (location.protocol==='https:') for(const a of document.querySelectorAll('[data-git]')) a.href='https://github.com/mila411/aether-architecture/blob/main/'+a.dataset.git;
+const tables={};
+for(const block of $('records').textContent.trim().split('@fusion/').slice(1)){
+  const [key,cols,...rows]=block.trim().split('\n'),names=cols.trim().split(',');
+  tables[key]=rows.map(s=>Object.fromEntries(s.trim().split(',').map((v,i)=>[names[i],v])));
+}
+const symbol=s=>s==='na'?'—':s==='unknown'?'undecided':s.replaceAll('-','−').split('').join(' ');
+const val=(id,v)=>{$(id).textContent=v};
+let code='+-', samples=[],timeline=[],playing=false,timer;
+const line=(x,y,x1,y1)=>'<path d="M'+x+' '+y+' L'+x1+' '+y1+'"/>';
+$('ruling').innerHTML=[0,1,2,3,4].map(i=>line(0,258-i*48,760,258-i*48)).join('')+[0,1,2,3,4].map(i=>line(i*190,8,i*190,258)).join('');
+function cursor(){
+  const tick=+$('scrub').value;
+  return samples.findIndex(r=>Math.round(+r.t*20)>=tick);
+}
+function draw(){
+  const r=samples[cursor()],t=+r.t,d=timeline[Math.round(t*20)];
+  const path=Array.from({length:129},(_,i)=>(i?' L':'M')+(760*i/128)+' '+(258-48*r['p'+i]).toFixed(3)).join('');
+  $('curve').setAttribute('d',path);
+  $('shade').setAttribute('d',path+' L760 258 H0 Z');
+  val('clock','t '+t.toFixed(2));
+  $('scrub').setAttribute('aria-valuetext',t.toFixed(2));
+  $('marker').setAttribute('x',Math.min(t*40,797));
+  for(const k of ['peaks','zones','eyes'])val(k,d[k]);
+  for(const k of ['p','q'])val(k,(+d[k]).toFixed(5));
+  val('codeNote',code==='00'?'No forcing':t<7.5?'Before exposure':t<8.5?'First stroke':'Source off');
+  const [head,body]=+d.eyes===2?['Two eyes',+d.peaks>2?'Faint extra extrema lie outside the two bright regions.':'Each bright region has its own crest and shoulders.']:
+    +d.eyes===1?['One eye',t<6?'The ripple has concentrated into a single readable peak.':'A single peak can support one optical reading. No name survives in the solver.']:
+    +d.zones?['A bridge','Two maxima share one bright interval. The instrument abstains.']:['Below threshold','The field is moving. Nothing is bright enough to read yet.'];
+  val('stage',head);val('stageNote',body);
+  for(const b of $('jumps').children)b.setAttribute('aria-pressed',String(+b.dataset.t===t));
+}
+function pause(){playing=false;clearTimeout(timer);val('play','Play')}
+function step(){
+  const i=cursor();
+  if(i>=samples.length-1){pause();return}
+  const delay=Math.max(65,750*(+samples[i+1].t- +samples[i].t));
+  timer=setTimeout(()=>{$('scrub').value=Math.round(+samples[i+1].t*20);draw();step()},delay);
+}
+function seek(t){pause();$('scrub').value=Math.round(t*20);draw()}
+function setup(t){
+  samples=tables.profiles.filter(r=>r.code===code);
+  timeline=tables.course.filter(r=>r.code===code);
+  $('scrub').max=400;
+  $('events').innerHTML=timeline.slice(0,-1).map((r,i)=>'<rect x="'+(2*i)+'" y="3" width="2.1" height="14" fill="'+['#47606a','#ffb48b','#88edd6'][+r.eyes]+'"/>').join('')+'<rect id="marker" width="3" height="20" fill="#fff"/>';
+  for(const b of $('histories').children)b.setAttribute('aria-pressed',String(b.dataset.code===code));
+  const row=tables.scan.find(r=>r.case==='base'&&r.code===code);
+  val('scanNote','Measured every 0.05. First pair '+(+row.first_pair).toFixed(2)+' · Bridge '+(+row.bridge).toFixed(2)+' · One maximum '+(+row.one_peak).toFixed(2)+' · Resolved pair '+(+row.second_pair).toFixed(2)+'. The profile shows a subset of the samples.');
+  seek(t);read();mix();
+}
+function read(){
+  const t=$('when').value,fold=$('fold').checked,d=+$('digits').value;
+  const pool=tables.traces.filter(r=>r.code===code && r.t===t);
+  $('side').hidden=pool.length===1;
+  const x=pool.length===1?pool[0]:pool.find(r=>r.port===$('side').value);
+  const bins=r=>{
+    const b=[r.early,r.crest,r.late].map(v=>Math.round(+v*10**d));
+    if(fold && b[2]<b[0]) [b[0],b[2]]=[b[2],b[0]];
+    return b;
+  };
+  const signal=bins(x);
+  const labels=fold?['Min','Crest','Max']:['Early','Crest','Late'];
+  $('bands').innerHTML=signal.map((v,i)=>'<div><span class="small">'+labels[i]+'</span><b>'+(v/10**d).toFixed(d)+'</b></div>').join('');
+  const distance=r=>bins(r).reduce((a,v,i)=>a+(signal[i]-v)**2,0);
+  const min=Math.min(...tables.traces.map(distance));
+  const tied=tables.traces.filter(r=>distance(r)===min);
+  const decide=f=>tied.every(r=>f(r)===f(tied[0]))?f(tied[0]):'unknown';
+  const contents=r=>r.code.split('').sort((a,b)=>'+-0'.indexOf(a)-'+-0'.indexOf(b)).join('');
+  val('pair',symbol(decide(contents)));val('order',symbol(decide(r=>r.code)));val('near',symbol(decide(r=>r.same_side)));
+  val('verdict',tied.length===1?'1 calibration match':tied.length+' tied matches');
+  const stress=$('stress').value;
+  const score=q=>tables.scores.find(r=>r.case===stress&&r.t===t&&+r.fold===+fold&&+r.digits===d&&r.question===q);
+  const a=score('content'),b=score('ordered');
+  val('test','Across '+a.n+' readings, '+a.correct+' recover the contents and '+b.correct+' the order. '+b.unknown+' abstain on order.');
+  const rising=tables.trigger.filter(r=>r.case===stress&&+r.digits===d&&(r.port==='single')===(pool.length===1));
+  const found=rising.filter(r=>r.content===contents(r)).length;
+  val('trigger',stress==='timing'?'An intensity trigger has no scheduled exposure to shift.':fold?'Local trigger scores use oriented shoulders. Restore orientation to compare.':
+    'A separate test samples the first rise through '+(pool.length===1?'4.75 during reunion':'3.50 for each returning eye')+'. With this clock, '+found+' of '+rising.length+' recover the contents.');
+}
+function mix(){
+  const rows=tables.transport.filter(r=>r.code===code&&r.t===$('inspect').value&&r.marked===$('mark').value&&r.place!=='dim');
+  const percent=v=>(v*100).toFixed(2)+'%';
+  const bar=(r,order)=>{
+    const [a,b]=order?[+r.ordered_a,+r.ordered_b]:[+r.share_a,+r.share_b];
+    const name={a:'A',b:'B',fused:'Single eye',bridge:'Bridge'}[r.place];
+    return '<div class="small">'+name+'</div><div class="bar"><i style="width:'+percent(a)+'"></i><i style="width:'+percent(b)+'"></i></div><div class="barlabels"><span class="a">A '+percent(a)+'</span><span class="b">B '+percent(b)+'</span><span>Rest '+percent(Math.max(0,1-a-b))+'</span></div>';
+  };
+  $('mix').innerHTML=['Drift and diffusion','Preserved order'].map((s,i)=>'<div class="box"><h3>'+s+'</h3>'+rows.map(r=>bar(r,i)).join('')+'</div>').join('');
+}
+$('histories').onclick=e=>{if(e.target.dataset.code){const t=+samples[cursor()].t;code=e.target.dataset.code;setup(t)}};
+$('play').onclick=()=>{if(playing){pause();return}if(cursor()>=samples.length-1)seek(0);playing=true;val('play','Pause');step()};
+$('scrub').oninput=()=>{pause();draw()};
+$('jumps').onclick=e=>{
+  const t=e.target.dataset.t;if(!t)return;seek(+t);
+  for(const id of ['when','inspect'])if(Array.from($(id).options).some(o=>o.value===t))$(id).value=t;
+  read();mix();
+};
+for(const id of ['fold','digits','stress','side'])$(id).onchange=read;
+$('when').onchange=()=>{read();seek(+$('when').value)};
+for(const id of ['mark','inspect'])$(id).onchange=mix;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+function futures(){
+ const t=(213+ +$('advance').value)/20;
+ val('at','t '+t.toFixed(2));
+ const at=tables.futures.filter(r=>r.order===$('orderN').value&&+r.t===t);
+ const x=at[0];
+ val('shared','All start with ['+[x.early0,x.crest0,x.late0].map(v=>(+v).toFixed(6)).join(', ')+'].');
+ $('alternatives').innerHTML=[['intact','Keep rate'],['stop','Zero rate'],['reverse','Reverse rate']].map(([key,label])=>{
+   const r=at.find(d=>d.setting===key);
+   const [answer,color]=+r.zones===2?['Two eyes','a']:+r.visible_peaks===2?['Bridge','']:['One eye','b'];
+   return '<div><dt>'+label+'</dt><dd class="'+color+'">'+answer+'</dd></div>';
+ }).join('');
+ const series=tables.episodes.filter(r=>r.code==='+-'&&r.order===$('orderN').value&&r.damping===$('damp').value&&+r.samples>0);
+ $('periods').innerHTML='<rect x="0" y="9" width="640" height="36" fill="#34505a"/>'+series.map(r=>'<rect x="'+((+r.first-8.75)*640/55.25)+'" width="'+(+r.samples*.05*640/55.25)+'" height="36" y="9" fill="#ffb48b"/>').join('');
+ val('periodNote',series.length?series.length+' episode'+(series.length===1?'':'s')+'. Last single-eye sample at '+(+series[series.length-1].last).toFixed(2)+'.':'No resolved reunion within the window.');
+}
+for(const v of new Set(tables.episodes.map(r=>r.damping)))$('damp').add(new Option(v,v));
+$('damp').value='0.05';
+$('start').onclick=()=>{$('advance').value=0;futures()};
+$('split').onclick=()=>{$('advance').value=14;futures()};
+$('advance').oninput=futures;
+$('damp').onchange=$('orderN').onchange=futures;
+futures();
+const forks=tables.control.concat(tables.refinement);
+for(const v of new Set(forks.map(r=>r.code)))$('inputPair').add(new Option(symbol(v),v));
+$('inputPair').value='+-';
+for(const v of new Set(forks.map(r=>r.size))){
+  const method=forks.find(r=>r.size===v).solver;
+  $('resolution').add(new Option(v+' '+method,v));
+}
+$('resolution').value='512';
+function compareCopies(){
+  const pair=$('inputPair').value;
+  const rows=forks.filter(r=>r.size===$('resolution').value&&r.t==='12');
+  const item=(k,v,c='')=>'<div><dt>'+k+'</dt><dd class="'+c+'">'+v+'</dd></div>';
+  $('copies').innerHTML=[['intact','Free evolution'],['stop','Rate stopped once']].map(([branch,title])=>{
+    const set=rows.filter(r=>r.branch===branch);
+    const get=(code,port)=>set.find(r=>r.code===code&&r.port===port);
+    const a=get(pair,'a'),b=get(pair,'b');
+    if(!a||!b)return '<div class="box"><h3>'+title+'</h3><p>No readable pair at time 12.</p></div>';
+    const own=(r,i)=>item('Eye '+r.port.toUpperCase()+' claims',symbol(r.same_side)+' / '+symbol(pair[i]),r.same_side===pair[i]?'a':'b');
+    const change=+get('++','a').crest- +get('+-','a').crest;
+    const correct=set.filter(r=>r.order===r.code).length;
+    return '<div class="box"><h3>'+title+'</h3><dl>'+
+      item('One maximum and one eye',a.singles+' / '+a.frames)+item('Two readable eyes',a.pairs+' / '+a.frames)+
+      '</dl><div class="wrap small">At time 12 &nbsp; · &nbsp; Answer / input</div><dl>'+own(a,0)+own(b,1)+
+      item('Correct order across all readings',correct+' / '+set.length)+
+      item('Change in A’s crest when B flips',change.toFixed(7))+'</dl></div>';
+  }).join('');
+}
+$('inputPair').onchange=$('resolution').onchange=compareCopies;
+compareCopies();
+setup(10.65);
+</script>
+</body>
+</html>

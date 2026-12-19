@@ -1,0 +1,9 @@
+case,ticks,first_residual,second_residual,state_equal,raw_dials_equal,compared,different,remote_different,maximum_bins
+same_events,16,7.1754196420e-4,7.1754196420e-4,true,true,88,0,0,0
+other_events,16,7.1754196420e-4,7.1719752431e-4,false,false,88,44,0,178
+even,16,7.1754196420e-4,7.2285079980e-4,false,false,88,44,0,2178
+rescaled,16,7.1754196420e-4,7.1754196420e-4,true,true,88,0,0,0
+same_events,32,1.6635982515e-4,1.6635982515e-4,true,true,88,0,0,0
+other_events,32,1.6635982515e-4,1.6630893512e-4,false,false,88,44,0,100
+even,32,1.6635982515e-4,1.6807215376e-4,false,false,88,44,0,1460
+rescaled,32,1.6635982515e-4,1.6635982515e-4,true,true,88,0,0,0

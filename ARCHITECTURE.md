@@ -1,352 +1,69 @@
-# Aether Architecture - Implementation Guide
+# What counts as an aether here?
 
-## Core concept details
+## Research
 
-### 1. Aether Layer
+The primary object is the medium. We ask whether we can build a digital world in which an old proposal about the carrier of light has consequences of its own. A service gives the world an emitter, absorber or inconveniently late observer. A stopped service is a way to disturb that world.
 
-The Aether layer applies the classical physics concept of the “luminiferous medium.”
+A result consists of a **law**, a **preparation**, an **instrument** and a **comparison**. This distinction applies as much to a failure as to a positive signal.
 
-#### Differences from traditional architectures
+1. The law specifies the state that can survive until the next update. List any external clocks, neighbours, continuous fields, integrated variables and conserved quantities.
+2. The preparation sets initial and boundary conditions, contact opportunities and any subsequent interventions. A laboratory can have access to more information than the world.
+3. The instrument converts a local state or a history of encounters into readings. Its gate, sample spacing, orientation and resolution belong in the specification.
+4. The comparison asks how a second preparation, different solver or less informed reader changes the conclusion. Include null results and cases with no valid reading.
 
-**Traditional microservices:**
-```
-Service A --> [Service Discovery] --> Service B
-              [Load Balancer]
-              [Message Queue]
-```
+A detected peak can be called a body. A concentration that can emit and receive, or a resolved aperture in the final passive model, can be called an observer. Reading means distinguishability under a specified rule. No dynamics of awareness is assumed.
 
-**Aether architecture:**
-```
-Service A --> [Aether Layer] <-- Service B
-                    |
-              (Universal Medium)
-```
+## Which world is running?
 
-With the Aether layer:
-- Services do not need to know other services
-- No discovery mechanism is required
-- Messages naturally propagate as “waves”
+The two library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
-### 2. Wave Propagation
+| Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
+| --- | --- | --- | --- |
+| [Optics](research/aether-optics/src/lib.rs) | Field components, material constants and detector state | Geometry, illumination, boundaries, sample rate | Does light vanish, or did one instrument lose the weak component? |
+| [Elastic sheet](research/aether-optics/src/elastic.rs) | Displacements, velocities, stress, heat, structure and optional material bodies | Mesh, constitutive laws, optional source and sink | Does a surviving path carry more energy at a downstream cut? |
+| [Matter](research/aether-optics/src/matter.rs) | Internal motion and its local coupling | Lattice and impulses | Can the distance between two peaks define a ruler after a disturbance? |
+| [Phase II](research/aether-optics/src/ether.rs) | A material sheet, motion, light, temperature, strain and structure | Preparation and subsequent probes | Does a dark crossing still affect a later receiver after transfer to another process? |
+| [Phase III](research/aether-sea/src/lib.rs) | A rotating field and tangent velocities, extended in [shear](research/aether-sea/src/shear.rs) and [continuum](research/aether-sea/src/continuum.rs) | Discretization, interactions, initial concentrations | Does a clock infer a reply when its partner is absent? |
+| [Moving ring](research/aether-sea/src/strand.rs) | Moving grains, bond state and individual appointments | Ring order and conversion of waiting times | Can local clocks remain compatible around a loop? |
+| [Before distance](research/aether-sea/src/origin.rs) | Local motion and memories of contacts | An opportunity process and local ordering | Do identical optical records determine population? |
+| [Resonance](research/aether-sea/src/origin/resonance.rs) | Six damped modes shared across contacts | Persistent grains and encounters | Can a stranger with the right state pass as a familiar contact? |
+| [Continuity](research/aether-sea/src/continuity.rs) and [reunion](research/aether-sea/src/continuity/inertia.rs) | A normalized density on an internal phase circle, optionally with shared response variables | Phase ordering, global coupling, integration time and apertures | Can one later reading assign two different histories or identify who returned? |
 
-By treating messages as waves, you can model the following physical phenomena:
+## Follow one observation through the code
 
-#### Attenuation
-```rust
-// Natural decay over time
-wave.apply_time_decay();
+In the [fusion laboratory](research/aether-sea/src/lab/fusion.rs) the writer displaces a distribution at two phase windows. The [field driver](research/aether-sea/src/lab/fusion/field.rs) advances the state. The shared strain and its rate are the only additional material state in the inertial law. The law has no count of observers, stimulus string, ancestry flag or scheduled reunion.
 
-// Decay on each propagation
-wave.propagate(); // amplitude becomes 0.95x
-```
+A [fresh scan](research/aether-sea/src/continuity/sight.rs) finds connected bright intervals. A bridge containing two maxima cannot report a single reading. The [reader](research/aether-sea/src/lab/fusion/optics.rs) receives three intensities over a [pipe](research/aether-sea/src/lab/bands.rs). Its calibration comes from the laboratory. It cannot read the actual stimulus or simulation time. The [independent flux solver](research/aether-sea/src/lab/fusion/grid.rs) tests the trajectory. A passive retrospective calculation asks which earlier intervals contributed to each current one. Neither the scan nor this accounting feeds the motion.
 
-#### Interference
-```rust
-// Constructive interference: in‑phase waves reinforce
-// Destructive interference: out‑of‑phase waves weaken
-let interference = physics_engine.calculate_interference(&wave1, &wave2);
-```
-
-#### Resonance
-```rust
-// Resonate at a specific frequency (channel)
-vibrator.resonate_on(Channel::new("orders.*")).await;
+```text
+       preparation                   constitutive law
+two smooth displacements  ──────►  density + strain + rate
+                                          │
+                         ┌────────────────┴─────────────────┐
+                         ▼                                  ▼
+                  resolved apertures                 retrospective audit
+                   three intensities                 two ways to follow flow
+                         │                                  │
+                   pipe to reader                    recorded fractions
+                         │                                  │
+                  answer or abstain                  laboratory only
 ```
 
-### 3. Implementation details
+A second process is useful because its input can be inspected. It does not make the reader autonomous. The experimenter still chose the sample, the calibration and how the phases are oriented. See the [measurement note](docs/notes/ETHER_FUSION.md) for the costs of changing those choices.
 
-#### Channel
+## What is distributed?
 
-Channels represent the “frequency” of waves:
+- In [Phase II](docs/notes/ETHER.md) a saved sheet outlives its creating process. New experiments can use that sheet without a list of former senders.
+- In [Phase III](docs/notes/ETHER_PHASE3.md) Unix processes advance different parts of an evolving field. The code for [a partition](research/aether-sea/src/lab/partition.rs) makes their interface explicit. The [pressure and gravity controls](docs/notes/ETHER_PARADOX.md) expose the cost of global solves.
+- In [the pause experiment](docs/notes/ETHER_ORIGIN.md#silence) a primary and standby are simulated roles. The standby counts its own flashes. The external causal audit has more information than either role.
+- In [continuity](docs/notes/ETHER_CONTINUITY.md) and [fusion](docs/notes/ETHER_FUSION.md) the solver, restricted reader and offline replay have distinct responsibilities. A distributed deployment of the global moments is outside the claim.
 
-```rust
-// Basic channel
-Channel::new("orders")
+## Transport
 
-// Hierarchical channels
-Channel::new("orders.created")
-Channel::new("orders.updated")
+The [original prototype](prototype/README.md) is an independent Cargo workspace. Its envelope has explicit lifetime, reach and capture policies, and a choice of local or NATS transport. These policies gave rise to the project. A delivery deadline does not dictate how long a later medium retains a disturbance. Likewise optical cancellation, detector saturation and computational erasure make different claims.
 
-// Wildcard matching
-Channel::new("orders.*") // All orders events
-Channel::new("*")        // All channels
-```
+See [prototype architecture](prototype/ARCHITECTURE.md) for the software contract, [validation](docs/notes/VALIDATION.md) for planned systems measurements and [research roadmap](ROADMAP.md) for the next physical questions.
 
-#### Vibrator
+## Reading the archive
 
-Each microservice is implemented as a “vibrator”:
-
-```rust
-// Create a vibrator
-let mut vibrator = Vibrator::create("my-service", &aether).await;
-
-// Resonate at a specific frequency
-vibrator.resonate_on(Channel::new("events")).await;
-
-// Receive waves
-while let Some(wave) = vibrator.receive().await {
-    // handle...
-}
-
-// Send waves
-vibrator.emit_wave(
-    Channel::new("events.processed"),
-    json!({"status": "ok"})
-).await?;
-```
-
-## Examples
-
-### Example 1: Simple event notification
-
-```rust
-use aether_core::{Aether, Vibrator, Channel};
-
-#[tokio::main]
-async fn main() {
-    let aether = Aether::default();
-    let mut service = Vibrator::create("notifier", &aether).await;
-
-    service.resonate_on(Channel::new("user.registered")).await;
-
-    while let Some(wave) = service.receive().await {
-        println!("New user registered: {:?}", wave.payload());
-
-        // Send welcome email
-        service.emit_wave(
-            Channel::new("email.send"),
-            serde_json::json!({
-                "to": wave.payload()["email"],
-                "template": "welcome"
-            })
-        ).await.unwrap();
-    }
-}
-```
-
-### Example 2: Cooperative behavior between microservices
-
-```rust
-// Order service
-service.emit_wave(
-    Channel::new("orders.created"),
-    json!({"order_id": "123", "items": ["A", "B"]})
-).await?;
-
-// ↓ Propagates through the Aether layer
-
-// Inventory service receives automatically
-// Payment service receives automatically
-// Notification service receives automatically
-
-// Each processes independently and returns results as waves
-```
-
-### Example 3: Using the physics engine
-
-```rust
-use aether_core::{PhysicsEngine, Interference};
-
-let mut physics = PhysicsEngine::new();
-
-// Detect interference patterns
-if let Some(pattern) = physics.detect_patterns("orders", wave) {
-    match pattern {
-        InterferencePattern::StandingWave => {
-            println!("Standing wave detected: the same pattern repeats");
-        }
-        InterferencePattern::Cancellation => {
-            println!("Wave cancellation detected: conflicting messages exist");
-        }
-        _ => {}
-    }
-}
-```
-
-## Architecture patterns
-
-### Pattern 1: Event‑driven architecture
-
-```
-[User Action]
-    ↓
-[API Gateway] → emit("user.action")
-    ↓
-[Aether Layer]
-    ↓ (wave propagation)
-    ├→ [Service A] (processing)
-    ├→ [Service B] (logging)
-    └→ [Service C] (analytics)
-```
-
-### Pattern 2: CQRS (Command Query Responsibility Segregation)
-
-```rust
-// Command
-vibrator.emit_wave(
-    Channel::new("commands.create_order"),
-    command_payload
-).await?;
-
-// Query
-vibrator.emit_wave(
-    Channel::new("queries.get_order"),
-    query_payload
-).await?;
-```
-
-### Pattern 3: Saga pattern
-
-```rust
-// Step 1: Create order
-emit("saga.order.start", order_data);
-
-// Step 2: Reserve inventory
-resonate_on("saga.order.start");
-emit("saga.inventory.reserve", inventory_data);
-
-// Step 3: Payment
-resonate_on("saga.inventory.reserved");
-emit("saga.payment.process", payment_data);
-
-// Step 4: Complete
-resonate_on("saga.payment.completed");
-emit("saga.order.complete", completion_data);
-```
-
-## Performance optimization
-
-### 1. Design channels appropriately
-
-```rust
-// ❌ Avoid: broadcast everything
-Channel::new("*")
-
-// ✅ Recommended: specific channels
-Channel::new("orders.high_priority")
-Channel::new("orders.standard")
-```
-
-### 2. Priority control with amplitude
-
-```rust
-// High‑priority messages with higher amplitude
-Wave::builder(channel)
-    .amplitude(1.0)  // highest priority
-    .build()
-
-// Normal messages
-Wave::builder(channel)
-    .amplitude(0.5)  // normal priority
-    .build()
-```
-
-### 3. Adjust attenuation factors
-
-```rust
-let config = AetherConfig {
-    attenuation_factor: 0.95,  // gentle attenuation
-    max_propagation: 10,       // max 10 hops
-    ..Default::default()
-};
-```
-
-## Troubleshooting
-
-### Problem: Messages do not arrive
-
-```rust
-// Solution 1: Check channel matching
-let channel = Channel::new("orders.created");
-let pattern = Channel::new("orders.*");
-assert!(channel.matches(&pattern));
-
-// Solution 2: Check amplitude threshold
-assert!(wave.amplitude().value() > 0.01);
-
-// Solution 3: Check propagation count limits
-assert!(wave.propagation_count() < aether.config().max_propagation);
-```
-
-### Problem: Duplicate messages
-
-```rust
-// Solution: Check the source and filter your own messages
-if wave.source() == Some(vibrator.name()) {
-    continue; // skip messages sent by yourself
-}
-```
-
-### Problem: Performance degradation
-
-```rust
-// Solution: Increase buffer size
-let config = AetherConfig {
-    channel_buffer_size: 10000,  // default: 1000
-    ..Default::default()
-};
-```
-
-## Production hardening (Rust)
-
-- **Config management**: typed config, environment overlays, hot reload
-- **Observability**: `tracing` logs, Prometheus metrics, OTLP tracing
-- **Reliability**: retry/timeout/circuit breaker
-- **Backpressure**: task management + rate limiting
-- **Performance**: zero‑copy payloads (`bytes`) and buffer pool
-- **Persistence**: append‑only log + snapshot, restart recovery
-- **Security**: TLS/mTLS, auth/allow‑list, payload validation
-- **Operations**: graceful shutdown, health checks, panic hook, resource limits
-- **Resource monitoring**: RSS/VMS, leak hints, allocator metrics
-- **Testing**: property tests, benchmarks, fault injection
-
-## Best practices
-
-1. **Channel naming conventions**
-   - Use dot‑separated hierarchy
-   - `<domain>.<entity>.<action>` format
-   - Example: `orders.payment.completed`
-
-2. **Error handling**
-   ```rust
-   if let Err(e) = vibrator.emit_wave(channel, payload).await {
-       tracing::error!("Send failed: {}", e);
-       // retry logic
-   }
-   ```
-
-3. **Logging and monitoring**
-   ```rust
-   tracing::info!(
-       "Wave received: channel={}, amplitude={:.2}",
-       wave.channel(),
-       wave.amplitude().value()
-   );
-   ```
-
-4. **Tests**
-   ```rust
-   #[tokio::test]
-   async fn test_wave_propagation() {
-       let aether = Aether::default();
-       let mut sender = Vibrator::create("sender", &aether).await;
-       let mut receiver = Vibrator::create("receiver", &aether).await;
-
-       receiver.resonate_on(Channel::new("test")).await;
-
-       sender.emit_wave(
-           Channel::new("test"),
-           json!({"data": "test"})
-       ).await.unwrap();
-
-       let wave = receiver.receive().await;
-       assert!(wave.is_some());
-   }
-   ```
-
-## Next steps
-
-- **Channel‑level ACLs**: fine‑grained authorization per channel
-- **mTLS rotation**: certificate reload without restart
-- **Replay control**: selective replay filters and retention policies
-- **Scaling**: clustering multiple Aether layer instances
+The [paper](docs/paper/aether-architecture.pdf) makes a single argument across the experiments. The [chronological index](docs/notes/README.md) preserves the stage boundaries. Material statements drawn from historical papers, mathematical tools borrowed from later literature, constitutive hypotheses proposed here and measurements on finite runs have different evidentiary status. The most recent run does not retroactively change an older one.

@@ -1,0 +1,71 @@
+case,command,rows,sha256
+quiet,mobile_lab --drive dark,41,4feddfc137c6fa7ce91aac6aa8e4d482466c9e93e51ccc06b72ed99d9495f982
+drift,mobile_lab --drive dark --plain,41,4feddfc137c6fa7ce91aac6aa8e4d482466c9e93e51ccc06b72ed99d9495f982
+free,mobile_lab --drive dark --speed 0.16 --drag 0 --plain,41,562ade2a5c077074c6f05b8c49bdd31328f0ebcd18356e4401f1e2d19175d044
+slip,mobile_lab --drive dark --speed 0.16 --plain,41,18719fc0c531ba97c4c2a874e07db457af84ccf72cc7c067777b473c95a26dbd
+left,mobile_lab --drive left --plain,41,2a81feede788e91b0a2d03aedf5d2a4bfbcdfde526ba1154a376048236d66f8d
+right,mobile_lab --drive right --plain,41,3eb2ce6fdba9c7187f303e84c3650c94204ef36beb889ce42e215b9b50734aea
+both,mobile_lab --drive both --plain,41,97fbda2deb999c00c7a47835e50684bcd9c5bd1c59b556727db802bc845abb7c
+left_clear,mobile_lab --drive left --absorption 0 --plain,41,f78eba6839a414c18e1a52b46a19d11276e1cc591be3c5172b6e41a2d7ece984
+left_free,mobile_lab --drive left --drag 0 --plain,41,0b216b7ef289ec741337b19880db31163e8e9c197c114c442278a27d0fcf4fb1
+left_step,mobile_lab --drive left --refine --plain,41,534b815ce575e096b8bf99fa18d7d938b4824e01f0ab43606a181deda237a1d2
+left_mesh,mobile_lab --drive left --grid --plain,41,6bb816334cb0251e36a792633e936d1f05620b2f6d767dded02cd0d65fc9a29b
+flash,mobile_lab --drive flash --plain,41,3f11d5bcb14c617cfe10e78f5b12d140bcd122fc241fec7a5ccec44d1a44dee6
+flash_even,mobile_lab --drive flash --plain --tilt 0,41,818b9969b1f902f5ea6015996a12164f27cc1df81d1deb51ddc8d47b04058929
+flash_back,mobile_lab --drive flash --plain --tilt -0.8,41,0fdf3366a99113d8befccb10cd188d8e68b27107bbed960a6d923219db72a643
+pulse_step,mobile_lab --drive flash --refine --plain,41,a106dce6572b6e8c715779dc37b76b15e76295b92a74eb6a2f35209764238211
+pulse_mesh,mobile_lab --drive flash --grid --plain,41,14772f1609ca2549992956e9c0a79f9af9da289559eb1b7f5cd84c6929b51266
+opaque,mobile_lab --drive left,41,4182df1ff2a354b23ee08432eb80147b87ba2f116aaae6273845eb9c5b10e5b1
+emitter,mobile_lab --drive flash,41,a1ebe898baa668cb42ee668cc724936c630faeb2b3f124b7fa6a1cd8d676a75a
+delays,"mobile_link birth --ages 0,4,8,12,16,24,32,36,40,44,48,52,56,64,80,96,128,160",36,9ea4db36eff5875208f8f39f612daafb61e429b797ededc57b7276670d9fd294
+aged_step,"mobile_link birth --refine --ages 40,48,52",6,3f36960e6cf55a3df694b976cf91d8c088eb9fc7ef83d6934f404d67eb14d4af
+aged_mesh,"mobile_link birth --grid --ages 40,48,52",6,8f1025ba0c1c128ef657be456b568d23870604ce5c85dbfd64207ac1cb411ddf
+shorter,"mobile_link birth --period 16 --ages 32,40,48",6,ea2306bf6970ed1a2b4ca9e8ade25955f171d74bbe6f1d638557ecbdddeee85e
+longer,"mobile_link birth --period 64 --ages 48,52,56,64",8,3a8a718e8cde117ac11926de64398f04dec57b1b9102777cbfb03a18212b3933
+matched,"mobile_link birth --ages 0,16,32,48,52 --fraction 0.011764705882352941",10,3969c9dbdbb300f020db02dd5d284579cb7c736b84ab38d607ba8319ea239db1
+early,"mobile_link birth --x 6 --ages 0,16,32,48",8,0a960f146e802d6aaf54aa550f95bbed55d0f245218dad6d46a61b2d0c15a7bc
+far,"mobile_link birth --x 18 --ages 0,16,32,48",8,7f6ff9c2a490c4c109aa17e448045441dada912576e1f747344b68479bb3a348
+approach,"mobile_link birth --speed -0.16 --ages 0,16,32,48",8,7cf1f91e988fe39f6f4226ebb7d177a95ed1f5d0811f09dfedeb027477587411
+depart,"mobile_link birth --speed 0.16 --ages 0,16,32,48",8,d89f0eca9155898653030f07b482b700a16743a44762d268ce59d333aeab92d8
+train,"mobile_link birth --train --ages 0,16,24,28,32,36,40,48,52",54,922b50b834029807ac9ce7fd2dc1563c16d42831b9941a123081dc9f5ef82f35
+train_short,"mobile_link birth --train --ttl-ms 32000 --ages 0,8,16",18,e29fa5fffc7294775d8fafb80d6ef11f6e25bd6b7c762e6ef2ae646b2521545d
+cleared,"mobile_link birth --ages 8,32,48 --clear",6,a35be2c9ffd36d76fa96b6511c4a155fbf559dd9b33c25421093fbd60fc1eb5b
+expiry,"mobile_link birth --ages 0,8,16,24,32 --ttl-ms 20000",10,aa5d4306607b461807b16ae73480cca1bfdd32e8a837d350955a7dee5a068a00
+blind,"mobile_link birth --absorption 0 --ages 0,16,32",6,cf3f3a45a6fdab5fdb5eab8ee0c9fdc1369f10aba7601c9f5c96b2c8281df8e1
+cavity,"mobile_link birth --plain --ages 0,16,32,48,52,96,160",14,a0df559c1740e4dfe9b951e64221e6bfc0498717a5068fddb6bc44effbfcb8a2
+beam,"mobile_link birth --beam --ages 0,16,32,48,52,96,160",14,1d79ea9b0e9a4935327b87afd08b140f1ee50bf444ae474c6da5a9f21cab0ca2
+beam_cavity,"mobile_link birth --beam --plain --ages 0,16,32,48,52,96,160",14,ab375a7543860aa502b30b5acdcff36c6ddf68cacc7f508eba9a2dfc11bd70d6
+service,mobile_link layout,26,9239390bdde621337c122946752d961544fa3189fa13125433c73a986ce047ea
+none,mobile_link layout --work 0.12 --quiet,26,4eaf2d9c1d40695e6e9e53c1c85ea4fcd231ccd08eb207db6dcf0f831d2d1637
+light,mobile_link layout --work 0.12,26,b302b768bef4e0c60bca0fe2219073fa7be429be915a86acdfec1f0dbcdf5d1a
+even,mobile_link layout --work 0.12 --impulse 0.8,26,684f7d602bbe3cc155a10b165761f3811850d07a03e415b21f49f4fb48ae6421
+jet,mobile_link layout --work 0.12 --impulse 0.8 --tilt 0.8,26,239ef389602363267c0fcb3dff31eec3bae555feb3bff66317ebf6ab63ea22fe
+back,mobile_link layout --work 0.12 --impulse 0.8 --tilt -0.8,26,8153cabefe4b97222b5edf2327e4ed20f0ece845ce541395eaac1522e0e01d7f
+hefty,mobile_link layout --work 0.12 --impulse 0.8 --tilt 0.8 --mass 80000,26,d75f9f726527f26133e70371c1c43455c70b598cba6d340757acc479fa2539e0
+select_light,mobile_link layout --work 0.12 --fraction 0.02,26,32a382f5cd6a3c05c7529e458b7d3342aceaba9273b107cd05b2fb29a7329b78
+select_heavy,mobile_link layout --work 0.12 --impulse 0.8 --tilt -0.8 --fraction 0.02 --mass 80000,26,ef65c5253f42361b6adde2b7eaf860813a5e15772b195ebfbf92b168192e4e85
+select,mobile_link layout --work 0.12 --impulse 0.8 --tilt -0.8 --fraction 0.02,26,84381beb826022b2460f220c16548ef5fa6ee855803490b829b0144ca2f7df87
+select_step,mobile_link layout --work 0.12 --impulse 0.8 --tilt -0.8 --fraction 0.02 --refine,26,6bd81bbb21a59b7d6e833908652baa2b4d9493e18182d73b80eb9a9f03e991b7
+select_now,mobile_link layout --work 0.12 --impulse 0.8 --tilt -0.8 --fraction 0.02 --idle 0,18,d630ce4363319fec1efaa1df6fae542c8385328a3547bc295815c21cc9b04807
+select_mesh,mobile_link layout --work 0.12 --impulse 0.8 --tilt -0.8 --fraction 0.02 --grid --idle 0,18,8760ea791b6574f2ab80668cc77843c11786704c8903718377b7a4851011cdf1
+from_left,mobile_link layout --plain --work 0.12 --side left,26,93efd589a61510beff912c9ec3fc48973adf84b819cdc701b2bec64d3024239b
+from_right,mobile_link layout --plain --work 0.12 --side right,26,84ca4ab6a27a15399a7fd0bfdbf1752572c7f4d465f5227167037ccf2e9188f3
+gap4,mobile_link layout --work 0.12 --plain --side both --gap 4,26,8fc8ed057c7d3b304439ad4af9c468710b751503b9a47f6aae8268e933724f50
+gap5,mobile_link layout --work 0.12 --plain --side both --gap 5,26,71a9679cbf6f454f01ddc6754ac9384931a15060753641125f2bd0b820854dd4
+gap6,mobile_link layout --work 0.12 --plain --side both --gap 6,26,dea52b2ef8e619150248375acc3f48dcf4fea13f559d6b89f4ea0b9c54fc38ca
+gap7,mobile_link layout --work 0.12 --plain --side both --gap 7,26,321024db7068e819ff675c6cf2aaf58dba9525215164a8b8aee1bdb733b8d4c1
+gap8,mobile_link layout --work 0.12 --plain --side both --gap 8,26,85bfa07c605abd54d986041b40594fce293ca0a0a66fdc1cc13bfa0006349a45
+gap9,mobile_link layout --work 0.12 --plain --side both --gap 9,26,5a0a50d1eaae9cca5a485ff29d8e732feede927ed40d293d348900ca52a6f358
+gap10,mobile_link layout --work 0.12 --plain --side both --gap 10,26,62b120cb56437907337cf9153907b86b829cfd96abd582caed8f6993612a0757
+gap6_step,mobile_link layout --work 0.12 --plain --side both --gap 6 --refine,26,ebf46808a14539c29d528e4fca319f37e1f507b8e5a09daf3ca971e8efdfff97
+gap6_mesh,mobile_link layout --work 0.12 --plain --side both --gap 6 --grid,26,2250b45c8223ffb0e94660c0592fd5830099eb15a69e978f4913502a9e64fa24
+gap7_mesh,mobile_link layout --work 0.12 --plain --side both --gap 7 --grid,26,4eda27a4c686829cf4e38bdbd68133e8a4e0c5f611917718f2ae92b54bffd94a
+gap8_mesh,mobile_link layout --work 0.12 --plain --side both --gap 8 --grid,26,1531595934db5e5da6074a3f97186f7d1d4b57aa50169d6962b260dd8deefd0d
+gap6_long,mobile_link layout --work 0.12 --plain --side both --gap 6 --idle 256,50,4c9ee809decfdcae917539fc08b955f189b914743cf6072fef5a9af3a8b1e1b6
+gap8_long,mobile_link layout --work 0.12 --plain --side both --gap 8 --idle 256,50,6b80ab7ce390e75d887091bac9a1cea31dbc0c1a562d5e955ac8ec6c40e4f0c7
+gap6_quiet,mobile_link layout --work 0.12 --plain --side both --gap 6 --quiet,26,12d3da7c3963d21a3c48930fec40193c7e1e0feb7101258061d5b2e04bf6e4f2
+gap8_quiet,mobile_link layout --work 0.12 --plain --side both --gap 8 --quiet,26,7bd34c82c6109ad3d8a1ee82f6a98919f78276181e6be0cdd2be84dd91ba10f8
+gap6_weak,mobile_link layout --plain --side both,26,702e2ff6ced65826fe2887ef84512ef60ebabc0d8b4e6240dbafec9b0f1c3f34
+gap6_blind,mobile_link layout --work 0.12 --plain --side both --absorption 0,26,a2018c79bb7c4ab96057951da08e5f15310277919e606e7f1eae01596d2d32d3
+gap6_still,mobile_link layout --work 0.12 --plain --side both --absorption 0 --drag 0,26,a5e5ecbd6770d05f1aac1590f0f8a55d2fd33932bdce0e86d5198a39a547050c
+gap6_heavy,mobile_link layout --work 0.12 --plain --side both --mass 80000,26,838cdefd09837d16a5b03744256710e5f1982e917365e06c24f78080fe0f0f1a

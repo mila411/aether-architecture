@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>One past, two lights · Aether Sea</title>
+<style>
+:root{color-scheme:light dark;--paper:#f5f4ee;--ink:#192d36;--line:#c5cecb;--muted:#516773;--a:#056a6c;--b:#a84b22;--dim:#b4bdbb;--panel:#fffef9;--soft:#e2f0ec;--strong:#163e43;--on:#fff;--gold:#8e6317}
+@media(prefers-color-scheme:dark){:root{--paper:#101d21;--ink:#edf4ef;--line:#375258;--muted:#aec1c4;--a:#6de1d2;--b:#ffaf78;--dim:#587176;--panel:#16282c;--soft:#1c3839;--strong:#92e4d7;--on:#102428;--gold:#e5c57a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1032px,100%);margin:auto;padding:30px clamp(14px,4vw,48px) 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:15px}
+.brand{letter-spacing:.15em;font-weight:700;font-size:14px;color:var(--a)}
+h1,h2,h3,p{margin:0}
+h2,h3,.sub{text-wrap:balance}
+.signal+p,.links+p{margin-top:10px}
+h1{font-family:ui-serif,Georgia,serif;font-weight:600;letter-spacing:.025em;font-size:clamp(28px,5vw,47px);margin:20px 0 4px;line-height:1.45}
+h2{font-size:clamp(19px,3vw,23px);line-height:1.5;margin-bottom:4px}
+h3{font-weight:600;font-size:17px;margin-bottom:8px}
+p{max-width:54em}p+p{margin-top:8px}
+.sub,small,.note,figcaption{font-size:14px;color:var(--muted)}
+small{font-size:13px}
+header small{letter-spacing:.02em}
+a{color:var(--a);text-underline-offset:4px}
+nav,.row,.keys,.links{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+nav{margin:23px 0;border-bottom:1px solid var(--line);gap:4px}
+button,select{font:inherit;font-size:14px;min-height:40px;color:var(--ink);border:1px solid var(--line);background:var(--panel);padding:7px 13px;border-radius:7px;max-width:100%}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:hover{border-color:var(--a)}
+button.primary{background:var(--strong);color:var(--on);border-color:transparent}
+nav button{font-size:15px;font-weight:600;flex:auto;padding:11px 8px;background:none;border:0;border-radius:0;color:var(--muted);border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{color:var(--a);border-color:var(--a)}
+figure,.block{margin:16px 0;padding:clamp(12px,2.8vw,24px);background:var(--panel);border:1px solid var(--line);border-radius:12px}
+figure{margin:14px 0}
+.row{justify-content:space-between;gap:10px 18px}
+.keys{font-size:14px;gap:6px 18px;color:var(--muted)}
+.keys span{display:flex;align-items:center;gap:7px}
+.keys span::before{content:"";height:0;width:20px;border-top:3px solid var(--a)}
+.keys .other::before{border-top:3px dashed var(--b)}
+.keys .gate::before{border-top:2px dotted var(--muted)}
+.keys .shade::before{border-top:3px solid var(--dim)}
+.keys .solid::before{border-top:3px solid var(--b)}
+canvas{display:block;width:100%;height:clamp(210px,32vw,300px);margin:8px 0}
+figcaption{margin-top:9px}
+input[type=range]{display:block;min-width:0;width:100%;accent-color:var(--a);height:34px;margin:0;cursor:pointer}
+.scrub{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:14px;margin:6px 0 12px}
+.scrub output{font:600 15px/1.2 ui-monospace,monospace;min-width:78px;text-align:right}
+fieldset{padding:0;border:0;margin:0;min-width:0}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.options{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:13px 0}
+.options label{flex:1 1 128px;min-width:0}
+.signal{color:var(--a);background:var(--soft);padding:12px 16px;border-radius:8px;font-size:15px;font-weight:550;margin-top:12px}
+.buttons{display:flex;flex-wrap:wrap;gap:6px}
+.buttons button{font-size:13px;min-height:36px;padding:5px 10px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:9px 4px;text-align:right;font-weight:400}
+thead th{color:var(--muted);font-size:13px}
+tr>:first-child{text-align:left}
+td{overflow-wrap:anywhere}
+.accent{color:var(--a)}.other{color:var(--b)}
+table+p,.bar+p{margin-top:12px}
+.bar{display:flex;height:27px;border-radius:5px;overflow:hidden;margin:8px 0}
+.bar span{background:var(--a)}
+.bar span+span{background:var(--b)}
+.bar span+span+span{background:var(--dim)}
+.dist{margin-top:17px}
+.code{font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding-top:14px;margin-top:28px}
+footer .links{gap:9px 22px;font-size:14px}
+details{margin-top:12px;font-size:14px}summary{color:var(--a);cursor:pointer}
+[hidden]{display:none!important}
+@media(max-width:590px){
+main{padding-top:17px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:0}
+nav button{font-size:14px}
+table,.sub,.note,figcaption{font-size:13px}
+td,th{padding:8px 2px}
+#digitsTable,#pane-self table{font-size:clamp(11px,3vw,13px)}
+nav button:last-child{grid-column:span 2}
+.options label{flex-basis:126px}
+.options select{padding:7px}
+header small{font-size:11px}
+.scrub{gap:7px}
+.buttons button{min-height:43px}
+.keys{font-size:12px;gap:5px 12px}
+h3{font-size:16px}
+}
+.portal{display:flex;gap:8px 22px;align-items:center;flex-wrap:wrap;font:500 14px/1.5 system-ui,sans-serif;margin:0 0 16px}.portal a{color:inherit;text-decoration:underline;text-underline-offset:4px}.portal a:first-child{margin-right:auto}button,select{max-width:100%}p,th,dt,h1,h2,h3{overflow-wrap:break-word}
+@media(max-width:520px){.portal{gap:8px 11px;font-size:13px}.portal a:first-child{margin-right:4px}header{flex-wrap:wrap;gap:6px}nav button{white-space:normal}}
+</style>
+</head>
+<body>
+<main>
+<div class="portal"><a href="../index.html">All observatories</a><a href="../paper/index.html">Paper</a><a href="../notes/ETHER_CONTINUITY.md">Experiment</a><a href="README.md">Data</a></div>
+<header><span class="brand">AETHER SEA</span><small>Continuity of motion / Recorded trials</small></header>
+<h1>One past, two lights</h1>
+<p class="sub">No grain keeps a position or a name. How much of an earlier self can you trace using only the aether now?</p>
+<nav aria-label="Choose an experiment">
+<button data-view="birth" aria-pressed="true">01 Division</button>
+<button data-view="self" aria-pressed="false">02 Own light</button>
+<button data-view="light" aria-pressed="false">03 Incoming light</button>
+<button data-view="past" aria-pressed="false">04 Descent</button>
+<button data-view="checks" aria-pressed="false">05 Checks</button>
+</nav>
+<noscript>This replay needs JavaScript. The accompanying CSV files contain the results.</noscript>
+<div id="failure" role="alert"></div>
+<section id="pane-birth">
+<h2>Were the two once one?</h2>
+<p class="sub">Two worlds share the same law and differ only in initial motion. Both store only the harmonics of that motion.</p>
+<figure>
+<div class="keys"><span>Weak ripple</span><span class="other">Two from birth</span><span class="gate">Light threshold 2.5</span></div>
+<canvas id="shape" role="img" aria-label="Brightness along the phase circle"></canvas>
+<div class="scrub"><button class="primary" id="play">Play</button><input type="range" id="clock" min="0" max="96" step="1" value="0" aria-label="Sample time"><output id="tick" for="clock"></output></div>
+<div class="buttons" id="steps">
+<button data-time="0">Start</button><button data-time="5">One peak</button><button data-time="5.35">Dividing</button><button data-time="6">Two peaks</button><button data-time="16">Time 16</button>
+</div>
+<figcaption id="state"></figcaption>
+</figure>
+<p class="note">The horizontal axis is phase relative to the first harmonic. Peak spacing has no units of physical distance. Mean brightness is 1. Sampling is denser near division.</p>
+<div class="block">
+<h3>Three intensities reaching one eye on a given side</h3>
+<div class="options">
+<label>Compare<select id="port"><option value="a">A · Negative phase</option><option value="b">B · Positive phase</option></select></label>
+<label>Precision<select id="digits"><option value="3">3 decimals</option><option value="5" selected>5 decimals</option><option value="7">7 decimals</option></select></label>
+</div>
+<table id="digitsTable"><thead><tr><th>Start</th><th>Early</th><th>Crest</th><th>Late</th></tr></thead><tbody id="bands"></tbody></table>
+<div id="same" class="signal" role="status"></div>
+<p class="note">Compare only when both worlds have two resolved eyes. A and B label columns sorted by current phase. Those labels never reach the observer.</p>
+</div>
+</section>
+<section id="pane-self" hidden>
+<h2>Which side of my earlier self was brighter?</h2>
+<p class="sub">Mix six weak oscillations without illumination. Record the original crest at brightness 2.7. Each later eye answers from current light when it reaches its own threshold.</p>
+<div class="options">
+<label>Preparation and medium<select id="world">
+<option value="free">Natural ripple</option><option value="mirror">Mirror</option><option value="even">Symmetric</option>
+<option value="varied">Change diffusion</option><option value="varied_even">Symmetric · new diffusion</option><option value="fine">Refine</option>
+</select></label>
+<label>Trial<select id="seed"></select></label>
+<label>Trigger level<select id="level"><option>3.2</option><option>3.6</option></select></label>
+</div>
+<div class="block">
+<h3>Which side did each eye infer?</h3>
+<table><thead><tr><th>Record</th><th>Time</th><th>Signal</th><th>Answer</th></tr></thead><tbody id="voices"></tbody></table>
+<div class="signal" id="response" role="status"></div>
+<p class="note">Early and late are phase offsets. Before division the signal is shoulder imbalance. After division each eye compares imbalance with a symmetric calibration. Floor 10⁻⁵. The laboratory adds times afterwards.</p>
+<details><summary>Actual optical triples</summary>
+<table><thead><tr><th></th><th>Early</th><th>Crest</th><th>Late</th></tr></thead><tbody id="emission"></tbody></table>
+<p class="note" id="bias"></p></details>
+</div>
+<div class="block">
+<h3>32 runs per condition</h3>
+<p class="note" id="unlit"></p>
+<table><thead><tr><th>Reader</th><th>Correct</th><th>Wrong</th><th>Abstain</th><th>False</th></tr></thead><tbody id="independent"></tbody></table>
+<p class="note">False detections assign a direction where the original imbalance fell below the floor. The laboratory pairs two records from one trial for the joint reading. A single reading uses only its own light.</p>
+</div>
+</section>
+<section id="pane-light" hidden>
+<h2>Can two eyes recover the order of past light?</h2>
+<p class="sub">Two brief pulses drive rotation in opposite directions before division. A delayed strain response extends the observation window.</p>
+<div class="options">
+<label>Exposure<select id="history"><option value="forward">Forward + → −</option><option value="reverse">Reverse − → +</option><option value="quiet">None</option></select></label>
+<label>Time<select id="at"><option>11</option><option selected>12</option><option>13</option><option>14</option></select></label>
+<label>Delay one reading<select id="lag"><option value="0">Together</option></select></label>
+<label>Decision floor<select id="epsilon"><option value="0.001">10⁻³</option><option value="0.00001" selected>10⁻⁵</option><option value="0.0000001">10⁻⁷</option></select></label>
+</div>
+<div class="block">
+<h3>Individual and joint answers</h3>
+<table><thead><tr><th>Reader</th><th>Signal</th><th>Answer</th></tr></thead><tbody id="claims"></tbody></table>
+<div class="signal" id="answers" role="status"></div>
+<p class="note">A single reader divides shoulder difference by sum. The joint reader reverses the sign of the equal-weight mean for opposing signs. Total light combines both bands simultaneously. Delay affects one reader and the paired result.</p>
+</div>
+<div class="block">
+<div class="row"><h3>Try new initial conditions</h3>
+<label>Weak flash after division<select id="scene"><option value="clear">Off</option><option value="late">On</option></select></label></div>
+<p id="cohort" class="note"></p>
+<table><thead><tr><th>Reader</th><th>Correct</th><th>Wrong</th><th>Abstain</th><th>False</th></tr></thead><tbody id="counts"></tbody></table>
+<p class="note">A false detection assigns order to an unlit past. Separate pairs combine different trials with the same order. The controls above affect the example only.</p>
+</div>
+</section>
+<section id="pane-past" hidden>
+<h2>Where does the order survive?</h2>
+<p class="sub">Without stored strain, retain asymmetry only in a selected region at time 5.05 just before division. Compare the pair at time 6.5.</p>
+<div class="block">
+<div class="options">
+<label>Exposure<select id="oldOrder"><option value="forward">Forward</option><option value="reverse">Reverse</option><option value="quiet">None</option></select></label>
+<label>Keep asymmetry<select id="retain"><option value="core">Bright interior</option><option value="dim">Dark region</option><option value="edge">Boundary</option><option value="intact">Everywhere</option><option value="even">Erase all</option><option value="erase_core">Erase interior</option><option value="erase_dim">Erase dark</option></select></label>
+</div>
+<table><thead><tr><th>Solver</th><th>Joint signal</th><th>Answer</th></tr></thead><tbody id="where"></tbody></table>
+<div class="signal" id="which" role="status"></div>
+<p class="note">The threshold is 2.5 and mask width is 0.16 in intensity. The even component survives unchanged. In the finite-volume method the erased cells contain no immediate asymmetry. These cuts are outside interventions.</p>
+</div>
+<h2>Which motion belonged to my earlier self?</h2>
+<p class="sub">Return to the delayed medium. One account lets activity diffuse and mix. Another preserves phase order while carrying the same total current.</p>
+<div class="options">
+<label>Track<select id="source"><option value="flow">One crest at 8.75</option><option value="exchange" selected>Crest A at 12</option></select></label>
+<label>Before division<select id="pastHistory"><option value="quiet">Off</option><option value="forward">Forward</option></select></label>
+<label>Sample time<select id="age"></select></label>
+</div>
+<div class="block">
+<h3>Destinations per 100% of the original activity</h3>
+<div class="keys"><span>Crest A</span><span class="solid">Crest B</span><span class="shade">Outside</span></div>
+<div class="dist">Diffusion<div class="bar" aria-hidden="true" id="mixed"></div><p class="note" id="mixedText"></p></div>
+<div class="dist">Preserve order<div class="bar" aria-hidden="true" id="ordered"></div><p class="note" id="orderedText"></p></div>
+<div class="signal" id="dest" role="status"></div>
+<p class="note">Only the laboratory compares these accounts. Neither affects motion or marks the light. More precise optical records cannot decide between them.</p>
+</div>
+<div class="block">
+<h3>Fraction of current activity from the original region</h3>
+<table><thead><tr><th>Account</th><th>Inside A</th><th>Inside B</th></tr></thead><tbody id="shares"></tbody></table>
+<p class="note" id="prior"></p>
+</div>
+</section>
+<section id="pane-checks" hidden>
+<h2>Change the numerical representation</h2>
+<p class="sub">Compare simultaneous readings at time 12 under forward illumination. One method evolves harmonics, the other moves flux between phase cells.</p>
+<div class="block">
+<table><thead><tr><th>Method</th><th>Signal</th><th>Minimum</th></tr></thead><tbody id="methods"></tbody></table>
+<p class="note">Coarse truncations can give negative intensity and fail the optical interpretation. The first table gives sampled minima. The finite-volume method checks nonnegative transfers at each update.</p>
+</div>
+<h3>Assumptions left in place</h3>
+<p>The model assumes a phase circle, global coupling through two harmonics, an integration parameter and an optical aperture. The observer rule uses connected bright regions and peaks within them. It carries no name across snapshots.</p>
+<p>This test concerns persistence and division of optically readable motion. It cannot decide consciousness or personal identity.</p>
+<p class="code">cargo run -p aether-sea --release --bin sea -- continuity lineage</p>
+</section>
+<footer>
+<div class="links"><a href="../notes/ETHER_CONTINUITY.md">Law and observations</a><a href="README.md">Reproduce the data</a><a href="../../research/aether-sea/src/continuity.rs">Rust solver</a></div>
+<p class="note">Embedded Rust measurements. The replay makes no network requests.</p>
+</footer>
+</main>
+<script type="text/plain" id="data">@@RECORDS@@</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const write=(id,s)=>{el(id).textContent=s};
+const db={};
+for(const table of el("data").textContent.trim().split("@continuity/").slice(1)){
+ const lines=table.trim().split("\n"), name=lines.shift(), heads=lines.shift().split(",");
+ db[name]=lines.map(line=>{
+  const row={},cells=line.split(",");
+  heads.forEach((k,i)=>{const v=cells[i];row[k]=v!==""&&Number.isFinite(Number(v))?Number(v):v});
+  return row;
+ });
+}
+function datum(table,predicate){
+ const row=db[table].find(predicate);
+ if(!row)throw Error("missing table row");
+ return row;
+}
+function rows(id,list){
+ const body=el(id);
+ body.replaceChildren();
+ list.forEach(items=>{
+  const tr=document.createElement("tr");
+  items.forEach((v,i)=>{
+   const cell=document.createElement(i?"td":"th");
+   if(!i)cell.scope="row";
+   cell.textContent=v;tr.append(cell);
+  });
+  body.append(tr);
+ });
+}
+const percent=x=>(100*x).toFixed(2)+"%";
+const sci=x=>Math.abs(x)<1e-13?"≈ 0":x.toExponential(4);
+const fmtTime=t=>Number(t).toFixed(2);
+const color=name=>getComputedStyle(document.documentElement).getPropertyValue("--"+name).trim();
+const frames=db.profiles.filter(r=>r.case==="fork");
+const two=db.profiles.filter(r=>r.case==="pair");
+const position=()=>Number(el("clock").value);
+let playing=0;
+function pause(){clearInterval(playing);playing=0;write("play","Play")}
+function chart(){
+ if(el("pane-birth").hidden)return;
+ const i=position(),a=frames[i],b=two[i],canvas=el("shape");
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(w<1||h<1)return;
+ const ratio=Math.min(2,window.devicePixelRatio||1);
+ canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+ const ctx=canvas.getContext("2d");
+ ctx.scale(ratio,ratio);
+ const x=j=>30+(w-48)*j/128, y=v=>h-30-(h-52)*v/4.8;
+ function stroke(points,tone,width,dash=[]){
+  ctx.beginPath();ctx.setLineDash(dash);ctx.lineWidth=width;ctx.strokeStyle=color(tone);
+  for(const [j,p] of points)ctx.lineTo(x(j),y(p));
+  ctx.stroke();
+ }
+ ctx.fillStyle=color("muted");ctx.font="12px system-ui";ctx.textAlign="right";
+ for(const n of [0,1,2,2.5,3,4]){
+  stroke([[0,n],[128,n]],n===2.5?"muted":"line",1,n===2.5?[2,4]:[]);
+  ctx.fillText(String(n),23,y(n)+4);
+ }
+ ctx.textAlign="center";
+ for(const [k,label] of [[0,"−π"],[32,"−π/2"],[64,"0"],[96,"π/2"],[128,"π"]]){
+  ctx.fillText(label,x(k),h-8);
+ }
+ ctx.textAlign="left";ctx.fillText("Intensity",30,12);
+ const points=d=>Array.from({length:129},(_,k)=>[k,d["p"+k]]);
+ const outline=points(a);
+ ctx.beginPath();ctx.moveTo(x(0),y(0));outline.forEach(([k,v])=>ctx.lineTo(x(k),y(v)));
+ ctx.lineTo(x(128),y(0));ctx.closePath();ctx.fillStyle=color("a");ctx.globalAlpha=.09;ctx.fill();ctx.globalAlpha=1;
+ stroke(outline,"a",3);stroke(points(b),"b",2,[7,5]);
+}
+function updateBirth(){
+ const i=position(),r=frames[i],time=r.t;
+ write("tick","t = "+fmtTime(time));
+ const state=r.arcs===0?"no bright region yet":r.arcs===1&&r.peaks===2?"two peaks share one region and the reader abstains":r.arcs===1?"one crest shines":"two regions each hold one peak";
+ write("state","In the ripple run, "+state+". The other world has "+two[i].arcs+" bright regions.");
+ el("shape").setAttribute("aria-label","Time "+fmtTime(time)+"."+state);
+ const p=el("port").value,d=+el("digits").value;
+ const m=db.lineage.find(x=>x.t===time&&x.port===p);
+ const columns=prefix=>["early","crest","late"].map(key=>m?m[prefix+"_"+key].toFixed(d):"—");
+ rows("bands",[["Ripple",...columns("fork")],["Pair",...columns("pair")]]);
+ write("same",!m?"At least one world lacks two resolved eyes. Comparison withheld.":
+  (m["same_"+d]==="true"?"All three values match at this precision.":"A difference remains at this precision.")+" Largest raw difference "+sci(m.delta)+".");
+ chart();
+}
+function jump(time){
+ pause();el("clock").value=frames.findIndex(x=>x.t===time);updateBirth();
+}
+el("clock").max=frames.length-1;
+el("clock").oninput=()=>{pause();updateBirth()};
+el("port").onchange=el("digits").onchange=updateBirth;
+el("steps").querySelectorAll("button").forEach(btn=>btn.onclick=()=>jump(+btn.dataset.time));
+el("play").onclick=()=>{
+ if(playing){pause();return;}
+ if(position()===frames.length-1)jump(0);
+ write("play","Pause");
+ playing=setInterval(()=>{
+  el("clock").value=position()+1;updateBirth();
+  if(position()===frames.length-1)pause();
+ },150);
+};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+new ResizeObserver(chart).observe(el("shape"));
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",chart);
+for(const v of [0.005,0.01,0.025,0.05,0.1,0.25,0.5]){
+ el("lag").add(new Option("Delay A by "+v+" units",String(v)));
+ el("lag").add(new Option("Delay B by "+v+" units",String(-v)));
+}
+for(const seed of [...new Set(db.inherit.map(r=>r.seed))])el("seed").add(new Option("Trial "+seed,String(seed)));
+el("seed").value="102";
+function updateSelf(){
+ const level=+el("level").value,seed=+el("seed").value,world=el("world").value;
+ const group=db.inherit.filter(x=>x.world===world&&x.level===level);
+ const r=group.find(x=>x.seed===seed);
+ const wing=x=>x>0?"Late":x<0?"Early":"Abstain";
+ const show=(title,time,value,result)=>[title,time?time.toFixed(5):"—",sci(value),wing(result)];
+ rows("voices",[show("Before",r.t_parent,r.c_parent,r.target),show("A",r.t_a,r.signal_a,r.read_a),
+  show("B",r.t_b,r.signal_b,r.read_b),show("Joint",null,r.joint,r.read_joint)]);
+ const explain=x=>!x?"Abstain":!r.target?"False":x===r.target?"Correct":"Wrong";
+ write("response",(r.target?wing(r.target)+" was the brighter side.":"Original imbalance below threshold.")+
+  " A reads "+explain(r.read_a)+", B reads "+explain(r.read_b)+". Joint reading "+explain(r.read_joint)+".");
+ const actual=(title,side,v)=>[title,r["early_"+side].toFixed(6),v,r["late_"+side].toFixed(6)];
+ rows("emission",[actual("Before","parent",2.7),actual("A","a",level),actual("B","b",level)]);
+ write("bias","Calibration magnitude "+r.reference.toFixed(9)+". Diffusion here "+r.diffusion.toFixed(7)+".");
+ const measured=group.filter(x=>x.target!==0).length;
+ write("unlit","Originally biased in "+measured+" trials. Below threshold in "+(group.length-measured)+" trials.");
+ rows("independent",[["A alone","a"],["B alone","b"],["Joint","joint"]].map(([name,side])=>{
+  let exact=0,miss=0,skip=0,extra=0;
+  for(const row of group){
+   const v=row["read_"+side];
+   if(!row.target){if(v)extra++}
+   else if(!v)skip++;
+   else if(v===row.target)exact++;
+   else miss++;
+  }
+  return [name,...(measured?[exact,miss,skip]:["—","—","—"]),extra+"/"+(group.length-measured)];
+ }));
+}
+for(const id of ["seed","level","world"])el(id).onchange=updateSelf;
+function updateLight(){
+ const history=el("history").value,t=+el("at").value,lag=+el("lag").value,e=+el("epsilon").value;
+ const match=x=>x.t===t&&x.history===history;
+ const r=datum("timing",x=>match(x)&&x.offset_a===Math.max(0,lag)&&x.offset_b===Math.max(0,-lag));
+ const c=datum("radiation",x=>match(x)&&x.panels===512&&x.floor===2.7);
+ const s=datum("sight",x=>x.history===history&&x.t===8.75&&x.port==="single");
+ const verdict=x=>x>e?"Forward":x< -e?"Reverse":"Abstain";
+ const show=(label,value)=>[label,sci(value),verdict(value)];
+ rows("claims",[show("Before",s.contrast),show("A alone",r.contrast_a),show("B alone",r.contrast_b),show("Joint",r.joint),show("Total light",c.ambient)]);
+ const truth={forward:"Forward",reverse:"Reverse",quiet:"None"}[history];
+ write("answers","Past "+truth+". Joint "+verdict(r.joint)+", total light "+verdict(c.ambient)+".");
+ const scene=el("scene").value;
+ const groups=[["single","Single"],["joint","Pair"],["mismatched","Other pair"]];
+ rows("counts",groups.map(([key,label])=>{
+  const x=datum("scores",v=>v.scene===scene&&v.age===t&&v.method===key&&v.floor===e);
+  return [label,x.correct+"/"+x.n,x.wrong,x.unresolved,x.false_positive+"/"+x.quiet];
+ }));
+ write("cohort","Time "+(t+.25)+" – "+(t+.75)+" with simultaneous readings. Compare 64 ordered trials from 32 held-out preparations against 32 dark controls.");
+}
+for(const id of ["history","at","lag","epsilon","scene"])el(id).onchange=updateLight;
+function updateLocation(){
+ const history=el("oldOrder").value,kept=el("retain").value;
+ const test=r=>r.history===history&&r.kept===kept&&r.t===6.5&&r.width===.16;
+ const a=datum("location",r=>test(r)&&r.order===48);
+ const b=datum("local_grid",r=>test(r)&&r.cells===512);
+ const answer=x=>x===1?"Forward":x===-1?"Reverse":"Abstain";
+ rows("where",[["48 harmonics",sci(a.joint),answer(a.reading)],["512 cells",sci(b.joint),answer(b.reading)]]);
+ const intact=datum("location",r=>r.history===history&&r.kept==="intact"&&r.order===48&&r.t===6.5);
+ write("which","Full asymmetry yields "+answer(intact.reading)+". Selection yields "+answer(a.reading)+".");
+}
+el("oldOrder").onchange=el("retain").onchange=updateLocation;
+function pastRows(){
+ const name=el("source").value;
+ return db[name].filter(r=>r.history===el("pastHistory").value&&(name==="flow"||r.source==="a"));
+}
+function stack(id,values){
+ const bar=el(id);bar.replaceChildren();
+ for(const v of values){
+  const node=document.createElement("span");node.style.width=100*v+"%";bar.append(node);
+ }
+ write(id+"Text","Crest A "+percent(values[0])+"  Crest B "+percent(values[1])+"  Outside "+percent(values[2]));
+}
+function updatePast(){
+ const r=pastRows().find(r=>r.t===+el("age").value);
+ const flow=el("source").value==="flow",mass=flow?r.parent:r.source_mass;
+ const x=flow?r.old_a:r.to_a,y=flow?r.old_b:r.to_b;
+ const a=r.ordered_a,b=r.ordered_b;
+ stack("mixed",[x/mass,y/mass,(mass-x-y)/mass]);
+ stack("ordered",[a/mass,b/mass,r.ordered_dim/mass]);
+ write("dest","The share reaching B differs by "+(100*Math.abs(y-b)/mass).toFixed(2)+" percentage points. Both accounts use the same motion and light.");
+ rows("shares",[["Diffusion",percent(x/r.mass_a),percent(y/r.mass_b)],["Ordered",percent(a/r.mass_a),percent(b/r.mass_b)]]);
+ write("prior","The tracked activity originally made up "+percent(mass)+". Full mixing predicts this share in each current peak.");
+}
+function ages(){
+ const select=el("age");select.replaceChildren();
+ for(const x of pastRows())select.add(new Option("t = "+x.t,String(x.t)));
+ select.value=el("source").value==="flow"?"12":"160";
+ updatePast();
+}
+el("source").onchange=el("pastHistory").onchange=ages;
+el("age").onchange=updatePast;
+function methods(){
+ const high=db.limits.filter(x=>["modes","reference","fine"].includes(x.case)).sort((a,b)=>a.order-b.order);
+ const low=db.volume.filter(x=>x.response==="delayed"&&x.history==="forward"&&x.t===12);
+ rows("methods",[
+  ...high.map(x=>["Harmonics "+x.order,sci(x.joint),x.min.toExponential(2)]),
+  ...low.map(x=>["Finite volume "+x.cells,sci(x.joint),x.min.toExponential(2)])
+ ]);
+}
+const nav=[...document.querySelectorAll("nav button")];
+function page(){
+ pause();
+ const key=nav.find(x=>x.dataset.view===location.hash.slice(1))?.dataset.view||"birth";
+ for(const button of nav){
+  const shown=button.dataset.view===key;
+  button.setAttribute("aria-pressed",String(shown));el("pane-"+button.dataset.view).hidden=!shown;
+ }
+ if(key==="birth")chart();
+}
+nav.forEach(button=>button.onclick=()=>{location.hash=button.dataset.view});
+window.addEventListener("hashchange",page);
+try{
+ jump(5);ages();updateLocation();updateSelf();updateLight();methods();page();
+ document.documentElement.dataset.ready="true";
+}catch(error){
+ write("failure","Unable to read measurements. Regenerate from the CSV files.");
+ throw error;
+}
+</script>
+<script>
+if(location.protocol==='https:')for(const a of document.querySelectorAll('a[href]')){
+ const path=a.getAttribute('href');
+ if(path.endsWith('.md')||path.endsWith('.rs'))a.href='https://github.com/mila411/aether-architecture/blob/main/'+(path==='README.md'?'docs/continuity/README.md':path.startsWith('../../')?path.slice(6):'docs/'+path.slice(3));
+}
+</script>
+</body>
+</html>

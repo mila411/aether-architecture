@@ -1,0 +1,52 @@
+# From light to an observer
+
+[The paper](../paper/aether-architecture.pdf) · [Data and replay index](../README.md) · [Commands and highlights](../../research/README.md) · [Research roadmap](../../ROADMAP.md)
+
+These English editions retain the questions, equations, interventions and limits of the successive experiments. The original stages use their own names and units. The distinction between a missing signal and a missing measurement matters throughout. Follow the links to the stage data before comparing numbers from two notes.
+
+## Light
+
+1. [The light lab](LIGHT.md) asks what an instrument loses when a field cancels or a detector saturates.
+2. [Density and elasticity](MATERIALS.md) put the interface in the medium.
+3. [Wind](WIND.md) compares a moving interferometer with models of the carrier.
+
+<a id="material"></a>
+
+## Material history
+
+4. [Motion](MOTION.md) transfers stress from a pulse to a moving sheet.
+5. [Dissipation](DISSIPATION.md) follows the loss of motion into heat.
+6. [Thermal feedback](THERMAL_FEEDBACK.md) lets heat change the next wave.
+7. [Cooling and equilibrium](THERMAL_EQUILIBRIUM.md) measures recovery and sustained drive.
+8. [Thermal fluctuations](THERMAL_FLUCTUATIONS.md) asks what moves in the dark.
+9. [Flow and drag](FLOW.md) compares circulation, deformation and optical drift.
+10. [Plasticity](PLASTICITY.md) asks whether a lasting strip can carry more light.
+11. [Annealing](ANNEALING.md) lets the medium forget and change its structure.
+12. [Phase transition](PHASE_TRANSITION.md) tests hysteresis and a receiver that stops.
+
+## Matter and its instruments
+
+13. [Embedded nodes](EMBEDDED_NODES.md) distinguishes stopping a body from removing it.
+14. [Mobile nodes](MOBILE_NODES.md) introduces birth during propagation and optical recoil.
+15. [The observer](OBSERVER.md) measures motion in local clock units.
+16. [Matter](MATTER.md) replaces a supplied body with a concentration of motion.
+17. [Pairs](PAIRS.md) examines attraction, repulsion and the failure of a ruler.
+18. [Threads](THREADS.md) follows the field after visible loops vanish.
+19. [The eye](EYE.md) puts an instrument where the old light cancels.
+20. [Exchange](EXCHANGE.md) lets two imperfect emitters compare their answers.
+
+## Different worlds
+
+21. [Phase II](ETHER.md) transfers the material itself between processes.
+22. [Phase III](ETHER_PHASE3.md) makes the clocks part of a shared sea.
+23. [Mechanical dilemma](ETHER_DILEMMA.md) puts light and moving clocks on the same bonds.
+24. [Four dilemmas](ETHER_PARADOX.md) follows the price of correcting a medium.
+25. [Reference frames](ETHER_FRAMES.md) distinguishes material drift from numerical drift.
+26. [Before distance](ETHER_ORIGIN.md) removes positions, initial neighbours and rulers.
+27. [Resonance](ETHER_RESONANCE.md) removes the memory of a partner’s name.
+28. [Continuity](ETHER_CONTINUITY.md) removes persistent grains and follows a division.
+29. [Reunion](ETHER_FUSION.md) gives the two regions different histories and lets the medium bring them together again.
+
+## The original systems question
+
+[Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

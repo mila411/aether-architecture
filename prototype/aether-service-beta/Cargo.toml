@@ -1,0 +1,25 @@
+[package]
+name = "aether-service-beta"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+aether-core = { path = "../aether-core" }
+tokio.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+tracing.workspace = true
+anyhow.workspace = true
+jemallocator = { workspace = true, optional = true }
+
+[features]
+otlp = ["aether-core/otlp"]
+jemalloc = ["jemallocator", "aether-core/jemalloc"]
+
+[[bin]]
+name = "service-beta"
+path = "src/main.rs"
+
+[lints]
+workspace = true

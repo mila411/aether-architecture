@@ -1,0 +1,276 @@
+case,kind,example,arguments,status,rows,platform
+alternate,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4 --shape alternate,complete,2021,Linux
+cal_15_s1,calibration,local_wind,--index 1.5 --scale 1,complete,18,Linux
+cal_15_s2,calibration,local_wind,--index 1.5 --scale 2,complete,18,Linux
+cal_15_s4,calibration,local_wind,--index 1.5 --scale 4,complete,18,Linux
+cal_15_s8,calibration,local_wind,--index 1.5 --scale 8,complete,18,Linux
+cal_1_s1,calibration,local_wind,--index 1 --scale 1,complete,18,Linux
+cal_1_s2,calibration,local_wind,--index 1 --scale 2,complete,18,Linux
+cal_1_s4,calibration,local_wind,--index 1 --scale 4,complete,18,Linux
+cal_1_s8,calibration,local_wind,--index 1 --scale 8,complete,18,Linux
+cal_repeat,calibration,local_wind,--index 1 --scale 1,complete,18,Linux
+fast,motion,flow_lab,--shots 12 --period 4 --idle 720 --sample 0.4,complete,1911,Linux
+guard,regions,flow_lab,--shots 192 --surface 0 --idle 8 --sample 0.08 --regions,stopped,38112,Linux
+guard_ref,regions,flow_lab,--shots 192 --surface 0 --idle 8 --sample 0.8 --regions --refine,complete,5763,Linux
+half,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4 --work 0.12,complete,2021,Linux
+line,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4 --shape line,complete,2021,Linux
+link_blank,link,flow_link,--work 0 --noise 0.00001 --seed 40004 --threshold 0.179 --join 12 --wait 40 --frames 1,complete,2,macOS
+link_cold,link,flow_link,--work 0 --wait 4 --join 12 --threshold 0.18,complete,2,macOS
+link_edge,link,flow_link,--work 0.24 --wait 4 --join 12 --threshold 0.1768,complete,2,macOS
+link_late,link,flow_link,--work 0.24 --wait 4 --join 20 --threshold 0.18,complete,2,macOS
+link_noise,link,flow_link,--work 0 --noise 0.00001 --seed 40004 --threshold 0.179 --join 12 --wait 4 --frames 2,complete,4,macOS
+link_noise_high,link,flow_link,--work 0 --noise 0.00001 --seed 40004 --threshold 0.17901 --join 12 --wait 4 --frames 2,complete,4,macOS
+link_prior,link,flow_link,--work 0.24 --wait 4 --join 12 --threshold 0.18,complete,2,macOS
+link_zero,link,flow_link,--work 0.24 --wait 0 --join 12 --threshold 0.17655,complete,2,macOS
+loop_40001_full,loop,flow_lab,--rounds 12 --control full --cold --seed 40001 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40001_half,loop,flow_lab,--rounds 12 --control half --cold --seed 40001 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40001_none,loop,flow_lab,--rounds 12 --control none --cold --seed 40001 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40002_full,loop,flow_lab,--rounds 12 --control full --cold --seed 40002 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40002_half,loop,flow_lab,--rounds 12 --control half --cold --seed 40002 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40002_none,loop,flow_lab,--rounds 12 --control none --cold --seed 40002 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40003_full,loop,flow_lab,--rounds 12 --control full --cold --seed 40003 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40003_half,loop,flow_lab,--rounds 12 --control half --cold --seed 40003 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40003_none,loop,flow_lab,--rounds 12 --control none --cold --seed 40003 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40004_full,loop,flow_lab,--rounds 12 --control full --cold --seed 40004 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40004_half,loop,flow_lab,--rounds 12 --control half --cold --seed 40004 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40004_none,loop,flow_lab,--rounds 12 --control none --cold --seed 40004 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40005_full,loop,flow_lab,--rounds 12 --control full --cold --seed 40005 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40005_half,loop,flow_lab,--rounds 12 --control half --cold --seed 40005 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40005_none,loop,flow_lab,--rounds 12 --control none --cold --seed 40005 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40006_full,loop,flow_lab,--rounds 12 --control full --cold --seed 40006 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40006_half,loop,flow_lab,--rounds 12 --control half --cold --seed 40006 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40006_none,loop,flow_lab,--rounds 12 --control none --cold --seed 40006 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40007_full,loop,flow_lab,--rounds 12 --control full --cold --seed 40007 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40007_half,loop,flow_lab,--rounds 12 --control half --cold --seed 40007 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40007_none,loop,flow_lab,--rounds 12 --control none --cold --seed 40007 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40008_full,loop,flow_lab,--rounds 12 --control full --cold --seed 40008 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40008_half,loop,flow_lab,--rounds 12 --control half --cold --seed 40008 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_40008_none,loop,flow_lab,--rounds 12 --control none --cold --seed 40008 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51001_full,loop,flow_lab,--rounds 12 --control full --cold --seed 51001 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51001_none,loop,flow_lab,--rounds 12 --control none --cold --seed 51001 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51002_full,loop,flow_lab,--rounds 12 --control full --cold --seed 51002 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51002_none,loop,flow_lab,--rounds 12 --control none --cold --seed 51002 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51003_full,loop,flow_lab,--rounds 12 --control full --cold --seed 51003 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51003_none,loop,flow_lab,--rounds 12 --control none --cold --seed 51003 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51004_full,loop,flow_lab,--rounds 12 --control full --cold --seed 51004 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51004_none,loop,flow_lab,--rounds 12 --control none --cold --seed 51004 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51005_full,loop,flow_lab,--rounds 12 --control full --cold --seed 51005 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51005_none,loop,flow_lab,--rounds 12 --control none --cold --seed 51005 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51006_full,loop,flow_lab,--rounds 12 --control full --cold --seed 51006 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51006_none,loop,flow_lab,--rounds 12 --control none --cold --seed 51006 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51007_full,loop,flow_lab,--rounds 12 --control full --cold --seed 51007 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51007_none,loop,flow_lab,--rounds 12 --control none --cold --seed 51007 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51008_full,loop,flow_lab,--rounds 12 --control full --cold --seed 51008 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_51008_none,loop,flow_lab,--rounds 12 --control none --cold --seed 51008 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_above_full,loop,flow_lab,--rounds 12 --control full --cold --seed 40004 --noise 0.00001 --threshold 0.17901,complete,12,Linux
+loop_above_none,loop,flow_lab,--rounds 12 --control none --cold --seed 40004 --noise 0.00001 --threshold 0.17901,complete,12,Linux
+loop_below_full,loop,flow_lab,--rounds 12 --control full --cold --seed 40004 --noise 0.00001 --threshold 0.17899,complete,12,Linux
+loop_below_none,loop,flow_lab,--rounds 12 --control none --cold --seed 40004 --noise 0.00001 --threshold 0.17899,complete,12,Linux
+loop_check_final,loop,flow_lab,--rounds 12 --control full --cold --seed 40004 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_cold_full,loop,flow_lab,--rounds 12 --control full --threshold 0.18 --cold,complete,12,Linux
+loop_cold_half,loop,flow_lab,--rounds 12 --control half --threshold 0.18 --cold,complete,12,Linux
+loop_cold_none,loop,flow_lab,--rounds 12 --control none --threshold 0.18 --cold,complete,12,Linux
+loop_eta0_full,loop,flow_lab,--rounds 12 --control full --threshold 0.18 --eta 0,complete,12,Linux
+loop_eta0_half,loop,flow_lab,--rounds 12 --control half --threshold 0.18 --eta 0,complete,12,Linux
+loop_eta0_none,loop,flow_lab,--rounds 12 --control none --threshold 0.18 --eta 0,complete,12,Linux
+loop_final,loop,flow_lab,--rounds 12 --control full --cold --seed 40004 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_grid_40001_full,loop,flow_lab,--rounds 4 --control full --cold --seed 40001 --noise 0.00001 --grid --threshold 0.16721744,complete,4,Linux
+loop_grid_40001_none,loop,flow_lab,--rounds 4 --control none --cold --seed 40001 --noise 0.00001 --grid --threshold 0.16721744,complete,4,Linux
+loop_grid_40002_full,loop,flow_lab,--rounds 4 --control full --cold --seed 40002 --noise 0.00001 --grid --threshold 0.16721744,complete,4,Linux
+loop_grid_40002_none,loop,flow_lab,--rounds 4 --control none --cold --seed 40002 --noise 0.00001 --grid --threshold 0.16721744,complete,4,Linux
+loop_grid_40003_full,loop,flow_lab,--rounds 4 --control full --cold --seed 40003 --noise 0.00001 --grid --threshold 0.16721744,complete,4,Linux
+loop_grid_40003_none,loop,flow_lab,--rounds 4 --control none --cold --seed 40003 --noise 0.00001 --grid --threshold 0.16721744,complete,4,Linux
+loop_grid_40004_full,loop,flow_lab,--rounds 4 --control full --cold --seed 40004 --noise 0.00001 --grid --threshold 0.16721744,complete,4,Linux
+loop_grid_40004_none,loop,flow_lab,--rounds 4 --control none --cold --seed 40004 --noise 0.00001 --grid --threshold 0.16721744,complete,4,Linux
+loop_grid_full,loop,flow_lab,--rounds 12 --control full --threshold 0.16815162 --grid,complete,12,Linux
+loop_grid_half,loop,flow_lab,--rounds 12 --control half --threshold 0.16815162 --grid,complete,12,Linux
+loop_grid_none,loop,flow_lab,--rounds 12 --control none --threshold 0.16815162 --grid,complete,12,Linux
+loop_high_full,loop,flow_lab,--rounds 12 --control full --threshold 0.18 --work 0.48,complete,12,Linux
+loop_high_half,loop,flow_lab,--rounds 12 --control half --threshold 0.18 --work 0.48,complete,12,Linux
+loop_high_none,loop,flow_lab,--rounds 12 --control none --threshold 0.18 --work 0.48,complete,12,Linux
+loop_low_full,loop,flow_lab,--rounds 24 --control full --threshold 0.179,complete,24,Linux
+loop_low_half,loop,flow_lab,--rounds 24 --control half --threshold 0.179,complete,24,Linux
+loop_low_none,loop,flow_lab,--rounds 24 --control none --threshold 0.179,complete,24,Linux
+loop_memory_full,loop,flow_lab,--rounds 12 --control full --threshold 0.18 --relax 0.4,complete,12,Linux
+loop_memory_none,loop,flow_lab,--rounds 12 --control none --threshold 0.18 --relax 0.4,complete,12,Linux
+loop_no_expansion_full,loop,flow_lab,--rounds 12 --control full --threshold 0.18 --no-expansion,complete,12,Linux
+loop_no_expansion_none,loop,flow_lab,--rounds 12 --control none --threshold 0.18 --no-expansion,complete,12,Linux
+loop_passive_full,loop,flow_lab,--rounds 12 --control full --threshold 0.18 --passive,complete,12,Linux
+loop_passive_half,loop,flow_lab,--rounds 12 --control half --threshold 0.18 --passive,complete,12,Linux
+loop_passive_none,loop,flow_lab,--rounds 12 --control none --threshold 0.18 --passive,complete,12,Linux
+loop_repeat,loop,flow_lab,--rounds 12 --control full --cold --seed 40001 --noise 0.00001 --threshold 0.179,complete,12,Linux
+loop_swap_full,loop,flow_lab,--rounds 12 --control full --threshold 0.18 --mirror,complete,12,Linux
+loop_swap_half,loop,flow_lab,--rounds 12 --control half --threshold 0.18 --mirror,complete,12,Linux
+loop_swap_none,loop,flow_lab,--rounds 12 --control none --threshold 0.18 --mirror,complete,12,Linux
+loop_time_40001_full,loop,flow_lab,--rounds 4 --control full --cold --seed 40001 --noise 0.00001 --refine --threshold 0.179,complete,4,Linux
+loop_time_40001_none,loop,flow_lab,--rounds 4 --control none --cold --seed 40001 --noise 0.00001 --refine --threshold 0.179,complete,4,Linux
+loop_time_40002_full,loop,flow_lab,--rounds 4 --control full --cold --seed 40002 --noise 0.00001 --refine --threshold 0.179,complete,4,Linux
+loop_time_40002_none,loop,flow_lab,--rounds 4 --control none --cold --seed 40002 --noise 0.00001 --refine --threshold 0.179,complete,4,Linux
+loop_time_40003_full,loop,flow_lab,--rounds 4 --control full --cold --seed 40003 --noise 0.00001 --refine --threshold 0.179,complete,4,Linux
+loop_time_40003_none,loop,flow_lab,--rounds 4 --control none --cold --seed 40003 --noise 0.00001 --refine --threshold 0.179,complete,4,Linux
+loop_time_40004_full,loop,flow_lab,--rounds 4 --control full --cold --seed 40004 --noise 0.00001 --refine --threshold 0.179,complete,4,Linux
+loop_time_40004_none,loop,flow_lab,--rounds 4 --control none --cold --seed 40004 --noise 0.00001 --refine --threshold 0.179,complete,4,Linux
+loop_time_full,loop,flow_lab,--rounds 12 --control full --threshold 0.18 --refine,complete,12,Linux
+loop_time_half,loop,flow_lab,--rounds 12 --control half --threshold 0.18 --refine,complete,12,Linux
+loop_time_none,loop,flow_lab,--rounds 12 --control none --threshold 0.18 --refine,complete,12,Linux
+loop_warm_full,loop,flow_lab,--rounds 24 --control full --threshold 0.18,complete,24,Linux
+loop_warm_half,loop,flow_lab,--rounds 24 --control half --threshold 0.18,complete,24,Linux
+loop_warm_none,loop,flow_lab,--rounds 24 --control none --threshold 0.18,complete,24,Linux
+low,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4 --work 0.06,complete,2021,Linux
+motion_check_final,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4,complete,2021,Linux
+motion_final,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4,complete,2021,Linux
+motion_repeat,motion,flow_lab,--shots 1 --period 8 --idle 720 --sample 0.4,complete,1801,Linux
+no_bath,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4 --surface 0,complete,2021,Linux
+no_bath_long,motion,flow_lab,--shots 12 --period 8 --idle 3600 --sample 0.8 --surface 0,complete,4611,Linux
+no_expansion,motion,flow_lab,--shots 12 --idle 720 --sample 0.4 --no-expansion,complete,2021,Linux
+no_visc,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4 --eta 0,complete,2021,Linux
+no_visc_long,motion,flow_lab,--shots 12 --period 8 --idle 3600 --sample 0.8 --eta 0,complete,4611,Linux
+noise_dark_1,motion,flow_lab,--shots 12 --period 8 --idle 240 --sample 0.4 --noise 0.00001 --seed 50001 --work 0,complete,821,Linux
+noise_dark_2,motion,flow_lab,--shots 12 --period 8 --idle 240 --sample 0.4 --noise 0.00001 --seed 50002 --work 0,complete,821,Linux
+noise_dark_3,motion,flow_lab,--shots 12 --period 8 --idle 240 --sample 0.4 --noise 0.00001 --seed 50003 --work 0,complete,821,Linux
+noise_dark_4,motion,flow_lab,--shots 12 --period 8 --idle 240 --sample 0.4 --noise 0.00001 --seed 50004 --work 0,complete,821,Linux
+noise_driven_1,motion,flow_lab,--shots 12 --period 8 --idle 240 --sample 0.4 --noise 0.00001 --seed 50001,complete,821,Linux
+noise_driven_2,motion,flow_lab,--shots 12 --period 8 --idle 240 --sample 0.4 --noise 0.00001 --seed 50002,complete,821,Linux
+noise_driven_3,motion,flow_lab,--shots 12 --period 8 --idle 240 --sample 0.4 --noise 0.00001 --seed 50003,complete,821,Linux
+noise_driven_4,motion,flow_lab,--shots 12 --period 8 --idle 240 --sample 0.4 --noise 0.00001 --seed 50004,complete,821,Linux
+pair_alternate,exchange,flow_lab,--exchange --shots 12 --shape alternate --wait 0 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72,complete,1200,Linux
+pair_attached,exchange,flow_lab,--exchange --shots 12 --attached --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 12 --wait 16 --wait 24 --wait 32 --wait 48 --wait 72 --wait 160 --wait 240,complete,2100,Linux
+pair_attached_grid,exchange,flow_lab,--exchange --shots 12 --attached --grid --wait 0 --wait 4 --wait 8 --wait 32,complete,1200,Linux
+pair_check_turn,exchange,flow_lab,--exchange --shots 12 --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 12 --wait 16 --wait 24 --wait 32 --wait 48 --wait 72 --wait 96 --wait 160 --wait 240 --wait 360 --wait 528 --wait 720 --wait 1200 --wait 1800,complete,3000,Linux
+pair_dark,exchange,flow_lab,--exchange --shots 12 --work 0 --noise 0.00001 --seed 50001 --wait 0 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72,complete,1200,Linux
+pair_eta0,exchange,flow_lab,--exchange --shots 12 --eta 0 --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 12 --wait 16 --wait 24 --wait 32 --wait 48 --wait 72 --wait 160 --wait 240,complete,2100,Linux
+pair_final,exchange,flow_lab,--exchange --shots 1 --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 12 --wait 16 --wait 24 --wait 32 --wait 48 --wait 72 --wait 160 --wait 240,complete,2100,Linux
+pair_fine,exchange,flow_lab,--exchange --shots 12 --grid --grid --wait 0 --wait 4 --wait 8 --wait 32,complete,2400,Linux
+pair_grid,exchange,flow_lab,--exchange --shots 12 --grid --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 12 --wait 16 --wait 24 --wait 32 --wait 48 --wait 72 --wait 160 --wait 240,complete,4200,Linux
+pair_memory,exchange,flow_lab,--exchange --shots 12 --relax 0.4 --wait 0 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72,complete,1200,Linux
+pair_mirror,exchange,flow_lab,--exchange --shots 12 --mirror --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 12 --wait 16 --wait 24 --wait 32 --wait 48 --wait 72 --wait 160 --wait 240,complete,2100,Linux
+pair_no_expansion,exchange,flow_lab,--exchange --shots 12 --no-expansion --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 12 --wait 16 --wait 24 --wait 32 --wait 48 --wait 72 --wait 160 --wait 240,complete,2100,Linux
+pair_noise,exchange,flow_lab,--exchange --shots 12 --noise 0.00001 --seed 50001 --wait 0 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72,complete,1200,Linux
+pair_passive,exchange,flow_lab,--exchange --shots 12 --passive --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 12 --wait 16 --wait 24 --wait 32 --wait 48 --wait 72 --wait 160 --wait 240,complete,2100,Linux
+pair_pulse,exchange,flow_lab,--exchange --shots 1 --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 12 --wait 16 --wait 24 --wait 32 --wait 48 --wait 72 --wait 160 --wait 240,complete,2100,Linux
+pair_pulse_grid,exchange,flow_lab,--exchange --shots 1 --grid --wait 0 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72,complete,2400,Linux
+pair_split,exchange,flow_lab,--exchange --shots 12 --shape split --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 12 --wait 16 --wait 24 --wait 32 --wait 48 --wait 72 --wait 160 --wait 240,complete,2100,Linux
+pair_still,exchange,flow_lab,--exchange --work 0 --wait 0,complete,150,Linux
+pair_still_grid,exchange,flow_lab,--exchange --work 0 --grid --wait 0,complete,300,Linux
+pair_time,exchange,flow_lab,--exchange --shots 12 --refine --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 12 --wait 16 --wait 24 --wait 32 --wait 48 --wait 72 --wait 160 --wait 240,complete,4200,Linux
+pair_train,exchange,flow_lab,--exchange --shots 12 --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 12 --wait 16 --wait 24 --wait 32 --wait 48 --wait 72 --wait 96 --wait 160 --wait 240 --wait 360 --wait 528 --wait 720 --wait 1200 --wait 1800,complete,3000,Linux
+pair_turn_ccw,exchange,flow_lab,--exchange --shots 96 --shape ccw --period 4 --wait 0 --wait 2 --wait 4 --wait 6 --wait 8 --wait 16 --wait 32 --wait 64,complete,1200,Linux
+pair_turn_cw,exchange,flow_lab,--exchange --shots 96 --shape cw --period 4 --wait 0 --wait 2 --wait 4 --wait 6 --wait 8 --wait 16 --wait 32 --wait 64,complete,1200,Linux
+pair_turn_grid_ccw,exchange,flow_lab,--exchange --shots 96 --shape ccw --period 4 --grid --wait 2 --wait 4 --wait 6 --wait 8,complete,1200,Linux
+pair_turn_grid_cw,exchange,flow_lab,--exchange --shots 96 --shape cw --period 4 --grid --wait 2 --wait 4 --wait 6 --wait 8,complete,1200,Linux
+pair_turn_ring,exchange,flow_lab,--exchange --shots 96 --shape ring --period 4 --wait 0 --wait 2 --wait 4 --wait 6 --wait 8 --wait 16 --wait 32 --wait 64,complete,1200,Linux
+pulse,motion,flow_lab,--shots 1 --period 8 --idle 720 --sample 0.4,complete,1801,Linux
+pulse_dense,motion,flow_lab,--shots 1 --period 8 --idle 72 --sample 0.08,complete,901,Linux
+pulse_fine,motion,flow_lab,--shots 1 --grid --grid --idle 16 --sample 0.4,complete,41,Linux
+pulse_grid,motion,flow_lab,--shots 1 --period 8 --idle 120 --sample 0.4 --grid,complete,301,Linux
+pulse_long,motion,flow_lab,--shots 1 --period 8 --idle 3600 --sample 0.8,complete,4501,Linux
+ray_alt,probe,flow_lab,--probe --shots 12 --shape alternate --wait 0 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72,complete,6400,Linux
+ray_check_final,probe,flow_lab,--probe --shots 12 --native --wait 0 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72,complete,6400,Linux
+ray_dark,probe,flow_lab,--probe --shots 12 --noise 0.00001 --seed 50001 --work 0 --wait 0 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72,complete,6400,Linux
+ray_eta0,probe,flow_lab,--probe --shots 12 --eta 0 --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72 --wait 160 --wait 360 --wait 720,complete,9600,Linux
+ray_eta32,probe,flow_lab,--probe --shots 12 --eta 0.32 --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72 --wait 160 --wait 360 --wait 720,complete,9600,Linux
+ray_fast,probe,flow_lab,--probe --shots 12 --period 4 --wait 0 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72,complete,6400,Linux
+ray_fine,probe,flow_lab,--probe --shots 12 --grid --grid --wait 0 --wait 4 --wait 8 --wait 32,complete,12800,Linux
+ray_first,probe,flow_lab,--probe --shots 1 --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72 --wait 160 --wait 360 --wait 720,complete,9600,Linux
+ray_grid,probe,flow_lab,--probe --shots 12 --grid --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72 --wait 160 --wait 360 --wait 720,complete,19200,Linux
+ray_line,probe,flow_lab,--probe --shots 12 --shape line --wait 0 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72,complete,6400,Linux
+ray_memory,probe,flow_lab,--probe --shots 12 --relax 0.4 --wait 0 --wait 4 --wait 8 --wait 32 --wait 72,complete,4000,Linux
+ray_mirror,probe,flow_lab,--probe --shots 12 --mirror --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72 --wait 160 --wait 360 --wait 720,complete,9600,Linux
+ray_native,probe,flow_lab,--probe --shots 12 --native --wait 0 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72,complete,6400,Linux
+ray_native_relax,probe,flow_lab,--probe --shots 12 --native --relax 0.4 --wait 0 --wait 4 --wait 8 --wait 32,complete,3200,Linux
+ray_no_expansion,probe,flow_lab,--probe --shots 12 --no-expansion --wait 0 --wait 4 --wait 8 --wait 32 --wait 72,complete,4000,Linux
+ray_node,probe,flow_lab,--probe --shots 12 --noise 0.00001 --seed 50001 --wait 0 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72,complete,6400,Linux
+ray_passive,probe,flow_lab,--probe --shots 12 --passive --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72 --wait 160 --wait 360 --wait 720,complete,9600,Linux
+ray_repeat,probe,flow_lab,--probe --shots 1 --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72 --wait 160 --wait 360 --wait 720,complete,9600,Linux
+ray_single_fine,probe,flow_lab,--probe --shots 1 --grid --grid --wait 0 --wait 4 --wait 8,complete,9600,Linux
+ray_single_grid,probe,flow_lab,--probe --shots 1 --grid --wait 0 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72,complete,12800,Linux
+ray_split,probe,flow_lab,--probe --shots 12 --shape split --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72 --wait 160 --wait 360 --wait 720,complete,9600,Linux
+ray_steady,probe,flow_lab,--probe --shots 192 --wait 0 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72,complete,6400,Linux
+ray_still,probe,flow_lab,--probe --work 0 --wait 0,complete,800,Linux
+ray_still_fine,probe,flow_lab,--probe --grid --grid --work 0 --wait 0,complete,3200,Linux
+ray_still_grid,probe,flow_lab,--probe --work 0 --grid --wait 0,complete,1600,Linux
+ray_still_time,probe,flow_lab,--probe --work 0 --refine --wait 0,complete,1600,Linux
+ray_strong,probe,flow_lab,--probe --shots 12 --work 0.48 --wait 0 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72,complete,6400,Linux
+ray_time,probe,flow_lab,--probe --shots 12 --refine --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 16 --wait 32 --wait 72 --wait 160 --wait 360 --wait 720,complete,19200,Linux
+ray_train,probe,flow_lab,--probe --shots 12 --wait 0 --wait 1.2 --wait 2.8 --wait 4 --wait 5.2 --wait 8 --wait 12 --wait 16 --wait 24 --wait 32 --wait 48 --wait 72 --wait 96 --wait 160 --wait 240 --wait 360 --wait 528 --wait 720 --wait 1200 --wait 1800,complete,16000,Linux
+ray_turn_ccw,probe,flow_lab,--probe --shots 96 --shape ccw --period 4 --wait 0 --wait 2 --wait 4 --wait 6 --wait 8 --wait 16 --wait 32 --wait 64,complete,6400,Linux
+ray_turn_cw,probe,flow_lab,--probe --shots 96 --shape cw --period 4 --wait 0 --wait 2 --wait 4 --wait 6 --wait 8 --wait 16 --wait 32 --wait 64,complete,6400,Linux
+ray_turn_exp0_ccw,probe,flow_lab,--probe --shots 96 --shape ccw --period 4 --no-expansion --wait 2 --wait 4 --wait 6 --wait 8,complete,3200,Linux
+ray_turn_exp0_cw,probe,flow_lab,--probe --shots 96 --shape cw --period 4 --no-expansion --wait 2 --wait 4 --wait 6 --wait 8,complete,3200,Linux
+ray_turn_final,probe,flow_lab,--probe --shots 96 --shape cw --period 4 --wait 0 --wait 2 --wait 4 --wait 6 --wait 8 --wait 16 --wait 32 --wait 64,complete,6400,Linux
+ray_turn_grid_ccw,probe,flow_lab,--probe --shots 96 --shape ccw --period 4 --grid --wait 2 --wait 4 --wait 6 --wait 8,complete,6400,Linux
+ray_turn_grid_cw,probe,flow_lab,--probe --shots 96 --shape cw --period 4 --grid --wait 2 --wait 4 --wait 6 --wait 8,complete,6400,Linux
+ray_turn_grid_ring,probe,flow_lab,--probe --shots 96 --shape ring --period 4 --grid --wait 2 --wait 4 --wait 6 --wait 8,complete,6400,Linux
+ray_turn_mirror_ccw,probe,flow_lab,--probe --shots 96 --shape ccw --period 4 --mirror --wait 2 --wait 4 --wait 6 --wait 8,complete,3200,Linux
+ray_turn_mirror_cw,probe,flow_lab,--probe --shots 96 --shape cw --period 4 --mirror --wait 2 --wait 4 --wait 6 --wait 8,complete,3200,Linux
+ray_turn_native_ccw,probe,flow_lab,--probe --shots 96 --shape ccw --period 4 --native --wait 2 --wait 4 --wait 6 --wait 8,complete,3200,Linux
+ray_turn_native_cw,probe,flow_lab,--probe --shots 96 --shape cw --period 4 --native --wait 2 --wait 4 --wait 6 --wait 8,complete,3200,Linux
+ray_turn_native_ring,probe,flow_lab,--probe --shots 96 --shape ring --period 4 --native --wait 2 --wait 4 --wait 6 --wait 8,complete,3200,Linux
+ray_turn_once_ccw,probe,flow_lab,--probe --shots 4 --shape ccw --period 4 --wait 2 --wait 4 --wait 6 --wait 8,complete,3200,Linux
+ray_turn_once_cw,probe,flow_lab,--probe --shots 4 --shape cw --period 4 --wait 2 --wait 4 --wait 6 --wait 8,complete,3200,Linux
+ray_turn_passive_ccw,probe,flow_lab,--probe --shots 96 --shape ccw --period 4 --passive --wait 2 --wait 4 --wait 6 --wait 8,complete,3200,Linux
+ray_turn_passive_cw,probe,flow_lab,--probe --shots 96 --shape cw --period 4 --passive --wait 2 --wait 4 --wait 6 --wait 8,complete,3200,Linux
+ray_turn_ring,probe,flow_lab,--probe --shots 96 --shape ring --period 4 --wait 0 --wait 2 --wait 4 --wait 6 --wait 8 --wait 16 --wait 32 --wait 64,complete,6400,Linux
+ray_turn_time_ccw,probe,flow_lab,--probe --shots 96 --shape ccw --period 4 --refine --wait 2 --wait 4 --wait 6 --wait 8,complete,6400,Linux
+ray_turn_time_cw,probe,flow_lab,--probe --shots 96 --shape cw --period 4 --refine --wait 2 --wait 4 --wait 6 --wait 8,complete,6400,Linux
+ray_turn_time_ring,probe,flow_lab,--probe --shots 96 --shape ring --period 4 --refine --wait 2 --wait 4 --wait 6 --wait 8,complete,6400,Linux
+slow,motion,flow_lab,--shots 12 --period 36 --idle 720 --sample 0.4,complete,2791,Linux
+split,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4 --shape split,complete,2021,Linux
+split_every,motion,flow_lab,--shots 12 --idle 3600 --sample 0.08 --shape split,complete,46101,Linux
+split_hist,motion,flow_lab,--shots 12 --shape split --idle 3600 --sample 0.4,complete,9221,Linux
+split_long,motion,flow_lab,--shots 12 --period 8 --idle 3600 --sample 0.8 --shape split,complete,4611,Linux
+steady,motion,flow_lab,--shots 192 --period 8 --idle 1800 --sample 0.8,complete,4161,Linux
+steady_check,motion,flow_lab,--shots 192 --surface 0 --idle 1800 --sample 0.8 --refine,complete,4161,Linux
+steady_no_bath,motion,flow_lab,--shots 192 --period 8 --idle 1800 --sample 0.8 --surface 0,stopped,1271,Linux
+steady_split,motion,flow_lab,--shots 192 --period 8 --idle 1800 --sample 0.8 --shape split,complete,4161,Linux
+still,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4 --work 0,complete,2021,Linux
+strong,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4 --work 0.48,complete,2021,Linux
+track_base_ccw,track,flow_lab,--track --shots 96 --shape ccw --period 4 --sample 0.08 --idle 164,complete,6801,Linux
+track_base_cw,track,flow_lab,--track --shots 96 --shape cw --period 4 --sample 0.08 --idle 164,complete,6801,Linux
+track_base_ring,track,flow_lab,--track --shots 96 --shape ring --period 4 --sample 0.08 --idle 164,complete,6801,Linux
+track_base_split,track,flow_lab,--track --shots 96 --shape split --period 4 --sample 0.08 --idle 164,complete,6801,Linux
+track_base_spot,track,flow_lab,--track --shots 96 --shape spot --period 4 --sample 0.08 --idle 164,complete,6801,Linux
+track_exp0_ccw,track,flow_lab,--track --shots 96 --shape ccw --period 4 --sample 0.08 --idle 164 --no-expansion,complete,6801,Linux
+track_exp0_cw,track,flow_lab,--track --shots 96 --shape cw --period 4 --sample 0.08 --idle 164 --no-expansion,complete,6801,Linux
+track_final,track,flow_lab,--track --shots 96 --shape ccw --period 4 --sample 0.08 --idle 164,complete,6801,Linux
+track_grid_ccw,track,flow_lab,--track --shots 96 --shape ccw --period 4 --sample 0.08 --idle 164 --grid,complete,6801,Linux
+track_grid_cw,track,flow_lab,--track --shots 96 --shape cw --period 4 --sample 0.08 --idle 164 --grid,complete,6801,Linux
+track_grid_ring,track,flow_lab,--track --shots 96 --shape ring --period 4 --sample 0.08 --idle 164 --grid,complete,6801,Linux
+track_p16_ccw,track,flow_lab,--track --shots 96 --shape ccw --period 16 --sample 0.08 --idle 144,complete,20801,Linux
+track_p16_cw,track,flow_lab,--track --shots 96 --shape cw --period 16 --sample 0.08 --idle 144,complete,20801,Linux
+track_p2_ccw,track,flow_lab,--track --shots 96 --shape ccw --period 2 --sample 0.08 --idle 82,complete,3401,Linux
+track_p2_cw,track,flow_lab,--track --shots 96 --shape cw --period 2 --sample 0.08 --idle 82,complete,3401,Linux
+track_p8_ccw,track,flow_lab,--track --shots 96 --shape ccw --period 8 --sample 0.08 --idle 72,complete,10401,Linux
+track_p8_cw,track,flow_lab,--track --shots 96 --shape cw --period 8 --sample 0.08 --idle 72,complete,10401,Linux
+track_passive_ccw,track,flow_lab,--track --shots 96 --shape ccw --period 4 --sample 0.08 --idle 164 --passive,complete,6801,Linux
+track_passive_cw,track,flow_lab,--track --shots 96 --shape cw --period 4 --sample 0.08 --idle 164 --passive,complete,6801,Linux
+track_short,track,flow_lab,--track --shape ccw --shots 4 --period 4 --sample 0.4 --idle 4,complete,41,Linux
+track_still,track,flow_lab,--track --shape ccw --shots 4 --work 0 --period 4 --sample 0.08 --idle 4,complete,201,Linux
+track_time_ccw,track,flow_lab,--track --shots 96 --shape ccw --period 4 --sample 0.08 --idle 164 --refine,complete,6801,Linux
+track_time_cw,track,flow_lab,--track --shots 96 --shape cw --period 4 --sample 0.08 --idle 164 --refine,complete,6801,Linux
+track_warm_ccw,track,flow_lab,--track --shots 96 --shape ccw --period 4 --sample 0.08 --idle 164 --noise 0.00001 --seed 50001,complete,6801,Linux
+track_warm_cw,track,flow_lab,--track --shots 96 --shape cw --period 4 --sample 0.08 --idle 164 --noise 0.00001 --seed 50001,complete,6801,Linux
+train,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4,complete,2021,Linux
+train_dense,motion,flow_lab,--shots 12 --period 8 --idle 72 --sample 0.08,complete,2001,Linux
+train_every,motion,flow_lab,--shots 12 --idle 3600 --sample 0.08,complete,46101,Linux
+train_fine,motion,flow_lab,--shots 12 --grid --grid --idle 72 --sample 0.4,complete,401,Linux
+train_grid,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4 --grid,complete,2021,Linux
+train_hist,motion,flow_lab,--shots 12 --idle 3600 --sample 0.4,complete,9221,Linux
+train_long,motion,flow_lab,--shots 12 --period 8 --idle 3600 --sample 0.8,complete,4611,Linux
+train_ref_long,motion,flow_lab,--shots 12 --idle 3600 --sample 0.4 --refine,complete,9221,Linux
+train_refine,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4 --refine,complete,2021,Linux
+viscous_double,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4 --eta 0.32,complete,2021,Linux
+viscous_double_long,motion,flow_lab,--shots 12 --period 8 --idle 3600 --sample 0.8 --eta 0.32,complete,4611,Linux
+viscous_half,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4 --eta 0.08,complete,2021,Linux
+viscous_half_long,motion,flow_lab,--shots 12 --period 8 --idle 3600 --sample 0.8 --eta 0.08,complete,4611,Linux
+warm_passive,motion,flow_lab,--shots 12 --period 8 --idle 720 --sample 0.4 --passive,complete,2021,Linux
+warm_passive_long,motion,flow_lab,--shots 12 --period 8 --idle 3600 --sample 0.8 --passive,complete,4611,Linux
+with_memory,motion,flow_lab,--shots 12 --idle 720 --sample 0.4 --relax 0.4,complete,2021,Linux
+zone_grid,regions,flow_lab,--shots 12 --regions --grid --idle 72 --sample 0.4,complete,1203,Linux
+zone_no_expansion,regions,flow_lab,--shots 12 --regions --no-expansion --idle 72 --sample 0.4,complete,1203,Linux
+zone_no_traffic,regions,flow_lab,--shots 12 --regions --work 0 --idle 72 --sample 0.4,complete,1203,Linux
+zone_passive,regions,flow_lab,--shots 12 --regions --passive --idle 72 --sample 0.4,complete,1203,Linux
+zone_pulse,regions,flow_lab,--regions --idle 8,complete,63,macOS
+zone_split,regions,flow_lab,--shots 12 --regions --shape split --idle 720 --sample 0.4,complete,6063,Linux
+zone_steady,regions,flow_lab,--shots 192 --regions --idle 160 --sample 0.4,complete,12663,Linux
+zone_train,regions,flow_lab,--shots 12 --regions --idle 720 --sample 0.4,complete,6063,Linux
