@@ -103,3 +103,18 @@ fn the_frozen_templates_and_the_blind_scores_are_reproducible() {
         assert!(result == fs::read(root.join("afterlight").join(file)).unwrap());
     }
 }
+
+#[test]
+fn the_offline_room_contains_only_the_expected_measurement_tables() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs");
+    let result = run(&["report", root.to_str().unwrap()]);
+    assert!(result == fs::read(root.join("afterlight/index.html")).unwrap());
+    let html = std::str::from_utf8(&result).unwrap();
+    for name in ["envelope", "shutters", "calibration", "course"] {
+        assert_eq!(html.matches(&format!("@afterlight/{name}\n")).count(), 1);
+    }
+    assert!(!html.contains("@@RECORDS@@") && !html.contains("<script src="));
+    let missing = sea(&["report", "missing-archive"]).output().unwrap();
+    assert_eq!(missing.status.code(), Some(1));
+    assert!(missing.stdout.is_empty());
+}

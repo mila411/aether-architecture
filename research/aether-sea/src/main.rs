@@ -13,6 +13,7 @@ const HELP: &str = "sea  |  an optical medium with moving phase boundaries
       LIB       settled (default), eye, free, hold, phase or level
       RULE      exact (default), guard or shape
   sea afterlight calibrate|scores [DOCS] rebuild a library or judge unseen tapes
+  sea afterlight report [DOCS]           compile the offline afterlight observatory
   sea afterlight envelope|shutters      equalize every pixel or trace a closing eye
   sea afterlight power|transfer         reduce the return and change only the source
   sea afterlight hosts|tails            cross the two pasts and follow complete emission

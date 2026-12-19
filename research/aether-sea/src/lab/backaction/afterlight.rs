@@ -220,6 +220,31 @@ pub fn run(args: &[String]) -> Check {
         ["scores", rest @ ..] if rest.len() <= 1 => {
             reader::scores(rest.first().copied().unwrap_or("docs"))?
         }
+        ["report", rest @ ..] if rest.len() <= 1 => replay::compile(
+            rest.first().copied().unwrap_or("docs"),
+            include_str!("afterlight/observatory.html"),
+            &[
+                "afterlight/envelope",
+                "afterlight/shutters",
+                "afterlight/calibration",
+                "afterlight/course",
+            ],
+            |p, n| {
+                let data = replay::table(p, n, None)?;
+                if n != "afterlight/course" {
+                    return Ok(data);
+                }
+                // The ledger follows the ordinary incident direction only.
+                let mut direct = String::new();
+                for (i, line) in data.lines().enumerate() {
+                    if i == 0 || line.split(',').nth(2) == Some("direct") {
+                        direct.push_str(line);
+                        direct.push('\n');
+                    }
+                }
+                Ok(direct)
+            },
+        )?,
         ["course"] => course()?,
         ["hosts"] => hosts::trials()?,
         ["power"] => hosts::power()?,
