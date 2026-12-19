@@ -2,9 +2,12 @@
 //! observation rows and bounds the run. An input is a spatial preparation.
 use super::{hosts, written, Check, Law, Medium, Prep, Result, TAU};
 use aether_sea::continuity::local::{
-    afterlight::recall::{Bench, Body, Clock, Flow, Material, Mount, Packet, Port, Status, Tape},
+    afterlight::recall::{
+        Bench, Body, Clock, Flow, Lamp, Material, Mount, Packet, Port, Status, Tape,
+    },
     Cell,
 };
+mod chain;
 mod histories;
 mod probes;
 mod reader;
@@ -174,6 +177,7 @@ pub fn run(args: &[String]) -> Check {
         ["scores", root] => reader::scores(root.as_ref())?,
         ["source"] => source::survey()?,
         ["course"] => source::course()?,
+        ["chain"] => chain::survey()?,
         ["spectra"] => probes::spectra()?,
         ["twins"] => probes::twins()?,
         ["histories"] => histories::table(None)?,

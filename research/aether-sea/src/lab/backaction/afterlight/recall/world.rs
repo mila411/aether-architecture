@@ -16,7 +16,11 @@ pub(super) struct Run {
     pub wake: Option<usize>,
     pub finish: Option<usize>,
     pub bench: Bench,
-    err: f64,
+    pub relay: Track,
+    pub escaped: f64,
+    pub delivered: f64,
+    pub first_delivery: Option<usize>,
+    pub err: f64,
     spring_err: f64,
     clips: usize,
 }
@@ -25,6 +29,16 @@ pub(super) fn launch(
     sea: Medium,
     scene: Scene,
     clock: Clock,
+    log: impl FnMut(usize, &Run, f64),
+) -> Result<Run> {
+    observe(sea, scene, clock, None, log)
+}
+
+pub(super) fn observe(
+    sea: Medium,
+    scene: Scene,
+    clock: Clock,
+    lamp: Option<Lamp>,
     mut log: impl FnMut(usize, &Run, f64),
 ) -> Result<Run> {
     let law = sea.law();
@@ -39,9 +53,18 @@ pub(super) fn launch(
         return Err("unexpected previous light");
     }
     let bench = Bench::new(sea, mount, scene.material, clock, scene.guide(law.rate)?)?;
+    let bench = if let Some(c) = lamp {
+        bench.with_lamp(c)?
+    } else {
+        bench
+    };
     let initial = bench.in_flight();
     let mut out = Run {
         track: Track::default(),
+        relay: Track::default(),
+        escaped: 0.,
+        delivered: 0.,
+        first_delivery: None,
         received: 0.,
         front: None,
         wake: None,
@@ -55,6 +78,18 @@ pub(super) fn launch(
     for k in 1..=HORIZON * law.rate {
         let step = out.bench.step()?;
         let b = &out.bench;
+        if let Some(t) = step.link {
+            out.relay.observe(
+                k,
+                t.upstream,
+                b.upstream().ok_or("missing upstream body")?.energy(),
+            )?;
+            out.escaped += t.escaped;
+            out.delivered += t.arrived;
+            if t.arrived > 0. {
+                out.first_delivery.get_or_insert(k);
+            }
+        }
         let eye = b.eye();
         let amount = step.paid;
         out.track.observe(k, step.source, b.body().energy())?;
@@ -94,7 +129,12 @@ pub(super) fn launch(
         }
         log(k, &out, amount);
     }
-    if (initial - out.bench.in_flight() - UNIT * out.track.incident).abs() > 1e-10 {
+    let upstream = out.bench.upstream().map_or(0., Body::energy);
+    let paid = out.track.incident + upstream + out.relay.heat() + out.escaped;
+    out.err = out
+        .err
+        .max((initial - out.bench.in_flight() - UNIT * paid).abs());
+    if out.err > 1e-10 {
         return Err("guide account");
     }
     Ok(out)

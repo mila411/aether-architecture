@@ -8,7 +8,9 @@ use std::{
 };
 
 mod eye;
+mod link;
 pub use eye::{Clock, Eye, Status, Tape, BINS};
+pub use link::{Lamp, Light};
 
 /// Energy-normalized mechanical coordinates of a single incident packet.
 /// Each polarization carries the two directional *energies* of Afterlight.
@@ -223,6 +225,7 @@ pub struct Mount {
 #[derive(Clone, Copy, Debug)]
 pub struct Step {
     pub source: Flow,
+    pub link: Option<Light>,
     pub paid: f64,
     pub strain: super::super::Exchange,
 }
@@ -238,6 +241,7 @@ pub struct Bench {
     input: VecDeque<Packet>,
     body: Body,
     eye: Eye,
+    link: Option<link::Link>,
 }
 
 impl Bench {
@@ -264,7 +268,20 @@ impl Bench {
             input: input.into(),
             body,
             eye,
+            link: None,
         })
+    }
+    /// Attach an autonomous source to a vacant polarization. The
+    /// initial path is dark. Both bodies use the same material step.
+    pub fn with_lamp(mut self, lamp: Lamp) -> Result<Self> {
+        if self.link.is_some() || self.input.iter().any(|p| p.0[1].energy() > 0.) {
+            return Err("second polarization is occupied");
+        }
+        self.link = Some(link::Link::new(lamp, self.sea.law.dt())?);
+        Ok(self)
+    }
+    pub fn upstream(&self) -> Option<&Body> {
+        self.link.as_ref().map(link::Link::body)
     }
     pub fn eye(&self) -> &Eye {
         &self.eye
@@ -276,13 +293,21 @@ impl Bench {
         &self.sea
     }
     pub fn in_flight(&self) -> f64 {
-        self.input.iter().map(|p| p.energy()).sum::<f64>() * self.mount.unit
+        let guide = self.input.iter().map(|p| p.energy()).sum::<f64>();
+        let other = self.link.as_ref().map_or(0., link::Link::in_flight);
+        (guide + other) * self.mount.unit
     }
 
     /// A complete local update. No call to start or stop the light or
     /// the clock is available. The light that winds the clock is spent.
     pub fn step(&mut self) -> Result<Step> {
-        let source = self.body.step(self.input.pop_front().unwrap_or_default());
+        let mut packet = self.input.pop_front().unwrap_or_default();
+        let link = self
+            .link
+            .as_mut()
+            .map(|s| s.step(&mut packet))
+            .transpose()?;
+        let source = self.body.step(packet);
         let scale = self.sea.law.cells as f64;
         for v in &mut self.sea.cells[self.mount.source].light {
             *v += 0.5 * source.radiated * self.mount.unit * scale;
@@ -297,6 +322,7 @@ impl Bench {
         }
         self.eye.pay(paid, density);
         Ok(Step {
+            link,
             source,
             paid,
             strain,

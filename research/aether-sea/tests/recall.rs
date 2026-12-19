@@ -304,3 +304,119 @@ fn opposite_contacts_can_leave_the_same_motion() -> Result {
     }
     Ok(())
 }
+
+fn chain(prefix: usize, delay: usize, turns: f64) -> Result<Bench> {
+    use aether_sea::continuity::local::afterlight::recall::Lamp;
+    let sea = Medium::new(Law::default(), |_| Cell {
+        activity: [0.5; 2],
+        ..Cell::default()
+    })?;
+    let mut old = vec![Packet::default(); prefix + 1];
+    old[prefix] = balanced(0, 1.);
+    let mut pair = vec![Packet::default(); prefix + 61];
+    pair[prefix] = balanced(0, 0.5);
+    pair[prefix + 60] = balanced(1, 0.5);
+    Bench::new(
+        sea,
+        Mount {
+            source: 200,
+            eye: 40,
+            unit: 0.05,
+        },
+        Material {
+            turns: [turns; 2],
+            ..Material::default()
+        },
+        Clock::default(),
+        old,
+    )?
+    .with_lamp(Lamp {
+        material: Material {
+            turns: [2., 2.125],
+            ..Material::default()
+        },
+        initial: pair,
+        length: delay,
+        transmission: 1. / 6.,
+    })
+}
+
+#[test]
+fn a_live_guide_obeys_causality_and_the_whole_optical_balance() -> Result {
+    assert!(chain(60, 0, 4.).is_err());
+    for (delay, f, shine) in [
+        (30, 4., true),
+        (60, 4., false),
+        (30, 4.125, false),
+        (60, 4.125, true),
+    ] {
+        let mut rig = chain(60, delay, f)?;
+        let mut losses = 0.;
+        let mut first = None;
+        let mut hit = None;
+        let mut from_a = 0.;
+        let mut delivered = 0.;
+        for k in 1..=2400 {
+            let event = rig.step()?;
+            let c = event.link.unwrap();
+            if c.upstream.radiated > 0. {
+                first.get_or_insert(k);
+            }
+            if c.arrived > 0. {
+                hit.get_or_insert(k);
+            }
+            if event.source.radiated > 0. {
+                assert!(hit.is_some());
+            }
+            from_a += event.source.radiated;
+            delivered += c.arrived;
+            losses += event.source.dissipated
+                + event.source.rejected
+                + c.upstream.dissipated
+                + c.upstream.rejected
+                + c.escaped;
+            let eye = rig.eye();
+            let total = 0.05 * (rig.body().energy() + rig.upstream().unwrap().energy() + losses)
+                + rig.in_flight()
+                + rig.sea().budget().light
+                + eye.stored()
+                + eye.heat()
+                + eye.clock_energy();
+            assert!((total - 0.1).abs() < 1e-11);
+        }
+        assert_eq!(first, Some(641));
+        assert_eq!(hit, Some(641 + delay));
+        assert_eq!(from_a > delivered, shine);
+        assert_eq!(rig.eye().tape().is_some(), shine);
+        assert!((delivered - 0.07571894841).abs() < 1e-10);
+    }
+    Ok(())
+}
+
+#[test]
+fn an_unfinished_exposure_can_finish_after_the_laboratory_stops() -> Result {
+    let mut a = chain(60, 60, 4.125)?;
+    let mut late = chain(240, 60, 4.125)?;
+    for _ in 0..2400 {
+        a.step()?;
+        late.step()?;
+    }
+    assert_eq!(late.eye().sealed(), 7);
+    assert!(late.eye().tape().is_none());
+    let mut copy = late.clone();
+    for _ in 0..180 {
+        late.step()?;
+        copy.step()?;
+    }
+    assert_eq!(copy.eye().tape(), late.eye().tape());
+    for (v, w) in a
+        .eye()
+        .tape()
+        .unwrap()
+        .into_iter()
+        .zip(late.eye().tape().unwrap())
+    {
+        assert!((v - w).abs() < 1e-13);
+    }
+    Ok(())
+}
