@@ -1,12 +1,12 @@
 #![forbid(unsafe_code)]
-//! Rebuild the two small exhibits shared by the paper and the front page.
+//! Rebuild the exhibits shared by the paper and the front page.
 //! Run from the repository root. The default is a read-only comparison.
 //! See docs/PUBLISHING.md for the commands.
 
 use std::fmt::Write;
 use std::{env, fs, process};
 
-// These three instrument files are unquoted, have simple numeric or identifier
+// These instrument files are unquoted, have simple numeric or identifier
 // fields, and come from the generators in research/aether-sea. Reject any other dialect.
 fn records<'a>(text: &'a str, expected: &str) -> Vec<Vec<&'a str>> {
     assert!(!text.contains('"'));
@@ -117,6 +117,71 @@ fn reunion() -> String {
     svg.push_str("</g>\n</svg>\n");
     svg
 }
+fn shutters() -> String {
+    let text = fs::read_to_string("docs/afterlight/shutters.csv").unwrap();
+    let tracks = records(&text, "retained,step,aperture,received,emitted");
+    let mut svg = String::from(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 984 246" role="img" aria-labelledby="title desc" lang="en">
+<title id="title">When the second eye can absorb light</title>
+<desc id="desc">Five energy levels in the opposite-stroke experiment. At half and three quarters of the energy the eye closes, opens again and closes. At full energy it stays open throughout the four time units.</desc>
+<rect width="984" height="246" rx="9" fill="#0b1c26"/>
+<g font-family="system-ui, sans-serif" fill="#e7f1f1" font-size="19">
+<text x="23" y="29">Retained</text><text x="491" y="29" text-anchor="middle">Time since release</text><text x="960" y="29" text-anchor="end">Open ticks</text>
+"##,
+    );
+    for t in 0..=4 {
+        let x = 131 + 180 * t;
+        writeln!(svg,r##"<path d="M{x} 43V207" stroke="#49616d"/><text x="{x}" y="231" text-anchor="middle">{t}</text>"##).unwrap();
+    }
+    for (j, (f, label)) in [
+        ("0", "0"),
+        ("0.25", "1/4"),
+        ("0.5", "1/2"),
+        ("0.75", "3/4"),
+        ("1", "1"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let y = 50 + 33 * j;
+        let row: Vec<_> = tracks.iter().filter(|r| r[0] == f).collect();
+        assert_eq!(row.len(), 961);
+        writeln!(svg,r##"<text x="67" y="{}" text-anchor="middle">{label}</text><rect x="131" y="{y}" width="720" height="17" fill="#364c58"/>"##,y+15).unwrap();
+        let mut count = 0;
+        let mut start = 0;
+        for (step, r) in row.iter().enumerate().skip(1) {
+            assert_eq!(step, r[1].parse().unwrap());
+            let area = r[2].parse::<f64>().unwrap();
+            assert!((0.0..=1.).contains(&area));
+            if area > 0. {
+                count += 1;
+                if start == 0 {
+                    start = step;
+                }
+            }
+            if start != 0 && (area == 0. || step == 960) {
+                let length = step - start + usize::from(area > 0.);
+                let x = 131. + 0.75 * (start - 1) as f64;
+                let width = 0.75 * length as f64;
+                writeln!(
+                    svg,
+                    r##"<rect x="{x}" y="{y}" width="{width}" height="17" fill="#88ebd1"/>"##
+                )
+                .unwrap();
+                start = 0;
+            }
+        }
+        writeln!(
+            svg,
+            r##"<text x="956" y="{}" text-anchor="end">{count}</text>"##,
+            y + 15
+        )
+        .unwrap();
+    }
+    svg.push_str("</g>\n</svg>\n");
+    svg
+}
+
 fn main() {
     let write = match env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => false,
@@ -129,6 +194,7 @@ fn main() {
     for (path, body) in [
         ("docs/dial.js", dial()),
         ("docs/paper/reunion.svg", reunion()),
+        ("docs/afterlight/shutters.svg", shutters()),
     ] {
         if write {
             fs::write(path, &body).unwrap();

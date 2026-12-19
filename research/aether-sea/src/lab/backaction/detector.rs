@@ -51,7 +51,7 @@ impl Action {
 pub(super) type Bands = [f64; 3];
 pub(super) type Pair = [Bands; 2];
 
-fn gate(x: f64) -> f64 {
+pub(super) fn gate(x: f64) -> f64 {
     (2. * (x - GATE)).clamp(0., 1.)
 }
 

@@ -1,6 +1,6 @@
 # The price of looking
 
-[Open the offline observatory](index.html) · [Research note](../notes/ETHER_BACKACTION.md) · [Equations and assumptions](METHODS.md) · [Plan recorded before the runs](PROTOCOL.md) · [Previous experiment](../fusion/README.md)
+[Open the offline observatory](index.html) · [Research note](../notes/ETHER_BACKACTION.md) · [Equations and assumptions](METHODS.md) · [Plan recorded before the runs](PROTOCOL.md) · [Previous experiment](../fusion/README.md) · [Next, follow the absorbed light](../afterlight/README.md)
 
 Try the two halves of [the decision experiment](index.html#asking) at two and three decimal places. Watch the requests as well as the answer. Then [prescribe the same number of exposures](index.html#stops) with both readers disconnected. The room replays observations embedded in one HTML file. Every number on the plots comes from the Rust experiments.
 

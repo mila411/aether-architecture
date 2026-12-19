@@ -15,6 +15,9 @@ The project succeeds when a property of the medium has a consequence we can repr
 | Each returned aperture can depend on both earlier experiences. | Calibration, precision and orientation matter. A unique lineage is missing even at perfect optical resolution. [Inheritance](docs/notes/ETHER_FUSION.md#7-did-the-old-two-come-back) |
 | A paid exposure can allow a reunion or remove a later division. | [Equal-cost runs](docs/backaction/equal.csv) differ at four mesh settings. The first-return time and nearby schedules can depend on resolution. |
 | A dark field can act on fresh light. | [Clearing both strain and signals](docs/backaction/blackout.csv) removes the contrast. The old detector deposits are sealed. The new source and orientation are supplied. |
+| Absorber motion can carry information at equal local energies. | [Phase erasure](docs/afterlight/envelope.csv) collapses 18 receipts to one per mesh. The angular conversion, shared geometry and clock are supplied. A half-turn can hide a physically different motion. |
+| A return can change the collection of older light. | In [the original sea](docs/afterlight/shared.csv) shutting down emission still leaves nine distinct records. [Exchanging shutters](docs/afterlight/gates.csv) shows that the shutter and fixed-aperture effects oppose each other. |
+| The receiving aperture can reopen after losing the ability to read. | [At half energy](docs/afterlight/index.html#gate) it closes for 218 ticks in one trial. The counter keeps its state through that interval by design. |
 
 ## What changed with paid observation?
 
@@ -22,15 +25,21 @@ The [initial design](docs/backaction/PROTOCOL.md), [local equations](docs/backac
 
 This leaves a difficult distinction. In the equal-cost comparison only the first two withdrawals start with a visible pair. Instruments we have placed on the two halves keep operating after that. Calling them two continuous people would settle the question by definition.
 
-## Next study · Can the medium make the instrument?
+## What changed with a moving absorber?
 
-1. **Give a detector a lifetime.** Generate an aperture and counter from local motion. Compare a detector that fades with light, one sustained by strain and the present fixed apparatus. At a merger determine where its stored energy can go. Keep a run in which the ability to measure disappears before the next event.
-2. **Remove the common appointment.** Generate attempts and their return signals locally. The current controller reserves travel time but assumes a working integrator and a common cadence. Compare it with explicit local relays, no global phase zero, no laboratory pairing and no knowledge of the number of opportunities. Preserve missing, late and simultaneous decisions.
-3. **Account for the work.** Drive the oscillator from an explicit finite reservoir. Charge the sender for a travelling disturbance, the detector for storing a distinction and the source for a reply. Check every boundary transfer. A world that cannot afford the next probe is a result.
+[Afterlight](docs/notes/ETHER_AFTERLIGHT.md) tracks one optical payment into motion, heat, returned light and the next receipt. The [isolation protocol](docs/afterlight/PROTOCOL.md) asks about sufficiency. The [late counter](docs/afterlight/SHARED.md) asks about a continuous medium where other traces survive. The same successful history assignment can have different causes. A recipient with an independent history of its own can also yield a [wrong answer](docs/afterlight/scores.csv) when A saw no strokes.
+
+## Next study · Who decides when to shine and when to look?
+
+1. **Give the mode and the counter a material lifetime.** Let local motion determine where an absorbing region forms, where its stored energy moves and when radiation starts. The present modes stay at fixed sites. The eye can close, but its counter and its clock persist. Test whether a returning aperture could still read the earlier charge after a merger or a gap.
+2. **Remove the common appointment.** Hide the start of the eight observation windows as well as the [age of the signal](docs/afterlight/waits.csv). Generate attempts and their return signals locally. The current controller reserves travel time but assumes a working integrator and a common cadence. Compare it with explicit local relays, no global phase zero, no laboratory pairing and no knowledge of the number of opportunities. Preserve missing, late and simultaneous decisions.
+3. **Account for the work.** The new bound modes pay for the return. The surrounding strain still draws external work. Give it a finite reservoir. Charge the sender for a travelling disturbance and the detector for keeping a distinction. Route exported heat back into material state. Check every boundary transfer. A world that cannot afford the next probe is a result.
 4. **Follow a second division.** Perturb each old stroke separately after the first return. Compare surviving strain, the odd part of the light profile, and both passive ancestry conventions. Ask whether a receiver made from this material can distinguish them. Keep incompatible lineages with identical records.
 
 ## Follow-up · Which results depend on the instrument?
 
+- Keep the [counterfactual apertures](docs/afterlight/GATES.md) but vary how strongly the moving light drives the strain and drift separately. Test whether an old field can also conceal a return. Compare identification with a silent source against identification after a true blackout.
+- Vary the capture rule. The present square-root conversion is invertible before energy clipping. Test a receiver with no directional sensitivity, a pool of unknown oscillator frequencies and a phase reference built from the receiving material. Report calibrated separation and transfer to new preparations separately.
 - Repeat the [81 schedules](docs/backaction/stops.csv) at independent step and mesh resolutions. The 6 + 6 return appears at 480 cells for just 0.107 units. Track both time above the gate and prominence of a second maximum. Separate changes of the aperture from changes of the transport.
 - Keep the [same charge and count](docs/backaction/equal.csv) and hold the last exposure time fixed while redistributing the earlier ones. Compare an independently chosen charge with a preset calibrated on another preparation. The current experiment permits timing and location to change together.
 - Rotate the fresh beam and degrade its phase reference. Estimate what an uninformed, noisy detector can recover from the [small orientation contrast](docs/backaction/echo.csv). A finite number of rounded triples leaves the question of recoverability open.

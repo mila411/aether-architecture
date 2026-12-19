@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 984 246" role="img" aria-labelledby="title desc" lang="en">
+<title id="title">When the second eye can absorb light</title>
+<desc id="desc">Five energy levels in the opposite-stroke experiment. At half and three quarters of the energy the eye closes, opens again and closes. At full energy it stays open throughout the four time units.</desc>
+<rect width="984" height="246" rx="9" fill="#0b1c26"/>
+<g font-family="system-ui, sans-serif" fill="#e7f1f1" font-size="19">
+<text x="23" y="29">Retained</text><text x="491" y="29" text-anchor="middle">Time since release</text><text x="960" y="29" text-anchor="end">Open ticks</text>
+<path d="M131 43V207" stroke="#49616d"/><text x="131" y="231" text-anchor="middle">0</text>
+<path d="M311 43V207" stroke="#49616d"/><text x="311" y="231" text-anchor="middle">1</text>
+<path d="M491 43V207" stroke="#49616d"/><text x="491" y="231" text-anchor="middle">2</text>
+<path d="M671 43V207" stroke="#49616d"/><text x="671" y="231" text-anchor="middle">3</text>
+<path d="M851 43V207" stroke="#49616d"/><text x="851" y="231" text-anchor="middle">4</text>
+<text x="67" y="65" text-anchor="middle">0</text><rect x="131" y="50" width="720" height="17" fill="#364c58"/>
+<rect x="131" y="50" width="252" height="17" fill="#88ebd1"/>
+<text x="956" y="65" text-anchor="end">336</text>
+<text x="67" y="98" text-anchor="middle">1/4</text><rect x="131" y="83" width="720" height="17" fill="#364c58"/>
+<rect x="131" y="83" width="262.5" height="17" fill="#88ebd1"/>
+<text x="956" y="98" text-anchor="end">350</text>
+<text x="67" y="131" text-anchor="middle">1/2</text><rect x="131" y="116" width="720" height="17" fill="#364c58"/>
+<rect x="131" y="116" width="273.75" height="17" fill="#88ebd1"/>
+<rect x="568.25" y="116" width="136.5" height="17" fill="#88ebd1"/>
+<text x="956" y="131" text-anchor="end">547</text>
+<text x="67" y="164" text-anchor="middle">3/4</text><rect x="131" y="149" width="720" height="17" fill="#364c58"/>
+<rect x="131" y="149" width="288.75" height="17" fill="#88ebd1"/>
+<rect x="476.75" y="149" width="334.5" height="17" fill="#88ebd1"/>
+<text x="956" y="164" text-anchor="end">831</text>
+<text x="67" y="197" text-anchor="middle">1</text><rect x="131" y="182" width="720" height="17" fill="#364c58"/>
+<rect x="131" y="182" width="720" height="17" fill="#88ebd1"/>
+<text x="956" y="197" text-anchor="end">960</text>
+</g>
+</svg>

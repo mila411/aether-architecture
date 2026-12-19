@@ -8,7 +8,7 @@ repository-code: "https://github.com/mila411/aether-architecture"
 abstract: >-
   Reproducible experiments in Rust on light, memory, clocks and observers
   in constructed media. The archive includes the recorded trajectories,
-  numerical controls and seven interactive observatories.
+  numerical controls and eight interactive observatories.
 keywords:
   - computational experiments
   - distributed systems

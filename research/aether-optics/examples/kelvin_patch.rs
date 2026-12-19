@@ -65,8 +65,8 @@ fn step(points: &mut [Point], curls: &[f64], dt: f64) {
     let c = stage(&b, dt / 2.);
     let d = stage(&c, dt);
     for (i, p) in points.iter_mut().enumerate() {
-        for j in 0..2 {
-            p[j] += dt / 6. * (a[i][j] + 2. * (b[i][j] + c[i][j]) + d[i][j]);
+        for (j, coordinate) in p.iter_mut().enumerate() {
+            *coordinate += dt / 6. * (a[i][j] + 2. * (b[i][j] + c[i][j]) + d[i][j]);
         }
     }
 }

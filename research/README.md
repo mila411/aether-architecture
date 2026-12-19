@@ -8,6 +8,25 @@ The research result is a reproducible account of what happens under stated assum
 
 Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the two research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
 
+## Can an eye pass on a past it absorbed?
+
+**Give the second eye nothing but light paid for by the first.** Equalize the stored energy site by site. At eight decimal places each of nine histories and its incident reversal produces a different optical record on each of four meshes. Set the internal phases alike as well. Every record in each group is now the same.
+
+[Research note](../docs/notes/ETHER_AFTERLIGHT.md) · [Try both worlds](../docs/afterlight/index.html) · [Reproduce 13 tables](../docs/afterlight/README.md) · [Internal motion](aether-sea/src/continuity/local/afterlight.rs) · [Passive audit](aether-sea/src/continuity/local/afterlight/trace.rs)
+
+```sh
+cargo build --release --offline --locked -p aether-sea -j 1
+s=target/release/sea
+"$s" afterlight measure +- direct phase | "$s" afterlight read phase 8
+"$s" afterlight measure +- direct level | "$s" afterlight read level 8
+"$s" afterlight measure 0+ direct alias | "$s" afterlight read free 5
+"$s" afterlight measure 0+ direct alias | "$s" afterlight read hold 7
+"$s" afterlight late +- lit on
+"$s" afterlight late +- lit off
+```
+
+The delayed record gives a false `++` at five places and the correct `0+` under the wider hold library at seven. The last two commands keep uncollected light moving. At the new counter the charge changes by much more than the directly returned energy. [Exchange the entire aperture schedule](../docs/afterlight/index.html#shared) to see the competing contributions.
+
 ## Can an observer afford another look?
 
 **Ten readings take two thirds of the light. How many observers can return?** In a fast medium the same initial motion reunites under two schedules. When each side takes five readings, two structural peaks return. With eight on A and two on B, no second maximum appears again through time 64. Both worlds look dark to the original aperture. At a slower speed a single reading even permits a reunion missing from the untouched copy.

@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Afterlight · Aether Architecture</title>
+<style>
+:root{--ink:#f6f2e6;--muted:#b0c6ca;--sea:#8ce5cc;--fire:#ffba8c;--line:#334f57;--field:#0d252e;--bg:#081820;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--book:Georgia,serif}
+*{box-sizing:border-box}
+html{scroll-padding-top:14px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body>header,main,footer{width:min(92%,1170px);margin:auto}
+a{color:inherit;text-underline-offset:.22em}a:hover,i,.accent{color:var(--sea)}
+p,figure,dl,dd,h1,h2,h3{margin:0}
+p,figcaption{color:var(--muted);max-width:68ch}
+strong{color:var(--ink);font-weight:580}
+header,footer,nav,.row,.spread,.tools,.meter,.pair,.brand{display:flex;gap:12px 22px;align-items:center;flex-wrap:wrap}
+header,.spread,footer{justify-content:space-between}
+header,footer{padding:22px 0;font-size:.92rem}
+header,section{border-bottom:1px solid var(--line)}
+header a{text-decoration:none}
+.brand,small,.cap,dt,.tools label,code,.numbers{font:500 .78rem/1.44 var(--mono);letter-spacing:.075em}
+.brand,.cap,dt,.tools label{text-transform:uppercase}
+.brand{gap:11px;letter-spacing:.11em}
+.cap{color:var(--sea)}.cap:before{display:inline-block;vertical-align:middle;content:"";height:1px;width:28px;background:currentColor;margin-right:12px}
+section{padding:clamp(34px,4vw,60px) 0}
+h1,h2,h3{font:normal clamp(2.35rem,4vw,3.8rem)/1.05 var(--book);letter-spacing:-.03em;text-wrap:balance;margin:.25em 0}
+h1{font-size:clamp(3.3rem,6.5vw,6rem);letter-spacing:-.045em;margin:.16em 0}
+h3{font-size:clamp(1.5rem,2.7vw,2.2rem)}
+.intro{font:normal clamp(1.19rem,1.6vw,1.5rem)/1.42 var(--book);max-width:72ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(285px,1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:24px}
+.grid>*{min-width:0}
+.card{background:var(--field);border:1px solid var(--line);padding:clamp(14px,2vw,24px);border-radius:5px}
+.tools{margin:22px 0 0;align-items:flex-end;gap:10px 18px}
+button,select,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--sea);min-width:0;max-width:100%}
+button,select{font:500 .94rem/1.35 system-ui,sans-serif;padding:8px 12px;min-height:40px;border:1px solid #506f78;border-radius:3px;background:#102b34;text-transform:none;letter-spacing:0}
+select{display:block;margin-top:5px}
+button:hover,select:hover{border-color:var(--sea)}
+button[aria-pressed=true],button.play{border-color:var(--sea);background:var(--sea);color:var(--bg)}
+:focus-visible{outline:3px solid var(--fire);outline-offset:3px}
+[data-shares]{gap:6px;flex-wrap:nowrap;max-width:100%}
+[data-shares] button{padding:6px 11px;flex:1}
+label,dt,small,.hint,figcaption{color:var(--muted)}
+.hint,figcaption{font-size:.88rem;line-height:1.5;margin-top:14px}
+.amount{font:normal clamp(3.6rem,6.4vw,5rem)/1 var(--book);margin:7px 0 12px;letter-spacing:-.045em}
+.amount span{color:var(--sea)}.warm{color:var(--fire)}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.count{font:normal 1.05rem var(--mono);color:var(--sea)}
+.matrix{display:grid;grid-template-columns:repeat(9,1fr);gap:0 4px;margin-top:13px}
+.matrix small{display:block;text-align:center;font-size:.72rem;letter-spacing:0;padding:4px 0}
+.matrix button{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:center;min-height:35px;margin:1px 0;border:1px solid transparent;padding:2px 0;border-radius:2px;background:transparent;color:var(--ink);font:1rem var(--mono)}
+.matrix button:hover{background:#22414c}
+.matrix button[aria-pressed=true]{border:1px solid var(--ink);box-shadow:0 0 0 1px var(--bg);color:var(--ink)}
+.matrix b{height:27px;display:grid;gap:2px}.matrix button[aria-pressed=true] em[data-chosen]{outline:1px solid var(--ink);outline-offset:-1px}
+.matrix em{display:block;border-radius:1px}
+.key{font:normal .8rem var(--mono);color:var(--muted)}
+.key:before{content:"";display:inline-block;width:10px;height:10px;background:var(--sea);margin-right:6px}
+.key.less:before{background:var(--fire)}
+.key.equal:before{background:#38515b}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+dd{font-size:1.18rem;overflow-wrap:anywhere}
+small,code{letter-spacing:0}
+code{font-size:.95em}
+.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:14px;letter-spacing:0;font-size:.86rem}
+.numbers span{background:#132e37;text-align:center;padding:7px 1px}
+svg.plot{width:100%;height:auto;display:block;overflow:visible;margin-top:14px}
+svg text{font:15px var(--mono);fill:var(--muted)}
+.meter{flex-wrap:nowrap;gap:10px;margin:18px 0 0}
+.meter input{flex:1;width:100%;margin:0}
+.meter button{font-size:.85rem;padding:7px 11px}
+output{color:var(--sea)}
+.call{font:normal 1.35rem/1.35 var(--book);margin:12px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0 0}
+tr{border-bottom:1px solid var(--line)}
+th,td{text-align:right;padding:8px 0;font-weight:400}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono);font-size:.94rem}
+details{margin-top:20px;color:var(--muted)}
+summary{cursor:pointer;color:var(--sea)}
+details p{margin:10px 0 0}
+.links{font-size:.9rem;margin-top:25px}
+.terms{font-size:.85rem;max-width:43ch}
+@media(max-width:840px){.grid{grid-template-columns:1fr}.summary{gap:12px}.amount{font-size:3.7rem}section{padding:32px 0}.intro{font-size:1.17rem}.matrix button{min-height:40px}nav{gap:16px}}
+@media(max-width:500px){body{font-size:15px}.brand{font-size:.8rem}nav{justify-content:space-between;width:100%;font-size:.83rem;gap:6px}.card{padding:12px}.row{gap:9px}.tools{gap:10px}button,select{font-size:.88rem}h1{font-size:3.22rem}
+.matrix{gap:0 2px}.key{font-size:.71rem}.meter{gap:6px}.meter button{padding:6px}.numbers{font-size:.76rem}
+[data-shares] button{padding:5px 3px}.grid{margin-top:17px}.tools label{font-size:.72rem}.cap{font-size:.73rem}}
+@media(max-width:500px){svg.plot text{font-size:20px}.meter{margin-top:10px}}
+@media(max-width:420px){.tools label{max-width:100%}.tools select{max-width:100%}.grid .card{padding:11px}.matrix button{font-size:.85rem}.grid small{font-size:.72rem}.numbers span{min-width:0}.row{gap:8px}.key{font-size:.73rem}h1{font-size:clamp(2.6rem,12vw,3.2rem)}}
+@supports not (grid-template-columns:subgrid){.matrix button{grid-template-columns:repeat(9,1fr)}}
+#effects>div{margin-top:20px}
+#effects>div:last-child{border-top:1px solid #536a72;padding-top:16px;font-weight:600}
+#effects .spread{gap:2px 8px}
+.axis{position:relative;margin-top:7px;height:16px;background:var(--bg)}
+.axis:after{content:"";position:absolute;top:-3px;bottom:-3px;width:1px;left:24%;background:var(--ink)}
+.axis span{position:absolute;top:0;bottom:0}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 40px;align-items:center}
+.compare td,.compare th{padding:6px 0;color:var(--ink)}
+#newShare{font-size:clamp(2.4rem,4.6vw,4rem)}
+@media(max-width:840px){.compare{grid-template-columns:1fr}}
+@media(max-width:420px){.compare td,.compare th{font-size:.8rem}#effects .spread{font-size:.83rem}#effects .spread code{font-size:.78rem}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="../index.html"><svg aria-hidden="true" viewBox="0 0 44 44" width="34" height="34" fill="none" stroke-width="1.65" stroke="#89e5d0"><circle cx="22" cy="22" r="20"/><ellipse cx="22" cy="22" rx="20" ry="9"/><ellipse cx="22" cy="22" rx="20" ry="9" transform="rotate(54 22 22)"/></svg>Aether Architecture</a>
+<nav aria-label="In this room"><a href="#phase">Phase</a><a href="#shared">Old light</a><a href="#gate">The eye</a><a href="#age">Memory</a><a href="#ledger">Energy</a></nav>
+</header>
+<main>
+<noscript>JavaScript is needed to replay these measurements. The <a href="envelope.csv">phase records</a> and <a href="shutters.csv">shutter records</a> are plain text.</noscript>
+<section id="phase">
+<div class="cap">07 &nbsp; / &nbsp; Afterlight</div>
+<h1>A <i>borrowed</i> past.</h1>
+<p class="intro">One eye takes light and keeps moving in the dark. Place that motion in a second world, where nobody saw the old light. Can a new eye tell what happened?</p>
+<div class="tools">
+<label>Inside the first eye<select id="phaseState"><option value="false">Keep the phase</option><option value="true">Reset the phase</option></select></label>
+<label>Receiver<select id="instrument"><option value="phase">Activity eye</option><option value="fixed">Fixed aperture</option></select></label>
+<label>Cells / steps per unit<select id="mesh"><option>160 / 160</option><option selected>240 / 240</option><option>240 / 480</option><option>480 / 480</option></select></label>
+<label>Decimal places<select id="places"></select></label>
+</div>
+<div class="grid">
+<figure class="card">
+<div class="spread"><small>Difference from 00 direct</small><div class="row"><span class="key less">Less</span><span class="key equal">Same</span><span class="key">More</span></div></div>
+<div id="matrix" class="matrix" role="group" aria-label="Choose a written history"></div>
+<figcaption>Each row is one history. Top stripe for light as it arrived, bottom stripe for exchanged directions. Each column is half a time unit at the new eye. Colour strength is scaled separately in each column. Select a row to inspect it.</figcaption>
+</figure>
+<article>
+<small>Distinct receipts at this precision</small>
+<div class="amount"><span id="distinct"></span> / 18</div>
+<p id="context"></p>
+<hr>
+<div class="spread"><small id="chosen"></small><button id="swap" aria-pressed="false">Reverse incident light</button></div>
+<div class="numbers" id="signal"></div>
+<p class="hint">Eight rounded charges, in units of 10<sup id="quantum"></sup> of the initial light.</p>
+<p class="call" id="answer" aria-live="polite"></p>
+<p class="hint">Each eye is calibrated on its own 18 cases. Equal colours can conceal small differences. The count uses the numbers.</p>
+</article>
+</div>
+<details><summary>What was equalized?</summary><p>Two signed inputs act on opposite sides of a phase circle. Each input is a stroke followed by its reversal. Zero means silence. At 8.75 the negative side absorbs light into deformation and velocity. At every phase we cap the energy at the smallest amount available across the nine histories. Excess goes to heat. The receiving world has no old photons or signals in flight. Its activity eye carries strain from its own unmarked preparation. The fixed detector uses a cold background. These are interventions on a model in Rust.</p></details>
+</section>
+<section id="shared">
+<div class="cap">A late arrival &nbsp; / &nbsp; One sea</div>
+<h2>What moved the old light?</h2>
+<p class="intro">Leave the first eye, A, where it is. Half a turn later a new counter opens in the same sea. Most of what it sees was already travelling when the first eye began to shine.</p>
+<div class="tools">
+<label>History<select id="past"></select></label>
+<label>Cells / steps per unit<select id="gridPair"></select></label>
+<label>Change first<select id="path"><option value="gate">The aperture schedule</option><option value="source">The radiating source</option></select></label>
+</div>
+<div class="grid">
+<figure class="card">
+<div class="spread"><small>Change in the second eye’s intake</small><small>Initial energy = 1</small></div>
+<div id="effects" aria-live="polite"></div>
+<figcaption id="route"></figcaption>
+</figure>
+<article>
+<small>New light in the live receipt</small>
+<div class="amount"><span id="newShare"></span></div>
+<p class="call" id="multiple"></p>
+<p id="arrival"></p>
+</article>
+</div>
+<details open><summary>Remove the old light. Switch off the return.</summary>
+<div class="compare">
+<table>
+<thead><tr><th>Old light</th><th>Return</th><th>Total</th><th>From A</th></tr></thead>
+<tbody id="counter"></tbody>
+</table>
+<p>At capture we either let uncollected light keep moving or divert it to a sink. In both cases the strain and signals in flight keep evolving. With the return switched off, all motion stored in A goes to heat. The counter receives the total. Only the laboratory can trace the share from A.</p>
+</div>
+</details>
+<p class="hint">Each comparison changes the entire four-unit exposure. In the lit runs the laboratory can replay every shutter fraction from another run while allowing the light to change. Both orders give the same net difference. The individual amounts depend on the order.</p>
+</section>
+<section id="gate">
+<div class="cap">The cost of holding on &nbsp; / &nbsp; +− direct</div>
+<h2>When does the eye open again?</h2>
+<p>Return to the original, unequal payments. Let the first eye lose some of its energy as heat during a half-turn in darkness. Choose how much survives. Every step below was measured in Rust.</p>
+<div class="grid">
+<figure class="card">
+<div class="spread"><small>Energy retained</small><div data-shares class="row" role="group" aria-label="Energy retained"></div></div>
+<svg class="plot" id="plot" viewBox="0 0 620 330" role="img" aria-label="Area of the active eye and accumulated charge over time"></svg>
+<div class="meter"><button id="play" class="play">Play</button><input aria-label="Step after release" type="range" id="step" min="0" max="960" value="584"><button id="jump">Next change</button></div>
+<figcaption>Upper curve shows the effective aperture as a fraction of the circle. Shading marks a closed eye. The green strip marks every open step, even a very narrow opening. The lower curve shows the charge actually taken. Its vertical scale changes with the return.</figcaption>
+</figure>
+<article>
+<small>Receiving eye &nbsp; / &nbsp; step <output id="tick"></output></small>
+<h3 id="eyeState"></h3>
+<p id="intervals" class="call"></p>
+<dl class="summary">
+<div><dt>Time since release</dt><dd id="clock"></dd></div>
+<div><dt>Charge so far</dt><dd id="charge"></dd></div>
+<div><dt>Open ticks</dt><dd id="duration"></dd></div>
+<div><dt>Reopenings</dt><dd id="returns"></dd></div>
+</dl>
+<hr>
+<p>The eye depends on local activity. Light acts on the drift that supports it. A closed shutter can still be surrounded by moving light.</p>
+<p class="hint">One time unit is 240 steps. The gate at 2.5 and the four-unit observation window belong to this experiment. An opening says nothing about who persisted through a gap.</p>
+</article>
+</div>
+</section>
+<section id="age">
+<div class="cap">An unfamiliar delay &nbsp; / &nbsp; 0+ direct</div>
+<h2>A stroke nobody made.</h2>
+<p>The first side was silent. The other wrote a positive stroke. The first eye absorbs light, moves in darkness and radiates. A fixed sensor in a cold world measures the result. Its reader assumes immediate emission.</p>
+<div class="grid">
+<div class="card">
+<div class="spread"><label for="lag">Hold before release</label><output id="fraction"></output></div>
+<div class="meter"><input aria-label="Hold in 32nds of a turn" id="lag" type="range" min="0" max="16" value="9"><button id="example">Use 9/32</button></div>
+<div class="tools"><label>Decimal places<select id="precision"></select></label></div>
+<p class="hint">Received tape in units of 10<sup id="lagPower"></sup></p><div class="numbers" id="ageTape"></div>
+<p class="hint">Immediate ++ direct</p><div class="numbers" id="decoy"></div>
+</div>
+<article aria-live="polite">
+<small>Two readers of the same light</small>
+<h3 class="warm" id="certain"></h3>
+<p id="certainWhy"></p>
+<hr>
+<h3 id="unsure"></h3>
+<p id="unsureWhy"></p>
+</article>
+</div>
+<p class="hint">This selected collision at five places and 9/32 occurs on the 240 / 240 grid. On the other three grids the same test gives no match or a different answer. Even at perfect precision a half-turn reverses both coordinates and preserves the squared velocity that radiates.</p>
+</section>
+<section id="ledger">
+<div class="cap">Follow the energy &nbsp; / &nbsp; +− direct</div>
+<h2>Where did the light go?</h2>
+<p>Start with the energy taken by the first eye. The rest of the old light is discarded. Only a local oscillator can supply the next emission. Moving light may still be circulating when the second shutter closes.</p>
+<div class="grid">
+<div class="card">
+<div class="tools" style="margin:0"><label>Experiment<select id="scenario">
+<option value="settled">Independent eye after a half-turn</option>
+<option value="eye">Eye without strain or old rays</option>
+<option value="strain">Independent strain only</option>
+<option value="awake">Independent strain and rays</option>
+<option value="free">Cold fixed detector</option>
+<option value="warm_eye">Old background remains</option>
+<option value="locked">Rotation disabled</option>
+<option value="loss">Loss through a four-unit hold</option>
+<option value="off">All motion converted to heat</option>
+</select></label></div>
+<div class="meter"><label for="time">Time</label><input type="range" id="time" min="0" max="80" value="80"><output id="moment"></output></div>
+<table><thead><tr><th>Location</th><th>Energy</th><th>Share of intake</th></tr></thead><tbody id="budget"></tbody></table>
+</div>
+<article>
+<small>What this model assumes</small>
+<p class="call">Motion can preserve a difference that the amount of light alone would lose.</p>
+<p>The first shutter maps two directional intensities into a displacement and a velocity. The second eye absorbs only light that reaches it. The mechanical work driving background strain is a separate account. This world still relies on a supplied aperture, common clock and calibration.</p>
+<div class="links row"><a href="https://github.com/mila411/aether-architecture/blob/main/docs/notes/ETHER_AFTERLIGHT.md">Research note ↗</a><a href="https://github.com/mila411/aether-architecture/tree/main/docs/afterlight">All tables ↗</a><a href="../backaction/index.html#dark">Earlier blackout</a></div>
+</article>
+</div>
+</section>
+</main>
+<footer><a href="../index.html">← All observatories</a><p class="terms">Offline replay of a constructed medium. All times and energies are dimensionless.</p><a href="../paper/index.html">Read the paper</a></footer>
+<script type="text/plain" id="records">@@RECORDS@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const put=(id,value)=>{$(id).textContent=value};
+const data={};
+for(const part of $("records").textContent.trim().split("@afterlight/").slice(1)){
+ const [name,header,...lines]=part.trim().split(/\r?\n/),keys=header.split(",");
+ data[name]=lines.map(line=>{
+   const cells=line.split(",");
+   return Object.fromEntries(keys.map((key,i)=>[key,cells[i]]));
+ });
+}
+const codes=["00","+0","-0","0+","0-","++","+-","-+","--"];
+const sides=["direct","reverse"];
+const showCode=s=>s.replaceAll("-","−");
+const bins=(r,d)=>Array.from({length:8},(_,i)=>Math.round(Number(r["b"+(i+1)])*10**d));
+function populate(id,digits,end){
+ for(let i=3;i<=end;i++) $(id).add(new Option(String(i),String(i),false,i===digits));
+}
+function values(id,x){
+ $(id).replaceChildren(...x.map(v=>{const s=document.createElement("span");s.textContent=v;return s}));
+}
+let chosen="+-",reverse=false;
+function phase(){
+ const [n,rate]=$("mesh").value.split(" / "),d=+$("places").value;
+ const rows=data.envelope.filter(r=>r.case===$("instrument").value&&r.reset===$("phaseState").value&&r.n===n&&r.rate===rate);
+ const base=bins(rows[0],d),delta=r=>bins(r,d).map((v,i)=>v-base[i]);
+ const scales=base.map((_,i)=>Math.max(1,...rows.map(r=>Math.abs(delta(r)[i]))));
+ const matrix=$("matrix");
+ if(!matrix.children.length){
+   for(const name of ["Past","1","2","3","4","5","6","7","8"]){
+     const cell=document.createElement("small");cell.textContent=name;matrix.append(cell);
+   }
+   for(const code of codes){
+     const button=document.createElement("button");button.dataset.code=code;
+     button.setAttribute("aria-label","History "+code);
+     button.addEventListener("click",()=>{chosen=code;phase()});
+     const label=document.createElement("span");label.textContent=showCode(code);button.append(label);
+     for(let j=0;j<8;j++){
+       const pair=document.createElement("b");pair.setAttribute("aria-hidden","true");
+       for(const _ of sides) pair.append(document.createElement("em"));
+       button.append(pair);
+     }
+     matrix.append(button);
+   }
+ }
+ for(const b of matrix.querySelectorAll("button")){
+   b.setAttribute("aria-pressed",b.dataset.code===chosen);
+   const pair=rows.filter(r=>r.code===b.dataset.code);
+   b.querySelectorAll("b").forEach((block,i)=>{
+     sides.forEach((side,j)=>{
+       const v=delta(pair.find(r=>r.incident===side))[i];
+       const cell=block.children[j],scale=.27+.73*Math.sqrt(Math.abs(v)/scales[i]);
+       cell.toggleAttribute("data-chosen",j===+reverse);
+       cell.style.background=v===0?"#38515b":(v>0?"rgba(140,229,204,":"rgba(255,186,140,")+scale+")";
+       cell.title=side+" / bin "+(i+1)+" / "+(v>0?"+":"")+v;
+     });
+   });
+ }
+ const selected=rows.find(r=>r.code===chosen&&r.incident===sides[+reverse]),x=bins(selected,d);
+ const matches=rows.filter(r=>bins(r,d).join()===x.join());
+ put("distinct",new Set(rows.map(r=>bins(r,d).join())).size);
+ put("context","All histories start the hold with the same energy at each of "+selected.pixels+" excited sites. In every case these sites retain "+(100*selected.retained).toFixed(4)+"% of the old light.");
+ put("chosen",showCode(chosen)+" / "+selected.incident);
+ $("swap").setAttribute("aria-pressed",reverse);
+ put("quantum","−"+d);values("signal",x);
+ put("answer",!x.some(Boolean)?"No charge resolves at this precision.":matches.length===1?"One match. The new eye reads "+showCode(selected.code)+", "+selected.incident+".":matches.length+" matches. "+(matches.every(r=>r.code===chosen)?"The stroke signs agree.":"The old history is ambiguous."));
+}
+populate("places",8,10);
+for(const id of ["phaseState","instrument","mesh","places"]) $(id).onchange=phase;
+$("swap").onclick=()=>{reverse=!reverse;phase()};
+phase();
+const fmt=x=>+x===0?"0":Number(x).toExponential(4);
+const shares=["0","0.0625","0.125","0.25","0.5","0.75","1"];
+let trace=[],changes=[],animation=0;
+const svg=$("plot"),ns="http://www.w3.org/2000/svg";
+function plot(tag,attrs,label){
+ const node=document.createElementNS(ns,tag);
+ for(const [a,b] of Object.entries(attrs)) node.setAttribute(a,b);
+ if(label!=null) node.textContent=label;
+ svg.append(node);return node;
+}
+const X=k=>38+k/960*563;
+function stop(){
+ cancelAnimationFrame(animation);animation=0;put("play","Play");
+}
+function cursor(){
+ const k=+$("step").value,r=trace[k];
+ put("tick",k);put("clock",(k/240).toFixed(4));put("charge",fmt(r.received));
+ put("eyeState",+r.aperture?"Open":"Closed");
+ $("eyeState").className=+r.aperture?"accent":"warm";
+ $("needle").setAttribute("transform","translate("+X(k)+" 0)");
+}
+function gate(f){
+ stop();
+ document.querySelectorAll("[data-shares] button").forEach(b=>b.setAttribute("aria-pressed",b.value===f));
+ trace=data.shutters.filter(r=>r.retained===f);
+ const active=r=>Number(r.aperture)>0,spans=[];
+ changes=[];
+ let start=1,total=0;
+ for(let i=1;i<=960;i++){
+   if(active(trace[i]))total++;
+   if(i>1&&active(trace[i])!==active(trace[i-1])){
+     changes.push(i);
+     if(active(trace[i-1]))spans.push([start,i-1]);
+     start=i;
+   }
+ }
+ if(active(trace[960]))spans.push([start,960]);
+ put("intervals","Open on steps "+spans.map(s=>s.join("–")).join(" and ")+".");
+ put("duration",total+" / 960");put("returns",Math.max(0,spans.length-1));
+ svg.replaceChildren();
+ const marked=[0,...changes,960];
+ for(let j=1;j<marked.length;j++){
+   const a=marked[j-1],b=marked[j];
+   if(!active(trace[a]))plot("rect",{x:X(a),width:X(b)-X(a),y:26,height:268,fill:"#ffba8c",opacity:".11"});
+ }
+ for(const [lo,hi] of spans){
+   plot("rect",{x:X(lo-1),width:X(hi)-X(lo-1),y:144,height:6,fill:"#8ce5cc"});
+ }
+ for(let i=0;i<=4;i++){
+   const x=X(i*240);
+   plot("path",{d:"M"+x+" 26 V294",stroke:"#32535c","stroke-width":"1"});
+   plot("text",{x,y:319,"text-anchor":"middle"},i);
+ }
+ for(const [field,base,color,label] of [["aperture",140,"#8ce5cc","Aperture"],["received",294,"#ffba8c","Accumulated charge"]]){
+   const high=Math.max(...trace.map(r=>+r[field])),h=high||1;
+   const points=trace.map((r,k)=>X(k).toFixed(2)+" "+(base-104*r[field]/h).toFixed(3)).join(" L");
+   plot("path",{d:"M"+X(0)+" "+base+"H"+X(960),stroke:"#52717b"});
+   plot("path",{d:"M"+points+"L"+X(960)+" "+base+"H"+X(0)+"Z",fill:color,opacity:".11"});
+   plot("path",{d:"M"+points,stroke:color,fill:"none","stroke-width":"2","vector-effect":"non-scaling-stroke"});
+   plot("text",{x:38,y:base-120},label);
+   plot("text",{x:601,y:base-120,"text-anchor":"end"},"max "+high.toExponential(2));
+ }
+ plot("line",{id:"needle",x1:0,x2:0,y1:26,y2:294,stroke:"#f6f2e6","stroke-width":1.6});
+ cursor();
+}
+for(const [i,f] of shares.entries()){
+ const b=document.createElement("button");b.textContent=["0","1/16","1/8","1/4","1/2","3/4","1"][i];b.value=f;
+ b.onclick=()=>gate(f);document.querySelector("[data-shares]").append(b);
+}
+$("step").oninput=()=>{stop();cursor()};
+$("jump").onclick=()=>{stop();const k=+$("step").value;$("step").value=changes.find(x=>x>k)??(k===960?0:960);cursor()};
+$("play").onclick=()=>{
+ if(animation){stop();return;}
+ const k=+$("step").value===960?0:+$("step").value,t=performance.now();
+ put("play","Pause");
+ function frame(now){
+   const next=Math.min(960,k+Math.floor((now-t)*.10));$("step").value=next;cursor();
+   if(next===960)stop();else animation=requestAnimationFrame(frame);
+ }
+ animation=requestAnimationFrame(frame);
+};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+gate("0.5");
+
+function age(){
+ const list=data.calibration.filter(r=>r.family==="hold");
+ const lag=+$("lag").value,d=+$("precision").value;
+ const sample=list.filter(r=>r.code==="0+"&&r.incident==="direct")[lag];
+ const direct=data.calibration.filter(r=>r.family==="free");
+ const x=bins(sample,d);
+ values("ageTape",x);
+ values("decoy",bins(direct.find(r=>r.code==="++"&&r.incident==="direct"),d));
+ put("lagPower","−"+d);put("fraction",lag+" / 32 turn");
+ for(const [group,id] of [[direct,"certain"],[list,"unsure"]]){
+   const hits=group.filter(r=>bins(r,d).join()===x.join());
+   const distinct=[...new Set(hits.map(r=>showCode(r.code)))];
+   const verdict=!x.some(Boolean)?"no receipt":!hits.length?"no match":distinct.length===1?distinct[0]:"ambiguous";
+   put(id,(id==="certain"?"Assume no wait · ":"Allow 17 waits · ")+verdict);
+   const message=!x.some(Boolean)?"Every charge rounds to zero.":!hits.length?"This reader abstains.":hits.length+" matching "+(hits.length===1?"tape":"tapes")+" in "+group.length+". Possible histories include "+distinct.join(", ")+".";
+   put(id+"Why",message);
+ }
+}
+populate("precision",5,9);$("lag").oninput=age;$("precision").onchange=age;$("example").onclick=()=>{$("lag").value=9;$("precision").value=5;age()};age();
+
+for(const code of codes)$("past").add(new Option(showCode(code),code,false,code==="+-"));
+for(const opt of $("mesh").options)$("gridPair").add(new Option(opt.text,opt.value,false,opt.defaultSelected));
+function shared(){
+ const [n,rate]=$("gridPair").value.split(" / ");
+ const choose=r=>r.code===$("past").value&&r.n===n&&r.rate===rate;
+ const both=data.shared.filter(choose),square=data.gates.filter(choose);
+ const row=(lamp,gate)=>square.find(r=>r.source===lamp&&r.gate===gate);
+ const lit=both.find(r=>r.case==="lit"&&r.source==="on");
+ const delta=+row("on","on").received-Number(row("off","off").received);
+ const gateFirst=$("path").value==="gate",fixed=gateFirst?"on":"off";
+ const direct=+row("on",fixed).new_received;
+ const light=+row("on",fixed).received-Number(row("off",fixed).received);
+ const aperture=delta-light;
+ const parts=[["Returned light",direct],["Change in old light",light-direct]];
+ parts[gateFirst?"unshift":"push"](["Change of aperture",aperture]);
+ parts.push(["Total change",delta]);
+ const scale=74/Math.max(...parts.map(([,v])=>Math.abs(v)));
+ const chart=$("effects");
+ chart.replaceChildren();
+ for(const [label,value] of parts) {
+   const block=document.createElement("div");
+   const head=document.createElement("div");head.className="spread";
+   const name=document.createElement("span");name.textContent=label;
+   const reading=document.createElement("code");
+   reading.textContent=(value<0?"−":"+")+Math.abs(value).toFixed(7);
+   head.append(name,reading);
+   const axis=document.createElement("div");axis.className="axis";axis.setAttribute("aria-hidden","true");
+   const bar=document.createElement("span");
+   bar.style.width=(Math.abs(value)*scale)+"%";
+   bar.style.left=(24+Math.min(0,value*scale))+"%";
+   bar.style.background=value<0?"var(--fire)":"var(--sea)";
+   axis.append(bar);block.append(head,axis);chart.append(block);
+ }
+ put("route",gateFirst?"First impose the shutter pattern of the radiating world on a silent one. Then turn on the source while holding that pattern fixed.":"First turn on the source under the shutters of the silent world. Then allow the shutters to follow the changed motion.");
+ put("newShare",(100*lit.new_received/lit.received).toFixed(4)+"%");
+ put("multiple","Allowing A to shine increases intake by "+(delta/lit.new_received).toFixed(2)+" times the energy that reaches the counter from A.");
+ put("arrival","The first charge arrives on step "+lit.first+". The first contribution from A arrives on step "+lit.new_first+". The aperture is open for "+lit.open+" steps with A shining and "+row("off","off").open+" steps with A silent.");
+ $("counter").replaceChildren();
+ for(const r of both.filter(r=>r.source!=="erase")){
+   const tr=document.createElement("tr");
+   [r.case==="lit"?"Kept":"Removed",r.source==="on"?"On":"Off",Number(r.received).toFixed(6),Number(r.new_received).toFixed(6)].forEach((v,i)=>{
+      const c=document.createElement(i?"td":"th");c.textContent=v;tr.append(c);
+   });
+   $("counter").append(tr);
+ }
+}
+for(const id of ["past","gridPair","path"])$(id).onchange=shared;
+shared();
+
+function ledger(){
+ const r=data.course.filter(r=>r.case===$("scenario").value&&r.incident==="direct")[+$("time").value];
+ put("moment",(+r.t).toFixed(2));
+ const entries=[["Motion","bound"],["Heat","heat"],["In flight","flying"],["In the new eye","received"]];
+ const sum=+r.bound + +r.flying + +r.received + +r.heat;
+ $("budget").replaceChildren();
+ for(const [label,k] of [...entries,["Intake","sum"]]){
+   const x=k==="sum"?sum:+r[k];
+   const tr=document.createElement("tr");
+   for(const [i,v] of [label,fmt(x),x>0&&x/sum<1e-5?"<0.001%":(100*x/sum).toFixed(3)+"%"].entries()){
+     const cell=document.createElement(i?"td":"th");cell.textContent=v;tr.append(cell);
+   }
+   $("budget").append(tr);
+ }
+}
+$("scenario").onchange=ledger;$("time").oninput=ledger;ledger();
+</script>
+</body>
+</html>

@@ -5,6 +5,22 @@ use std::{error::Error, io};
 
 const HELP: &str = "sea  |  an optical medium with moving phase boundaries
 
+  sea afterlight measure LR direct|reverse [CASE]
+                                         eight paid receipts at a late observer
+      CASE      settled (default), phase, level, eye, free, alias, off or see guide
+  sea afterlight late LR lit|dark on|erase|off
+                                         eight receipts in the original sea
+  sea afterlight shared|gates           audit mixed light and exchange aperture schedules
+  sea afterlight course|trials|waits    track radiation, matched currents and dark holds
+  sea afterlight read [LIB [DIGITS [RULE]]]
+      LIB       settled (default), eye, free, hold, phase or level
+      RULE      exact (default), guard or shape
+  sea afterlight calibrate|scores [DOCS] rebuild a library or judge unseen tapes
+  sea afterlight report [DOCS]           compile the offline afterlight observatory
+  sea afterlight envelope|shutters      equalize every pixel or trace a closing eye
+  sea afterlight power|transfer         reduce the return and change only the source
+  sea afterlight hosts|tails            cross the two pasts and follow complete emission
+
   sea backaction [course]|profiles      compare charged and undisturbed fields
   sea backaction run LR LAW SIDE DOSE ACTION [stop]
       LAW       instant, wave or fast
@@ -200,6 +216,7 @@ fn run(args: &[String]) -> Check {
         ("help" | "-h" | "--help", []) => println!("{HELP}"),
         ("dilemma", args) => lab::dilemma::run(args)?,
         ("paradox", args) => lab::paradox::run(args)?,
+        ("afterlight", args) => lab::backaction::afterlight::run(args)?,
         ("backaction", args) => lab::backaction::run(args)?,
         ("fusion", args) => lab::fusion::run(args)?,
         ("continuity", args) => lab::continuity::run(args)?,

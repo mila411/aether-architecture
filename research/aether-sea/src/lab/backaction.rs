@@ -9,6 +9,7 @@ use aether_sea::{
 };
 use std::f64::consts::{PI, TAU};
 
+pub mod afterlight;
 mod blackout;
 mod contact;
 mod detector;

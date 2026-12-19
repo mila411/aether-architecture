@@ -157,7 +157,7 @@ fn error(a: Answer) -> String {
         a.error.to_string()
     }
 }
-fn active_pair(run: &Run, get: fn(Cell) -> f64) -> bool {
+pub(super) fn active_pair(run: &Run, get: fn(Cell) -> f64) -> bool {
     let c = run.sea.cells();
     let n = c.len();
     let bright = |part: &[Cell]| part.iter().any(|&x| get(x) > GATE);
