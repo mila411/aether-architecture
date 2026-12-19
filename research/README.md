@@ -8,6 +8,21 @@ The research result is a reproducible account of what happens under stated assum
 
 Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the two research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
 
+## Can an observer afford another look?
+
+**Ten readings take two thirds of the light. How many observers can return?** In a fast medium the same initial motion reunites under two schedules. When each side takes five readings, two structural peaks return. With eight on A and two on B, no second maximum appears again through time 64. Both worlds look dark to the original aperture. At a slower speed a single reading even permits a reunion missing from the untouched copy.
+
+[Research note](../docs/notes/ETHER_BACKACTION.md) · [Inspect the equal-cost pair](../docs/backaction/index.html#equal) · [Reproduce 18 tables](../docs/backaction/README.md) · [Local constitutive law](aether-sea/src/continuity/local.rs)
+
+```sh
+cargo build --release --offline --locked -p aether-sea -j 1
+s=target/release/sea
+"$s" backaction measure +- a 0.25 | "$s" backaction read 5
+"$s" backaction measure +- b 0.25 | "$s" backaction read 5
+```
+
+These separate processes receive only a three-band deposit. In the [feedback experiment](../docs/backaction/index.html#asking) each receiver keeps asking until its counter resolves the opposite history or runs out of attempts. In the [blackout](../docs/backaction/index.html#dark) a fresh beam tests what a dark, still moving medium remembers. A flat beam and a patterned beam at the same energy give different answers.
+
 ## What remains when two different pasts meet?
 
 **One crest carries a record of both preparations.** In the opposite-history trial the two bright regions touch at 9.80. Their peaks stay distinct until the first single maximum at 10.40. At 11.35 the light again resolves into two apertures. Each responds to both histories.

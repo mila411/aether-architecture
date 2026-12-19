@@ -46,6 +46,7 @@ These English editions retain the questions, equations, interventions and limits
 27. [Resonance](ETHER_RESONANCE.md) removes the memory of a partner’s name.
 28. [Continuity](ETHER_CONTINUITY.md) removes persistent grains and follows a division.
 29. [Reunion](ETHER_FUSION.md) gives the two regions different histories and lets the medium bring them together again.
+30. [The price of looking](ETHER_BACKACTION.md) gives light a finite travel time and lets the act of reading change the next division.
 
 ## The original systems question
 
