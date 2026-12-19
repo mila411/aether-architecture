@@ -132,3 +132,57 @@ fn invalid_exposures_and_materials_leave_both_bodies_intact() -> Result {
     assert_eq!(sea.state(), dark);
     Ok(())
 }
+
+#[test]
+fn a_half_turn_hides_a_reversal_of_both_mechanical_coordinates() -> Result {
+    let mut sea = source(120, [0.23, 0.77])?;
+    let mut x = Witness::capture(&mut sea, &[1.; 120])?;
+    let mut y = x.clone();
+    let mut other = sea.clone();
+    let law = Response::default();
+    y.hold(law, 0.5)?;
+    for (a, b) in x.modes().iter().zip(y.modes()) {
+        assert!((a.displacement + b.displacement).abs() < 1e-14);
+        assert!((a.velocity + b.velocity).abs() < 1e-14);
+    }
+    for _ in 0..240 {
+        let a = x.radiate(&mut sea, law)?;
+        let b = y.radiate(&mut other, law)?;
+        assert!((a.emitted - b.emitted).abs() < 1e-15);
+        sea.step(&[])?;
+        other.step(&[])?;
+        for (u, v) in sea.cells().iter().zip(other.cells()) {
+            assert!((u.intensity() - v.intensity()).abs() < 1e-13);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn a_ceiling_retains_angle_without_filling_an_underpaid_site() -> Result {
+    let mut sea = source(120, [0.3, 0.7])?;
+    let mut x = Witness::capture(&mut sea, &[1.; 120])?;
+    let initial = x.clone();
+    let mut limits = [0.25; 120];
+    limits[3] = 2.;
+    limits[4] = 0.;
+    limits[119] = f64::NAN;
+    assert!(x.saturate(&limits, false).is_err());
+    assert_eq!(x, initial);
+    limits[119] = 0.25;
+    let heat = x.saturate(&limits, false)?;
+    assert!((heat + x.energy() - 1.).abs() < 1e-14);
+    assert_eq!(x.modes()[3], initial.modes()[3]);
+    assert_eq!(x.modes()[4].energy(), 0.);
+    let a = initial.modes()[0];
+    let b = x.modes()[0];
+    assert!((b.energy() - 0.25).abs() < 1e-15);
+    assert!((a.displacement * b.velocity - b.displacement * a.velocity).abs() < 1e-15);
+    let mut erased = initial;
+    assert_eq!(erased.saturate(&limits, true)?, heat);
+    for (m, b) in x.modes().iter().zip(erased.modes()) {
+        assert_eq!(b.velocity, 0.);
+        assert!((b.energy() - m.energy()).abs() < 1e-15);
+    }
+    Ok(())
+}

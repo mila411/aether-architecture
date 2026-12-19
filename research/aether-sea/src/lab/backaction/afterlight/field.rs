@@ -80,6 +80,7 @@ pub(super) struct Plan {
     pub eye: bool,
     pub extended: bool,
     pub hold_loss: Option<f64>,
+    pub every_tick: bool,
 }
 
 /// Cover the arc pi/6 to pi/2. Count fractional boundary cells by
@@ -277,11 +278,54 @@ pub(super) fn listen(
             out.detectable.get_or_insert(k);
         }
         out.check(&sea, &body)?;
-        if k.is_multiple_of(law.rate / 20) {
+        if plan.every_tick || k.is_multiple_of(law.rate / 20) {
             diagnostics(&mut out.end, &body);
             record(out.end);
         }
     }
     out.peak = body.modes().iter().map(|m| m.energy()).fold(0., f64::max);
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_motion_can_cross_into_a_settled_eye() -> Result {
+        let law = Law {
+            cells: 120,
+            rate: 120,
+            radius: 60,
+            ..Law::default()
+        };
+        let start = written(Prep::new(law), "+-")?;
+        let (x, _) = capture(&start, false)?;
+        let (y, _) = capture(&start, true)?;
+        let empty = cold(law)?;
+        assert!(empty
+            .cells()
+            .iter()
+            .all(|c| c.intensity() == 0. && c.mechanical() == 0.));
+        let eye = hosts::settled(&written(Prep::new(law), "00")?)?;
+        assert!(eye.budget().mechanical > 0.);
+        assert_eq!(eye.budget().light, 0.);
+        assert_eq!(eye.budget().stored, 0.);
+        assert!(eye.state().history.iter().flatten().all(|&e| e == 0.));
+        let read =
+            |body: &Witness, name: &str| listen(body.clone(), eye.clone(), setting(name)?, |_| {});
+        let a = read(&x, "settled")?;
+        let b = read(&y, "settled")?;
+        assert_eq!(a.captured, b.captured);
+        assert!(a.gap > 1 && a.first.is_some_and(|k| k >= a.gap));
+        assert!(a.end.received > 1e-6);
+        assert!(a
+            .tape
+            .iter()
+            .zip(b.tape)
+            .any(|(&x, y)| (x - y).abs() > 1e-10));
+        assert_eq!(read(&x, "erase")?.tape, read(&y, "erase")?.tape);
+        assert_eq!(read(&x, "off")?.tape, [0.; BINS]);
+        Ok(())
+    }
 }

@@ -18,7 +18,7 @@ fn setting(name: &str) -> Result<Plan> {
     match name {
         "free" | "warm" => (),
         "eye" | "warm_eye" | "strain" | "rays" | "awake" => p.eye = true,
-        "settled" | "erase" | "off" => {
+        "settled" | "erase" | "off" | "phase" | "level" => {
             p.eye = true;
             p.wait = 0.5;
             p.cut = match name {
@@ -73,11 +73,14 @@ fn measure(code: &str, side: &str, name: &str, course: bool) -> Result<Record> {
     let plan = setting(name)?;
     let law = Law::default();
     let source = written(Prep::new(law), code)?;
-    let (body, warm) = capture(&source, side == "reverse")?;
+    let (mut body, warm) = capture(&source, side == "reverse")?;
+    if matches!(name, "phase" | "level") {
+        body.saturate(&hosts::ceiling(law)?, name == "level")?;
+    }
     let fresh = written(Prep::new(law), "00")?;
     let sea = match name {
         "warm" | "warm_eye" => warm,
-        "settled" | "erase" | "off" => hosts::settled(&fresh)?,
+        "settled" | "erase" | "off" | "phase" | "level" => hosts::settled(&fresh)?,
         "awake" => background(&fresh, true, true)?,
         "strain" => background(&fresh, true, false)?,
         "rays" => background(&fresh, false, true)?,
@@ -202,7 +205,12 @@ pub fn run(args: &[String]) -> Check {
     let words = args.iter().map(String::as_str).collect::<Vec<_>>();
     match words.as_slice() {
         ["measure", code, side, rest @ ..] if rest.len() <= 1 => {
-            let x = measure(code, side, rest.first().copied().unwrap_or("free"), false)?;
+            let x = measure(
+                code,
+                side,
+                rest.first().copied().unwrap_or("settled"),
+                false,
+            )?;
             println!("{HEADER}\n{}", tape_csv(x.tape));
         }
         ["read", rest @ ..] if rest.len() <= 3 => reader::read(rest)?,
@@ -215,6 +223,8 @@ pub fn run(args: &[String]) -> Check {
         ["course"] => course()?,
         ["hosts"] => hosts::trials()?,
         ["power"] => hosts::power()?,
+        ["shutters"] => hosts::shutters()?,
+        ["envelope"] => hosts::envelope()?,
         ["transfer"] => hosts::transfer()?,
         ["tails"] => hosts::tails()?,
         ["trials"] => trials(false)?,

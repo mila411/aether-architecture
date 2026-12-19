@@ -72,8 +72,16 @@ struct Answer {
 
 impl Reader {
     fn new(family: &str, digits: u32, rule: Rule) -> Check<Self> {
-        if digits > 14 || !matches!(family, "free" | "eye" | "settled" | "hold") {
-            return Err("expected 0..14 places and free, eye, settled or hold calibration".into());
+        if digits > 14
+            || !matches!(
+                family,
+                "free" | "eye" | "settled" | "hold" | "phase" | "level"
+            )
+        {
+            return Err(
+                "expected 0..14 places and free, eye, settled, hold, phase or level calibration"
+                    .into(),
+            );
         }
         let mut templates = Vec::new();
         for row in CALIBRATION.lines().skip(1) {
@@ -217,7 +225,7 @@ fn records(data: &str) -> Check<Vec<Row<'_>>> {
     lines
         .map(|line| {
             let mut parts = line.splitn(width - BINS + 1, ',');
-            let row = Row {
+            let mut row = Row {
                 case: parts.next().ok_or("missing case")?,
                 n: parts.next().ok_or("missing mesh")?,
                 rate: parts.next().ok_or("missing rate")?,
@@ -226,6 +234,13 @@ fn records(data: &str) -> Check<Vec<Row<'_>>> {
                 wait: parts.next().ok_or("missing wait")?,
                 tape: parts.last().ok_or("missing receipt")?,
             };
+            if row.case == "phase" && header.split(',').nth(6) == Some("reset") {
+                match line.split(',').nth(6) {
+                    Some("true") => row.case = "level",
+                    Some("false") => (),
+                    _ => return Err("invalid phase control".into()),
+                }
+            }
             parse(row.tape)?;
             Ok(row)
         })
@@ -239,6 +254,8 @@ pub(super) fn calibrate(root: &str) -> Check {
         ("trials", "eye"),
         ("hosts", "settled"),
         ("waits", "hold"),
+        ("envelope", "phase"),
+        ("envelope", "level"),
     ] {
         let data = replay::table(Path::new(root), &format!("afterlight/{file}"), None)?;
         let selected = records(&data)?

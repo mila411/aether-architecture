@@ -106,6 +106,30 @@ impl Witness {
         }
     }
 
+    /// Local saturation on a calibration fork or a fresh exposure.
+    /// The clipping removes energy as heat. It never amplifies a mode.
+    /// The reset control gives every survivor the same mechanical phase.
+    pub fn saturate(&mut self, ceilings: &[f64], reset: bool) -> Result<f64> {
+        if ceilings.len() != self.0.len() || ceilings.iter().any(|x| !x.is_finite() || *x < 0.) {
+            return Err("invalid local ceiling");
+        }
+        let mut heat = 0.;
+        for (m, &cap) in self.0.iter_mut().zip(ceilings) {
+            let before = m.energy();
+            let after = cap.min(before);
+            heat += before - after;
+            if after == 0. {
+                *m = Mode::default();
+            } else if reset {
+                m.displacement = after.sqrt();
+                m.velocity = 0.;
+            } else if after < before {
+                m.attenuate((after / before).sqrt());
+            }
+        }
+        Ok(heat / self.0.len() as f64)
+    }
+
     /// Irreversible loss. The return value goes to the heat account.
     pub fn quench(&mut self) -> f64 {
         let heat = self.energy();

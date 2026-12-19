@@ -523,3 +523,6 @@ mod fusion;
 
 #[path = "records/backaction.rs"]
 mod backaction;
+
+#[path = "records/afterlight.rs"]
+mod afterlight;
