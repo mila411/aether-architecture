@@ -30,6 +30,7 @@ The two library crates and their experiments form a family of models. The rows b
 | [Continuity](research/aether-sea/src/continuity.rs) and [reunion](research/aether-sea/src/continuity/inertia.rs) | A normalized density on an internal phase circle, optionally with shared response variables | Phase ordering, global coupling, integration time and apertures | Can one later reading assign two different histories or identify who returned? |
 | [Local phase dynamics](research/aether-sea/src/continuity/local.rs) | Directional activity and light, local strain and rate, stationary deposits, delayed samples | Phase distance, step clock, shutters, work source and calibration | Can absorbing a record change the next division? |
 | [Afterlight](research/aether-sea/src/continuity/local/afterlight.rs) | A local displacement and velocity per absorbing site, coupled to the same optical streams | Directional capture rule, hold and release, an independent or continuous receiving sea and eight integration windows | Can returned light transmit an old distinction when local brightness is controlled? |
+| [Recall](research/aether-sea/src/continuity/local/afterlight/recall.rs) | Two absorbing modes, a common radiating velocity, a finite input guide and a spring that can start locally | Polarization, guide lengths, yield, clock law, initial light and a finite run | Can earlier motion alone release light, prompt another body and wind an eye? |
 
 ## Follow one observation through the code
 
@@ -69,6 +70,14 @@ In the [isolation experiment](research/aether-sea/src/lab/backaction/afterlight/
 
 The [reader](research/aether-sea/src/lab/backaction/afterlight/reader.rs) accepts eight charges. Its compiled templates and decision rule come from the laboratory. The calibrated answer cannot feed the optical update. A receipt can carry a difference without identifying which body supplied it. See [the continuous comparison](docs/notes/ETHER_AFTERLIGHT.md#7-put-the-counter-back-in-the-original-sea).
 
+## Follow a return with no start command
+
+In [Recall](research/aether-sea/src/continuity/local/afterlight/recall.rs) a single `Bench::step()` advances the state. The laboratory can inspect after a step. It cannot pass a release date, named past or wake command to that step. A prepared one-way guide still embeds the flight times of incident light. The optional [upstream absorber](research/aether-sea/src/continuity/local/afterlight/recall/link.rs) uses the same material step as the first eye. An initially empty finite path carries a fraction of each actual emission to the vacant polarization. The remainder escapes.
+
+Each contact rotates incoming energy and old motion into new motion and heat. Both modes turn, then pay for outgoing light from their common velocity. The optical sea advances and the [receiver](research/aether-sea/src/continuity/local/afterlight/recall/eye.rs) takes its local share. While resting, it spends the entire withdrawal on winding a spring. Eight later velocity reversals seal the deposits. A stopped spring has no readable partial tape. The [weak-light intervention](research/aether-sea/src/lab/backaction/afterlight/recall/leak.rs) measures each yield crossing passively. A rounded port can start the eye without a crossing.
+
+The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/recall.rs) supplies geometry, units, initial conditions and an end to observation. The [blind reader](research/aether-sea/src/lab/backaction/afterlight/recall/reader.rs) gets only completed bins and a calibration library. The [stage note](docs/notes/ETHER_RECALL.md) distinguishes physical release, usable clock time and identification. Source energy is local. The conversion to the optical ledger happens once per emission into the sea. Driven strain still has a separate work account.
+
 ## What is distributed?
 
 - In [Phase II](docs/notes/ETHER.md) a saved sheet outlives its creating process. New experiments can use that sheet without a list of former senders.
@@ -76,6 +85,7 @@ The [reader](research/aether-sea/src/lab/backaction/afterlight/reader.rs) accept
 - In [the pause experiment](docs/notes/ETHER_ORIGIN.md#silence) a primary and standby are simulated roles. The standby counts its own flashes. The external causal audit has more information than either role.
 - In [continuity](docs/notes/ETHER_CONTINUITY.md) and [fusion](docs/notes/ETHER_FUSION.md) the solver, restricted reader and offline replay have distinct responsibilities. A distributed deployment of the global moments is outside the claim.
 - The [local phase experiment](docs/notes/ETHER_BACKACTION.md) tests a finite domain of dependence in a synchronous solver. Only the restricted reader runs across a process boundary. The feedback circuits are part of the experiment driver. In [Afterlight](docs/afterlight/README.md) the optional reader again runs across a pipe. The transfer of a mechanical state between experimental worlds happens inside the solver process.
+- In [Recall](docs/recall/README.md) the link and optical propagation are finite and local inside one synchronous process. Only the eight deposits, or a header alone, cross into the reader. No solution to distributed clock synchronization is assumed or established.
 
 ## Transport
 

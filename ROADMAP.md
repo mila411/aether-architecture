@@ -18,6 +18,10 @@ The project succeeds when a property of the medium has a consequence we can repr
 | Absorber motion can carry information at equal local energies. | [Phase erasure](docs/afterlight/envelope.csv) collapses 18 receipts to one per mesh. The angular conversion, shared geometry and clock are supplied. A half-turn can hide a physically different motion. |
 | A return can change the collection of older light. | In [the original sea](docs/afterlight/shared.csv) shutting down emission still leaves nine distinct records. [Exchanging shutters](docs/afterlight/gates.csv) shows that the shutter and fixed-aperture effects oppose each other. |
 | The receiving aperture can reopen after losing the ability to read. | [At half energy](docs/afterlight/index.html#gate) it closes for 218 ticks in one trial. The counter keeps its state through that interval by design. |
+| Old motion can radiate without a later stimulus. | [Two modes](docs/recall/index.html#dark) can beat across a yield. Exact darkness depends on that yield. The laboratory still prepares the polarizations and the initial separation. |
+| One release can prompt a second and pay for a clock. | [At fixed energy](docs/recall/chain.csv) changing flight time exchanges silence and a completed reading. The path and a common update remain supplied. |
+| A charged pilot can start without a burst. | [Weak leakage](docs/recall/leak.csv) can complete a record without any crossing. One sensitivity comparison changes with the mesh. |
+| A reader can work without a date. | [Opposite inputs](docs/recall/twins.csv) can leave equal motion. With a clock just 1% faster, forcing a choice yields [88 wrong answers in 90](docs/recall/scores.csv). |
 
 ## What changed with paid observation?
 
@@ -29,10 +33,14 @@ This leaves a difficult distinction. In the equal-cost comparison only the first
 
 [Afterlight](docs/notes/ETHER_AFTERLIGHT.md) tracks one optical payment into motion, heat, returned light and the next receipt. The [isolation protocol](docs/afterlight/PROTOCOL.md) asks about sufficiency. The [late counter](docs/afterlight/SHARED.md) asks about a continuous medium where other traces survive. The same successful history assignment can have different causes. A recipient with an independent history of its own can also yield a [wrong answer](docs/afterlight/scores.csv) when A saw no strokes.
 
-## Next study · Who decides when to shine and when to look?
+## Who decides when to shine and when to look?
 
-1. **Give the mode and the counter a material lifetime.** Let local motion determine where an absorbing region forms, where its stored energy moves and when radiation starts. The present modes stay at fixed sites. The eye can close, but its counter and its clock persist. Test whether a returning aperture could still read the earlier charge after a merger or a gap.
-2. **Remove the common appointment.** Hide the start of the eight observation windows as well as the [age of the signal](docs/afterlight/waits.csv). Generate attempts and their return signals locally. The current controller reserves travel time but assumes a working integrator and a common cadence. Compare it with explicit local relays, no global phase zero, no laboratory pairing and no knowledge of the number of opportunities. Preserve missing, late and simultaneous decisions.
+[Recall](docs/notes/ETHER_RECALL.md) lets an earlier motion respond to a later train or beat with another trace in the dark. The [input guide](docs/recall/PROTOCOL.md) still fixes a prepared delay. In the [three-body trial](docs/recall/CHAIN.md) only an unscheduled return supplies the late train. A spring can spend its first light, wake on leakage, or run down before it finishes. A stronger claim would have to survive removing the apparatus that currently keeps these functions apart.
+
+## Next study · Can the medium build its own receiver?
+
+1. **Let the modes and apertures form and move.** Replace the two supplied polarizations and single direction of transfer with a common field. Let the same local patch absorb, store, emit and receive. Test whether two traces enter distinct motions without the laboratory choosing an axis for each. Keep self-illumination and a single surviving mode as possible outcomes. Test whether an aperture can survive division long enough to make a record.
+2. **Remove the ideal start conditions.** The [pilot](docs/recall/LEAK.md) is exposed from preparation and its clock has a supplied threshold. Compare continuously turning local modes, finite noise and a smooth always-open radiation law. Vary integration step and sensitivity independently. Let old light return through the same paths. Test whether an instrument can infer a distinct release or even the beginning of one reading without the laboratory's clock.
 3. **Account for the work.** The new bound modes pay for the return. The surrounding strain still draws external work. Give it a finite reservoir. Charge the sender for a travelling disturbance and the detector for keeping a distinction. Route exported heat back into material state. Check every boundary transfer. A world that cannot afford the next probe is a result.
 4. **Follow a second division.** Perturb each old stroke separately after the first return. Compare surviving strain, the odd part of the light profile, and both passive ancestry conventions. Ask whether a receiver made from this material can distinguish them. Keep incompatible lineages with identical records.
 
