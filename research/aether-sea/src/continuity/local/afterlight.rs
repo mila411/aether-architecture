@@ -4,6 +4,7 @@
 use super::{Medium, Result};
 use std::f64::consts::{FRAC_1_SQRT_2, TAU};
 
+pub mod recall;
 mod trace;
 pub use trace::Trace;
 
