@@ -1,0 +1,79 @@
+case,command,rows,sha256
+ambient_q0,anneal_lab --a 4 --b 4 --cold --every 8 --activation 0,24,d4dae896755f74bfb05c2b690f746837e07834f5258c7912a48744c84921e4a2
+cell,anneal_cell,1170,7bd7b9ac8629d9841205bb160b8fcdabd3d21f6443ceba48c7d3f5b0427b75ee
+coast_ab,anneal_lab --a 4 --b 3 --idle 88 --cold --every 8,54,919e66d43c4f4b4750864984643b7f078ec881339536004d8414aa4d03b3d629
+coast_ab_fine,anneal_lab --a 4 --b 3 --read --idle 8 --read --idle 8 --cold --refine,9,2b338b8e60d7533ce751dcaaf7d0469e6c1c136600d49df3b336e65725b578fc
+coast_ab_grid,anneal_lab --a 4 --b 3 --read --idle 8 --read --idle 8 --cold --grid,9,b914ae1529faa58877a49d4fe212f753936bab9da3012558745c11e89e4f43de
+coast_ba,anneal_lab --b 4 --a 3 --idle 88 --cold --every 8,54,06e465be6a08615489efed4683a6962f598bd7a99b3d46c2d5c9dd1fc3e94625
+coast_ba_fine,anneal_lab --b 4 --a 3 --read --idle 8 --read --idle 8 --cold --refine,9,da5b8268f7645e20bd0922569527e96fe475c7b78b691ee47e4b71627fb7752d
+coast_ba_grid,anneal_lab --b 4 --a 3 --read --idle 8 --read --idle 8 --cold --grid,9,3a4bd02e682c0c92e9552364ac6ae41c266297d33d45bc53b95ed83ee08267cb
+fast_ab,anneal_lab --a 4 --b 4 --a 4 --every 8 --cold --repair 30 --cohesion 0.0012,36,34db0ce3af200babc6e1787dfe55e79da6bd15f806e3fb5a713ef760f49c0ad5
+flux_ab,anneal_lab --a 4 --b 4 --a 4 --every 32 --flux,10440,9984e394e1c574182e431efc8d8e303dd8238ae3231dd37148cafc94ecab4c41
+flux_ba,anneal_lab --b 4 --a 4 --b 4 --every 32 --flux,10440,4d090f35c89e9646a0fb4cb6921e8c6a4cc33e0838a5b6a2eefa06da8806f98d
+fracture,anneal_lab --state --a 4 --cohesion 0.00005 --idle 328 --every 8,45,2340e42041f941ef6cf5b56837a5f27fa6c90120c4787afb35da1e51e402f846
+gap,anneal_lab --a 4 --idle 64 --b 3 --independent --controls,27,93a865edd5e0d4bd0d746a88d96e87b39b9477cbf10f1b78405d2ec81da45325
+gap_ba,anneal_lab --b 4 --idle 64 --a 3 --independent --controls,27,6d1592a0fe4d562f124ac949c33701d3f3a3ba5b96f1c791451beb87f063d497
+heat_dark,anneal_lab --idle 32 --read --idle 32 --read --heat 0.2 --idle 64 --read --idle 96 --read --idle 160 --cold,15,b17c864a8fae1f1a36b73e3b42ed8616b4912452c2dcf86958bbaa03f596cf10
+heated_a,anneal_lab --a 4 --read --idle 32 --read --heat 0.2 --idle 64 --read --idle 96 --read --idle 160 --cold,15,20b95bd040840d46b18bac14be7cd57f0e46c677f504875c49511c78055e0f95
+idle_b,anneal_lab --idle 32 --b 4 --cold,3,9f6eaf27cdbb6dcbe0b3748d2f9cc2c4bc70106bb24e4eae26cd65cac568b084
+link_aba,anneal_link --a 4 --read --b 4 --read --a 4 --also-join 12 --also-join 20,18,70e7ff805bb4467a8dbd0c3f41dad6da4e47f2a19e3aa45a6e6e3d8f82cd6515
+link_bab,anneal_link --b 4 --read --a 4 --read --b 4 --also-join 12 --also-join 20,18,e0028eb35d84533bbc20c31e1c443fb8a63b7953a29d498433568d8a931ee4ef
+link_fast,anneal_link --a 4 --read --b 4 --read --a 4 --also-join 12 --also-join 20 --repair 30 --cohesion 0.0012,18,fe1f9f412167c5c9611dd2696a1f3106cc73532d3adf6f31707e4cda74220be5
+link_fine,anneal_link --a 4 --read --b 4 --read --a 4 --also-join 12 --also-join 20 --refine,18,1bce3a5f5e02409ad711c30e1865d7563b9e1be82843712ccac5e8348e8f7a8f
+link_fixed,anneal_link --a 4 --read --b 4 --read --a 4 --also-join 12 --also-join 20 --locked,18,63f1afa4c6cb9103f5a8c74d624abe0b185afddf942f85d7cf90bf1e7c1f5ced
+link_gap,anneal_link --a 4 --idle 64 --b 3,2,b98a27941e000f6af992fd3660006391da26e8af05311cba64d9ecae588df9bf
+link_gap_ba,anneal_link --b 4 --idle 64 --a 3,2,e19b52c57c49ab5853342c1e7e784ac63a1969aae0c086c2419b41c919e72f27
+link_gap_fixed,anneal_link --a 4 --idle 64 --b 3 --locked,2,25815e078ad9ee2fa9f1a188247de66ebe3f0b8a38f4fc4a9383c90b588e0f52
+link_gap_grid,anneal_link --a 4 --idle 64 --b 3 --grid,2,07440e6d306f4d0f2d613784d6c51bc53f3c3bdc04b3ff3a12fb2881fb21f07a
+link_grid,anneal_link --a 4 --read --b 4 --read --a 4 --also-join 12 --also-join 20 --grid,18,7798869f5917a49804f336755cd957158a1c64dc8de698118d6b70ca60a67334
+link_grid_ba,anneal_link --b 4 --read --a 4 --read --b 4 --also-join 12 --also-join 20 --grid,18,96373c4724509206642481617d8ce42b417242c0e1978f9ad43ed0064ab0c817
+link_no_anneal,anneal_link --a 4 --read --b 4 --read --a 4 --also-join 12 --also-join 20 --no-anneal,18,b8d9549c0624fa80cd0abceb7768a3e8173b7296cd3c994daaf4d0cf814ac539
+link_plain,anneal_link --read --idle 32 --read --idle 32 --also-join 12 --also-join 20,18,e7b5c15ac5a5e07917b6c6abff5820a4ced419d6d465389901ecfca2eb1b57bd
+link_recent,anneal_link --idle 64 --a 4 --b 3,2,7ad2a2c269a279c3a3ad4f1d71e40a44018e6d9913ddee9e596aa958e0058150
+link_recent_ba,anneal_link --idle 64 --b 4 --a 3,2,7f9c13355f12b0c7447334d221c679b1ef393a7d3a2e1582b03dc6ac3115904d
+link_recent_fixed,anneal_link --idle 64 --a 4 --b 3 --locked,2,5c0b47ec9339b375115913000324ae875c2713aa49710953914ad5b7e466a1f9
+link_recent_grid,anneal_link --idle 64 --a 4 --b 3 --grid,2,61d8cd57aa9b52a1d2165a58962f5fc30f3c397fbbfa770c751cb64e0e6b61ca
+link_recentslow,anneal_link --idle 64 --a 4 --b 3 --repair 12000 --cohesion 0.000003,2,3b1fab0a2a714e37b93798796aa0e18844ae6f48eaa25ede9b783a402386eb33
+link_short,anneal_link --a 4 --read --b 4 --also-join 12 --also-join 20,12,95c9f9843704b673ae6538a61312211834ae61165c0a650f5386b215190da28a
+link_slow,anneal_link --a 4 --read --b 4 --read --a 4 --also-join 12 --also-join 20 --repair 12000 --cohesion 0.000003,18,b919b6a969cfb1d2fa22143dbab1d8396c4e0ddc05db73a7e08c3c80decace6c
+link_slowgap,anneal_link --a 4 --idle 64 --b 3 --repair 12000 --cohesion 0.000003,2,b1d45a0cd205ee9a099c828eedf8b9fe15b234deee184c3741be076dcc418853
+link_warmgap,anneal_link --a 4 --heat 0.2 --idle 64 --b 3,2,52bdf5e1d49fd3506c78bc08e1573d7b26f9d34a83ba56c4445d360a6e9cf01d
+long_ab,anneal_lab --a 4 --b 8 --a 8 --every 8 --map,13440,112b141e457187af5a9d34d024a78256cdce8baa7d2e4197873ca94347662afa
+long_ba,anneal_lab --b 4 --a 8 --b 8 --every 8 --map,13440,d9f2ab0aa2e0837c25bc2a62d18929b8c53bd37a54a723dc5ad28019b39f0093
+long_trace,anneal_lab --a 4 --b 8 --a 8 --every 8 --cold,60,5e7fa053ec78f0ad008f2fb3e814236710881e4015e59ee503c144661825a753
+long_trace_ba,anneal_lab --b 4 --a 8 --b 8 --every 8 --cold,60,d2d06fc7d71440b0f2aa3bbbb92e60f1e3d86048bc09d619255a56c7ae1856e0
+loop_a,anneal_loop --start a,10,21d30d09f1b114fd537e45ed077b8109b86774856e052081181a41446ad9a29b
+loop_a_fast,anneal_loop --start a --dose 0.076 --repair 30 --cohesion 0.0012,10,f28c2c93f151395ec37d1b8c04e7ee9a7d9327013595e46447ffc89aea3c7f31
+loop_a_fine,anneal_loop --start a --dose 0.076 --refine,10,e4e64f3e8a6aa6fffe55ab879b06d6ce35e249611756397a3d69e0bb2cdc64c6
+loop_a_fixed,anneal_loop --start a --dose 0.076 --locked,10,230380da7cd60a4d541fa39cacb278cdceb80dedc5d971ab0e5b63b5c5b94e50
+loop_a_grid,anneal_loop --start a --dose 0.076 --grid,10,5d5b6a743a853ae601e6db5e2108c1ffd0d27d6d69c4b83bc134ad28f96caa4b
+loop_a_heat,anneal_loop --start a --dose 0.076 --heat-only,10,4aca96f8f29bf3d8da4d09f59bbd17c2cc72b2972bab5d3a951f864207840fd3
+loop_a_high,anneal_loop --start a --dose 0.076,10,ff8c4cb81f9eb25e40f27b5ba9f5b3f1eb03d491d7cadacd93c83db2c93cbd86
+loop_a_hot,anneal_loop --start a --heat-only,10,ce8abd82502ee1be4b8739048c3a40e8019229c3950d5c2f93beb758999cc5fa
+loop_a_once,anneal_loop --start a --dose 0.076 --once,10,7b868bc8c9b8f6c7a5ed16454d2859368ac10fe500c6bcd5687fd59ac8c88498
+loop_a_passive,anneal_loop --start a --dose 0.076 --passive,10,e96060f8e8bcae4bc6ce15079ada023207d9405b2c032264ae67f5871ba82518
+loop_b,anneal_loop --start b,10,4559817bcd92a29f1e61bc86666e88c15e84ce1ff46a6fc02003c65b2d6591a1
+loop_b_fast,anneal_loop --start b --dose 0.076 --repair 30 --cohesion 0.0012,10,42613fbd5dd356e4eea0245458d6729274d9802c0edf88e82822807310a5da07
+loop_b_fast_once,anneal_loop --start b --dose 0.076 --repair 30 --cohesion 0.0012 --once,10,738f0e7b7d435b46629b3a8f209cdd57035d9fab4703a6b339bfa769a540b86b
+loop_b_fixed,anneal_loop --start b --dose 0.076 --locked,10,e891a3c6aa01c9c5ce3859a895ae70378f974a68bbb828d204ccecfa3318122d
+loop_b_high,anneal_loop --start b --dose 0.076,10,06d9d15bdc752225a6c02f69c931e720316053df9ea186fdfe237edc14803c57
+loop_b_once,anneal_loop --start b --dose 0.076 --once,10,e8357360120e0afa044f956005ec41a83b18f9f440998192f5a360b599a8e281
+loop_none,anneal_loop --start cold,10,eaf92244ff7a6f17797771a8a6d12136a2b998e7378abb4853aaab66d34a2f7e
+loop_none_high,anneal_loop --start cold --dose 0.076,10,4cb621b9759d70faf2d98c080eda20300714e90d9886485851c915605a407d6b
+map_ab,anneal_lab --a 4 --b 4 --a 4 --every 8 --map,8064,176d244885b42a8b6c419267cedc564a1bb4d0d2af8329eb389f68aa7519e562
+map_ba,anneal_lab --b 4 --a 4 --b 4 --every 8 --map,8064,936ef787feb92e7395c918ad950bba15b9538ae8b379105a62817f89025f2dc8
+modes,anneal_lab --a 4 --read --b 4 --read --a 4 --independent,9,5363e3316036032c3c01c93f68c5978f1dc7bd6c5bcbe79bbe13f7625d888ac0
+on_new,anneal_lab --a 4 --heat-b 0.08183349924466277 --b 4 --cold --every 8,24,a5e7d7a79893b00c96b0beac8e6f280c1125eadf998c4be6967b9f17bd9f9d32
+on_new_q0,anneal_lab --a 4 --heat-b 0.08183349924466277 --b 4 --cold --every 8 --activation 0,24,10d16464efdf3c0ad7eb09f6b7bbba3dd19472775caad1600472fc76b4381242
+on_old,anneal_lab --a 4 --heat-a 0.08183349924466277 --b 4 --cold --every 8,24,278c1748feb368306dfd4d37acb83f5e0236ab7af1909bc730be9151fd5bca76
+on_old_q0,anneal_lab --a 4 --heat-a 0.08183349924466277 --b 4 --cold --every 8 --activation 0,24,64ccf2c2066b50ffcef154eb4b967da5e52d59a5d23d74eef3fb6ec663696598
+quiet_a,anneal_lab --a 4 --read --idle 32 --read --idle 64 --read --idle 96 --read --idle 160 --cold,15,de1c387172df8288b81688f1d78dfd4359dab3e579b5e98ec1b296030d1d5265
+recent,anneal_lab --idle 64 --a 4 --b 3 --independent --controls,27,48b55ad75b10ac60ce39f614e5a2047a1bb9289eaccf1f3b438414a7a870c834
+recent_ba,anneal_lab --idle 64 --b 4 --a 3 --independent --controls,27,2bb80ebf00fb82408ec50db4044426b418d5ebb10675d260e12e235d5b502b65
+same_a,anneal_lab --a 8 --cold,3,853c7beec988bc7f4bd406e7f0c6837386be0dc412608a5c81a5d5a2cc0b228a
+slow_ab,anneal_lab --a 4 --b 4 --a 4 --every 8 --cold --repair 12000 --cohesion 0.000003,36,5cca9426a1c4ff76aa3a2f2a94a1a5e4ff7e58f219abeef74f6fdeb9e1ac17d8
+switch_ab,anneal_lab --a 4 --b 4 --a 4 --every 8 --cold,36,105ee66e74497495951500c406261f108594a68a4f270747aa737745200723b1
+switch_ba,anneal_lab --b 4 --a 4 --b 4 --every 8 --cold,36,fbd6bf4369538fb73cda801c4315ffb4078f18705209b369a7b286ad2b043bd3
+uniform,anneal_lab --a 4 --heat 0.02857142857142857 --b 4 --cold --every 8,24,2958a2767d18d2dc0cd93facd8f7ab23e8364178bf411c4f27c757270d00d708
+zones,anneal_lab --a 4 --read --b 4 --read --a 4 --controls,81,51618af047cb34378cd4dee8782af6e7d30d0b3aed3dd3e96298691cc0d4ff00
+zones_ba,anneal_lab --b 4 --read --a 4 --read --b 4 --controls,81,758657fd635930bc06b99f5346d0e1f03efef14d95aba81c08aa67614e7941e5

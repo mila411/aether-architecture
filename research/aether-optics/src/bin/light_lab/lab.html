@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Light lab · Aether Architecture</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1018;--card:#101a26;--ink:#f0f4f6;--soft:#acbdca;--edge:#29394a;
+--a:#60e4d0;--b:#ffba70;--violet:#c0adff;--blue:#69bdff;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{width:min(1152px,94%);margin:0 auto;padding-bottom:2em}
+header,.row,nav,.transport,.tools{display:flex;align-items:center;gap:14px}
+header{padding:24px 0;border-bottom:1px solid var(--edge);justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;font:600 14px var(--mono);letter-spacing:.15em}
+.tag,small,footer{font:12px/1.6 var(--mono);letter-spacing:.055em;color:var(--soft)}
+.tag{font-size:11px;text-transform:none}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,3.2vw,34px);font-weight:550;letter-spacing:.02em;line-height:1.38}
+h2{font-size:14px;font-weight:550}
+p{color:var(--soft);font-size:14px}
+.lead{padding:26px 0 20px}
+.lead p{margin-top:7px}
+button{cursor:pointer;border:1px solid var(--edge);color:var(--soft);background:transparent;
+border-radius:7px;padding:7px 14px;font:inherit;font-size:13px;line-height:1.6;transition:color .15s,background .15s}
+button:hover{color:var(--ink);background:#1c2c3c}
+button:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:3px}
+button[aria-pressed=true]{background:#1c3940;border-color:#3a796f;color:#a1faec}
+nav{gap:28px;border-bottom:1px solid var(--edge)}
+nav button,nav button[aria-pressed=true]{padding:14px 1px;border:0;border-radius:0;font-size:14px;background:none;border-bottom:2px solid transparent}
+nav button[aria-pressed=true]{border-bottom-color:var(--a);color:var(--ink);font-weight:600}
+nav b{font:12px var(--mono);margin-right:10px;color:var(--a)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;background:var(--card);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
+.plot{min-width:0;padding:18px 20px;background:#0d1621;display:flex;flex-direction:column}
+aside{padding:20px 22px;border-left:1px solid var(--edge)}
+aside h2{margin:0 0 16px;color:var(--soft);font-size:13px}
+aside .big{font:38px/1.25 var(--mono);letter-spacing:-.04em}
+aside p{font-size:13px}
+dl{margin:20px 0}
+dl div{display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid var(--edge);padding:10px 0}
+dt{font-size:13px;color:var(--soft)}
+dd,output{margin:0;font:15px var(--mono);font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12px}
+.legend span:before{content:"";display:inline-block;width:13px;height:2px;vertical-align:middle;margin-right:5px;background:currentColor}
+.a{color:var(--a)}.b{color:var(--b)}.v{color:var(--violet)}.blue{color:var(--blue)}
+.row{justify-content:space-between;flex-wrap:wrap}
+.tools{flex-wrap:wrap;gap:6px}
+.tools button{padding:5px 11px}
+canvas{display:block;width:100%;height:360px;margin:10px 0}
+.transport{border-top:1px solid var(--edge);padding-top:14px;margin-top:auto}
+.transport button{font-size:13px;width:84px;color:var(--ink);flex-shrink:0}
+input[type=range]{accent-color:var(--a);width:100%;min-width:40px;margin:0;cursor:pointer}
+.transport output{text-align:right;white-space:nowrap;font-size:13px;min-width:78px}
+.note{padding:16px 0 6px;font-size:13px;color:var(--soft)}
+.note strong{color:var(--ink);font-weight:550}
+footer{padding-top:14px;margin-top:14px;border-top:1px solid var(--edge)}
+aside .tools{margin-top:18px}
+#screen,#points{height:clamp(340px,42vw,480px)}
+@media(max-width:890px){
+.layout{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--edge)}
+aside .big{font-size:30px}dl{margin:10px 0 15px}aside h2{margin-bottom:5px}
+dl div{padding:6px 0}nav{gap:16px}header{padding:14px 0}.lead{padding:20px 0 14px}}
+@media(max-width:600px){
+body{font-size:14px}main{width:94%}.brand{letter-spacing:.08em;font-size:12px;gap:7px}
+.tag{font-size:10px;letter-spacing:0}header .tag{font-size:10px}
+.plot,aside{padding:14px 10px}nav{justify-content:space-between;gap:0}
+nav{display:grid;grid-template-columns:repeat(5,1fr)}nav button[aria-pressed=true]{font-size:11px}nav button{white-space:nowrap}nav button:first-child{font-size:0}nav button:first-child::after{content:"Glare";font-size:11px}nav button:nth-child(2){font-size:0}nav button:nth-child(2)::after{content:"Crossing";font-size:11px}nav b{display:block;margin:0 0 2px}nav button{font-size:11px;padding:10px 0}
+.lead p{font-size:13px}.transport{gap:10px}.transport button{width:72px;padding:6px}
+.transport output{font-size:12px;min-width:66px}.tools button{font-size:12px;padding:5px 9px}
+.legend{font-size:11px;gap:6px 12px}canvas{height:320px}#screen,#points{height:305px}}
+</style>
+<main>
+<header>
+<div class="brand">
+<svg width="38" height="30" viewBox="0 0 38 30" fill="none" stroke-width="1.6" aria-hidden="true">
+<path d="M1 15C8 -11 13 41 19 15S31 41 37 15" stroke="#60e4d0"/>
+<path d="M1 15C10 41 13 -11 19 15S28 -11 37 15" stroke="#ffba70"/></svg>AETHER / OPTICS</div>
+<span class="tag">Light lab · λ = 600 nm</span>
+</header>
+<nav aria-label="Choose an experiment">
+<button aria-pressed="true"><b>01</b>Glare</button>
+<button aria-pressed="false"><b>02</b>Crossing</button>
+<button aria-pressed="false"><b>03</b>Slits</button>
+<button aria-pressed="false"><b>04</b>Hits</button>
+<button aria-pressed="false"><b>05</b>Motion</button>
+</nav>
+
+<section>
+<div class="lead"><h1>Where did the weak light go?</h1>
+<p>B covers only the middle five cycles of A. Change the polarization and amplitude, then compare two detectors at the same point.</p></div>
+<div class="layout">
+<div class="plot">
+<div class="row">
+<div class="tools" id="polar"><button aria-pressed="true">Orthogonal</button><button aria-pressed="false">Parallel · in phase</button><button aria-pressed="false">Parallel · opposed</button></div>
+<div class="tools" id="ratio"><button aria-pressed="true">Amplitude 1 : 10</button><button aria-pressed="false">1 : 1</button></div>
+</div>
+<canvas id="glare" aria-label="Electric fields from two sources and detector outputs over time">A lasts 15 cycles. B overlaps the middle five.</canvas>
+<div class="transport"><button>▶ Play</button><input type="range" min="0" max="14" value="7" aria-label="Exposure number"><output></output></div>
+</div>
+<aside>
+<h2 id="gateTime"></h2><div class="big b" id="state"></div>
+<dl>
+<div><dt>Incident ⟨|E|²⟩</dt><dd id="ideal"></dd></div>
+<div><dt>Bare · cap 4</dt><dd class="b" id="bare"></dd></div>
+<div><dt>Control · B alone</dt><dd id="control"></dd></div>
+<div><dt>y filter · cap 4</dt><dd class="a" id="filtered"></dd></div>
+</dl>
+<p id="observe"></p>
+<div class="tools"><button data-gate="2">Before</button><button data-gate="7">Overlap</button><button data-gate="12">After</button></div>
+</aside>
+</div>
+<p class="note"><strong>Measurement</strong> The top two traces use separate scales at x = 10.8 μm. The detector caps each cycle’s mean square at 4. Both sources went dark before the first light reached the detector.</p>
+</section>
+
+<section hidden>
+<div class="lead"><h1>What survives a zero electric field?</h1>
+<p>Two pulses of equal shape and opposite sign meet at the center. Each continues to the opposite end.</p></div>
+<div class="layout">
+<div class="plot">
+<div class="row"><div class="tools" id="crossView"><button aria-pressed="true">Field</button><button aria-pressed="false">Join late</button></div><div class="legend" id="direction"><span class="a">Right →</span><span class="b">← Left</span></div></div>
+<canvas id="crossing" aria-label="Two pulses, electric and magnetic fields and energy density along the line">At the center the magnetic field and energy survive cancellation.</canvas>
+<div class="transport"><button>▶ Play</button><input type="range" min="0" max="720" value="315" aria-label="Propagation time"><output></output></div>
+</div>
+<aside><h2 id="crossTitle">Midpoint · 7.2 μm</h2>
+<div class="big a" id="tick"></div>
+<dl>
+<div><dt id="eLabel">Field E_y</dt><dd id="electric"></dd></div>
+<div><dt id="bLabel">Field cB<sub>z</sub></dt><dd class="v" id="magnetic"></dd></div>
+<div><dt id="uLabel">Energy density u</dt><dd class="blue" id="energy"></dd></div>
+<div><dt>Total Σu</dt><dd id="total"></dd></div>
+</dl>
+<p id="crossNote"></p>
+<div class="tools"><button data-tick="216">Before</button><button data-tick="360">Crossing</button><button data-tick="504">After</button></div>
+</aside>
+</div>
+<p class="note"><strong>Energy balance</strong> Total energy holds steady from switch-off until the first pulse escapes. Open ends let the waves leave. X and Y record the right-moving part.</p>
+</section>
+
+<section hidden>
+<div class="lead"><h1>Two slits, one dark stripe</h1>
+<p>The slits are 6λ apart. The screen is 16λ away. Reverse one phase to turn the bright central stripe dark.</p></div>
+<div class="layout">
+<div class="plot">
+<div class="row"><div class="tools" id="slits"><button aria-pressed="false">One slit</button><button aria-pressed="true">In phase</button><button aria-pressed="false">Opposed</button></div>
+<div class="tools" id="view"><button aria-pressed="true">Mean square</button><button aria-pressed="false">Field now</button></div></div>
+<canvas id="screen" aria-label="Diffraction in two dimensions and the intensity on the right screen">The central signal is four times the single-slit value in phase and zero in opposition.</canvas>
+<div class="transport"><button>▶ Play</button><input type="range" min="0" max="224" value="224" aria-label="Wavefront time"><output></output></div>
+</div>
+<aside><h2>Screen center · y = 0</h2><div class="big a" id="center"></div>
+<dl>
+<div><dt>Center ⟨E<sub>z</sub>²⟩</dt><dd id="centerVal"></dd></div>
+<div><dt>First dark fringe |y|</dt><dd id="fringe"></dd></div>
+<div><dt>Exposure</dt><dd>24–28 T</dd></div>
+</dl>
+<p id="slitNote"></p>
+<p style="margin-top:1em">Playback shows the signed field. The curve on the right always averages the final four periods.</p>
+</aside>
+</div>
+<p class="note"><strong>Wave equation in two dimensions</strong> Two openings on the left drive a uniform sheet. The color scale brings out faint light. The screen curve uses a linear scale.</p>
+</section>
+<section hidden>
+<div class="lead"><h1>A pattern made of single hits</h1>
+<p>Face the screen from experiment 03. At a fixed count, each detection samples a position with probability proportional to the local mean square field.</p></div>
+<div class="layout">
+<div class="plot">
+<div class="row">
+<div class="tools" id="sources"><button aria-pressed="false">One slit</button><button aria-pressed="true">In phase</button><button aria-pressed="false">Opposed</button></div>
+<div class="legend"><span class="a">Expected</span><span class="b">Observed</span></div></div>
+<canvas id="points" aria-label="Detections and row frequencies approach the mean square profile as counts rise">Bands emerge as detections accumulate.</canvas>
+<div class="transport"><button>▶ Play</button><input type="range" min="0" max="1500" value="1000" aria-label="Detection count on a log scale"><output></output></div>
+</div>
+<aside>
+<h2>Detections</h2><div class="big a" id="nHits"></div>
+<dl>
+<div><dt>Hits in center row</dt><dd id="atCenter"></dd></div>
+<div><dt>Expected in center row</dt><dd id="expected"></dd></div>
+<div><dt>Total variation distance</dt><dd id="distance"></dd></div>
+</dl>
+<p>The curve on the right gives the frequency in each of 513 rows. Increase the count and watch the distance from the expected distribution.</p>
+<div class="tools"><button data-count="0">1 hit</button><button data-count="800">256 hits</button><button data-count="1500">All</button></div>
+</aside>
+</div>
+<p class="note"><strong>Detection model</strong> Height is y and depth z is sampled uniformly. A reproducible pseudorandom sequence places the hits. No photon path or aperture of origin is assigned.</p>
+</section>
+<section hidden>
+<div class="lead"><h1>Do both beams return together?</h1>
+<p>Watch an apparatus move to the right in a stationary aether. Two beams leave together, bounce off moving mirrors and return to the splitter.</p></div>
+<div class="layout">
+<div class="plot">
+<div class="row">
+<div class="legend"><span class="a">Parallel</span><span class="b">Transverse</span></div>
+<div class="tools" id="arms"><button aria-pressed="true">Fixed arms</button><button aria-pressed="false">Shorten parallel arm</button></div>
+</div>
+<canvas id="drift" aria-label="Round trips and arrival times in the rest frame of the medium">A change to the length assumption shifts the delay.</canvas>
+<div class="transport"><button>▶ Play</button><input type="range" min="0" max="1000" value="520" aria-label="Elapsed time"><output></output></div>
+</div>
+<aside>
+<h2><label for="beta">Speed in medium</label></h2>
+<div class="big a" id="speed"></div>
+<input type="range" min="0" max="60" value="60" id="beta">
+<dl>
+<div><dt>Parallel length</dt><dd id="length"></dd></div>
+<div><dt>Parallel trip</dt><dd class="a" id="parallel"></dd></div>
+<div><dt>Transverse trip</dt><dd class="b" id="perpendicular"></dd></div>
+<div><dt>Difference</dt><dd id="delta"></dd></div>
+</dl>
+<p id="driftNote"></p>
+<div class="tools"><button id="launch">Launch</button><button id="arrival">First arrival</button></div>
+</aside>
+</div>
+<p class="note"><strong>A Michelson–Morley thought experiment</strong> Use the resting arm length L and time L/c. Light moves at c in every direction in the medium. Try multiplying only the parallel length by √(1−v²/c²). A high speed makes the difference visible.</p>
+</section>
+<footer>Classical waves in a stationary aether · Normalized field and energy · 1 fs = 10⁻¹⁵ s</footer>
+</main>
+<script>
+'use strict';
+const lab = __RUST_DATA__;
+const $ = id => document.getElementById(id);
+const put = (id,value) => { $(id).textContent=value; };
+const all = selector => Array.from(document.querySelectorAll(selector));
+const css = getComputedStyle(document.documentElement);
+const [a,b,violet,blue,ink,soft,edge] = ['a','b','violet','blue','ink','soft','edge'].map(k=>css.getPropertyValue('--'+k));
+const tabs=all('nav button'), sections=all('section'), sliders=all('.transport input'), outputs=all('output'), players=all('.transport button');
+let page=0, running=false, slit=1, movie=false, frameId=0;
+
+function surface(id) {
+    const canvas=$(id), ctx=canvas.getContext('2d');
+    const w=canvas.clientWidth,h=canvas.clientHeight,scale=window.devicePixelRatio||1;
+    if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)) {
+        canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+    }
+    ctx.setTransform(scale,0,0,scale,0,0);
+    ctx.clearRect(0,0,w,h);
+    ctx.font=(w<480?11:12)+'px -apple-system, sans-serif';
+    function label(x,y,s,color=soft,align='left') {
+        ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(s,x,y);
+    }
+    function path(points,color=edge,width=1,dash=[]) {
+        ctx.beginPath();
+        for(const p of points)ctx.lineTo(p[0],p[1]);
+        ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
+    }
+    return {ctx,w,h,label,path};
+}
+
+let pol=0, equal=0;
+function showGlare(i) {
+    const {ctx,w,h,label,path}=surface('glare');
+    const {gates,ratio,mode,fields}=lab.glare[equal*3+pol];
+    const [end,ideal,bare,control,filtered,saturated]=gates[i];
+    const n=gates.length, left=16, dx=(w-2*left)/n, x=t=>left+dx*t;
+    const top=24, bottom=h-25, size=(bottom-top)/3;
+    ctx.fillStyle='rgba(255,186,112,.065)';ctx.fillRect(x(5),top,5*dx,bottom-top);
+    ctx.fillStyle='rgba(191,224,248,.11)';ctx.fillRect(x(i),top,dx,bottom-top);
+    for(let t=0;t<=n;t++)path([[x(t),top],[x(t),bottom]],edge,0.65);
+    for(let axis=0;axis<2;axis++) {
+        const mid=top+(axis+.48)*size, peak=Math.SQRT2*(axis?ratio:1);
+        label(left,top+axis*size-2,(axis?(mode==='orthogonal'?'B · z':'B · y'):'A · y')+'    ±'+peak.toFixed(2),axis?b:a);
+        path([[left,mid],[w-left,mid]]);
+        const points=fields.map((e,k)=>[x((k+1)/lab.ppw),mid-e[axis]*.255*size/peak]);
+        path([[left,mid],...points],axis?b:a,1.8);
+    }
+    label(x(7.5),top-5,'Overlap',b,'center');
+    label(left,top+2*size,'Output',ink);
+    label(w-left,top+2*size,'Solid · bare     Dashed · y filter',soft,'right');
+    const y=z=>bottom-z*size*.195;
+    for(const z of [4,1,0]){
+        path([[left,y(z)],[w-left,y(z)]]);
+        label(3,y(z)+4,String(z));
+    }
+    for(const [key,color,dash] of [[2,ink,[]],[4,a,[5,4]]]){
+        path(gates.flatMap((r,k)=>[[x(k),y(r[key])],[x(k+1),y(r[key])]]),color,key===2?2:3,dash);
+    }
+    for(let k=0;k<n;k++)label(x(k+.5),h-5,String(k+1),k===i?ink:soft,'center');
+    path([[x(i+.5),top],[x(i+.5),bottom]],ink,1,[3,4]);
+    put('ideal',ideal.toFixed(2));put('bare',bare.toFixed(2));put('control',control.toFixed(2));
+    put('filtered',filtered.toFixed(2));
+    put('gateTime',((end-lab.ppw)*lab.tick).toFixed(2)+' – '+(end*lab.tick).toFixed(2)+' fs');
+    put('state',i<5?'Before':i>=10?'After':ideal===0?'Cancelled':saturated?'Clipped':'Overlap');
+    let note;
+    if(i<5||i>=10)note=(i<5?'A arrives first.':'B has passed.')+'Both instruments read 1 for A.';
+    else if(mode==='orthogonal')note=saturated?'The saturated detector gives the same reading with or without A. The y filter reveals A.':'Orthogonal mean squares add. Only A passes the y filter.';
+    else if(mode==='opposite')note=ideal===0?'Equal amplitudes with matching polarization and opposite phases cancel the incident field.':'The effective amplitudes differ by 9. The mean square falls below 100 for B alone. Both readings still hit the cap.';
+    else note='Parallel amplitudes add before squaring. Both beams pass the y filter and remain inseparable.';
+    put('observe',note);
+    outputs[0].value=(i+1)+' / '+n;
+}
+
+let late=false;
+function showLate(t) {
+    const {w,h,label,path,ctx}=surface('crossing');
+    const n=lab.trace.length-1, start=n/2;
+    const x=k=>10+(w-20)*k/n;
+    const y0=h*.32, y1=h*.73;
+    ctx.fillStyle='rgba(96,228,208,.045)';
+    ctx.fillRect(x(start),30,w-10-x(start),h-65);
+    path([[x(start),35],[x(start),h-35]],a,1,[4,4]);
+    label(x(start),18,'Start n = '+start,a,'center');
+    for(const [j,title,mid] of [[3,'X   4.5 μm',y0],[4,'Y   9.9 μm',y1]]) {
+        label(10,mid-h*.17,title,ink);
+        path([[10,mid],[w-10,mid]]);
+        const points=lab.trace.map((row,k)=>[x(k),mid-h*.15*row[j]]);
+        path(points,edge,1.5);
+        path(points.slice(0,Math.min(t,start)+1),soft,1.5,[4,3]);
+        if(t>=start)path(points.slice(start,t+1),a,2);
+    }
+    path([[x(t),32],[x(t),h-35]],ink);
+    for(let i=0;i<=4;i++)label(x(n*i/4),h-9,String(n*i/4),soft,'center');
+    put('crossTitle','Right-moving light');
+    put('eLabel','E⁺ at X');put('bLabel','E⁺ at Y');put('uLabel','Peak |Y| since arrival');
+    put('tick','n = '+t);
+    put('electric',t<start?'—':lab.trace[t][3].toFixed(3));put('magnetic',t<start?'—':lab.trace[t][4].toFixed(3));
+    put('energy',t<start?'—':Math.max(...lab.trace.slice(start,t+1).map(r=>Math.abs(r[4]))).toFixed(3));
+    put('total',lab.trace[t][2].toFixed(3));
+    put('crossNote','Electric and magnetic fields separate the two directions. Dashes show readings before entry. The pulse has passed X and will peak at Y at n = 468.');
+}
+function showCrossing(t) {
+    outputs[1].value=(t*lab.tick).toFixed(2)+' fs';
+    if(late)return showLate(t);
+    put('crossTitle','Midpoint · 7.2 μm');
+    put('eLabel','Field E_y');put('bLabel','Field cB_z');put('uLabel','Energy density u');
+    const {w,h,label,path}=surface('crossing');
+    const x=j=>8+(w-16)*j/lab.last, y0=32, band=(h-60)/4;
+    const rows=[[],[],[],[],[]];
+    for(let j=0;j<=lab.last;j++){
+        const r=lab.pulse[t-j]||0, l=-(lab.pulse[t-(lab.last-j)]||0);
+        const values=[r,l,(r+l)/2,(r-l)/2,r*r+l*l];
+        values.forEach((k,i)=>{
+            const index=Math.max(0,i-1);
+            const y=y0+band*(index+(i===4?.95:.52));
+            rows[i].push([x(j),y-k*band*(i===4?.32:.36)]);
+        });
+    }
+    for (const [j,name] of [[lab.x,'X'],[lab.last/2,'Center'],[lab.y,'Y']]){
+        path([[x(j),22],[x(j),h-28]],'#637486',1,[3,4]);
+        label(x(j),14,name,soft,'center');
+    }
+    ['Waves','Field E_y','Field cB_z','Density u'].forEach((name,i)=>{
+        const y=y0+band*(i+(i===3?.95:.52));
+        path([[8,y],[w-8,y]]);
+        label(5,y0+i*band+5,name,[soft,ink,violet,blue][i]);
+    });
+    rows.forEach((row,i)=>path(row,[a,b,ink,violet,blue][i],1.8,i===1?[4,2]:[]));
+    for(let i=0;i<=4;i++)label(x(lab.last*i/4),h-5,(lab.last*i*lab.dx/4000).toFixed(1)+(i===4?' μm':''),soft,i===0?'left':i===4?'right':'center');
+    const [e,cb,u]=lab.trace[t];
+    put('tick','n = '+t);put('electric',e.toFixed(3));put('magnetic',cb.toFixed(3));
+    put('energy',((e*e+cb*cb)/2).toFixed(3));put('total',u.toFixed(3));
+    put('crossNote',t<lab.width?'Both sources are on.':t<=lab.last/2?'Both sources have stopped. Two pulses travel through the medium.':
+        t<(lab.last/2+lab.width)?'The electric fields cancel at the center. The magnetic fields add.':
+        t<=lab.last?'The pulses keep their shapes beyond the crossing.':'The pulses escape through both ends and the remaining energy falls.');
+}
+
+const raster=document.createElement('canvas');
+const m=lab.side;
+raster.width=m;raster.height=m;
+const pixels=raster.getContext('2d'),image=pixels.createImageData(m,m);
+const waveValues=Array.from({length:256},(_,i)=>(i-128)*Math.abs(i-128)/(110*110));
+function plotField(t) {
+    for(let j=0;j<m;j++) for(let i=0;i<m;i++) {
+        const k=j*m+i;
+        let z;
+        if(movie){
+            const field=pos=>waveValues[parseInt(lab.movie.slice(2*pos,2*pos+2),16)];
+            const frame=t*m*m, lower=frame+(m-j-1)*m+i;
+            z=field(frame+k)+[0,1,-1][slit]*field(lower);
+        }else{
+            z=Math.sqrt(lab.maps[k*3+slit]);
+        }
+        const scale=1-Math.exp(-Math.abs(z)*(movie?2.2:3.5));
+        const color=z<0?[255,153,79]:[83,225,216];
+        for(let c=0;c<3;c++)image.data[4*k+c]=[5,13,23][c]+color[c]*scale+Math.pow(scale,4)*122;
+        image.data[4*k+3]=255;
+    }
+    pixels.putImageData(image,0,0);
+}
+
+function showSlits(t){
+    const {ctx,w,h,label,path}=surface('screen');
+    const size=Math.min(h-56,w*.72), x0=(w-size*1.37)/2, y0=(h-size)/2;
+    const right=x0+size, edgeX=right+14, extent=size*.28;
+    const mid=(lab.profile.length-1)/2, center=lab.profile[mid], maximum=center[1];
+    plotField(t);
+    ctx.drawImage(raster,x0,y0,size,size);
+    path([[x0,y0+size/2],[right,y0+size/2]],'#b7cbd780',1,[3,4]);
+    for(let i=0;i<=4;i++){
+        const x=x0+i*size/4;
+        label(x,y0+size+19,i*4+'λ',soft,i===0?'left':i===4?'right':'center');
+    }
+    for(const s of [-1,1]){
+        if(s===1&&slit===0)continue;
+        const y=y0+size*(.5+s*3/16);
+        path([[x0,y-size/16],[x0,y+size/16]],s===1&&slit===2?b:a,3);
+    }
+    label(x0,y0-10,movie?'Field now   + teal  /  − orange':'Spread · ⟨E_z²⟩',ink);
+    label(edgeX+extent/2,y0-10,'Screen',soft,'center');
+    const x=i=>edgeX+extent*i/maximum;
+    for(const value of [0,.5,1])path([[x(value*maximum),y0],[x(value*maximum),y0+size]]);
+    path([[edgeX,y0+size/2],[edgeX+extent,y0+size/2]],soft,1,[2,3]);
+    path(lab.profile.map((row,i)=>[x(row[slit]),y0+i*size/(mid*2)]),a,2);
+    label(edgeX,y0+size+19,'0',soft);
+    label(edgeX+extent,y0+size+19,maximum.toFixed(3),soft,'right');
+    put('center',(center[slit]/center[0]).toFixed(2)+' ×');
+    put('centerVal',center[slit].toFixed(6));
+    const slice=lab.profile.slice(mid);
+    const minimum=slice.findIndex((p,i)=>i>0&&i<mid&&p[1]<slice[i-1][1]&&p[1]<=slice[i+1][1]);
+    put('fringe',['—',(8*minimum/mid).toFixed(3)+' λ','0 λ'][slit]);
+    put('slitNote',['Use the central reading with only the upper slit driven as the reference.','Equal path lengths double the amplitude and quadruple the mean square.','Opposite signs at equal distances cancel the central field.'][slit]);
+    outputs[2].value=movie?(t/lab.fps).toFixed(3)+' T':'24–28 T';
+}
+
+let source=1;
+function showPoints(logN){
+    const {ctx,w,h,label,path}=surface('points');
+    const n=Math.round(2**(logN/100)), rows=lab.profile.length,mid=(rows-1)/2;
+    const size=Math.min(h-56,w*.69),x0=(w-size*1.43)/2,y0=(h-size)/2;
+    const x1=x0+size+14,extent=size*.30;
+    const y=j=>y0+size*(j+.5)/rows;
+    const counts=new Array(rows).fill(0);
+    const total=lab.profile.reduce((acc,row)=>acc+row[source],0);
+    const predicted=lab.profile.map(row=>row[source]/total);
+    ctx.fillStyle='#050d17';ctx.fillRect(x0,y0,size,size);
+    ctx.fillStyle='rgba(140,243,232,.74)';
+    const dot=Math.max(1.1,size/225);
+    for(let i=0;i<n;i++){
+        const ev=lab.events[i], j=ev[source+1];
+        counts[j]++;
+        ctx.fillRect(x0+size*ev[0]/65536-dot/2,y(j)-dot/2,dot,dot);
+    }
+    const max=Math.max(...predicted,Math.max(...counts)/n);
+    const x=p=>x1+extent*p/max;
+    for(const value of [0,.5,1])path([[x(value*max),y0],[x(value*max),y0+size]]);
+    path(counts.map((v,j)=>[x(v/n),y(j)]),b,1);
+    path(predicted.map((v,j)=>[x(v),y(j)]),a,1.7);
+    label(x0,y0-10,'Screen   y ↑   z →',ink);label(x1+extent/2,y0-10,'Row share',soft,'center');
+    label(x0,y0+size+17,'y = −8λ');
+    label(x1,y0+size+17,'0');label(x1+extent,y0+size+17,(100*max).toFixed(1)+'%',soft,'right');
+    put('nHits',n.toLocaleString('en-US'));
+    put('atCenter',counts[mid]+' hits');
+    put('expected',(predicted[mid]*n).toFixed(2)+' hits');
+    put('distance',(predicted.reduce((sum,p,j)=>sum+Math.abs(p-counts[j]/n),0)/2).toFixed(4));
+    outputs[3].value=n.toLocaleString('en-US')+' hits';
+    sliders[3].setAttribute('aria-valuetext',outputs[3].value);
+}
+let contract=false;
+function trip(){return lab.drift[2*Number($('beta').value)+Number(contract)];}
+function showDrift(p){
+    const {ctx,w,h,label,path}=surface('drift');
+    const [beta,length,t1,t2,t3,t4]=trip();
+    const end=Math.max(t2,t4), t=p*end/1000, splitter=t*beta;
+    const scale=Math.min(w/3.27,(h-143)), x0=(w-scale*3.02)/2, y0=(h-105+scale)/2;
+    const at=(x,y)=>[x0+x*scale,y0-y*scale];
+    const dot=(x,y,color,r)=>{
+        ctx.fillStyle=color; ctx.beginPath();ctx.arc(...at(x,y),r,0,2*Math.PI);ctx.fill();
+    };
+    // All coordinates in the preferred frame. Light travels to the actual
+    // future position of each moving target, then to the returning splitter.
+    const parallelEnd=beta*t2, perpEnd=beta*t4;
+    const top=beta*t3,far=length+beta*t1;
+    for(let j=0;j<=6;j++){
+        path([at(.5*j,1),at(.5*j,0)],edge);
+        if(j%2===0)label(x0+scale*.5*j,y0+21,(j/2)+' L',soft,'center');
+    }
+    path([at(0,1),at(0,0),at(1,0)],soft,.8,[3,6]);
+    path([at(0,0),at(top,1),at(perpEnd,0)],b,1,[4,4]);
+    path([at(0,0),at(far,0)],a,1,[4,4]);
+    path([at(splitter,1),at(splitter,0),at(splitter+length,0)],soft,2);
+    path([at(splitter-.055,1),at(splitter+.055,1)],ink,4);
+    path([at(splitter+length,.055),at(splitter+length,-.055)],ink,4);
+    dot(splitter,0,ink,4);
+    if(t<=t2)dot(t<=t1?t:far-(t-t1),0,a,6);
+    if(t<=t4)dot(splitter,t<=t3?t/t3:(t4-t)/(t4-t3),b,6);
+    label(x0,y0-scale-16,'Medium frame',soft);
+    label(w-x0,y0-scale-16,'v = '+beta.toFixed(2)+' c  →',ink,'right');
+    const start=w<440?44:70, duration=w-start-76;
+    for(const [i,arrival,color,name] of [[0,t2,a,'Parallel'],[1,t4,b,'Cross']]){
+        const y=h-48+i*32;
+        label(0,y+4,name,color);
+        path([[start,y],[start+duration*arrival/end,y]],edge,5);
+        path([[start,y],[start+duration*Math.min(t,arrival)/end,y]],color,4);
+        const x=start+duration*arrival/end;
+        path([[x,y-7],[x,y+7]],ink);
+        label(w,y+4,t+1e-10>=arrival?'Returned':'In flight',soft,'right');
+    }
+    const dt=Math.max(0,t2-t4);
+    put('speed',beta.toFixed(2)+' c');put('length',length.toFixed(3)+' L');
+    put('parallel',t2.toFixed(4));put('perpendicular',t4.toFixed(4));
+    put('delta',dt.toFixed(5));
+    put('driftNote',beta===0?'The apparatus is at rest in the medium. Both paths measure 2L.':
+        contract?'Shortening the parallel arm removes the round-trip difference in this setup.':'The transverse beam returns first. The outgoing parallel beam has to catch the receding mirror.');
+    outputs[4].value=t.toFixed(3)+' L/c';
+}
+$('beta').oninput=()=>{stop();draw();};
+all('#arms button').forEach((btn,i)=>btn.onclick=()=>{
+    stop();contract=Boolean(i);pressed(all('#arms button'),i);draw();
+});
+$('launch').onclick=()=>{stop();sliders[4].value=0;draw();};
+$('arrival').onclick=()=>{
+    stop();
+    const [,,,t2,,t4]=trip();
+    sliders[4].value=Math.ceil(1000*Math.min(t2,t4)/Math.max(t2,t4));draw();
+};
+const renderers=[showGlare,showCrossing,showSlits,showPoints,showDrift];
+function draw(){renderers[page](+sliders[page].value);}
+function pressed(buttons,i){buttons.forEach((btn,k)=>btn.setAttribute('aria-pressed',String(i===k)));}
+function stop(){
+    running=false;cancelAnimationFrame(frameId);
+    players[page].textContent='▶ Play';
+}
+function chooseView(flag){
+    movie=flag;pressed(all('#view button'),Number(flag));
+}
+function play(){
+    if(running){stop();return;}
+    const range=sliders[page],max=+range.max;
+    if(page===2) {
+        if(!movie)range.value=0;
+        chooseView(true);
+    }
+    if(+range.value===max)range.value=0;
+    const start=performance.now(),initial=+range.value;
+    running=true;players[page].textContent='Ⅱ Pause';draw();
+    function advance(now){
+        const next=Math.min(max,initial+Math.floor((now-start)*[.002,.072,.024,.12,.10][page]));
+        if(+range.value!==next){range.value=next;draw();}
+        if(next>=max)stop();else frameId=requestAnimationFrame(advance);
+    }
+    frameId=requestAnimationFrame(advance);
+}
+tabs.forEach((tab,i)=>tab.onclick=()=>{
+    stop();page=i;pressed(tabs,i);sections.forEach((s,j)=>s.hidden=i!==j);draw();
+});
+sliders.forEach((slider,i)=>slider.oninput=()=>{
+    stop();if(i===2)chooseView(true);
+    draw();
+});
+players.forEach(btn=>btn.onclick=play);
+all('[data-gate],[data-tick],[data-count]').forEach(btn=>btn.onclick=()=>{
+    stop();sliders[page].value=btn.dataset.gate||btn.dataset.tick||btn.dataset.count;draw();
+});
+all('#crossView button').forEach((btn,i)=>btn.onclick=()=>{
+    stop();late=Boolean(i);pressed(all('#crossView button'),i);
+    $('direction').hidden=late;
+    all('[data-tick]').forEach((b,k)=>{
+        b.dataset.tick=(late?[360,468,600]:[216,360,504])[k];
+        b.textContent=(late?['Join','Y peak','After']:['Before','Crossing','After'])[k];
+    });
+    sliders[1].value=late?468:360;draw();
+});
+all('#polar button').forEach((btn,i)=>btn.onclick=()=>{
+    pol=i;pressed(all('#polar button'),i);draw();
+});
+all('#ratio button').forEach((btn,i)=>btn.onclick=()=>{
+    equal=i;pressed(all('#ratio button'),i);draw();
+});
+all('#sources button').forEach((btn,i)=>btn.onclick=()=>{
+    source=i;pressed(all('#sources button'),i);draw();
+});
+all('#slits button').forEach((btn,i)=>btn.onclick=()=>{
+    slit=i;pressed(all('#slits button'),i);draw();
+});
+all('#view button').forEach((btn,i)=>btn.onclick=()=>{
+    stop();chooseView(i===1);draw();
+});
+window.addEventListener('resize',draw);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+draw();
+</script>
+</html>

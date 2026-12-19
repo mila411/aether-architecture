@@ -1,0 +1,418 @@
+case,kind,example,arguments,status,rows,platform,batch,sha256
+check,controls,plastic_lab,--shots 4 --wait 16 --compact --controls,complete,21,Linux,1,947a15ce2bbc66d6bc365f33367911250c88625892f14cd0c6971d8271df864b
+dark,controls,plastic_lab,--shots 0 --wait 0 --controls,complete,21,Linux,1,7dc14b73d34e8d5b41351089a7d92e3f60e48a067d6ee612b5bc07f1e2ee41aa
+dark_fine,pulse,plastic_lab,--shots 0 --wait 0 --grid,complete,3,Linux,1,0a56939d79d101e2ccd85fbcb21f84a06abd14b87a54fbc63fd301673f50eee6
+write_solid,controls,plastic_lab,--shots 12 --elastic --wait 8 --wait 160 --wait 800 --wait 1600 --controls,complete,84,Linux,1,49f18b22034b7dde709597a480a18e15f3c25c223a84844a183beebe8750f033
+history_solid,history,plastic_lab,--shots 12 --elastic --wait 3600 --history 4,complete,923,Linux,1,f151903abb76c7a73224b2a3ffa664c0f1b3f15bf9139850c0c58b19448e05ba
+write_fluid,controls,plastic_lab,--shots 12 --wait 8 --wait 160 --wait 800 --wait 1600 --controls,complete,84,Linux,1,85500893056cf59c6cafb80b80d13fd636062d1269256a16938f9450b121f0ca
+history_fluid,history,plastic_lab,--shots 12 --wait 3600 --history 4,complete,923,Linux,1,37456279e5f4fbea60abb41c4d6ea29dfb1c459bebe4fc984e637de2f54f7782
+write_yield,controls,plastic_lab,--shots 12 --yield 0.0006 --wait 8 --wait 160 --wait 800 --wait 1600 --controls,complete,84,Linux,1,18a6a17af776330bb98fc6546aedcd6371c462fab1e7558d57c1230bcb3c9f9e
+history_yield,history,plastic_lab,--shots 12 --yield 0.0006 --wait 3600 --history 4,complete,923,Linux,1,94fa33a0c2e87b49f56ce4543ce9c23558fd17b596bcfe0cee78b3129c41b896
+write_dense,controls,plastic_lab,--shots 12 --compact --wait 8 --wait 160 --wait 800 --wait 1600 --controls,complete,84,Linux,1,5abcce24b7f6a0ca2e43962163fdeddab3ecc8a18ebe899cf4aea2899db7c92b
+history_dense,history,plastic_lab,--shots 12 --compact --wait 3600 --history 4,complete,923,Linux,1,76327bb638cf3807046c1fd4be4bcbc723a90654e261c2b9f3b5ff2ada12a7a4
+write_both,controls,plastic_lab,--shots 12 --compact --yield 0.0006 --wait 8 --wait 160 --wait 800 --wait 1600 --controls,complete,84,Linux,1,0a5673d4dcb8faad55e070826684af997ccdf7ca5ffd30292f0e16c104924565
+history_both,history,plastic_lab,--shots 12 --compact --yield 0.0006 --wait 3600 --history 4,complete,923,Linux,1,1b7af71997f41016e2bc52187497b69369fa2b6873ea2ca7abea798eb6b08516
+dense_b,controls,plastic_lab,--shots 12 --compact --side b --wait 800 --controls,complete,21,Linux,1,d362b3b62125caa1446295bcc4d69d52fbd1aba1abda47ca0b9fac32527c1f93
+dense_split,controls,plastic_lab,--shots 12 --compact --side split --wait 800 --controls,complete,21,Linux,1,9e6d5cbf20eec81e53fc8aef5cf8a86c685b98c284f2a34e4bf2a14a9934f866
+dense_alt,controls,plastic_lab,--shots 12 --compact --side alternate --wait 800 --controls,complete,21,Linux,1,975035fefcab4598f466e9e8abce2d472cac34c3f0b343da29cfd0b62960f62e
+dense_one,controls,plastic_lab,--compact --shots 1 --wait 800 --controls,complete,21,Linux,1,d53334fbb1dac4af269922f63342a50f8535fa313a7723f509505edda404a4b9
+dense_many,controls,plastic_lab,--compact --shots 48 --wait 800 --controls,complete,21,Linux,1,ca381016eb3a3f70078698373d3d03c3f97245cf8aea217b5605cdee33f670be
+dense_soft,controls,plastic_lab,--shots 12 --compact --work 0.06 --wait 800 --controls,complete,21,Linux,1,5116f6f070dbe0357ca3579b0a2030862e2042359f0409b36caa85bb35ca1d99
+dense_hard,controls,plastic_lab,--shots 12 --compact --work 0.8 --wait 800 --controls,complete,21,Linux,1,620be0ddefea54ae56d8664e9a81af1b0d8662ef17f78906efe2890ba1e8da0a
+dense_fast,controls,plastic_lab,--shots 12 --compact --tau 0.5 --time 0.5 --wait 800 --controls,complete,21,Linux,1,61e2ff85df981fda0198d22f768f3e4bb464e653f07fe5148e3cec57428a995a
+dense_slow,controls,plastic_lab,--shots 12 --compact --tau 32 --time 32 --wait 800 --controls,complete,21,Linux,1,72a42579e285df72c312567106ff151f9a4633b16d7904098383afbd6a91a048
+dense_off,controls,plastic_lab,--shots 12 --compact --passive --wait 800 --controls,complete,21,Linux,1,5ecb4cf9404536d8f3b57820d1d72825355b4727e3d7ca1d527e9281a18202d9
+dense_eta,controls,plastic_lab,--shots 12 --compact --eta 0.8 --surface 0.012 --wait 800 --controls,complete,21,Linux,1,05f98589c0153937777f1cc57fc10aec46fc2fce14b281c9bbb24b5278758b07
+dense_spot,controls,plastic_lab,--shots 12 --compact --spot --wait 800 --controls,complete,21,Linux,1,dd7cc806b640e209dc2464bfceebb94af85f01d03c4a97d02db7bea3c1c845d7
+dense_high,controls,plastic_lab,--shots 12 --compact --onset 0.002 --wait 800 --controls,complete,21,Linux,1,fd2f074243bfeaad089f161336ba0ef068e97ee9533516aab8d1dc0cbd68b216
+dense_zero,controls,plastic_lab,--shots 12 --compact --onset 0 --wait 800 --controls,complete,21,Linux,1,293557dad00ebe1ac3f2755e73ea5ca21b7e52fcc4503b582b1ff9941473acb6
+dense_twin,controls,plastic_lab,--shots 12 --compact --refine --wait 800 --controls,complete,21,Linux,1,d4ffd7b2ff3da7123254d8fce9692cfb52283b7ff54a42deb5fafc38c02b5f34
+dense_fine,controls,plastic_lab,--shots 12 --compact --grid --wait 800 --controls,complete,21,Linux,1,59eecbc744b3dd67e5db042d2f76ab006390e1d1fc3c4689f1d60d46612c627d
+dense_b_fine,controls,plastic_lab,--shots 12 --side b --compact --grid --wait 800 --controls,complete,21,Linux,2,48cd75ee0baf5d4e9d8df65dcecc17acbadf3a4626e5fce1b67f662037e29cbc
+dense_long_a,controls,plastic_lab,--shots 12 --side a --compact --wait 800 --wait 1600 --wait 3600 --controls,complete,63,Linux,2,510419ed6b406a47fa5e46165c451e22dfdd9ff386cc69b83d1c414b232c02e4
+dense_long_b,controls,plastic_lab,--shots 12 --side b --compact --wait 800 --wait 1600 --wait 3600 --controls,complete,63,Linux,2,36c50d890964e0b821659022c3782f15b8a8d26e198595b14e8f2a60c6bba03d
+dense_b_twin,controls,plastic_lab,--shots 12 --side b --compact --refine --wait 800 --controls,complete,21,Linux,2,339263158e22554140bebf87659ef94bfe7731281e1080ef364903ee85662870
+exchange_cold,exchange,plastic_lab,--shots 0 --wait 0 --exchange,complete,400,Linux,2,38d3ee76e8c34b1e1d2c7849cf72c1e9422c62ef27ca245932092512b4020dd1
+exchange_dense,exchange,plastic_lab,--shots 12 --compact --wait 8 --wait 80 --wait 800 --wait 1600 --wait 3600 --exchange,complete,2000,Linux,2,e84ade6acd7fb4c0e9a740dcd8f9b3b6a2b98fb23cdcb8a920e441d4b1a2c699
+exchange_fluid,exchange,plastic_lab,--shots 12 --wait 8 --wait 80 --wait 800 --wait 1600 --wait 3600 --exchange,complete,2000,Linux,2,190ec1af900eefffed9d8ef6a77721bb9a3a8416cb871328e6f5bcfcec05b4d4
+exchange_fast,exchange,plastic_lab,--shots 12 --compact --tau 0.5 --time 0.5 --wait 8 --wait 80 --wait 800 --wait 1600 --exchange,complete,1600,Linux,2,e5a05079ecb76796d85b609e6b3be8e6e00a65dbf882b1704ed1e096db9d3966
+exchange_solid,exchange,plastic_lab,--shots 12 --elastic --wait 8 --wait 80 --wait 800 --wait 1600 --wait 3600 --exchange,complete,2000,Linux,2,670a7ee0d52dac3d18381c6bc77bd1d1c97c9eed9343efd6a0104b883dc6ccf6
+verify_zero,controls,plastic_lab,--shots 0 --wait 0 --controls,complete,21,Linux,2,7dc14b73d34e8d5b41351089a7d92e3f60e48a067d6ee612b5bc07f1e2ee41aa
+verify_alt,controls,plastic_lab,--shots 12 --compact --side alternate --wait 800 --controls,complete,21,Linux,2,975035fefcab4598f466e9e8abce2d472cac34c3f0b343da29cfd0b62960f62e
+b_fluid,controls,plastic_lab,--shots 12 --side b --wait 800 --controls,complete,21,Linux,2,2e584c0b80efec71fdbfd88764e6210396a231a01a0c7c954befe7a256a51ffb
+b_yield,controls,plastic_lab,--shots 12 --side b --yield 0.0006 --wait 800 --controls,complete,21,Linux,2,cd4f82058b4b31b081594f95a47b213992590c63e6589aa9fc60d4a34ebfb1a2
+b_both,controls,plastic_lab,--shots 12 --side b --yield 0.0006 --compact --wait 800 --controls,complete,21,Linux,2,11c7670ff30be7aa5691fece9ff88db68291c979cedaca5d30515594daaaa2c0
+b_solid,controls,plastic_lab,--shots 12 --side b --elastic --wait 800 --controls,complete,21,Linux,2,ff13aa344bdb5172bfb63c8529e765c628a9f54bdb948d19777cff3a848ed5e2
+b_fast,controls,plastic_lab,--shots 12 --side b --compact --tau 0.5 --time 0.5 --wait 800 --controls,complete,21,Linux,2,cb3b8679bc296b8648b2a8ae83761fcc63f62d9d59ab41012de1263d52865de5
+b_off,controls,plastic_lab,--shots 12 --side b --compact --passive --wait 800 --controls,complete,21,Linux,2,4a09b3419cec66c3c6b5d89fd795f7fbf31c54e80026074d11ffcc03bb569c56
+b_spot,controls,plastic_lab,--shots 12 --side b --compact --spot --wait 800 --controls,complete,21,Linux,2,49350a278ce82759409936b7306764553f90fde6686d6bfd8c99417304bac3f5
+b_many,controls,plastic_lab,--side b --compact --shots 48 --wait 800 --controls,complete,21,Linux,2,c9d98e97f4196d36f05e326deb71060bf838b78857096c2dc48a3f436362ea78
+b_one,controls,plastic_lab,--side b --compact --shots 1 --wait 800 --controls,complete,21,Linux,2,1eea233384b18698c0ccd37c2bfc3d65b3e1d2eb7ac367f1c738aba0fe3f0c65
+b_high,controls,plastic_lab,--shots 12 --side b --compact --onset 0.002 --wait 800 --controls,complete,21,Linux,2,6a82d169624b6149062282e0ba3cd06aa0b65c50ba56d6ffd6216bceee334a12
+b_zero,controls,plastic_lab,--shots 12 --side b --compact --onset 0 --wait 800 --controls,complete,21,Linux,2,739ce8057be7043843e76cc32fc6ff688124ee40c59ce236ee6dfb2d24f2e5da
+b_soft,controls,plastic_lab,--shots 12 --side b --compact --work 0.06 --wait 800 --controls,complete,21,Linux,2,2552f7f5fb65332627f1c86db32fce87d2d7f872d41f3ead56711164655df1b9
+b_hard,controls,plastic_lab,--shots 12 --side b --compact --work 0.8 --wait 800 --controls,complete,21,Linux,2,44ce5a6299a075d1a30453d229934b4d16172a54ff09a3caa4581ffeb387715b
+b_slow,controls,plastic_lab,--shots 12 --side b --compact --tau 32 --time 32 --wait 800 --controls,complete,21,Linux,2,4990269a0b148ffd5209bf42d34b340ab376a549c59ca8bd25780a6e47a71372
+b_eta,controls,plastic_lab,--shots 12 --side b --compact --eta 0.8 --surface 0.012 --wait 800 --controls,complete,21,Linux,2,e6cc62778c3a9c87d15c937d89a7545a969e3e57f5df58e453c9a1f9dccc79d1
+map_dense_a,map,plastic_lab,--shots 12 --side a --compact --wait 8 --wait 160 --wait 800 --wait 3600 --map,complete,2688,Linux,2,f2a3fd168a750ad2dabdb99183e0a4875ab08c8494919116acbe0ff46ee34157
+map_fast_a,map,plastic_lab,--shots 12 --side a --compact --tau 0.5 --time 0.5 --wait 800 --map,complete,672,Linux,2,bf8a200ce3492bfe4b524d7516b2fcc9322ace4a756a7472d029115fa134650b
+map_off_a,map,plastic_lab,--shots 12 --side a --compact --passive --wait 800 --map,complete,672,Linux,2,526214edac7488aa8a8c74b541c489fca7dd003e423efa1e3f90803c7ffd450a
+order_a,controls,plastic_lab,--shots 12 --side ab --compact --wait 8 --wait 160 --wait 800 --controls,complete,63,Linux,2,ef1626f9cd795bde4d66196a5f71289b94bab8e550cda1705c2cc3db18b035ec
+map_dense_b,map,plastic_lab,--shots 12 --side b --compact --wait 8 --wait 160 --wait 800 --wait 3600 --map,complete,2688,Linux,2,dd66553ed4f01d97e157b72f7584174d5baa904aad0dac8fbc57791bf18a7207
+map_fast_b,map,plastic_lab,--shots 12 --side b --compact --tau 0.5 --time 0.5 --wait 800 --map,complete,672,Linux,2,09bee301df067285fe89f108eae9cf8a7149f6161ceac59172d1b9be8ec761b7
+map_off_b,map,plastic_lab,--shots 12 --side b --compact --passive --wait 800 --map,complete,672,Linux,2,6224acee38b063bb85febcb4fb96812e1bd24e44c9054e0be1a369a7ec53c226
+order_b,controls,plastic_lab,--shots 12 --side ba --compact --wait 8 --wait 160 --wait 800 --controls,complete,63,Linux,2,dd8cf5f05ee34d4cd6c3b983192171d24d5bd084580e113d85797c7f55f41055
+iso_fine_a,isolate,plastic_lab,--shots 12 --side a --grid --compact --wait 800 --isolate,complete,52,Linux,3,e2d4212fc57a85332e93df540533df3dd68c1912b3136cd90458b4b8560496af
+iso_fine_b,isolate,plastic_lab,--shots 12 --side b --grid --compact --wait 800 --isolate,complete,52,Linux,3,9571ade16ffa605f9499a9f093f40df657beec2dd38208482ed037625e70db17
+iso_dense_a,isolate,plastic_lab,--shots 12 --side a --compact --wait 800 --isolate,complete,52,Linux,3,0b41bd3a53f62e5e88b63f417b9139bda297a47d65f2e758e563e9a69146f812
+iso_dense_b,isolate,plastic_lab,--shots 12 --side b --compact --wait 800 --isolate,complete,52,Linux,3,47d2c0b60f104940b86fb143fea64cebf5edf4a39d68f31f00d52013fb61b992
+iso_fluid_a,isolate,plastic_lab,--shots 12 --side a --wait 800 --isolate,complete,52,Linux,3,03da7ce33a3d09e50b3b372da89f92ecde36380ef2b1b8182065c914bfc5c918
+iso_fluid_b,isolate,plastic_lab,--shots 12 --side b --wait 800 --isolate,complete,52,Linux,3,ba5517d2b17bc8e67e1ac42cc1b680041be99e393e973e07a7cd88524df079fe
+iso_eta_a,isolate,plastic_lab,--shots 12 --side a --compact --surface 0.012 --eta 0.8 --wait 800 --isolate,complete,52,Linux,3,31086beb903265c0e8f1c5998f7082d29415078365572e5f70d85910eb059406
+iso_eta_b,isolate,plastic_lab,--shots 12 --side b --compact --surface 0.012 --eta 0.8 --wait 800 --isolate,complete,52,Linux,3,4119e3c8ac3a4488a69e79681dc3fae1fafa982830d701de232c4e861eb7efa0
+iso_fast_a,isolate,plastic_lab,--shots 12 --side a --compact --tau 0.5 --time 0.5 --wait 800 --isolate,complete,52,Linux,3,dc02d28bde161b894a3e4bdf3dd54b5052f31a28f7b1bb07b391c4281a64df2b
+iso_fast_b,isolate,plastic_lab,--shots 12 --side b --compact --tau 0.5 --time 0.5 --wait 800 --isolate,complete,52,Linux,3,9a1baa10a482e625a2d63cc92a92a4ea710b7a99fb282891954d9f2caf51a074
+iso_off_a,isolate,plastic_lab,--shots 12 --side a --compact --passive --wait 800 --isolate,complete,52,Linux,3,499e5348daa051bb5523528d027b5830405ead25f7ec625166d61430c42bc550
+iso_off_b,isolate,plastic_lab,--shots 12 --side b --compact --passive --wait 800 --isolate,complete,52,Linux,3,d3e4dc6c63c62c462bf0bdc9d6178a3c50110005f97cfb1dad968e924d7fa139
+iso_zero_a,isolate,plastic_lab,--shots 12 --side a --compact --onset 0 --wait 800 --isolate,complete,52,Linux,3,df1ea5784780274a9dde0a765fb842b80169744a207001f8aa2d1c1a41668044
+iso_zero_b,isolate,plastic_lab,--shots 12 --side b --compact --onset 0 --wait 800 --isolate,complete,52,Linux,3,aeaa540ed5ea44a073716f39456f66054a04d23abb1edabaa6d43b569c2fd40b
+iso_many_a,isolate,plastic_lab,--side a --shots 48 --compact --wait 800 --isolate,complete,52,Linux,3,071582a3de38e8b37bf214c15c0ea5725259aab791f298f160fbe50753ce674a
+iso_many_b,isolate,plastic_lab,--side b --shots 48 --compact --wait 800 --isolate,complete,52,Linux,3,8e391bba67822ba6e0534b4f4392b43c666678ca7745b597f22af6216ef2c4da
+iso_twin_a,isolate,plastic_lab,--shots 12 --side a --refine --compact --wait 800 --isolate,complete,52,Linux,3,74e2a37e1eb773e84e9111e18cb67acdade836bf57fe11aa54d5bad0664effb1
+iso_twin_b,isolate,plastic_lab,--shots 12 --side b --refine --compact --wait 800 --isolate,complete,52,Linux,3,7f5d251498f9fa620441c5e131dfe2e9a1b57c7b687c9333951c283b53cda9dd
+iso_large_a,isolate,plastic_lab,--side a --shots 1 --work 2.88 --compact --refine --wait 800 --isolate,complete,52,Linux,3,cb72fa03cca6ed3c65d0be09982c04490e7b628d3b55e9e34349e12a663448be
+iso_large_b,isolate,plastic_lab,--side b --shots 1 --work 2.88 --compact --refine --wait 800 --isolate,complete,52,Linux,3,0a1347dd874dbe21539fa6c21c2a76376d35d86a7fb4905af3564afdd2be678b
+iso_small_a,isolate,plastic_lab,--side a --shots 48 --work 0.06 --compact --wait 800 --isolate,complete,52,Linux,3,122759dfe172d337edfc0fc70f64d73ff2be779c1e3b3b6600e5272f7279adc9
+iso_small_b,isolate,plastic_lab,--side b --shots 48 --work 0.06 --compact --wait 800 --isolate,complete,52,Linux,3,05249364581a029fde0536ce3c5d6a7b8523bf3dd9d12c4b2d0961c79a59070b
+iso_long_a,isolate,plastic_lab,--shots 12 --side a --compact --time 0.5 --relax 4 --wait 800 --isolate,complete,52,Linux,3,221055c1677919699929c8e0d42067fb0a097c734895d75e664de8c390dc5492
+iso_long_b,isolate,plastic_lab,--shots 12 --side b --compact --time 0.5 --relax 4 --wait 800 --isolate,complete,52,Linux,3,91c869c8940a22723b1ebd27850748534b3da1144b62f566d737d78de49868f7
+iso_loose_a,isolate,plastic_lab,--shots 12 --side a --compact --passive --time 0.5 --relax 4 --wait 800 --isolate,complete,52,Linux,3,6096d931a82d37e9137218fd75405a8f17c3783e17fe7a8b6d5da7a7b2549c0e
+iso_loose_b,isolate,plastic_lab,--shots 12 --side b --compact --passive --time 0.5 --relax 4 --wait 800 --isolate,complete,52,Linux,3,a70b7a4448faf1104bcd0bd914d3f9f9a10776e1e31810e2b6a535419dd22890
+iso_densefast_a,isolate,plastic_lab,--shots 12 --side a --compact --passive --time 0.5 --wait 800 --isolate,complete,52,Linux,3,685b9fa4e6b6e812221720bdc64dc4ab12f79a6260fcebdea1abe854143d37a4
+iso_densefast_b,isolate,plastic_lab,--shots 12 --side b --compact --passive --time 0.5 --wait 800 --isolate,complete,52,Linux,3,9d39cb9571a0782b33d26141fdbe037e00f87dce7756b56eea44ac4e3d82f116
+iso_hard_a,isolate,plastic_lab,--side a --shots 4 --work 0.72 --compact --wait 800 --isolate,complete,52,Linux,3,46b67412ea8faba3f4778a9af76104112c327240e08f668d30a07d2077682af2
+iso_hard_b,isolate,plastic_lab,--side b --shots 4 --work 0.72 --compact --wait 800 --isolate,complete,52,Linux,3,0096fe17c023673dd7e7b8b4d8337e180b11846ff938de7b4ff2407728e73dc5
+iso_spot_a,isolate,plastic_lab,--shots 12 --side a --compact --spot --wait 800 --isolate,complete,52,Linux,3,0976984cafd0d97c5fc63cfe411eb34b78656b798654fbf914468e523018a94b
+iso_spot_b,isolate,plastic_lab,--shots 12 --side b --compact --spot --wait 800 --isolate,complete,52,Linux,3,688dbff23f8ace57730dbf09ce86f5840e81e4e97d6df68eaf15e4f9e3f11443
+iso_yield_a,isolate,plastic_lab,--shots 12 --side a --yield 0.0006 --wait 800 --isolate,complete,52,Linux,3,28e6938f13e450b158fa762a0f94d0e30ea38bcb62aad8e6ccfa4836c528fb2a
+iso_yield_b,isolate,plastic_lab,--shots 12 --side b --yield 0.0006 --wait 800 --isolate,complete,52,Linux,3,156e79531fd6e96f2aad0d9680fe1a1afbbe51dcd3113d2f96a35b4889cf943c
+iso_solid_a,isolate,plastic_lab,--shots 12 --side a --elastic --wait 800 --isolate,complete,52,Linux,3,0f10a28c48de7ddea6b8073faea1d698b277ede21ab00393e3b355aab1cf9eff
+iso_solid_b,isolate,plastic_lab,--shots 12 --side b --elastic --wait 800 --isolate,complete,52,Linux,3,5fee8b890f605d1b9bfb1d54116cac1ac650f727144286066b4814fc06017524
+verify_history,history,plastic_lab,--shots 12 --compact --wait 800 --history 4,complete,223,Linux,3,dc41f580d13693c950c93a799a796226ca5ddb46247e1774fc0bf63fd065492c
+verify_read,controls,plastic_lab,--shots 12 --compact --wait 800 --controls,complete,21,Linux,3,b63033b8f6ae80d2f613c6efa0b0d9431eca15f5c8677cfb249ded8190237f72
+verify_exchange,exchange,plastic_lab,--shots 0 --wait 0 --exchange,complete,400,Linux,3,38d3ee76e8c34b1e1d2c7849cf72c1e9422c62ef27ca245932092512b4020dd1
+verify_map,map,plastic_lab,--shots 12 --side a --compact --wait 800 --map,complete,672,Linux,3,c29a1d7edc6fb922da1d8d117fc41dbd455a6bf0a1e46e4e26444575d2651c39
+frozen_check,isolate,plastic_lab,--shots 4 --wait 120 --compact --surface 0.02 --isolate,complete,52,Linux,3,de98be55364b841cb79cc252d082e6ac80a945bb4aee75a55102d22d0da18176
+map_fine_a,map,plastic_lab,--shots 12 --side a --compact --grid --wait 800 --map,complete,2688,Linux,4,d92c3f23dba2fef77b6e85e46b61865e6ccbdfee637a54e60c969a7ba19fdf8d
+map_fine_b,map,plastic_lab,--shots 12 --side b --compact --grid --wait 800 --map,complete,2688,Linux,4,4f90325a15bd90985ac030ae9c4032b567b3e76baba14f7c2632cfd456bcac87
+iso_off_fine_a,isolate,plastic_lab,--shots 12 --side a --compact --grid --passive --wait 800 --isolate,complete,52,Linux,4,98bb22507f99ad4728d21131f83829a8bc4ec5ff25f5d2442971968aeb62ff11
+map_off_fine_a,map,plastic_lab,--shots 12 --side a --compact --grid --passive --wait 800 --map,complete,2688,Linux,4,bf17891aa4877e00a82d10118c278add2373ce42d35bf5fb94e2caa3e0b17ad0
+iso_off_fine_b,isolate,plastic_lab,--shots 12 --side b --compact --grid --passive --wait 800 --isolate,complete,52,Linux,4,4513b9e66cab2417da91d6b692d76385ba595eb3734766a7520195f89fa22d9b
+map_off_fine_b,map,plastic_lab,--shots 12 --side b --compact --grid --passive --wait 800 --map,complete,2688,Linux,4,3f9d02edea3727ae691dcf986bd69866d2e8352e09936845876881e61b2afee0
+iso_modvis_fine_a,isolate,plastic_lab,--shots 12 --side a --compact --grid --no-expansion --wait 800 --isolate,complete,52,Linux,4,676404d88c852f9ba4301722217d7ffcd52ba007cac014c8e924c0bcd6cbfd39
+map_modvis_fine_a,map,plastic_lab,--shots 12 --side a --compact --grid --no-expansion --wait 800 --map,complete,2688,Linux,4,ab15c9cb132c03bbc87bff763a78609dce7b5d4ba902c8658dc774ecb54299fd
+iso_modvis_fine_b,isolate,plastic_lab,--shots 12 --side b --compact --grid --no-expansion --wait 800 --isolate,complete,52,Linux,4,981687d8047d92b6f6c0b460b2dc95318f521669713102d374ced7ae4515fd4f
+map_modvis_fine_b,map,plastic_lab,--shots 12 --side b --compact --grid --no-expansion --wait 800 --map,complete,2688,Linux,4,359857e515c057b8a8fb55d931f5b2cfb5300d85345232e487b61fdad36cea0c
+iso_modvis_a,isolate,plastic_lab,--shots 12 --side a --compact --no-expansion --wait 800 --isolate,complete,52,Linux,4,dc5476499267a93f40b96c50e59db87156c9d609318a90a0cc859138a13de43e
+map_modvis_a,map,plastic_lab,--shots 12 --side a --compact --no-expansion --wait 800 --map,complete,672,Linux,4,0fcc7c0efb2ddc6facc1a47907a74140f5a4134fbe06b29a2d660637b4d538b6
+live_modvis_a,controls,plastic_lab,--shots 12 --side a --compact --no-expansion --wait 800 --controls,complete,21,Linux,4,f823c6a182af30e5239572170be917314ca72b2546c12cc2a15807e70399707b
+iso_modvis_b,isolate,plastic_lab,--shots 12 --side b --compact --no-expansion --wait 800 --isolate,complete,52,Linux,4,358f875f1a5321c78551ad5197c904deb1c12a117e95c760e082fd37ce82e31f
+map_modvis_b,map,plastic_lab,--shots 12 --side b --compact --no-expansion --wait 800 --map,complete,672,Linux,4,ea0e869d4d63207011437aa04b18d140c415b63b1af768d133837c93fa9b8c04
+live_modvis_b,controls,plastic_lab,--shots 12 --side b --compact --no-expansion --wait 800 --controls,complete,21,Linux,4,79702a1c0152f75497cda4ee670801874157bdacac2e68aa8e8300db8de36518
+iso_expvis_a,isolate,plastic_lab,--shots 12 --side a --compact --constant-modulus --wait 800 --isolate,complete,52,Linux,4,72f2dbff5e15fa4a43d3fb16583f2dbba2f7ed54a57b4597926951b14ae5f4de
+map_expvis_a,map,plastic_lab,--shots 12 --side a --compact --constant-modulus --wait 800 --map,complete,672,Linux,4,bc94e61b6e6489b4ec526363642f8024475ac58f340b0d78c97a80908463dd86
+live_expvis_a,controls,plastic_lab,--shots 12 --side a --compact --constant-modulus --wait 800 --controls,complete,21,Linux,4,3cedd40cad2674f0268e417583d05bb47d7464607f984828850edcedeb3453b3
+iso_expvis_b,isolate,plastic_lab,--shots 12 --side b --compact --constant-modulus --wait 800 --isolate,complete,52,Linux,4,f2924bff2dee1a15a73243614528a1304f9ac87e856004e08aa224f321755ad3
+map_expvis_b,map,plastic_lab,--shots 12 --side b --compact --constant-modulus --wait 800 --map,complete,672,Linux,4,5df476e37a28c2564c3ed12fa025122bd7fed18d94f56abe0c76f4881e6eb0f8
+live_expvis_b,controls,plastic_lab,--shots 12 --side b --compact --constant-modulus --wait 800 --controls,complete,21,Linux,4,1ce6cf8b132ea416bcd1ace112d5ebdecb8a2563854f15cf0e9c112e253568d3
+iso_expmod_a,isolate,plastic_lab,--shots 12 --side a --compact --constant-viscosity --wait 800 --isolate,complete,52,Linux,4,48f59beb33c6dec05534941268e9bca4e6b14f65c6209b73182b0d4a9e5408d2
+map_expmod_a,map,plastic_lab,--shots 12 --side a --compact --constant-viscosity --wait 800 --map,complete,672,Linux,4,cd55b9953e9e7124bb0cb12566b29d42d1ffe00ec59765b9bc023bc8bb62d985
+live_expmod_a,controls,plastic_lab,--shots 12 --side a --compact --constant-viscosity --wait 800 --controls,complete,21,Linux,4,726c5be268af0e4e1a2cc01d81167cd7eef190a4d44e01f7fe047f354c4edb6c
+iso_expmod_b,isolate,plastic_lab,--shots 12 --side b --compact --constant-viscosity --wait 800 --isolate,complete,52,Linux,4,e22664f817febc354dc09c66de38225c7eded3e81cc172d3e2811ee4ba695b58
+map_expmod_b,map,plastic_lab,--shots 12 --side b --compact --constant-viscosity --wait 800 --map,complete,672,Linux,4,42271c64df82a549d834ad182dea78e2951078f348a7cba2989a51aef1d99954
+live_expmod_b,controls,plastic_lab,--shots 12 --side b --compact --constant-viscosity --wait 800 --controls,complete,21,Linux,4,64bef303ac608a6a009d5740bf0b8849419dd78db849d5f8126c1ce015b70f6e
+iso_exp_a,isolate,plastic_lab,--shots 12 --side a --compact --constant-modulus --constant-viscosity --wait 800 --isolate,complete,52,Linux,4,c2dc37e2068217f58590f4f3f0d3d6351ca0595d5ea300307709290306c33e21
+map_exp_a,map,plastic_lab,--shots 12 --side a --compact --constant-modulus --constant-viscosity --wait 800 --map,complete,672,Linux,4,2fd91a0641a413355702946155e177c6c8241f30a7678f73a343a34921dae6c3
+live_exp_a,controls,plastic_lab,--shots 12 --side a --compact --constant-modulus --constant-viscosity --wait 800 --controls,complete,21,Linux,4,22bf39c264908582c37dd469c934d2627b840e0c39f4e046992c020008e3a78c
+iso_exp_b,isolate,plastic_lab,--shots 12 --side b --compact --constant-modulus --constant-viscosity --wait 800 --isolate,complete,52,Linux,4,c039d29abc95f4828d9258fa76dbd27c9b23082a28307110fd4dce72910b57b2
+map_exp_b,map,plastic_lab,--shots 12 --side b --compact --constant-modulus --constant-viscosity --wait 800 --map,complete,672,Linux,4,3550f3f18119648965b2ef3c3ce38dcd114029c6daa537a6e37d63797a98eaa1
+live_exp_b,controls,plastic_lab,--shots 12 --side b --compact --constant-modulus --constant-viscosity --wait 800 --controls,complete,21,Linux,4,c0f549b6da4380c870f8fe1a5e6c79e7b7fee21c5c4a4177b547e19f48ae96ee
+iso_mod_a,isolate,plastic_lab,--shots 12 --side a --compact --no-expansion --constant-viscosity --wait 800 --isolate,complete,52,Linux,4,756370de7b70a43a072bee9af77e1b1b8d32abe6d7c777265849cbc384727ee1
+map_mod_a,map,plastic_lab,--shots 12 --side a --compact --no-expansion --constant-viscosity --wait 800 --map,complete,672,Linux,4,3e46545ed257ea0b3b5d8abb5deb2223864b45885e77ce09f263d02e1ce93acb
+live_mod_a,controls,plastic_lab,--shots 12 --side a --compact --no-expansion --constant-viscosity --wait 800 --controls,complete,21,Linux,4,4cb879bbbfed50c6254e3c48b5c0b7552a3d90a4794b0d8bd86caba94de52bc6
+iso_mod_b,isolate,plastic_lab,--shots 12 --side b --compact --no-expansion --constant-viscosity --wait 800 --isolate,complete,52,Linux,4,00c9b19964331b6c3eb279db59f909b7d40872e070dffda0ed5c376172fbb4d6
+map_mod_b,map,plastic_lab,--shots 12 --side b --compact --no-expansion --constant-viscosity --wait 800 --map,complete,672,Linux,4,86a641ae13809f5bcaabd6a2464c42f1785c44692c9c11493c3b85e004b38e32
+live_mod_b,controls,plastic_lab,--shots 12 --side b --compact --no-expansion --constant-viscosity --wait 800 --controls,complete,21,Linux,4,3bad08fca939d5180e107817807c0d18688da1a4f2d884c6036a96cd4bcaa76d
+iso_vis_a,isolate,plastic_lab,--shots 12 --side a --compact --no-expansion --constant-modulus --wait 800 --isolate,complete,52,Linux,4,416edaa0377b8419cf6c90aa1539f4030d01163b9d3226f65935e2a55648057c
+map_vis_a,map,plastic_lab,--shots 12 --side a --compact --no-expansion --constant-modulus --wait 800 --map,complete,672,Linux,4,95b7198988cc98d89be0d574348ad244f0002c6326800b9e45df1e8354be1340
+live_vis_a,controls,plastic_lab,--shots 12 --side a --compact --no-expansion --constant-modulus --wait 800 --controls,complete,21,Linux,4,d91c0bb0b626c3988d410d14704ae59de7f7cc10bc5586a444356b534227673e
+iso_vis_b,isolate,plastic_lab,--shots 12 --side b --compact --no-expansion --constant-modulus --wait 800 --isolate,complete,52,Linux,4,ad42dbccdc8d10efac61e83344825f1b7453f1baf63fb56dc03f96d8f307e548
+map_vis_b,map,plastic_lab,--shots 12 --side b --compact --no-expansion --constant-modulus --wait 800 --map,complete,672,Linux,4,681b3335325caabe5409ccf2cf80411dcc1245f054644ef46428446dd1df45ab
+live_vis_b,controls,plastic_lab,--shots 12 --side b --compact --no-expansion --constant-modulus --wait 800 --controls,complete,21,Linux,4,aaf19eb62d397fa5f70687bda9de2a15499c95a0e2097a28b1fab5a67179ba8c
+verify_iso_dense,isolate,plastic_lab,--shots 12 --side a --compact --wait 800 --isolate,complete,52,Linux,4,0b41bd3a53f62e5e88b63f417b9139bda297a47d65f2e758e563e9a69146f812
+verify_off,isolate,plastic_lab,--shots 12 --side a --compact --no-expansion --constant-modulus --constant-viscosity --wait 800 --isolate,complete,52,Linux,4,499e5348daa051bb5523528d027b5830405ead25f7ec625166d61430c42bc550
+verify_map_b,map,plastic_lab,--shots 12 --side b --compact --wait 800 --map,complete,672,Linux,4,828d3394878f1efc9a31c1d4a61f9ceb8946384ef155a6aff1dbcc776f677209
+verify_dark,controls,plastic_lab,--shots 0 --wait 0 --controls,complete,21,Linux,4,7dc14b73d34e8d5b41351089a7d92e3f60e48a067d6ee612b5bc07f1e2ee41aa
+flux_fine_a,flux,plastic_lab,--shots 12 --side a --compact --grid --wait 800 --flux,complete,768,Linux,5,d44a9cf8596baac89878d8c53cdcb6a9540ebbdb179cf523006cce247bc9ab9c
+flux_fine_b,flux,plastic_lab,--shots 12 --side b --compact --grid --wait 800 --flux,complete,768,Linux,5,339f94a62e4518a4d3cbac8515659f87631965b702e86e789e5c62c3fb3b3bf3
+flux_off_fine_a,flux,plastic_lab,--shots 12 --side a --compact --grid --passive --wait 800 --flux,complete,768,Linux,5,700bfb36d13451f47e1795878dcf4a89824b7a85455615cee134774f03db3a6f
+flux_off_fine_b,flux,plastic_lab,--shots 12 --side b --compact --grid --passive --wait 800 --flux,complete,768,Linux,5,0677960357fd1fdc7a933ad28d24b125960dbdad7bd82ac5d8c3ac498eccf0fb
+flux_densefast_fine_a,flux,plastic_lab,--shots 12 --side a --compact --passive --time 0.5 --grid --wait 800 --flux,complete,768,Linux,5,c2a52d063990b725be03af5f329de8a8312f31631679276a7906eb7eba9190f1
+flux_densefast_fine_b,flux,plastic_lab,--shots 12 --side b --compact --passive --time 0.5 --grid --wait 800 --flux,complete,768,Linux,5,6f93977dc6519e97c40233f4f161af4e840e8d8b96d0645478b3d76fc00543d7
+flux_dense_a,flux,plastic_lab,--shots 12 --side a --compact --wait 800 --flux,complete,768,Linux,5,56269aca9199da7ca983efd6efaf83139db4a5365e0757b30c6bc151372202c8
+flux_dense_b,flux,plastic_lab,--shots 12 --side b --compact --wait 800 --flux,complete,768,Linux,5,dee38506908a2734d401fe1cbea11ed7c1595f02b2fff1e37ba6ac17872b9f3d
+flux_off_a,flux,plastic_lab,--shots 12 --side a --compact --passive --wait 800 --flux,complete,768,Linux,5,524e3258f7f5fba820cd4079c982a1f07d1379d8970cd19168a2bf1458b10502
+flux_off_b,flux,plastic_lab,--shots 12 --side b --compact --passive --wait 800 --flux,complete,768,Linux,5,2e59bfe91423ebd56323974f3f33e064127bdd36401e296fc247bcaba126647b
+flux_twin_a,flux,plastic_lab,--shots 12 --side a --compact --refine --wait 800 --flux,complete,768,Linux,5,9556c5f64a9b2068f8bbd1344f1adbdca2c0c145cb6032536dd925fc33d106fd
+flux_twin_b,flux,plastic_lab,--shots 12 --side b --compact --refine --wait 800 --flux,complete,768,Linux,5,5a8bf67740222dbad1394cf24c4976fdb024ae5bae31163ce6d365220069e974
+flux_modvis_a,flux,plastic_lab,--shots 12 --side a --compact --no-expansion --wait 800 --flux,complete,768,Linux,5,9b02ca844fb1c1b6dd89ca38ce69d85140f3190314e3c7b97c2d659b99c911d0
+flux_modvis_b,flux,plastic_lab,--shots 12 --side b --compact --no-expansion --wait 800 --flux,complete,768,Linux,5,3f1b4a265812588917c7f9b6ef2cd5b46c65da3ad514d62c4236efc1e991d612
+flux_long_a,flux,plastic_lab,--shots 12 --side a --compact --time 0.5 --relax 4 --wait 800 --flux,complete,768,Linux,5,328c0cb094c0d6913c4ee662b0e77a848cc62454d2614add9afc679afb5f306e
+flux_long_b,flux,plastic_lab,--shots 12 --side b --compact --time 0.5 --relax 4 --wait 800 --flux,complete,768,Linux,5,84fb0aabc793b443115942f01c6620613b848c9f66e04970e15886e05a5cd2a8
+flux_loose_a,flux,plastic_lab,--shots 12 --side a --compact --passive --time 0.5 --relax 4 --wait 800 --flux,complete,768,Linux,5,9e921a97ba3ebba027df355c0dea0af09b24e7d4f9c679df8ace66c5bc344356
+flux_loose_b,flux,plastic_lab,--shots 12 --side b --compact --passive --time 0.5 --relax 4 --wait 800 --flux,complete,768,Linux,5,e85fd44b7042229f0e1b14fea2170b83192911a3c0171018c197783904fa4220
+flux_densefast_a,flux,plastic_lab,--shots 12 --side a --compact --passive --time 0.5 --wait 800 --flux,complete,768,Linux,5,d640626a178c78cddfe84709913c76ed1d24fc07ff6a98122858c28a76685aa4
+flux_densefast_b,flux,plastic_lab,--shots 12 --side b --compact --passive --time 0.5 --wait 800 --flux,complete,768,Linux,5,75e6db803716be10a0861caba071a81b2315e47dc1650fdaecbf072b369179a3
+flux_fast_a,flux,plastic_lab,--shots 12 --side a --compact --time 0.5 --tau 0.5 --wait 800 --flux,complete,768,Linux,5,7c88ba8d8fe27adefa401dc26d69e321d87424421de2888fe5b8306ec948fc6b
+flux_fast_b,flux,plastic_lab,--shots 12 --side b --compact --time 0.5 --tau 0.5 --wait 800 --flux,complete,768,Linux,5,8a3c91895551f4fbb82c2e068462a71de7094c394fffa9cfee394912bfaa708e
+map_long_a,map,plastic_lab,--shots 12 --side a --compact --time 0.5 --relax 4 --wait 800 --map,complete,672,Linux,5,e4d77a46dd32fdb2bbdf7d14f1b3ff7204515204e866ea1eb30c9990e4657eb5
+map_long_b,map,plastic_lab,--shots 12 --side b --compact --time 0.5 --relax 4 --wait 800 --map,complete,672,Linux,5,224965ae90390667e7dd26ed90938d7470ef5f21272fe81b735bb3f557052de8
+map_loose_a,map,plastic_lab,--shots 12 --side a --compact --passive --time 0.5 --relax 4 --wait 800 --map,complete,672,Linux,5,850ccc432d887193bb26b67e5f819f0eed9e7edcd6090d013361575ebe7d02f0
+map_loose_b,map,plastic_lab,--shots 12 --side b --compact --passive --time 0.5 --relax 4 --wait 800 --map,complete,672,Linux,5,e80c7f759b9a70b2cb95efa8529436d13c5957a7a87d14b7bafedb491eeed181
+map_densefast_a,map,plastic_lab,--shots 12 --side a --compact --passive --time 0.5 --wait 800 --map,complete,672,Linux,5,eb92205e0e053364b0bca5c98297ab68c5ee0afea9000667166482cdab871fd4
+map_densefast_b,map,plastic_lab,--shots 12 --side b --compact --passive --time 0.5 --wait 800 --map,complete,672,Linux,5,2e743b7758e21acd3b0c7384928f155d82e46dad793516cfe1bf9b05ea26a9d1
+map_densefast_fine_a,map,plastic_lab,--shots 12 --side a --compact --passive --time 0.5 --grid --wait 800 --map,complete,2688,Linux,5,8e0fd3c79525d14e8faebb4626e334144dbb1a9aad5feb3b9b52981f1962aa8b
+map_densefast_fine_b,map,plastic_lab,--shots 12 --side b --compact --passive --time 0.5 --grid --wait 800 --map,complete,2688,Linux,5,fd9254d80ae3d29d01671d652ee688773a11c04ed26d3594e857340e54564f9d
+iso_densefast_fine_a,isolate,plastic_lab,--shots 12 --side a --compact --passive --time 0.5 --grid --wait 800 --isolate,complete,52,Linux,5,e3054ff79259865f21dd982d93097f52a56ce2ef630a6d1c385734dc78f02a31
+iso_densefast_fine_b,isolate,plastic_lab,--shots 12 --side b --compact --passive --time 0.5 --grid --wait 800 --isolate,complete,52,Linux,5,5c204b419b77735e1294f07d1d4c1b49c6aa689d3d5f6a5949de82a8f5a483d9
+flux_fluid_a,flux,plastic_lab,--shots 12 --side a --wait 800 --flux,complete,768,Linux,5,1b75afce10cfa232cf11863ae8ab2ff11d6a451896fae3188bdca31db7fddee4
+flux_many_a,flux,plastic_lab,--shots 48 --side a --compact --wait 800 --flux,complete,768,Linux,5,3afc490fe149c0643508023840f7a927e6fc9c56c926364cd0f24c06c74c4219
+flux_large_a,flux,plastic_lab,--shots 1 --side a --work 2.88 --compact --refine --wait 800 --flux,complete,768,Linux,5,d209b75799efde543f2a7102a82e39e148a2abde607222cc540c84cf58e1b55d
+flux_small_a,flux,plastic_lab,--shots 48 --side a --work 0.06 --compact --wait 800 --flux,complete,768,Linux,5,900971286781e6019d8c39044bc0234a6c53d07438e9987221d6931a1f8ce84d
+iso_quiet_a,isolate,plastic_lab,--shots 12 --side a --compact --wait 3600 --isolate,complete,52,Linux,5,d3e82ad994f94ff86f8cb31a1ef11c783052c737777f5df879fd8a3d23e5e451
+flux_fluid_b,flux,plastic_lab,--shots 12 --side b --wait 800 --flux,complete,768,Linux,5,2a058208116ecdf141509cf77dc06170349ef76e61251cd29b98cf75e49512f1
+flux_many_b,flux,plastic_lab,--shots 48 --side b --compact --wait 800 --flux,complete,768,Linux,5,2461df479aab09acfcb179efe93eba7eb5c77e4809e37109b5d5258c2111d9b7
+flux_large_b,flux,plastic_lab,--shots 1 --side b --work 2.88 --compact --refine --wait 800 --flux,complete,768,Linux,5,2bbfeb594e52c54bc3793b7a20ed24490dff3d89911b7299dbdfacb13d0d7cd0
+flux_small_b,flux,plastic_lab,--shots 48 --side b --work 0.06 --compact --wait 800 --flux,complete,768,Linux,5,9487f5e56941cf9cff2bc00e1152d5be2ba56cf4369fb45a8dd96c7328dfb89d
+iso_quiet_b,isolate,plastic_lab,--shots 12 --side b --compact --wait 3600 --isolate,complete,52,Linux,5,b546ab43cd000430d3745be2ab8e3193829714dbe6f0e5b205130625180998ab
+verify_iso_b,isolate,plastic_lab,--shots 12 --side b --compact --wait 800 --isolate,complete,52,Linux,5,47d2c0b60f104940b86fb143fea64cebf5edf4a39d68f31f00d52013fb61b992
+verify_shots,controls,plastic_lab,--shots 4 --wait 16 --compact --controls,complete,21,Linux,5,947a15ce2bbc66d6bc365f33367911250c88625892f14cd0c6971d8271df864b
+verify_split,controls,plastic_lab,--shots 12 --side split --compact --wait 800 --controls,complete,21,Linux,5,9e6d5cbf20eec81e53fc8aef5cf8a86c685b98c284f2a34e4bf2a14a9934f866
+verify_alternate,controls,plastic_lab,--shots 12 --side alternate --compact --wait 800 --controls,complete,21,Linux,5,975035fefcab4598f466e9e8abce2d472cac34c3f0b343da29cfd0b62960f62e
+flux_dark,flux,plastic_lab,--shots 0 --wait 0 --flux,complete,768,Linux,5,5a19707ad7e4d14300151a99b9d004499708b00ee491a1e049a717b3c8c93988
+light_fine_a,controls,plastic_lab,--shots 12 --side a --transverse 4 --compact --grid --wait 800 --controls,complete,21,Linux,6,658bdbe409dc4e1b6737a059713d3559f0d5385bea07bcf73164b703a20944a9
+light_fine_b,controls,plastic_lab,--shots 12 --side b --transverse 4 --compact --grid --wait 800 --controls,complete,21,Linux,6,98ead6e728f5ffd2fcbe2aa61ed9548b8a2e944274467d305afd9e7e81ca61ac
+stiff32_a,controls,plastic_lab,--shots 12 --side a --lambda 32 --refine --refine --wait 800 --controls,complete,21,Linux,6,923f87efcfd7f0a5d41cd91f0e7285aacdaf54a145ee10aed69f1b3842f4a16d
+stiff32_b,controls,plastic_lab,--shots 12 --side b --lambda 32 --refine --refine --wait 800 --controls,complete,21,Linux,6,09266419de1e9743b3cfd1181c41d3138bf63beb68547c4ee7be693656d35699
+stiff8_a,controls,plastic_lab,--shots 12 --side a --lambda 8 --refine --wait 800 --controls,complete,21,Linux,6,622b12703cb49af52bf7769e20c9d81d5c7b5ca48219fbbb40ee852f8875dc91
+stiff8_b,controls,plastic_lab,--shots 12 --side b --lambda 8 --refine --wait 800 --controls,complete,21,Linux,6,182e954cdead8dc8fff2245b285919341021c132bc176ea61d6e4e86d65745c3
+stiff8_off_a,controls,plastic_lab,--shots 12 --side a --lambda 8 --refine --passive --wait 800 --controls,complete,21,Linux,6,a34e04e708cf2954d48a9ba17d6e666084c20be7a615b73cb587943ff3bf026c
+stiff8_off_b,controls,plastic_lab,--shots 12 --side b --lambda 8 --refine --passive --wait 800 --controls,complete,21,Linux,6,ce0fc7652212b879c4a09cca0efafc0b266a9d3604482167edde22fb43c5a597
+fluid_off_a,controls,plastic_lab,--shots 12 --side a --passive --wait 800 --controls,complete,21,Linux,6,249e0c6cd0628ad2b6e263968a67b3f60e4dc1c0004fa430a8f5da4f4b4fad71
+fluid_off_b,controls,plastic_lab,--shots 12 --side b --passive --wait 800 --controls,complete,21,Linux,6,e8ba022e2b08ab3d5a1d42f2276431e53564c289bdab3a8f837ad0ff8080190e
+stiff8_pack_a,controls,plastic_lab,--shots 12 --side a --lambda 8 --refine --compact --wait 800 --controls,complete,21,Linux,6,f41d94b952490e43e28685ac3893876a18a36e390cb79a9ce9cc2bacbd21196f
+stiff8_pack_b,controls,plastic_lab,--shots 12 --side b --lambda 8 --refine --compact --wait 800 --controls,complete,21,Linux,6,4cfc26f5526740e4dd658efe8c1817b10b8550fff5c090dab8d4698cf624a658
+stiff32_off_a,controls,plastic_lab,--shots 12 --side a --lambda 32 --refine --refine --passive --wait 800 --controls,complete,21,Linux,6,acfcf24435d15c07f827d857bded880c58ac3c80b453a8029132b9d88600d14e
+stiff32_off_b,controls,plastic_lab,--shots 12 --side b --lambda 32 --refine --refine --passive --wait 800 --controls,complete,21,Linux,6,0c4622123d11d05ab68f3a13805d3574cebbf5523d6c7d70985cde02c22404c0
+light_twin_a,controls,plastic_lab,--shots 12 --side a --transverse 4 --refine --compact --wait 800 --controls,complete,21,Linux,6,f0d45e232f3be44298694b19f08c1069e4a44d1a37a5cf6cab8223b481d60653
+light_twin_b,controls,plastic_lab,--shots 12 --side b --transverse 4 --refine --compact --wait 800 --controls,complete,21,Linux,6,0886f9df57ae0c20a0c125309c17f7250654b12d68ee6b6cb91853ebc5e8b928
+dark_light1,controls,plastic_lab,--shots 0 --wait 0 --transverse 1 --controls,complete,21,Linux,6,7a18c77a78a02a2384dc520cddd9e17a0e086089e41dfb2cad4972871746c5a2
+light1_a,controls,plastic_lab,--shots 12 --side a --compact --transverse 1 --wait 800 --controls,complete,21,Linux,6,ec59f1fcb99e8208756b3d398bf6e031e13956e804e7517c2209b962ab7df872
+light1_b,controls,plastic_lab,--shots 12 --side b --compact --transverse 1 --wait 800 --controls,complete,21,Linux,6,cbf3f523355bef177bf51bebccaca7a08c3d82aba669316e2d798bf0e30be1db
+dark_light4,controls,plastic_lab,--shots 0 --wait 0 --transverse 4 --controls,complete,21,Linux,6,175af74b681bdb6e5c0381a7de84e4d953f2326927f55087d85a4ac117519f6d
+light4_a,controls,plastic_lab,--shots 12 --side a --compact --transverse 4 --wait 800 --controls,complete,21,Linux,6,5a822d8169f1090c8a06c8181a6d8f275e5fb44b158c33de2cb1cb157b1dd6e4
+light4_b,controls,plastic_lab,--shots 12 --side b --compact --transverse 4 --wait 800 --controls,complete,21,Linux,6,37a19efe27826ad668bfcdccc39167d6de2c4cbae208de6846d099a13976a136
+dark_light16,controls,plastic_lab,--shots 0 --wait 0 --transverse 16 --controls,complete,21,Linux,6,dfa0bcba2f0ecb5c3db7f187bb9c5d1e7631d74bfa0180ebfc4f7accfe4cc69f
+light16_a,controls,plastic_lab,--shots 12 --side a --compact --transverse 16 --wait 800 --controls,complete,21,Linux,6,8416c45352ba689ff3d9d41dcaccda0e25dc70ce1cf039b551c792c11745860c
+light16_b,controls,plastic_lab,--shots 12 --side b --compact --transverse 16 --wait 800 --controls,complete,21,Linux,6,b2b7727bbda6c5a4e76d32985772dad28493a8b8f171b25489ab6dfb9db0ae43
+dark_light64,controls,plastic_lab,--shots 0 --wait 0 --transverse 64 --controls,complete,21,Linux,6,a7870f0c4e85764228f167e512e58f4f9e2336914169c4323a1346dab4918e2a
+light64_a,controls,plastic_lab,--shots 12 --side a --compact --transverse 64 --wait 800 --controls,complete,21,Linux,6,1757a90bb15405720e3657a3a00f961260e913be0c4c586436b2f61ec4ab221d
+light64_b,controls,plastic_lab,--shots 12 --side b --compact --transverse 64 --wait 800 --controls,complete,21,Linux,6,e6ab7f59bbab2e2f7a777d8ea626c1a86c564c852e8e97f356ca1ba7ae87ef37
+dark_light256,controls,plastic_lab,--shots 0 --wait 0 --transverse 256 --controls,complete,21,Linux,6,ad72b1e434beb4b40a84b4e1b121685c7e71034a0f37e0ea2e00a6d94530aaca
+light256_a,controls,plastic_lab,--shots 12 --side a --compact --transverse 256 --wait 800 --controls,complete,21,Linux,6,4ec466632a6010579bd5099f6d71ee9e5f1201d666ed97d09368614e8bafc560
+light256_b,controls,plastic_lab,--shots 12 --side b --compact --transverse 256 --wait 800 --controls,complete,21,Linux,6,ce94ec9330345729039218edbf8ced809bce24d5077d44b1853ac5e0889fae2c
+shear_light_a,controls,plastic_lab,--shots 12 --side a --transverse 4 --wait 800 --controls,complete,21,Linux,6,49bff1f5a02fbaf625d3d1ad6517b0ce2162c7027b5135641df68faab719b4d0
+shear_light_b,controls,plastic_lab,--shots 12 --side b --transverse 4 --wait 800 --controls,complete,21,Linux,6,97396af532806c1e5857d2dacef81ae24f50a635282ff709882404fbe259a818
+shear_light_off_a,controls,plastic_lab,--shots 12 --side a --transverse 4 --passive --wait 800 --controls,complete,21,Linux,6,3561a30bbaf0313152dc3693758d502fb5c7a1723aa61e2e432728cfb412a5d3
+shear_light_off_b,controls,plastic_lab,--shots 12 --side b --transverse 4 --passive --wait 800 --controls,complete,21,Linux,6,a7b6cfafab4b63e5c7362ef1b699fdf459639edfdf09e2b7fa809c5ff70fbb0c
+light_off_a,controls,plastic_lab,--shots 12 --side a --transverse 4 --compact --passive --wait 800 --controls,complete,21,Linux,6,84154955bc818aac1be943fb4113e3d3941f75c0a436c402e9d04614f46fd01f
+light_off_b,controls,plastic_lab,--shots 12 --side b --transverse 4 --compact --passive --wait 800 --controls,complete,21,Linux,6,8a6c54a03dadbc5743022c3fb5743608a72f538b0c87ca4dd8d2dbc0f31fd4d3
+aux_a,controls,plastic_lab,--shots 12 --side a --compact --relax 4 --wait 800 --controls,complete,21,Linux,6,da5de9aac2d01275a419d85efa956d7b1a7c7a89f4b1564a134bb8fe87e78e73
+aux_b,controls,plastic_lab,--shots 12 --side b --compact --relax 4 --wait 800 --controls,complete,21,Linux,6,a3dca0d596f0a330cfba3834058051c7901ea0b70c925f4b5ad0382499f5b1f2
+dark_aux1,controls,plastic_lab,--shots 0 --wait 0 --relax 1 --controls,complete,21,Linux,6,115ee7cbfb986de2ca350eac43b9c6c1fdd77efb4df1748678ec0e4741e5bbe0
+dark_aux4,controls,plastic_lab,--shots 0 --wait 0 --relax 4 --controls,complete,21,Linux,6,3139ba07382fef7f37c2c24ea37c7ca16d11b4bb055595ae210888a76beabfb6
+dark_aux16,controls,plastic_lab,--shots 0 --wait 0 --relax 16 --controls,complete,21,Linux,6,a437584bac694bfcccf38aa1c894e6a775b41a4a688c5e53d2e7b599db4c9c42
+dark_aux64,controls,plastic_lab,--shots 0 --wait 0 --relax 64 --controls,complete,21,Linux,6,c6ecb80b0fefcf55346059b2fd1e66748055e48e908de0e17f288b0a239740d5
+dark_aux256,controls,plastic_lab,--shots 0 --wait 0 --relax 256 --controls,complete,21,Linux,6,579f9601ab5881e0ab9b6cad6156f255a73e5c2647a53c56d4c820f77dba1661
+history_light,history,plastic_lab,--shots 12 --compact --transverse 4 --wait 3600 --history 4,complete,923,Linux,6,b45245feffb8dee5212a08f4c523587311e6f21a571da8983f9030c7e4e16b95
+exchange_light,exchange,plastic_lab,--shots 12 --compact --transverse 4 --wait 8 --wait 80 --wait 800 --wait 3600 --exchange,complete,1600,Linux,6,2fe5a65ecc6559264dcdb365865bc983d0ab4fc6d22258ba603db0cd7f84f020
+verify_history_dense,history,plastic_lab,--shots 12 --compact --wait 3600 --history 4,complete,923,Linux,6,76327bb638cf3807046c1fd4be4bcbc723a90654e261c2b9f3b5ff2ada12a7a4
+verify_flux_a,flux,plastic_lab,--shots 12 --side a --compact --wait 800 --flux,complete,768,Linux,6,56269aca9199da7ca983efd6efaf83139db4a5365e0757b30c6bc151372202c8
+verify_iso_a,isolate,plastic_lab,--shots 12 --side a --compact --wait 800 --isolate,complete,52,Linux,6,0b41bd3a53f62e5e88b63f417b9139bda297a47d65f2e758e563e9a69146f812
+verify_old,controls,plastic_lab,--shots 12 --side b --compact --wait 800 --controls,complete,21,Linux,6,d362b3b62125caa1446295bcc4d69d52fbd1aba1abda47ca0b9fac32527c1f93
+span4_a,isolate,plastic_lab,--shots 4 --work 0.72 --period 41.36 --side a --compact --refine --wait 800 --isolate,complete,52,Linux,6,859661afac2f2fad211c670403f1a60e7b1a613a39dc4ed9ffb49215047901d3
+equal4_a,isolate,plastic_lab,--shots 4 --work 0.72 --side a --compact --refine --wait 800 --isolate,complete,52,Linux,6,099564278fa4ccdecdbb98e7467e06c2104f627170c1bb12cbf9675dfde6af48
+span12_a,isolate,plastic_lab,--shots 12 --work 0.24 --period 11.28 --side a --compact --refine --wait 800 --isolate,complete,52,Linux,6,8cc86b47383ad6842464dbc49fb4a91b08583b896bd6f0658abc0ca639f571d6
+span48_a,isolate,plastic_lab,--shots 48 --work 0.06 --period 2.64 --side a --compact --refine --wait 800 --isolate,complete,52,Linux,6,1096533d70ff4b677b6b85c5be5931233ebd0d00747d891f22a3c99619973712
+equal48_a,isolate,plastic_lab,--shots 48 --work 0.06 --side a --compact --refine --wait 800 --isolate,complete,52,Linux,6,b82053a88163ac4ce623476105c570d8d69c2084d4507eb6f82063d7d9ba8e4d
+span4_b,isolate,plastic_lab,--shots 4 --work 0.72 --period 41.36 --side b --compact --refine --wait 800 --isolate,complete,52,Linux,6,f7d026c41aed425d184a0bc0a65e60ff8086ed3d718919bab7e86e3d370d863a
+equal4_b,isolate,plastic_lab,--shots 4 --work 0.72 --side b --compact --refine --wait 800 --isolate,complete,52,Linux,6,c2a58d70e153f96767087b288ff0a6b0048727da14721521c9fb5ea7726858f7
+span12_b,isolate,plastic_lab,--shots 12 --work 0.24 --period 11.28 --side b --compact --refine --wait 800 --isolate,complete,52,Linux,6,2e4b024f72657aa4651fd7cdf1704e46d5e8926eac2b34d92c656a1bd1ddfd8b
+span48_b,isolate,plastic_lab,--shots 48 --work 0.06 --period 2.64 --side b --compact --refine --wait 800 --isolate,complete,52,Linux,6,ae52740225a40747aa81407ca00a3e8c80bce3170a160ebf8f7c22b21554a8c3
+equal48_b,isolate,plastic_lab,--shots 48 --work 0.06 --side b --compact --refine --wait 800 --isolate,complete,52,Linux,6,c7006f9f64d1f73319b730c595cd865628e727044d687b18604018ad46bd8efd
+undo_fine_a,ablate,plastic_lab,--shots 12 --compact --grid --side a --wait 800 --ablate,complete,32,Linux,7,cc5d05a46ed5b310a084238809398a5b785a2b4347f10cb2f408d0aa27babebe
+undo_fine_b,ablate,plastic_lab,--shots 12 --compact --grid --side b --wait 800 --ablate,complete,32,Linux,7,267db5c868fe964c7d82181212939f55a551e6dd6d2a5295b027d96366bca889
+undo_dense_a,ablate,plastic_lab,--shots 12 --compact --side a --wait 800 --ablate,complete,32,Linux,7,638205e195e9f3e7a28d87090ef1546ae1acacd8619de0db4fa1bdf08e530070
+undo_dense_b,ablate,plastic_lab,--shots 12 --compact --side b --wait 800 --ablate,complete,32,Linux,7,6244a61cddcf14a12f4173cc86bcf986a714e0349383104edc09158b44d2255f
+undo_quiet_a,ablate,plastic_lab,--shots 12 --compact --side a --wait 3600 --ablate,complete,32,Linux,7,bc6e1528b742806dcf14c69005edf4824dd51d6bc871ad6846260c5fe3224b49
+undo_quiet_b,ablate,plastic_lab,--shots 12 --compact --side b --wait 3600 --ablate,complete,32,Linux,7,c3befff363d806655ab3abd4fdd04083c7f49eb81b60a89f800c6d3ba6ca37c2
+undo_off_a,ablate,plastic_lab,--shots 12 --compact --passive --side a --wait 800 --ablate,complete,32,Linux,7,53a5baf878c6732f39b5aca7af1a5e268875c6aa7a8b4f822215bd651e6fb0d8
+undo_off_b,ablate,plastic_lab,--shots 12 --compact --passive --side b --wait 800 --ablate,complete,32,Linux,7,718175a95426d1ae543b17bb45bb3d69a9a19da670796ba4f1fa16031f69c963
+undo_modvis_a,ablate,plastic_lab,--shots 12 --compact --no-expansion --side a --wait 800 --ablate,complete,32,Linux,7,ce0ca8580f16463ceb26e0e920de364c23daec2e0db119d9a6e807a474bb4d5f
+undo_modvis_b,ablate,plastic_lab,--shots 12 --compact --no-expansion --side b --wait 800 --ablate,complete,32,Linux,7,32befa491fff39b24c88f1311b27b387ebdd6e75bbdaa1e3790eaf359fcd44be
+undo_densefast_a,ablate,plastic_lab,--shots 12 --compact --passive --time 0.5 --side a --wait 800 --ablate,complete,32,Linux,7,c9b27c29fc092da70c6cb0bcdbe44cecd7a76f3da4adaa376552317970fe0d69
+undo_densefast_b,ablate,plastic_lab,--shots 12 --compact --passive --time 0.5 --side b --wait 800 --ablate,complete,32,Linux,7,0336e207abec70ac9aaa7b5a968f9e466e74f0e97e67167eea1c44f1e3a767fb
+undo_flow_a,ablate,plastic_lab,--shots 12 --compact --transverse 4 --side a --wait 800 --ablate,complete,32,Linux,7,955c9f8d45bb5cc08ace81ea63651f1dd2febe89a52700b07b6b4e4edb34c584
+undo_flow_b,ablate,plastic_lab,--shots 12 --compact --transverse 4 --side b --wait 800 --ablate,complete,32,Linux,7,9225509e29454f53aafd92671cf532145a70af563cb5e1f5107394a08b906ee1
+neutral,ablate,plastic_lab,--shots 12 --compact --side broad --wait 800 --ablate,complete,32,Linux,7,fa95b8598455188336b119007d853d4d4d88b4a83930fc0fdbb4014b37cab6ad
+neutral_refined,ablate,plastic_lab,--shots 12 --compact --side broad --wait 800 --refine --ablate,complete,32,Linux,7,2df1bc0fff29f45933f2ed2ae8e7e51ce784aef952856d9907e8c9ee87c3c4bf
+neutral_fine,ablate,plastic_lab,--shots 12 --compact --side broad --wait 800 --grid --ablate,complete,32,Linux,7,d7e6853c3ace1cdcc528086f0f1c4bab5c0ffd1ef20f7309e484f6c6a2c95c95
+blank,ablate,plastic_lab,--shots 0 --compact --wait 888 --ablate,complete,32,Linux,7,4ccc72775c98ef270b110968a9d628d23d5b53c159da4175b0acbe95c78d48e8
+noise_low_3701_a,ablate,plastic_lab,--noise 0.0000001 --seed 3701 --compact --shots 12 --side a --wait 800 --ablate,complete,32,Linux,7,af02de91e5b9d8156b5aba6c5d1a0bffe221d25b6ec8ca06f94ebc57fd89e0fd
+noise_low_3701_b,ablate,plastic_lab,--noise 0.0000001 --seed 3701 --compact --shots 12 --side b --wait 800 --ablate,complete,32,Linux,7,f8ed89fa0305737828317f5fe25586aaf6cdb09702e79b66ccbb24c9241bcc5d
+noise_low_3701_broad,ablate,plastic_lab,--noise 0.0000001 --seed 3701 --compact --shots 12 --side broad --wait 800 --ablate,complete,32,Linux,7,2592faf2bc68df7d2615b24939193f06547ee8db3d85f5dc7ab66cc8d6a826ec
+noise_low_3701_blank,ablate,plastic_lab,--noise 0.0000001 --seed 3701 --compact --shots 0 --wait 888 --ablate,complete,32,Linux,7,3891f429267e3a68e69cda7aab18d16ace8f18a9c7f659440842cbd37ee19ed5
+noise_low_3702_a,ablate,plastic_lab,--noise 0.0000001 --seed 3702 --compact --shots 12 --side a --wait 800 --ablate,complete,32,Linux,7,0bf1af3a941045bc1850cf10c4d292d1323ddf5c9abb1ef56041517addac2f05
+noise_low_3702_b,ablate,plastic_lab,--noise 0.0000001 --seed 3702 --compact --shots 12 --side b --wait 800 --ablate,complete,32,Linux,7,1fc9763ba941bcd748981de57346f03c5d37aefe8abcc4a44fd03a4013cebca4
+noise_low_3702_broad,ablate,plastic_lab,--noise 0.0000001 --seed 3702 --compact --shots 12 --side broad --wait 800 --ablate,complete,32,Linux,7,bdff9a2a829c5a06ab97ce8b010d62101508332fa92cb2ed12a7a77e773713f3
+noise_low_3702_blank,ablate,plastic_lab,--noise 0.0000001 --seed 3702 --compact --shots 0 --wait 888 --ablate,complete,32,Linux,7,df0c479def22d477c35ff71e55dab524f57e07c59e45f777b448ac82775f743f
+noise_low_3703_a,ablate,plastic_lab,--noise 0.0000001 --seed 3703 --compact --shots 12 --side a --wait 800 --ablate,complete,32,Linux,7,d21e655500594e1a8e22e321354e1978cbe4ae86f91770fdcc2f4f761e9b8b0c
+noise_low_3703_b,ablate,plastic_lab,--noise 0.0000001 --seed 3703 --compact --shots 12 --side b --wait 800 --ablate,complete,32,Linux,7,ebb162110381e06cb36c393cbd303c11d168d59c7fd566e627b7ccf91fd553e2
+noise_low_3703_broad,ablate,plastic_lab,--noise 0.0000001 --seed 3703 --compact --shots 12 --side broad --wait 800 --ablate,complete,32,Linux,7,7be5f00113627a2f18d96a79f977733d878800d382d8781240732d5967b29bc4
+noise_low_3703_blank,ablate,plastic_lab,--noise 0.0000001 --seed 3703 --compact --shots 0 --wait 888 --ablate,complete,32,Linux,7,601dcaed2d88677cbfc8f3118b4fea8cb650780056cfb0be51e5c9f6aef9759e
+noise_low_3704_a,ablate,plastic_lab,--noise 0.0000001 --seed 3704 --compact --shots 12 --side a --wait 800 --ablate,complete,32,Linux,7,b9ac6cad615d7fff6d4094e2d6acf0b67153307174c65e3d44df5f5c2d99aacd
+noise_low_3704_b,ablate,plastic_lab,--noise 0.0000001 --seed 3704 --compact --shots 12 --side b --wait 800 --ablate,complete,32,Linux,7,8ca47487dbf3d7f74d1a6733a44743674ef27c42ac0de87980c9e981bf7bb643
+noise_low_3704_broad,ablate,plastic_lab,--noise 0.0000001 --seed 3704 --compact --shots 12 --side broad --wait 800 --ablate,complete,32,Linux,7,407ae023b7f49360a522f6e694cd489e7fc1eb60448170dedc8d92a23d049cbd
+noise_low_3704_blank,ablate,plastic_lab,--noise 0.0000001 --seed 3704 --compact --shots 0 --wait 888 --ablate,complete,32,Linux,7,5026d8d1f701304facdc4bc6a6684ebe8686ef8c155de24d57dcb340e9398a1f
+noise_low_3705_a,ablate,plastic_lab,--noise 0.0000001 --seed 3705 --compact --shots 12 --side a --wait 800 --ablate,complete,32,Linux,7,69619fb57a01d329bab4b990ccca24a66ae0fc5e0735b4e8ca2caafb0364dffa
+noise_low_3705_b,ablate,plastic_lab,--noise 0.0000001 --seed 3705 --compact --shots 12 --side b --wait 800 --ablate,complete,32,Linux,7,51917a73eb613c91a15ae611cb27da1fe28d842b882390efc02a07b9a533556d
+noise_low_3705_broad,ablate,plastic_lab,--noise 0.0000001 --seed 3705 --compact --shots 12 --side broad --wait 800 --ablate,complete,32,Linux,7,3d328e67ee45e9559968004091a170ec8efadaf68c479a7c6e4156d80d0b9211
+noise_low_3705_blank,ablate,plastic_lab,--noise 0.0000001 --seed 3705 --compact --shots 0 --wait 888 --ablate,complete,32,Linux,7,57e422b311840b15e1f259756f8bc1c4329df58c1277d1d44c69f1853ea2afb0
+noise_low_3706_a,ablate,plastic_lab,--noise 0.0000001 --seed 3706 --compact --shots 12 --side a --wait 800 --ablate,complete,32,Linux,7,688d7effcab32c481ae8dc2566d3c315df256cf1ec4e93db80fd4695c10131fa
+noise_low_3706_b,ablate,plastic_lab,--noise 0.0000001 --seed 3706 --compact --shots 12 --side b --wait 800 --ablate,complete,32,Linux,7,308bbe7184098cd461c95c9eda96d799f9e14e73762982e555386c05f522baf9
+noise_low_3706_broad,ablate,plastic_lab,--noise 0.0000001 --seed 3706 --compact --shots 12 --side broad --wait 800 --ablate,complete,32,Linux,7,dea8a069927092ec3716cfd1d993761215edc1836ff678da5aa9d4c6a9419069
+noise_low_3706_blank,ablate,plastic_lab,--noise 0.0000001 --seed 3706 --compact --shots 0 --wait 888 --ablate,complete,32,Linux,7,3f17762ed1a708598b7e02be9d04b60f078da6540c52c461eefcb933efd75f1a
+noise_high_3701_a,ablate,plastic_lab,--noise 0.000001 --seed 3701 --compact --shots 12 --side a --wait 800 --ablate,complete,32,Linux,7,b0a6728a19365de6ffd197b56ab20705b63c389c3dd98786a6cf64b64ef1af13
+noise_high_3701_b,ablate,plastic_lab,--noise 0.000001 --seed 3701 --compact --shots 12 --side b --wait 800 --ablate,complete,32,Linux,7,d0f29702e0e6e25adace1a9661e8a4073f5d290d383075344798e5e447631b09
+noise_high_3701_broad,ablate,plastic_lab,--noise 0.000001 --seed 3701 --compact --shots 12 --side broad --wait 800 --ablate,complete,32,Linux,7,4ba8dc75a53d25d9672ac81a1da2cc16cb0a4901dd463ae6a5dfaa81d2a66877
+noise_high_3701_blank,ablate,plastic_lab,--noise 0.000001 --seed 3701 --compact --shots 0 --wait 888 --ablate,complete,32,Linux,7,8f5c8a810390b76fb92046df7489e9925d8807d57b5cc686c876d9264e021eab
+noise_high_3702_a,ablate,plastic_lab,--noise 0.000001 --seed 3702 --compact --shots 12 --side a --wait 800 --ablate,complete,32,Linux,7,6515b8c4cecb12d8842427d902f265a19d8d184e8de23322fa466263ac63deb1
+noise_high_3702_b,ablate,plastic_lab,--noise 0.000001 --seed 3702 --compact --shots 12 --side b --wait 800 --ablate,complete,32,Linux,7,5234310e902e09e40cb45a1addc81ab36c4f3ca4ac63546dfb49f812397a747c
+noise_high_3702_broad,ablate,plastic_lab,--noise 0.000001 --seed 3702 --compact --shots 12 --side broad --wait 800 --ablate,complete,32,Linux,7,336d4cd7d0ceca0df8f1f2b9ca6cff906bcf0b9f996da98f416ec77df7302c19
+noise_high_3702_blank,ablate,plastic_lab,--noise 0.000001 --seed 3702 --compact --shots 0 --wait 888 --ablate,complete,32,Linux,7,cf8bf70d1c62689f9a1914c97c89cc58744c0cd28945c99322faf82480705dc6
+noise_high_3703_a,ablate,plastic_lab,--noise 0.000001 --seed 3703 --compact --shots 12 --side a --wait 800 --ablate,complete,32,Linux,7,4f720afd310c8022c28382ff2def61251584e6eb8a9daaf61c6560cfc574a5cd
+noise_high_3703_b,ablate,plastic_lab,--noise 0.000001 --seed 3703 --compact --shots 12 --side b --wait 800 --ablate,complete,32,Linux,7,09d1bacd4a72343bf45bb60281f674d67bbcf3ca7743c89492349bdf11b503dd
+noise_high_3703_broad,ablate,plastic_lab,--noise 0.000001 --seed 3703 --compact --shots 12 --side broad --wait 800 --ablate,complete,32,Linux,7,423e5afb7bf3466095af9b0c8b8fa287e791549efae3ae83237e2553f8fcb92c
+noise_high_3703_blank,ablate,plastic_lab,--noise 0.000001 --seed 3703 --compact --shots 0 --wait 888 --ablate,complete,32,Linux,7,b56ece60e5a39e6f111b482ab25c9e53a01d21226e085bf7bb5b2a2a59246fb8
+noise_high_3704_a,ablate,plastic_lab,--noise 0.000001 --seed 3704 --compact --shots 12 --side a --wait 800 --ablate,complete,32,Linux,7,e06ef7ebd7292eb387e640be644610bcf527f50f159d40f869afe9ae42b7937c
+noise_high_3704_b,ablate,plastic_lab,--noise 0.000001 --seed 3704 --compact --shots 12 --side b --wait 800 --ablate,complete,32,Linux,7,8033afb5fc5cb6f87221026260d3b1be1e9fe7f811094b8043e7bfee20516732
+noise_high_3704_broad,ablate,plastic_lab,--noise 0.000001 --seed 3704 --compact --shots 12 --side broad --wait 800 --ablate,complete,32,Linux,7,ccbe3885cfad67c0ae96ff6172e5706f25e77dedfa8235297f5ac6b4d663a48d
+noise_high_3704_blank,ablate,plastic_lab,--noise 0.000001 --seed 3704 --compact --shots 0 --wait 888 --ablate,complete,32,Linux,7,a9deb0ac40045f20a6ec77b9ec3ae656f96e9223d1305086eb1c4a36a1f58e9f
+noise_high_3705_a,ablate,plastic_lab,--noise 0.000001 --seed 3705 --compact --shots 12 --side a --wait 800 --ablate,complete,32,Linux,7,3c2142972db6c292198c4f8456fe80d80263df22539b6c9d972bca47c4978814
+noise_high_3705_b,ablate,plastic_lab,--noise 0.000001 --seed 3705 --compact --shots 12 --side b --wait 800 --ablate,complete,32,Linux,7,83d92ae6c0fe4ae983c02ffafe1a913c53c010b8d389d87ed13dc486c9ea6e50
+noise_high_3705_broad,ablate,plastic_lab,--noise 0.000001 --seed 3705 --compact --shots 12 --side broad --wait 800 --ablate,complete,32,Linux,7,6fc24286821b0e6e56ecc4d61079255f05c7e2df54ebabc9d000b90fe00b56a6
+noise_high_3705_blank,ablate,plastic_lab,--noise 0.000001 --seed 3705 --compact --shots 0 --wait 888 --ablate,complete,32,Linux,7,996c073b2ad1b4d5f22d3a94a596beaa2ff086c5de66ae2d6234ed169b5e91e2
+noise_high_3706_a,ablate,plastic_lab,--noise 0.000001 --seed 3706 --compact --shots 12 --side a --wait 800 --ablate,complete,32,Linux,7,65193015d8590bb84fc77350b01157ff31dbd1678c704bdb57f31a5d53afacb2
+noise_high_3706_b,ablate,plastic_lab,--noise 0.000001 --seed 3706 --compact --shots 12 --side b --wait 800 --ablate,complete,32,Linux,7,b5a276e0eedffa052d1a7730eba2ef78740435864961a7e4c8023c6d906b97c8
+noise_high_3706_broad,ablate,plastic_lab,--noise 0.000001 --seed 3706 --compact --shots 12 --side broad --wait 800 --ablate,complete,32,Linux,7,c6e9d6cfa7c962c920e99ea4c2938a01eea00113f316331ac21a406f96f718b4
+noise_high_3706_blank,ablate,plastic_lab,--noise 0.000001 --seed 3706 --compact --shots 0 --wait 888 --ablate,complete,32,Linux,7,e0eae5302a8b2f148c71b0a2b96c00a620e541e262d8bc3a9a8158b1098814cd
+verify_noise,ablate,plastic_lab,--noise 0.0000001 --seed 3701 --compact --shots 12 --side a --wait 800 --ablate,complete,32,Linux,7,af02de91e5b9d8156b5aba6c5d1a0bffe221d25b6ec8ca06f94ebc57fd89e0fd
+verify_broad,ablate,plastic_lab,--shots 12 --compact --side broad --wait 800 --ablate,complete,32,Linux,7,fa95b8598455188336b119007d853d4d4d88b4a83930fc0fdbb4014b37cab6ad
+verify_steady,controls,plastic_lab,--shots 12 --side a --compact --wait 800 --controls,complete,21,Linux,7,b63033b8f6ae80d2f613c6efa0b0d9431eca15f5c8677cfb249ded8190237f72
+alive_a,controls,plastic_lab,--noise 0.000001 --seed 3701 --compact --shots 12 --side a --wait 800 --controls,complete,21,Linux,7,06083ec083eb5c7156faea2b8106bf4e71383cc4699c600ac21e175c0740113c
+alive_b,controls,plastic_lab,--noise 0.000001 --seed 3701 --compact --shots 12 --side b --wait 800 --controls,complete,21,Linux,7,244c8385b77eb217e245d47746592afba2316b718bb7543cae811e377fe5f265
+alive_broad,controls,plastic_lab,--noise 0.000001 --seed 3701 --compact --shots 12 --side broad --wait 800 --controls,complete,21,Linux,7,3df704fc210822e690105c87579f562d3eb8125e3c713e2ab646bc2d49cc5cda
+alive_blank,controls,plastic_lab,--noise 0.000001 --seed 3701 --compact --shots 0 --wait 888 --controls,complete,21,Linux,7,eca06d6c25602f91c7772944e82310270102b37f064767c1d20ee5db75f3a5fc
+width_fine_a,widths,plastic_lab,--shots 12 --side a --compact --grid --wait 800 --widths,complete,4060,Linux,8,f8fe52a62050832c60c7b8ab7caaf4760735e4c528e691e99964669c57dd56a3
+width_fine_b,widths,plastic_lab,--shots 12 --side b --compact --grid --wait 800 --widths,complete,4060,Linux,8,0d9d34b4357fe9bfce31c911105b3663a39917ad90d4570391294d7bca88f51a
+width_off_fine_a,widths,plastic_lab,--shots 12 --side a --compact --grid --passive --wait 800 --widths,complete,4060,Linux,8,046a916ef5ccdd82c7317253c1eedc2b97f41143f433b31a9ff742fbdd29ad12
+width_off_fine_b,widths,plastic_lab,--shots 12 --side b --compact --grid --passive --wait 800 --widths,complete,4060,Linux,8,0d30d2854cd5c3d2a4692c5d5487650bb65f3c4633db473c4dd6da70f93aefdc
+width_densefast_fine_a,widths,plastic_lab,--shots 12 --side a --compact --passive --time 0.5 --grid --wait 800 --widths,complete,4060,Linux,8,5c3fb264221f0dcfdeda5732cf75f7d490e990b0ea2de6bc668fdc83e0ec8038
+width_densefast_fine_b,widths,plastic_lab,--shots 12 --side b --compact --passive --time 0.5 --grid --wait 800 --widths,complete,4060,Linux,8,a529fe79744d7fd3dced0b8852d6a9a6bd3e5c9afd47ff0dd2a411aa283ddb2a
+width_light4_fine_a,widths,plastic_lab,--shots 12 --side a --compact --transverse 4 --grid --wait 800 --widths,complete,4060,Linux,8,75900a36230a20fbed18b0ea1ed1a10904e804cbd48c33a6c1b68f1ee1587a8f
+width_light4_fine_b,widths,plastic_lab,--shots 12 --side b --compact --transverse 4 --grid --wait 800 --widths,complete,4060,Linux,8,86a4fef9544b02f1fd17eeadd224f944363af2d0550900723c39fb581353094c
+width_loose_fine_a,widths,plastic_lab,--shots 12 --side a --compact --passive --time 0.5 --relax 4 --grid --wait 800 --widths,complete,4060,Linux,8,3571b8c4d226dd8257cfda230a2e5a5a9d437a94e57fca96f06cadb99a9634f1
+width_loose_fine_b,widths,plastic_lab,--shots 12 --side b --compact --passive --time 0.5 --relax 4 --grid --wait 800 --widths,complete,4060,Linux,8,0c10fdc05c72c56603f2022520fadf85743657a071ae69dc1ecd75d5f7b87198
+width_modvis_fine_a,widths,plastic_lab,--shots 12 --side a --compact --no-expansion --grid --wait 800 --widths,complete,4060,Linux,8,d748ca47c859c22ad350f62f69f25fb9d7c5afe8ecb44e5cebee40ce26039c66
+width_modvis_fine_b,widths,plastic_lab,--shots 12 --side b --compact --no-expansion --grid --wait 800 --widths,complete,4060,Linux,8,3144e38834ba821446353b7b6c1373a0b1514a811d2c72e067aaceb8bb3fffb0
+width_quiet_a,widths,plastic_lab,--shots 12 --side a --compact --wait 3600 --widths,complete,2100,Linux,8,2febe26f6db3875e9c5dda5cddf799e42fa6c91a885f9b045eac2162772159ed
+width_quiet_b,widths,plastic_lab,--shots 12 --side b --compact --wait 3600 --widths,complete,2100,Linux,8,0b6a30ce389611a777c9eca8334a7226ca7e4069fb1ab7472430c202a9226b2d
+width_twin_a,widths,plastic_lab,--shots 12 --side a --compact --refine --wait 800 --widths,complete,2100,Linux,8,0ccd70cd95e9c463b6c9e8be2ad36d669f6a59df4e44181de7faca1d5a5f438b
+width_twin_b,widths,plastic_lab,--shots 12 --side b --compact --refine --wait 800 --widths,complete,2100,Linux,8,d4f37f2de900805009c864ec8310196c23f673609368f102d4e450f0ceb851f8
+width_large_a,widths,plastic_lab,--shots 1 --side a --work 2.88 --compact --refine --wait 800 --widths,complete,2100,Linux,8,e37c2c02ecbce7c1fc09f7eba904460ee2bdd8937125bb519fab74e06645375e
+width_large_b,widths,plastic_lab,--shots 1 --side b --work 2.88 --compact --refine --wait 800 --widths,complete,2100,Linux,8,fb17d069ba06a7a6152e043fc83539063f4e42906cc1130f9ffbcfa5433c98d2
+width_dense_a,widths,plastic_lab,--shots 12 --side a --compact --wait 800 --widths,complete,2100,Linux,8,5d6b6fd7816f5088ec29a875f4ac3d501a17bcdd1b4bd48866c3fb66cf992c6f
+width_dense_b,widths,plastic_lab,--shots 12 --side b --compact --wait 800 --widths,complete,2100,Linux,8,85ffbc3fb7fa0faf3279f69ecb9dd06ebf928f29c9fd15eb86e1c394bca08f51
+width_off_a,widths,plastic_lab,--shots 12 --side a --compact --passive --wait 800 --widths,complete,2100,Linux,8,847cc7e0cc168c2d8dd76fdddbb707cfba6b31a7076132444b60ec3a1808ea24
+width_off_b,widths,plastic_lab,--shots 12 --side b --compact --passive --wait 800 --widths,complete,2100,Linux,8,68d92b3fd05eb9ccbffafe3b1505acb81a6a63be743806dae196c0d438726cce
+width_modvis_a,widths,plastic_lab,--shots 12 --side a --compact --no-expansion --wait 800 --widths,complete,2100,Linux,8,44534cfb6c32da8905e581da86dd2a8e8f7682b6bef4af4f70d8a15f4993759a
+width_modvis_b,widths,plastic_lab,--shots 12 --side b --compact --no-expansion --wait 800 --widths,complete,2100,Linux,8,cbfafb4b4b415ff63197b4243143b14662c39d37e52d32b0c834039333b4e62e
+width_long_a,widths,plastic_lab,--shots 12 --side a --compact --time 0.5 --relax 4 --wait 800 --widths,complete,2100,Linux,8,5856c7a0c07dca9f8ae48824626f9d5599d1f0d52b40002c6206938a434c685d
+width_long_b,widths,plastic_lab,--shots 12 --side b --compact --time 0.5 --relax 4 --wait 800 --widths,complete,2100,Linux,8,df6390afcbd7c3cd580a44b3c707f1a553e447df9fbdef2fbcc56bc81163729d
+width_loose_a,widths,plastic_lab,--shots 12 --side a --compact --passive --time 0.5 --relax 4 --wait 800 --widths,complete,2100,Linux,8,6837c1069836a49e9e33a4887862706dc6325f2e848367eeb8b9bcc7e2bfa623
+width_loose_b,widths,plastic_lab,--shots 12 --side b --compact --passive --time 0.5 --relax 4 --wait 800 --widths,complete,2100,Linux,8,624bff84abc3125562ac61b6a34b076f75f3b487859594a3585ad23516275617
+width_densefast_a,widths,plastic_lab,--shots 12 --side a --compact --passive --time 0.5 --wait 800 --widths,complete,2100,Linux,8,2c29647660f5a9868f1202bb5ce222bd509c99a8c096075d03a9e1fd07c691b5
+width_densefast_b,widths,plastic_lab,--shots 12 --side b --compact --passive --time 0.5 --wait 800 --widths,complete,2100,Linux,8,fbb5d500c99a31b55102476b93e19971b0634e0327b4ff746774a8e4dbf9f813
+width_fast_a,widths,plastic_lab,--shots 12 --side a --compact --time 0.5 --tau 0.5 --wait 800 --widths,complete,2100,Linux,8,914fb54f124333c27542ca1cf5f3d3ac6610535b0318cf2134b3bf9485c2727a
+width_fast_b,widths,plastic_lab,--shots 12 --side b --compact --time 0.5 --tau 0.5 --wait 800 --widths,complete,2100,Linux,8,d87dc7027681e3cc21247bf35aa77096e36e5eab8319c235368cfbbeee0e5421
+width_fluid_a,widths,plastic_lab,--shots 12 --side a --wait 800 --widths,complete,2100,Linux,8,228cabf42cf8650f048cd5be9d6352fba857fed8aca9ded00b09674d4206e6e8
+width_many_a,widths,plastic_lab,--shots 48 --side a --compact --wait 800 --widths,complete,2100,Linux,8,202e572a5ada9f65b53ff552c2093be7dfc083de7f796eb2f039f6659e9335fe
+width_small_a,widths,plastic_lab,--shots 48 --side a --work 0.06 --compact --wait 800 --widths,complete,2100,Linux,8,d97a3f9f6c0b20a84a22455847e50a85f534ab8d33e8b83afb34b7423323396b
+width_fluid_b,widths,plastic_lab,--shots 12 --side b --wait 800 --widths,complete,2100,Linux,8,54bbd8a1399084e1b59b4f7198a2a5bb87b2a19b7fe2a9bf3c177b21cf41a853
+width_many_b,widths,plastic_lab,--shots 48 --side b --compact --wait 800 --widths,complete,2100,Linux,8,f0db0525e2fb26bad7aaa20306549ff5255ff91000437c9df51330d70ea86002
+width_small_b,widths,plastic_lab,--shots 48 --side b --work 0.06 --compact --wait 800 --widths,complete,2100,Linux,8,183c1d9cdfddb91cb0bc4ae432809fb9c719e4e80dc3aa0696cada74b51aefcf
+width_light4_a,widths,plastic_lab,--shots 12 --side a --compact --transverse 4 --wait 800 --widths,complete,2100,Linux,8,942bb694d64464d40302f1fae6ec2cc36b91eaf88923359324faf3e1c23aa195
+width_light4_b,widths,plastic_lab,--shots 12 --side b --compact --transverse 4 --wait 800 --widths,complete,2100,Linux,8,ff465736a5a9d0c0c1188b6273bd99d1238e4495d814d2ffac0c2e779eec6bd0
+verify_width,widths,plastic_lab,--shots 12 --side a --compact --wait 800 --widths,complete,2100,Linux,8,5d6b6fd7816f5088ec29a875f4ac3d501a17bcdd1b4bd48866c3fb66cf992c6f
+verify_oldflux,flux,plastic_lab,--shots 12 --side a --compact --wait 800 --flux,complete,768,Linux,8,56269aca9199da7ca983efd6efaf83139db4a5365e0757b30c6bc151372202c8
+verify_oldnoise,ablate,plastic_lab,--noise 0.000001 --seed 3701 --compact --shots 12 --side b --wait 800 --ablate,complete,32,Linux,8,d0f29702e0e6e25adace1a9661e8a4073f5d290d383075344798e5e447631b09
+aging_weak_idle,history,plastic_lab,--seed 3701 --noise 0.0000001 --compact --shots 0 --wait 888 --history 4,complete,223,Linux,8,93a17d21d189db9023c12ef5e091d46fbf0b3d08c0057bfdf6fbfa0b15f8fe81
+aging_weak_busy,history,plastic_lab,--seed 3701 --noise 0.0000001 --compact --shots 12 --side a --wait 800 --history 4,complete,223,Linux,8,b9c3fea31e85d33630434eeb31d3f0af59e6c59eb57b0123d2a579d462f8bd4e
+aging_strong_idle,history,plastic_lab,--seed 3701 --noise 0.000001 --compact --shots 0 --wait 888 --history 4,complete,223,Linux,8,45686dd15b6f0674cddb6651e9639c592beb3bd897edbf59b56687841bd2cc9d
+aging_strong_busy,history,plastic_lab,--seed 3701 --noise 0.000001 --compact --shots 12 --side a --wait 800 --history 4,complete,223,Linux,8,9bc37d16a359241698149eaa3b3271221be4e19bf7e3c72a54b2fabd846f8b55
+aging_shear_idle,history,plastic_lab,--seed 3701 --noise 0.000001 --shots 0 --wait 888 --history 4,complete,223,Linux,8,3916179c9620346f7f117a2e2cf7aafa3258d87952e160a72951560c5915df95
+aging_shear_busy,history,plastic_lab,--seed 3701 --noise 0.000001 --shots 12 --side a --wait 800 --history 4,complete,223,Linux,8,aa14b00f6db83a024420c0ba2a5ee50b936e567850186e9a727cd8b8e27149c2
+aging_raised_idle,history,plastic_lab,--seed 3701 --noise 0.000001 --compact --onset 0.002 --shots 0 --wait 888 --history 4,complete,223,Linux,8,b96ccfa7cd70a83911da3bd53a6863c9c74eecad362a5199bd1f1bbebf855b6f
+aging_raised_busy,history,plastic_lab,--seed 3701 --noise 0.000001 --compact --onset 0.002 --shots 12 --side a --wait 800 --history 4,complete,223,Linux,8,60bda7c406238e018978f6dac612d21512a8f8d08e0e6fed4f5fc9b0b86f00bb
+aging_high_idle,history,plastic_lab,--seed 3701 --noise 0.000001 --compact --onset 0.005 --shots 0 --wait 888 --history 4,complete,223,Linux,8,3916179c9620346f7f117a2e2cf7aafa3258d87952e160a72951560c5915df95
+aging_high_busy,history,plastic_lab,--seed 3701 --noise 0.000001 --compact --onset 0.005 --shots 12 --side a --wait 800 --history 4,complete,223,Linux,8,aa14b00f6db83a024420c0ba2a5ee50b936e567850186e9a727cd8b8e27149c2
+aging_finer_idle,history,plastic_lab,--seed 3701 --noise 0.000001 --compact --refine --shots 0 --wait 888 --history 4,complete,223,Linux,8,c4720c40883682aaff37d5ec72ca61ff815fea6a0a7b3057089d92ec3bbd12f6
+aging_finer_busy,history,plastic_lab,--seed 3701 --noise 0.000001 --compact --refine --shots 12 --side a --wait 800 --history 4,complete,223,Linux,8,513dbe1c4c79cfdf637466b2fea858548e4381524494109fd518cc333ec7b094
+onset_raised_a,ablate,plastic_lab,--seed 3701 --noise 0.000001 --compact --onset 0.002 --side a --shots 12 --wait 800 --ablate,complete,32,Linux,8,323c460103179a4696ee823b3c232c52f0426705afd03396c84d957136a39a05
+onset_raised_b,ablate,plastic_lab,--seed 3701 --noise 0.000001 --compact --onset 0.002 --side b --shots 12 --wait 800 --ablate,complete,32,Linux,8,c58ccbfe4b97c63dc303b461e7e78885077d9816eb6ab316501a129d7e1bf566
+onset_high_a,ablate,plastic_lab,--seed 3701 --noise 0.000001 --compact --onset 0.005 --side a --shots 12 --wait 800 --ablate,complete,32,Linux,8,906fb50f80d385b6ed78159f5965beb15a1d925e076d95d0ce7d87312810cfbc
+onset_high_b,ablate,plastic_lab,--seed 3701 --noise 0.000001 --compact --onset 0.005 --side b --shots 12 --wait 800 --ablate,complete,32,Linux,8,f403056642e140a263651c445916bf3bbc3b0c9e6126b368b588cde5180fa7f1
+shape_memory,demo,shape_memory,,complete,21,macOS,0,aa5c9f31cc62fafd5648dbc2dc7366658a357f2c2acd63f78da48362a61c4ae2
+transverse_flow,demo,transverse_flow,,complete,32,macOS,0,04d1b9a75a4688aec2da76ed36c43bb35bd17e85b288887e5d93c4025d7e9d8c
+link_dark,link,plastic_link,--shots 0 --wait 0 --threshold 0.1375,complete,2,macOS,0,2297da5a8a54e3a594ee608e37d16511d9225a151f669b9af0fe0876f9406502
+link_dense_a,link,plastic_link,--shots 12 --compact --side a --wait 800 --threshold 0.1375,complete,2,macOS,0,4d4cbec23ede306b1a2a387eb3c86ef5768f042a074eaa1391a2de265b0d9194
+link_dense_b,link,plastic_link,--shots 12 --compact --side b --wait 800 --threshold 0.1375,complete,2,macOS,0,2970658b89ab573cb942d3d4c1d46ea15883817b2c99c8fec4218997853b7ca1
+link_lab_a,link,plastic_link,--shots 12 --compact --side a --wait 800 --threshold 0.1364 --lab,complete,2,macOS,0,660d9bf9c65b2018c80e16a8312d72bcd4be08b828cdd47bf8c26edeec691739
+link_lab_b,link,plastic_link,--shots 12 --compact --side b --wait 800 --threshold 0.1364 --lab,complete,2,macOS,0,f50a88bb11859cd542b0f6203fa6e3a323e4d980988139d2f34f425d376d6b99
+link_frames_a,frames,plastic_link,--shots 12 --side a --compact --wait 800 --threshold 0.1375 --frames,complete,2,macOS,0,89b2e2a655c904ec1685e3652448241f3736420de18203857864c9bf05f1dcbe
+link_frames_b,frames,plastic_link,--shots 12 --side b --compact --wait 800 --threshold 0.1375 --frames,complete,2,macOS,0,652ee564207787d134962326b9b20d3ec2fda8cd412e13753d144927e61e2ba2
+link_flow_light_a,frames,plastic_link,--shots 12 --side a --compact --transverse 4 --wait 800 --threshold 0.01 --frames,complete,2,macOS,0,87f0cbadd645e7ef5746782dbff8e5a02273f5fb681bb1c1f6e428eb47350af6
+link_frames_late,frames,plastic_link,--shots 12 --side a --compact --wait 800 --join 20 --threshold 0.1375 --frames,complete,2,macOS,0,4375715a139bcc410dc1a30ea1a38d9435c19eee2b48d24ed4a8949f6ee76036
+link_lab_dark,link,plastic_link,--shots 0 --wait 0 --threshold 0.1364 --lab,complete,2,macOS,0,16125aa0899478d66df0e007484b33aaa5c62dcf5fc3d666b1218b997a1eb5dd
+link_frames_lab_a,frames,plastic_link,--shots 12 --side a --compact --wait 800 --threshold 0.1375 --lab --frames,complete,2,macOS,0,15e39732387d482646da26ab763c5c89b8d5b49b51ef089333fd3917c850e413
+link_frames_lab_b,frames,plastic_link,--shots 12 --side b --compact --wait 800 --threshold 0.1375 --lab --frames,complete,2,macOS,0,5ffdbea737c617ad36032c33bf66fd0856a41c8690ec580f43302e5461d04c86
+link_frames_sensitive_a,frames,plastic_link,--shots 12 --side a --compact --wait 800 --threshold 0.1364 --lab --frames,complete,2,macOS,0,e43a1bcd7917bdbf5e1e0cc7fe1aebbea393f8aedc1b8704711a2b04e5ab079e
+link_frames_sensitive_b,frames,plastic_link,--shots 12 --side b --compact --wait 800 --threshold 0.1364 --lab --frames,complete,2,macOS,0,da71de3ecc27f8011a794f613e6f5c2a825db363ef68683a185656a5c473b058
+link_flow_light_b,frames,plastic_link,--shots 12 --side b --compact --transverse 4 --wait 800 --threshold 0.01 --frames,complete,2,macOS,0,b7517c9db4b1026a585095b972bce7466c70ab45359a1b044b47973d0259f755
+link_flow_light_dark,frames,plastic_link,--shots 0 --compact --transverse 4 --wait 0 --threshold 0.01 --frames,complete,2,macOS,0,0e65a594b64eca60f297096bc0a8749681da58a6349c81d74e5340b350142db2
+link_quick,frames,plastic_link,--frames --shots 1 --compact --wait 8 --join 12 --threshold 0.05,complete,2,macOS,0,a257893850a4b0aaf40ca6042a6d378fb84eaa8a3d562c9540e38a4ebf9e8384
+link_tuned_light_dark,frames,plastic_link,--shots 0 --compact --transverse 4 --wait 0 --threshold 0.013696 --frames,complete,2,macOS,0,90e1e66287d3c14013b5f64f6798d98efdae69c4dd3ec6ccdba873427ff47c45
+link_tuned_light_a,frames,plastic_link,--shots 12 --side a --compact --transverse 4 --wait 800 --threshold 0.013696 --frames,complete,2,macOS,0,2d524f1892e9ff35628b37684ae003db3e307637978c33db948867ccd61cab18
+link_tuned_light_b,frames,plastic_link,--shots 12 --side b --compact --transverse 4 --wait 800 --threshold 0.013696 --frames,complete,2,macOS,0,f49074cbcadbec8d4dd0241c722354f39b92e70317eab683d4c343563779fa00
+link_frames_dark,frames,plastic_link,--shots 0 --compact --wait 0 --threshold 0.1375 --frames,complete,2,macOS,0,2297da5a8a54e3a594ee608e37d16511d9225a151f669b9af0fe0876f9406502
+link_frames_lab_dark,frames,plastic_link,--shots 0 --compact --wait 0 --threshold 0.1364 --lab --frames,complete,2,macOS,0,c84b8f05fbfe2e8fd7fb5ed9b4de923a1d865177c4e835d73fd5fc0b3d499814
