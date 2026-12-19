@@ -12,6 +12,7 @@ const HELP: &str = "sea  |  an optical medium with moving phase boundaries
   sea fusion episodes|futures            recurrence and equal-light interventions
   sea fusion trigger                    read on rising light without a schedule
   sea fusion grid                        independent finite-volume check
+  sea fusion control [refine]            stop strain rate once after both strokes
   sea fusion measure LR MOMENT           one optical triple, e.g. +- fused
   sea fusion read [DIGITS [fold]]       infer a history from that triple on stdin
   sea fusion effects                     vary one history while holding the other

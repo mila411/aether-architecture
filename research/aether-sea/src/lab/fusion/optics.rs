@@ -226,6 +226,7 @@ struct Count {
 }
 type Group = (&'static str, usize, u32, bool, &'static str);
 
+pub(super) mod control;
 pub(super) mod trigger;
 fn preparations(base: Setup) -> Vec<(&'static str, i32, Setup, f64)> {
     let mut setups = vec![

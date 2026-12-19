@@ -88,41 +88,98 @@ fn look(p: &[f64], dx: f64) -> (usize, usize, Vec<Light>) {
     (n, raw, peaks.into_iter().map(|x| x.1).collect())
 }
 
+pub(super) const GRIDS: [(usize, usize); 3] = [(128, 400), (256, 800), (512, 2400)];
+
+// The caller can branch from the measured state after the last stroke.
+// Both trajectories then use the same grid, step and face fluxes.
+#[derive(Clone)]
+pub(super) struct Cells<'a> {
+    grid: &'a Grid,
+    rate: usize,
+    tick: usize,
+    kick: [f64; 2],
+    rho: Vec<f64>,
+    a: Vec<f64>,
+    b: Vec<f64>,
+    pub qp: [f64; 2],
+    low: f64,
+    error: f64,
+}
+
+impl<'a> Cells<'a> {
+    pub fn new(grid: &'a Grid, rate: usize, code: &str) -> Result<Self> {
+        let cfg = Setup::default();
+        let rho = grid.ripple(cfg.seed);
+        if grid.dt != 1. / rate as f64 || !rate.is_multiple_of(20) {
+            return Err("incompatible cell and observation steps");
+        }
+        Ok(Self {
+            grid,
+            rate,
+            tick: 0,
+            kick: signs(code)?.map(|x| x * cfg.pulse),
+            a: vec![0.; rho.len()],
+            b: vec![0.; rho.len()],
+            rho,
+            qp: [0.; 2],
+            low: 1.,
+            error: 0.,
+        })
+    }
+
+    pub fn to(&mut self, until: f64) -> Result {
+        let end = until * self.rate as f64;
+        if !(self.tick as f64..=18. * self.rate as f64).contains(&end)
+            || (end.round() - end).abs() > 1e-8
+        {
+            return Err("invalid cell sample time");
+        }
+        let law = Setup::default().response;
+        while self.tick < end.round() as usize {
+            let first = euler(self.grid, law, &self.rho, self.qp, &mut self.a)?;
+            let last = euler(self.grid, law, &self.a, first, &mut self.b)?;
+            self.qp = std::array::from_fn(|i| 0.5 * (self.qp[i] + last[i]));
+            for (v, w) in self.rho.iter_mut().zip(&self.b) {
+                *v = 0.5 * (*v + *w);
+            }
+            self.tick += 1;
+            let t = self.tick as f64 / self.rate as f64;
+            if t == FIRST || t == LAST {
+                let kick = if t == FIRST {
+                    self.kick
+                } else {
+                    self.kick.map(|v| -v)
+                };
+                push(&mut self.rho, self.grid.dx, kick);
+            }
+            let mut total = 0.;
+            for &v in &self.rho {
+                self.low = self.low.min(v);
+                total += v;
+            }
+            self.error = self.error.max((total / self.rho.len() as f64 - 1.).abs());
+            if !(self.low >= 0. && self.error < 1e-10 && total.is_finite()) {
+                return Err("nonphysical phase grid");
+            }
+        }
+        Ok(())
+    }
+
+    pub fn look(&self) -> (usize, usize, Vec<Light>) {
+        look(&self.rho, self.grid.dx)
+    }
+}
+
 pub(super) fn run() -> Result {
     println!("code,cells,dt,t,low,mass_error,q,p,zones,peaks,bright,early_a,crest_a,late_a,early_b,crest_b,late_b");
-    let cfg = Setup::default();
     for code in ["00", "+-", "-+"] {
-        for (cells, rate) in [(128, 400), (256, 800), (512, 2400)] {
-            let grid = Grid::new(cells, rate, cfg.law);
-            let mut rho = grid.ripple(cfg.seed);
-            let (mut a, mut b) = (vec![0.; cells], vec![0.; cells]);
-            let mut state = [0.; 2];
-            let (mut low, mut error) = (1_f64, 0_f64);
-            for k in 1..=18 * rate {
-                let first = euler(&grid, cfg.response, &rho, state, &mut a)?;
-                let last = euler(&grid, cfg.response, &a, first, &mut b)?;
-                state = std::array::from_fn(|i| 0.5 * (state[i] + last[i]));
-                for (v, w) in rho.iter_mut().zip(&b) {
-                    *v = 0.5 * (*v + *w);
-                }
-                let t = k as f64 / rate as f64;
-                if t == FIRST || t == LAST {
-                    let s = if t == FIRST { cfg.pulse } else { -cfg.pulse };
-                    push(&mut rho, grid.dx, signs(code)?.map(|v| s * v));
-                }
-                let mut total = 0.;
-                for &v in &rho {
-                    low = low.min(v);
-                    total += v;
-                }
-                error = error.max((total / cells as f64 - 1.).abs());
-                if !(low >= 0. && error < 1e-10 && total.is_finite()) {
-                    return Err("nonphysical phase grid");
-                }
-                if k % (rate / 20) != 0 || t < 4. {
-                    continue;
-                }
-                let (n, r, peaks) = look(&rho, grid.dx);
+        for (cells, rate) in GRIDS {
+            let grid = Grid::new(cells, rate, Setup::default().law);
+            let mut run = Cells::new(&grid, rate, code)?;
+            for frame in 80..=360 {
+                let t = frame as f64 / 20.;
+                run.to(t)?;
+                let (n, r, peaks) = run.look();
                 let show = |i| {
                     if n == peaks.len() {
                         if let Some(l) = peaks.get(i) {
@@ -132,8 +189,16 @@ pub(super) fn run() -> Result {
                     }
                     ",,".to_owned()
                 };
-                let [q, p] = state;
-                println!("{code},{cells},{:.12},{t},{low:.6e},{error:.4e},{q:.12},{p:.12},{n},{r},{},{},{}",grid.dt,peaks.len(),show(0),show(1));
+                let [q, p] = run.qp;
+                println!(
+                    "{code},{cells},{:.12},{t},{:.6e},{:.4e},{q:.12},{p:.12},{n},{r},{},{},{}",
+                    grid.dt,
+                    run.low,
+                    run.error,
+                    peaks.len(),
+                    show(0),
+                    show(1)
+                );
             }
         }
     }

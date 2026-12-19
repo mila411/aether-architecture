@@ -105,6 +105,8 @@ pub fn run(args: &[String]) -> Check {
         ["transport"] => anatomy::transport()?,
         ["check"] => anatomy::check()?,
         ["grid"] => grid::run()?,
+        ["control"] => optics::control::run(false)?,
+        ["control", "refine"] => optics::control::run(true)?,
         ["cuts"] => anatomy::cuts()?,
         ["traces"] => optics::traces()?,
         ["trigger"] => optics::trigger::run()?,
