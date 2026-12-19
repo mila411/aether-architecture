@@ -355,3 +355,58 @@ fn old_light_can_identify_the_past_even_with_a_silent_emitter() {
         }
     }
 }
+
+#[test]
+fn changing_the_shutter_and_redirecting_old_light_have_opposite_signs() {
+    let data = table!("gates");
+    let natural = table!("shared");
+    assert_eq!(data.len(), 144);
+    for quad in data.chunks_exact(4) {
+        let at = |port, gate| find(quad, &[("source", port), ("gate", gate)]);
+        let (a, b, c, d) = (
+            at("on", "on"),
+            at("off", "on"),
+            at("off", "off"),
+            at("on", "off"),
+        );
+        for x in [a, b, c, d] {
+            for k in ["n", "rate", "code"] {
+                assert_eq!(x[k], a[k]);
+            }
+            assert_eq!(x["limited"], "0");
+            assert!(n(x, "err_budget") < 5e-13 && n(x, "err_spring") < 5e-14);
+            close(n(x, "received"), tape(x).iter().sum());
+            close(n(x, "emitted"), n(x, "new_flying") + n(x, "new_received"));
+            if x["source"] == x["gate"] {
+                let live = find(
+                    &natural,
+                    &[
+                        ("n", x["n"]),
+                        ("rate", x["rate"]),
+                        ("code", x["code"]),
+                        ("case", "lit"),
+                        ("source", x["source"]),
+                    ],
+                );
+                assert_eq!(tape(x), tape(live));
+                for k in ["received", "new_received", "open", "emitted", "flying"] {
+                    assert_eq!(x[k], live[k]);
+                }
+            }
+        }
+        for (on, off) in [(a, b), (d, c)] {
+            assert_eq!(on["exposure"], off["exposure"]);
+            assert_eq!(on["open"], off["open"]);
+            assert_eq!(n(off, "new_received"), 0.);
+            assert!(n(on, "received") - n(on, "new_received") > n(off, "received"));
+        }
+        for (changed, prior) in [(a, d), (b, c)] {
+            assert!(n(changed, "exposure") < n(prior, "exposure"));
+            assert!(n(changed, "received") < n(prior, "received"));
+        }
+        let [x, y, z, w] = [a, b, c, d].map(|r| n(r, "received"));
+        assert!((0.00013..0.00018).contains(&(x - y - w + z)));
+        close((x - y) + (y - z), x - z);
+        close((w - z) + (x - w), x - z);
+    }
+}

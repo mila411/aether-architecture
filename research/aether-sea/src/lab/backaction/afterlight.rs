@@ -249,6 +249,7 @@ pub fn run(args: &[String]) -> Check {
         ["course"] => course()?,
         ["hosts"] => hosts::trials()?,
         ["shared"] => shared::run()?,
+        ["gates"] => shared::gates()?,
         ["late", code, light, response] => {
             let x = shared::measure(code, light, response)?;
             println!("{HEADER}\n{}", tape_csv(x.tape));

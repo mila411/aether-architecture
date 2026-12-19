@@ -10,7 +10,7 @@ const HELP: &str = "sea  |  an optical medium with moving phase boundaries
       CASE      settled (default), phase, level, eye, free, alias, off or see guide
   sea afterlight late LR lit|dark on|erase|off
                                          eight receipts in the original sea
-  sea afterlight shared                  audit the mixed and blacked-out exposures
+  sea afterlight shared|gates           audit mixed light and exchange aperture schedules
   sea afterlight course|trials|waits    track radiation, matched currents and dark holds
   sea afterlight read [LIB [DIGITS [RULE]]]
       LIB       settled (default), eye, free, hold, phase or level

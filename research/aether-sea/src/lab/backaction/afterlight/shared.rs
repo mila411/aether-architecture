@@ -40,6 +40,16 @@ impl Scene {
     }
 
     fn observe(&self, light: &str, name: &str, trace: bool) -> Result<Record> {
+        self.with_schedule(light, name, trace, Schedule::Live)
+    }
+
+    fn with_schedule(
+        &self,
+        light: &str,
+        name: &str,
+        trace: bool,
+        schedule: Schedule<'_>,
+    ) -> Result<Record> {
         let sea = match light {
             "lit" => &self.lit,
             "dark" => &self.dark,
@@ -58,7 +68,7 @@ impl Scene {
             old_light: light == "lit",
             ..Plan::default()
         };
-        let mut x = listen(self.body.clone(), sea.clone(), plan, |_| {})?;
+        let mut x = listen_at(self.body.clone(), sea.clone(), plan, schedule, |_| {})?;
         let removed = if light == "lit" { 0. } else { self.discarded };
         x.error = x.error.max((removed - x.removed).abs());
         x.removed = removed;
@@ -95,9 +105,52 @@ pub(super) fn run() -> Result {
     Ok(())
 }
 
+/// Cross the radiating port with each of the two live shutter schedules.
+/// The same real absorption feeds back into the motion in all four runs.
+pub(super) fn gates() -> Result {
+    println!("n,rate,code,source,gate,exposure,open,emitted,flying,received,new_flying,new_received,limited,err_budget,err_spring,{HEADER}");
+    for (n, lag) in hosts::MESHES {
+        let law = hosts::mesh(n, lag);
+        let rate = law.rate;
+        for code in ALL {
+            let scene = Scene::new(law, code)?;
+            for (gate, other) in [("on", "off"), ("off", "on")] {
+                let mut steps = Vec::new();
+                let live = scene.with_schedule("lit", gate, true, Schedule::Save(&mut steps))?;
+                let crossed =
+                    scene.with_schedule("lit", other, true, Schedule::Prescribe(&steps))?;
+                for (source, x) in [(gate, live), (other, crossed)] {
+                    let a = x.end;
+                    println!("{n},{rate},{code},{source},{gate},{:.16e},{},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{},{:.5e},{:.5e},{}",
+                        x.exposure,x.open,a.emitted,a.flying,a.received,x.new_flying,x.returned.iter().sum::<f64>(),
+                        x.limited,x.error,x.spring_error,tape_csv(x.tape));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn self_replay_uses_the_actual_cellwise_openings() -> Result {
+        let law = hosts::mesh(120, 1);
+        let scene = Scene::new(law, "0+")?;
+        let mut steps = Vec::new();
+        let live = scene.with_schedule("lit", "on", true, Schedule::Save(&mut steps))?;
+        assert_eq!(steps.len(), 4 * law.rate);
+        let replay = scene.with_schedule("lit", "on", true, Schedule::Prescribe(&steps))?;
+        assert_eq!(live.tape, replay.tape);
+        assert_eq!(live.returned, replay.returned);
+        assert_eq!(live.exposure, replay.exposure);
+        assert!(scene
+            .with_schedule("lit", "on", true, Schedule::Prescribe(&steps[1..]))
+            .is_err());
+        Ok(())
+    }
 
     #[test]
     fn an_independent_audit_never_changes_the_ordinary_record() -> Result {

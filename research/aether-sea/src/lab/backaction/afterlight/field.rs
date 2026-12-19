@@ -153,6 +153,7 @@ pub(super) struct Record {
     pub spring_error: f64,
     pub limited: usize,
     pub open: usize,
+    pub exposure: f64,
     pub gaps: usize,
     pub reopen: usize,
     pub longest: usize,
@@ -201,9 +202,32 @@ fn diagnostics(sample: &mut Sample, body: &Witness) {
 /// Fixed bins start at coupling. No code, direction flag or source ledger
 /// enters the receiving sea. The callback is a read-only laboratory instrument.
 pub(super) fn listen(
+    body: Witness,
+    sea: Medium,
+    plan: Plan,
+    record: impl FnMut(Sample),
+) -> Result<Record> {
+    listen_at(body, sea, plan, Schedule::Live, record)
+}
+
+/// A paired intervention on the aperture only. The light field and
+/// the actual payment are never copied from the reference world.
+pub(super) struct Opening {
+    aperture: f64,
+    fractions: Box<[f64]>,
+}
+
+pub(super) enum Schedule<'a> {
+    Live,
+    Save(&'a mut Vec<Opening>),
+    Prescribe(&'a [Opening]),
+}
+
+pub(super) fn listen_at(
     mut body: Witness,
     mut sea: Medium,
     plan: Plan,
+    mut schedule: Schedule<'_>,
     mut record: impl FnMut(Sample),
 ) -> Result<Record> {
     let law = sea.law();
@@ -265,6 +289,15 @@ pub(super) fn listen(
     } else {
         BINS * per_bin
     };
+    match &schedule {
+        Schedule::Save(steps) if !steps.is_empty() => return Err("nonempty gate recorder"),
+        Schedule::Prescribe(steps)
+            if steps.len() != stop || steps.iter().any(|s| s.fractions.len() != n) =>
+        {
+            return Err("aperture schedule does not match this run");
+        }
+        _ => (),
+    }
     for k in 1..=stop {
         let flow = body.radiate(&mut sea, plan.response)?;
         if let Some(audit) = &mut trace {
@@ -278,7 +311,23 @@ pub(super) fn listen(
         a.step = k;
         a.heat += flow.heat;
         a.emitted += flow.emitted;
-        a.aperture = shutter(&sea, &mut fractions);
+        a.aperture = if let Schedule::Prescribe(steps) = &schedule {
+            let frame = &steps[k - 1];
+            fractions.copy_from_slice(&frame.fractions);
+            frame.aperture
+        } else {
+            let aperture = shutter(&sea, &mut fractions);
+            if let Schedule::Save(steps) = &mut schedule {
+                steps.push(Opening {
+                    aperture,
+                    fractions: fractions.as_slice().into(),
+                });
+            }
+            aperture
+        };
+        if !matches!(schedule, Schedule::Live) {
+            out.exposure += fractions.iter().sum::<f64>() / n as f64;
+        }
         if a.aperture > 0. {
             out.last_open = Some(k);
             out.open += 1;
