@@ -248,11 +248,19 @@ macro_rules! exchange {
             [
                 overview(
                     a,
-                    include_str!(concat!("../../../../docs/exchange/", $trial, "/reply_a.csv")),
+                    include_str!(concat!(
+                        "../../../../docs/exchange/",
+                        $trial,
+                        "/reply_a.csv"
+                    )),
                 ),
                 overview(
                     b,
-                    include_str!(concat!("../../../../docs/exchange/", $trial, "/reply_b.csv")),
+                    include_str!(concat!(
+                        "../../../../docs/exchange/",
+                        $trial,
+                        "/reply_b.csv"
+                    )),
                 ),
             ],
             lab(key),

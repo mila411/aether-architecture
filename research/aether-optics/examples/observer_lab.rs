@@ -289,7 +289,10 @@ mod tests {
     #[test]
     fn local_records_replay_without_the_experimenters_key() -> Result<()> {
         let fixtures = [
-            (None, include_str!("../../../docs/records/observer_counts.csv")),
+            (
+                None,
+                include_str!("../../../docs/records/observer_counts.csv"),
+            ),
             (
                 Some(Material::new(1., 0.64)?),
                 include_str!("../../../docs/records/observer_colours.csv"),

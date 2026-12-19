@@ -75,7 +75,10 @@ fn the_published_statistics_follow_from_local_records_alone() {
         let (run, v) = parse(row).unwrap();
         books.entry(run).or_default().add(v);
     }
-    for row in include_str!("../../../docs/records/matter_paths.csv").lines().skip(1) {
+    for row in include_str!("../../../docs/records/matter_paths.csv")
+        .lines()
+        .skip(1)
+    {
         let run = row.split(',').next().unwrap().parse::<u32>().unwrap();
         let summary = books.remove(&run).unwrap().csv();
         assert!(row.ends_with(&format!(",{summary}")), "{run} {summary}");
