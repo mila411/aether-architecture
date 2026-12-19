@@ -204,3 +204,38 @@ pub(super) fn run() -> Result {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_shared_optical_start_can_keep_two_eyes_or_produce_one() -> Result {
+        let g = Grid::new(128, 400, Setup::default().law);
+        let mut run = Cells::new(&g, 400, "+-")?;
+        assert!(Cells::new(&g, 800, "+-").is_err());
+        assert!(run.to(0.0001).is_err());
+        run.to(8.75)?;
+        assert!(run.to(8.).is_err());
+        let mut rest = run.clone();
+        assert!(rest.qp[1] < -0.39);
+        rest.qp[1] = 0.;
+        assert_eq!(run.look(), rest.look());
+        for frame in 175..=240 {
+            let t = frame as f64 / 20.;
+            rest.to(t)?;
+            let (zones, _, bright) = rest.look();
+            assert_eq!((zones, bright.len()), (2, 2));
+        }
+        // Rate was stopped once, never clamped.
+        assert!(rest.qp[1] > 0.06);
+        run.to(FUSED)?;
+        let (zones, peaks, bright) = run.look();
+        assert_eq!((zones, peaks, bright.len()), (1, 1, 1));
+        assert!((bright[0].crest - 4.882312).abs() < 1e-6);
+        run.to(12.)?;
+        let (zones, _, bright) = run.look();
+        assert_eq!((zones, bright.len()), (2, 2));
+        Ok(())
+    }
+}

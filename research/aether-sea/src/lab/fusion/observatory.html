@@ -164,8 +164,22 @@ code{overflow-wrap:anywhere}
 </div>
 </div>
 </section>
+<section id="control">
+<div class="kicker">04 &nbsp; / &nbsp; A fork before contact</div><h2>Can two pasts mix without a reunion?</h2>
+<p>At 8.75, after both strokes, take two copies. Set the shared strain rate to zero once in the second copy. The light is identical at that instant. Watch both copies through time 12. Ask each aperture separately which history its own side experienced.</p>
+<div class="wrap">
+<label>Inputs A, B <select id="inputPair"></select></label>
+<label>Calculation <select id="resolution"></select></label>
+</div>
+<div class="grid" id="copies" aria-live="polite"></div>
+<div class="wrap small"><a href="control.csv">Starting resolutions</a><a href="refinement.csv">Finer cells</a><a href="../notes/ETHER_FUSION.md#control" data-git="docs/notes/ETHER_FUSION.md#control">Interpretation</a></div>
+<p>Switch between 48 modes and 512 cells for + −. The same reader can assign the same past to both sides. Its library was made with 48 modes and uninterrupted motion. A precise answer can be wrong.</p>
+<details><summary>How to read the comparison</summary>
+<p>Each card counts frames at intervals of 0.05. A single eye here requires one maximum on the entire circle. Frames with an unresolved bridge count towards neither total. Every answer uses three intensities at five decimals, with orientation. The scores cover all nine inputs at time 12. Each pair comes from one world. A and B designate current phase order. No observer is tracked across the fork.</p>
+<p>For the change in A’s crest, hold A positive and reverse B from − to +. This test uses the same two preparations regardless of the selected history. A nonzero result even with the two regions apart shows how early the medium can carry both effects. Changing the rate also changes subsequent motion.</p></details>
+</section>
 <section id="method">
-<div class="kicker">04 &nbsp; / &nbsp; Limits</div><h2>Try taking the light away</h2>
+<div class="kicker">05 &nbsp; / &nbsp; Limits</div><h2>Try taking the light away</h2>
 <p>Choose 0 0. Reunion still occurs. In this model one shared strain can overshoot. Raise damping from 0.05 to 0.075 and the bright intervals touch without losing the two maxima in the measured window. The original instantaneous and delayed laws also fail to produce this reunion by time 20.</p>
 <div class="wrap small"><a href="scan.csv">Alternatives</a><a href="grid.csv">Independent grid</a><a href="episodes.csv">Recurrence</a><a href="futures.csv">Equal light</a><a href="effects.csv">One history at a time</a><a href="cuts.csv">Interventions</a><a href="transport.csv">Provenance</a><a href="trials.csv">Stress trials</a><a href="trigger.csv">Local triggers</a></div>
 <p class="small">Offline replay of recorded Rust measurements. Regenerate from the repository root with <code>target/release/sea fusion report &gt; docs/fusion/index.html</code>.</p>
@@ -299,6 +313,35 @@ $('split').onclick=()=>{$('advance').value=14;futures()};
 $('advance').oninput=futures;
 $('damp').onchange=$('orderN').onchange=futures;
 futures();
+const forks=tables.control.concat(tables.refinement);
+for(const v of new Set(forks.map(r=>r.code)))$('inputPair').add(new Option(symbol(v),v));
+$('inputPair').value='+-';
+for(const v of new Set(forks.map(r=>r.size))){
+  const method=forks.find(r=>r.size===v).solver;
+  $('resolution').add(new Option(v+' '+method,v));
+}
+$('resolution').value='512';
+function compareCopies(){
+  const pair=$('inputPair').value;
+  const rows=forks.filter(r=>r.size===$('resolution').value&&r.t==='12');
+  const item=(k,v,c='')=>'<div><dt>'+k+'</dt><dd class="'+c+'">'+v+'</dd></div>';
+  $('copies').innerHTML=[['intact','Free evolution'],['stop','Rate stopped once']].map(([branch,title])=>{
+    const set=rows.filter(r=>r.branch===branch);
+    const get=(code,port)=>set.find(r=>r.code===code&&r.port===port);
+    const a=get(pair,'a'),b=get(pair,'b');
+    if(!a||!b)return '<div class="box"><h3>'+title+'</h3><p>No readable pair at time 12.</p></div>';
+    const own=(r,i)=>item('Eye '+r.port.toUpperCase()+' claims',symbol(r.same_side)+' / '+symbol(pair[i]),r.same_side===pair[i]?'a':'b');
+    const change=+get('++','a').crest- +get('+-','a').crest;
+    const correct=set.filter(r=>r.order===r.code).length;
+    return '<div class="box"><h3>'+title+'</h3><dl>'+
+      item('One maximum and one eye',a.singles+' / '+a.frames)+item('Two readable eyes',a.pairs+' / '+a.frames)+
+      '</dl><div class="wrap small">At time 12 &nbsp; · &nbsp; Answer / input</div><dl>'+own(a,0)+own(b,1)+
+      item('Correct order across all readings',correct+' / '+set.length)+
+      item('Change in A’s crest when B flips',change.toFixed(7))+'</dl></div>';
+  }).join('');
+}
+$('inputPair').onchange=$('resolution').onchange=compareCopies;
+compareCopies();
 setup(10.65);
 </script>
 </body>

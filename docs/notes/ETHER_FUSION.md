@@ -140,7 +140,29 @@ Move the mark to 8.75, after the two experiences. At reunion the diffusing fract
 
 The distinction survives a perfect optical instrument. Both diagnostics use the same density and total current and differ in the microscopic account one chooses to impose. The recorded light cannot select that convention. Intervention on the *causes* of the light, on the other hand, shows a contribution from both histories in each later aperture.
 
-## 8. Where the computation can mislead
+<a id="control"></a>
+
+## 8. Must they meet for both pasts to matter?
+
+There is already a warning at 8.75. The eyes are still separate, yet changing B from − to + with A fixed at + changes the crest of A by **0.085228**. The beam tails, diffusion and shared response have been active all along. A measurement at 12 cannot date the first exchange to the moment of reunion.
+
+We therefore take a [copy at 8.75](../../research/aether-sea/src/lab/fusion/optics/control.rs), just after the two experiences. Preserve the entire density and strain. In one copy set the rate to zero **once** and release it immediately. In the other keep the original rate. Repeat for all nine inputs. The light and strain are exactly equal between the two copies of each input at the intervention. For `+-` the original rate is −0.400658. All copies use the same unforced equations from then on.
+
+| Through time 12, inclusive | Uninterrupted | Rate set to zero once |
+| --- | ---: | ---: |
+| Frames with a resolved pair, across the nine inputs | 33–35 of 66 each | 66 of 66 each |
+| Frames with one aperture and one raw maximum | 12–14 of 66 each | 0 of 66 each |
+| Change in A crest at 12 when A flips with B positive | +0.000789 | +0.002373 |
+| Change in A crest at 12 when B flips with A positive | +0.000810 | +0.002388 |
+| Mixed difference for A | +0.000301 | +0.000389 |
+
+The samples are 0.05 apart. All three contrasts use 48 harmonics. The two columns are separate histories of the medium. Reversing A or B in the table means changing the two earlier strokes in that window from the − sequence to the + sequence. Symmetry interchanges the two conditional contrasts for the other aperture.
+
+**A response to both histories survives even in the branch with two separate regions at every observation.** Reunion is unnecessary for that response in the tested window. The zero-rate intervention changes the entire later trajectory, so the difference between columns cannot be identified with the effect of fusion alone. No direct conversation, message handoff or shared memory object connects the two eyes. The shared motion already does so.
+
+See [the two branches](../fusion/control.csv), [the two finer grids](../fusion/refinement.csv) and [the interactive comparison](../fusion/index.html#control). Each row reports the accumulated counts through its sample time. Read the counts once per world and the optical answers once per aperture.
+
+## 9. Where the computation can mislead
 
 The [independent check](../../research/aether-sea/src/lab/fusion/grid.rs) evolves cells in a rotating phase frame, using conservative centered fluxes with positivity bounds, two-stage time stepping and preimages of cell faces for the two pulses. A local polynomial locates a maximum within a cell. It shares constants and the illumination law with the harmonic method. It uses no spectral trajectory.
 
@@ -152,5 +174,27 @@ The [independent check](../../research/aether-sea/src/lab/fusion/grid.rs) evolve
 | 48 harmonics | 1/200 | 4.888731 | 3.684637 |
 
 The [grids](../fusion/grid.csv) reproduce the topology at the reported checkpoints. The finest cell result at 12 differs from the spectral A crest by about 0.000312. Exchanging histories at that crest changes it by only 0.0000214. Subtracting matched runs can cancel common errors, but uncorrected high-precision readings do not automatically transfer between solvers. Some much later raw extrema lie below intensity $10^{-8}$. Their count changes with truncation. The older two eyes, the bridge and the first reunion do not rely on resolving these tails.
+
+### Same reader, different resolutions
+
+Extend the flux computation to all nine histories and both copies. The cell schemes above use 400, 800 and 2,400 steps per time unit. Add 1,024 cells with 8,000 steps per unit and 2,048 cells with 28,000. The first three grids and the spectral results were recorded on macOS. The two refinements were recorded on a Linux CPU using Rust 1.100.1 at revision [e5052fc](https://github.com/mila411/aether-architecture/commit/e5052fc5d3b3dcbe0421f11c602c665deaff664c). Compiler and host also vary across that boundary. Both cell size and step decrease. We make no claim of an isolated spatial order.
+
+Keep the reader's 126 templates from the **uninterrupted 48-mode** experiment. Each exposure supplies only one oriented triple to the classifier. The table counts correct answers in the free branch at five decimals. The error column is the largest absolute difference in crest height over the 18 returned apertures relative to 64 modes. The last column gives the signed change at the A crest when B goes from − to + with A positive.
+
+| Calculation | Ordered at 10.65 / 9 | Content at 12 / 18 | Ordered at 12 / 18 | Max crest error at 12 | B effect on A at 12 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 48 modes, calibration | 9 | 18 | 18 | 0.00000000154 or less | 0.00081028 |
+| 64 modes | 9 | 18 | 18 | reference | 0.00081028 |
+| 128 cells | 7 | 2 | 2 | 0.00503602 | 0.00073294 |
+| 256 cells | 9 | 16 | 10 | 0.00125474 | 0.00081865 |
+| 512 cells | 9 | 16 | 10 | 0.00031379 | 0.00081230 |
+| 1,024 cells | 9 | 18 | 12 | 0.00007846 | 0.00081079 |
+| 2,048 cells | 9 | 18 | 14 | 0.00001962 | 0.00081041 |
+
+For `+-` on the 512-cell grid, **both returned apertures report − on their own side and + on the other**. Each has a unique nearest template. The A aperture chooses `-+` and B chooses `+-`. Even the unlit `00` run gives the same two mistaken reports. At 1,024 cells both identify the unlit control. At 2,048 both assign `+-` correctly. The remaining four assignment errors are one exposure each from `+0`, `0+`, `-0` and `0-`. All four must distinguish one unexposed window from an illuminated one. See [a two-process replay of the disputed readings](../fusion/README.md#recheck-the-two-independent-readings).
+
+For the stopped copy the same reader gets only 4 of 18 contents and 2 of 18 assignments right at 12 at every tested resolution. The changed motion is outside its calibration. The large distances to the templates remain in the [records](../fusion/refinement.csv). The reader has no rejection threshold for that situation.
+
+Thus the sampled topology and the conditional effects transfer more readily than the assignment. The 512-cell disagreement is a measured sensitivity to calibration and numerics. It supplies no evidence of a continuum law that forces a false memory. Even perfect agreement on the two inputs would leave the choice of material accounting open.
 
 The result is conditional. This particular underdamped response allows reunion and another division. The later light is sensitive to both pasts. With orientation and calibration the two histories can sometimes be assigned. The assignment fades, and it never establishes an identity independent of a convention for following motion. For a distributed service the nearest analogy would be two replicas recovering the same apparent state with different futures. No protocol, ownership transfer or failover guarantee follows.

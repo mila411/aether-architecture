@@ -11,6 +11,7 @@ The project succeeds when a property of the medium has a consequence we can repr
 | Local clock conversions can exhaust every admissible encounter. | This depends on a particular conversion law and mutual choice. A grid can also counterfeit a wind. [Frames](docs/notes/ETHER_FRAMES.md) |
 | Two connected worlds can give identical optical records. | The encounter opportunities are paired. Asymmetric intervention can distinguish them. [Before distance](docs/notes/ETHER_ORIGIN.md) |
 | A field without persistent particles can split and reunite. | A phase circle, global moments and a common integration time remain. The reunion is sensitive to damping. [Continuity](docs/notes/ETHER_CONTINUITY.md) · [Reunion](docs/notes/ETHER_FUSION.md) |
+| Even two regions that stay apart can each respond to both stimuli. | [Stopping the rate once](docs/notes/ETHER_FUSION.md#control) changes the whole trajectory. Cross-sensitivity alone cannot establish a reunion. |
 | Each returned aperture can depend on both earlier experiences. | Calibration, precision and orientation matter. A unique lineage is missing even at perfect optical resolution. [Inheritance](docs/notes/ETHER_FUSION.md#7-did-the-old-two-come-back) |
 
 ## Next study · Can the observer afford to read?
@@ -32,7 +33,7 @@ A shorter range might suppress reunion or make parts of the medium disagree abou
 
 ## Independent checks that can begin today
 
-- **Separate a solver from an instrument.** Reproduce the nine inputs with a conservative discretization independent of the spectral trajectories. Report absolute error, matched differences and observation classes at a common precision. The existing [cell comparison](docs/fusion/grid.csv) is a starting point.
+- **Separate a solver from an instrument.** [All nine inputs now have independent cell runs](docs/notes/ETHER_FUSION.md#same-reader-different-resolutions). At 2,048 cells the fixed library recovers the contents of 18 of 18 exposures but assigns only 14 correctly. Hold step and grid apart in a convergence study. Use a separate calibration set and test what survives a change of solver and genuinely new inputs.
 - **Try to falsify the stopped clock.** Change how appointments advance, keep the endpoint conversion factors, and rederive any bound before interpreting the new run. Compare to [equal spacing and alternating bias](docs/frames/clocks.csv).
 - **Find a genuinely local way to distinguish the double world.** Leave all paired contact opportunities unchanged. State which asymmetry, if any, lets one counterpart behave differently. Record both a positive and a symmetry-preserving control.
 - **Look for shared false memories.** Vary the sources and the receiver together. Compare correct transmission of an answer with correctness about the old flash. Repeat the no-light and delayed-mechanical controls in [Exchange](docs/notes/EXCHANGE.md).

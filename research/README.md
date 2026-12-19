@@ -12,7 +12,7 @@ Read from the most recent question backwards, or follow the [chronological index
 
 **One crest carries a record of both preparations.** In the opposite-history trial the two bright regions touch at 9.80. Their peaks stay distinct until the first single maximum at 10.40. At 11.35 the light again resolves into two apertures. Each responds to both histories.
 
-[Read the research note](../docs/notes/ETHER_FUSION.md) · [Reverse the histories](../docs/fusion/index.html) · [Reproduce 15 tables](../docs/fusion/README.md) · [Constitutive law](aether-sea/src/continuity/inertia.rs)
+[Read the research note](../docs/notes/ETHER_FUSION.md) · [Reverse the histories](../docs/fusion/index.html) · [Reproduce 16 tables](../docs/fusion/README.md) · [Constitutive law](aether-sea/src/continuity/inertia.rs)
 
 ```sh
 cargo build --offline --locked --release -p aether-sea -j 1
@@ -22,6 +22,8 @@ s=target/release/sea
 ```
 
 Without the orientation of the two shoulders the reader can name the two preparations but cannot assign them. The same present light has three possible [continuations](../docs/fusion/futures.csv) if the laboratory changes the hidden rate of strain. Even the unforced division provides no unique particle ancestry.
+
+**Is reunion necessary for both histories to matter?** [Stop the rate once before contact](../docs/notes/ETHER_FUSION.md#control). The two regions then remain separate at all 66 sample times through 12. Each crest still responds to both stimuli. The [replay](../docs/fusion/index.html#control) also lets you change numerical resolution while holding the reader fixed.
 
 ## Could an observer tell whether it was once a pair?
 

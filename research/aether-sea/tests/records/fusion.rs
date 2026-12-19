@@ -262,3 +262,103 @@ fn identical_current_light_permits_three_distinct_immediate_futures() {
         }
     }
 }
+
+#[test]
+fn both_histories_have_an_effect_even_if_the_pair_stays_apart() {
+    let mut records = data!("control");
+    assert_eq!(records.len(), 495);
+    records.extend(data!("refinement"));
+    assert_eq!(records.len(), 693);
+    for scale in ["48", "64", "128", "256", "512", "1024", "2048"] {
+        let at = |code, branch, t, port| {
+            find(
+                &records,
+                &[
+                    ("size", scale),
+                    ("code", code),
+                    ("branch", branch),
+                    ("t", t),
+                    ("port", port),
+                ],
+            )
+        };
+        for side in ["a", "b"] {
+            for code in ["00", "+0", "-0", "0+", "0-", "++", "--", "-+", "+-"] {
+                let (start, stop) = (
+                    at(code, "intact", "8.75", side),
+                    at(code, "stop", "8.75", side),
+                );
+                for k in ["q", "early", "crest", "late"] {
+                    assert_eq!(start[k], stop[k]);
+                }
+                assert!(n(start, "p") < -0.35 && n(stop, "p") == 0.);
+                let end = at(code, "stop", "12", side);
+                assert_eq!(
+                    (end["frames"], end["singles"], end["pairs"]),
+                    ("66", "0", "66")
+                );
+                let one = at(code, "intact", "10.65", "single");
+                assert_eq!((one["zones"], one["peaks"]), ("1", "1"));
+                let free = at(code, "intact", "12", side);
+                assert!((12.0..=14.).contains(&n(free, "singles")));
+                assert_eq!(free["zones"], "2");
+            }
+            for branch in ["intact", "stop"] {
+                let [both, b, a, none] =
+                    ["++", "-+", "+-", "--"].map(|c| n(at(c, branch, "12", side), "crest"));
+                let limit = if branch == "stop" { 0.002 } else { 0.0007 };
+                assert!(both - b > limit && both - a > limit);
+                assert!(both - a - b + none > 0.00028);
+            }
+        }
+    }
+}
+
+// Read the three bands back from the printed archive. This re-evaluation
+// has no access to the integrator or to the simulator's Reader.
+#[test]
+fn a_common_calibration_can_give_the_same_answer_to_opposite_sides() {
+    let training = data!("traces");
+    let mut records = data!("control");
+    records.extend(data!("refinement"));
+    let bins = |r: &Row| ["early", "crest", "late"].map(|k| (n(r, k) * 1e5).round() as i64);
+    let lib: Vec<_> = training.iter().map(|r| (bins(r), r)).collect();
+    let mut scores = BTreeMap::new();
+    for r in &records {
+        let input = bins(r);
+        let (best, matched) = lib
+            .iter()
+            .map(|(x, row)| {
+                let dist = (0..3).map(|i| (x[i] - input[i]).pow(2)).sum::<i64>();
+                (dist, row)
+            })
+            .min_by_key(|x| x.0)
+            .unwrap();
+        assert_eq!(best, r["squared_bins"].parse::<i64>().unwrap());
+        assert_eq!(matched["code"], r["order"]);
+        assert_eq!(matched["same_side"], r["same_side"]);
+        assert_eq!(matched["other_side"], r["other_side"]);
+        let bag = |s: &str| {
+            let mut x = s.as_bytes().to_vec();
+            x.sort();
+            x
+        };
+        assert_eq!(bag(matched["code"]), bag(r["content"]));
+        if r["branch"] == "intact" && r["t"] == "12" {
+            let score = scores.entry(r["size"]).or_insert([0_usize; 3]);
+            score[0] += 1;
+            score[1] += usize::from(bag(r["code"]) == bag(r["content"]));
+            score[2] += usize::from(r["code"] == r["order"]);
+            if r["code"] == "+-" && r["size"] == "512" {
+                assert_eq!((r["same_side"], r["other_side"]), ("-", "+"));
+            }
+        }
+    }
+    assert_eq!(scores["48"], [18, 18, 18]);
+    assert_eq!(scores["64"], [18, 18, 18]);
+    assert_eq!(scores["128"], [18, 2, 2]);
+    assert_eq!(scores["256"], [18, 16, 10]);
+    assert_eq!(scores["512"], [18, 16, 10]);
+    assert_eq!(scores["1024"], [18, 18, 12]);
+    assert_eq!(scores["2048"], [18, 18, 14]);
+}

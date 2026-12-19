@@ -24,6 +24,8 @@ const TABLES: &[&str] = &[
     "fusion/trigger",
     "fusion/episodes",
     "fusion/futures",
+    "fusion/control",
+    "fusion/refinement",
 ];
 const FIRST: f64 = 7.5;
 const LAST: f64 = 8.5;

@@ -39,10 +39,12 @@ set -eu
 s=target/release/sea
 out=$(mktemp -d)
 mkdir "$out/fusion"
-for table in course profiles scan check episodes grid traces effects cuts futures transport trials scores trigger
+for table in course profiles scan check episodes grid traces effects cuts futures transport trials scores trigger control
 do
     "$s" fusion "$table" > "$out/fusion/$table.csv"
 done
+# The final two cell sizes cost much more. Use a suitable CPU worker.
+"$s" fusion control refine > "$out/fusion/refinement.csv"
 "$s" fusion report "$out" > "$out/fusion/index.html"
 printf 'Replay and CSVs in %s/fusion\n' "$out"
 cargo test --release --offline --locked -j 1 -p aether-sea --test fusion --test fusion_cli
@@ -50,6 +52,24 @@ cargo test --release --offline --locked -j 1 -p aether-sea --test records fusion
 ```
 
 For a single-table check, `"$s" fusion report docs` compiles the **archived** replay on standard output. The temporary copy above has working controls even without the linked notes. The first build and complete sweep use more resources than opening the replay. Keep runs serial. Compiler and elementary-function differences can affect faint extrema. Compare the controls and measured scales before interpreting a byte difference.
+
+### Recheck the two independent readings
+
+The following small replay takes the actual numbers from a 512-cell run. It submits each exposure alone to a separate copy of the original reader. Neither process receives a true side or code. The first row belongs to A, the second to B. At five decimals both identify `-` on their own side of the `+-` world.
+
+```sh
+s=target/release/sea
+for side in a b
+do
+    awk -F, -v side="$side" '
+      BEGIN { print "early,crest,late" }
+      $2 == 512 && $3 == "+-" && $4 == "intact" && $5 == 12 && $13 == side {
+        print $14 "," $15 "," $16
+      }' docs/fusion/control.csv | "$s" fusion read 5
+done
+```
+
+In both control files, `frames` counts all samples from the intervention through the current time, `singles` requires one bright interval with one maximum on the whole circle, and `pairs` requires two resolved apertures. The other samples include bridges. Counts repeat for the two apertures of one snapshot. Read them once per world. Both `stop` and `intact` use an instrument calibrated on the unmodified 48-mode trajectories. The [matched experiment](../notes/ETHER_FUSION.md#control) explains what is being changed.
 
 ## Records and units
 
@@ -63,6 +83,8 @@ All times are dimensionless. Intensities are relative to a mean of one. The plot
 | [check](check.csv) | 275 | Vary resolution, common rotation and phase. Record cumulative minima and largest retained tail. Beam samples are one integration step before each displacement. |
 | [episodes](episodes.csv) | 84 | Count contiguous single-eye intervals through 64 after the first pair. Episode zero means none. `raw_one` counts frames with a single raw maximum. |
 | [grid](grid.csv) | 2,529 | Independent flux solver for 128, 256 and 512 cells. `low` and `mass_error` are running extrema. |
+| [control](control.csv) | 495 | Two branches from 8.75 at 48 and 64 modes and 128, 256 and 512 cells. Cumulative counts and optical classification under unchanged calibration. |
+| [refinement](refinement.csv) | 198 | Repeat the branch experiment at 1,024 and 2,048 cells with the same nine inputs and classifier. |
 | [traces](traces.csv) | 126 | Three-band calibration set for nine codes, eight times and one or two apertures. |
 | [effects](effects.csv) | 42 | Conditional sign reversals in one window, interaction and swap. |
 | [cuts](cuts.csv) | 630 | Replace parts of the state with the unlit control at 10.65, reflect the spectrum or keep its even part. `no_rate` substitutes the **unlit rate**. |
