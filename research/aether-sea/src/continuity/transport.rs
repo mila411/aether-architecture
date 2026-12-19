@@ -161,3 +161,42 @@ impl Motion {
         value / TAU
     }
 }
+
+impl Portion {
+    /// Project the push-forward of this measure under φ ↦ φ + shift(φ−axis).
+    /// The shift should be smooth and periodic. The caller is responsible
+    /// for resolving its variation. Returns the activity-weighted shift in
+    /// radians, including the mass factor for a partial distribution.
+    pub fn remap(&mut self, axis: f64, shift: impl Fn(f64) -> f64) -> Result<f64> {
+        let n = 32 * self.0.order;
+        let mut out = Spectrum::empty(self.0.order)?;
+        let mut moved = 0.;
+        for j in 0..n {
+            let x = TAU * j as f64 / n as f64;
+            let phi = axis + x;
+            let w = self.intensity(phi) / n as f64;
+            let delta = shift(x);
+            let turn = Mode::turn(phi + delta);
+            moved += w * delta;
+            let mut a = Mode(w, 0.);
+            for z in &mut out.z[..=out.order] {
+                *z = *z + a;
+                a = a * turn;
+            }
+        }
+        if !moved.is_finite()
+            || !out.active().iter().all(|z| z.norm().is_finite())
+            || (out.z[0].0 - self.total()).abs() > 1e-12
+        {
+            return Err("invalid phase push");
+        }
+        out.z[0] = self.0.z[0];
+        self.0 = out;
+        Ok(moved)
+    }
+
+    /// Raw projection of this measure, including its mass in slot zero.
+    pub fn moments(&self) -> Vec<[f64; 2]> {
+        self.0.active().iter().map(|&Mode(x, y)| [x, y]).collect()
+    }
+}

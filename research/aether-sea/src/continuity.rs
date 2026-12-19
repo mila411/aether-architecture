@@ -30,7 +30,9 @@
 //! }
 //! # Ok::<(), &'static str>(())
 //! ```
+mod inertia;
 mod modes;
+pub use inertia::{Inertial, Relaxation};
 mod sight;
 mod transport;
 
@@ -206,6 +208,18 @@ impl Motion {
             Response::Instant => (law.second * density.z[1].norm().powi(2), 0.),
             Response::Delayed(tau) => (law.second * q * q, (density.z[1].norm() - q) / tau),
         };
+        let (velocity, slope) = self.flow(density, drive, strength, dt)?;
+        Ok((velocity, slope, dq))
+    }
+
+    fn flow(
+        &self,
+        density: &Spectrum,
+        drive: Drive,
+        strength: f64,
+        dt: f64,
+    ) -> Result<(Velocity, Spectrum)> {
+        let law = self.law;
         let velocity = Velocity {
             first: Mode(law.first + drive.focus, drive.twist) * density.z[1],
             second: density.z[2] * strength,
@@ -216,7 +230,7 @@ impl Motion {
         if !rate.is_finite() || rate * dt > 2.6 {
             return Err("reduce the step for this spectrum or drive");
         }
-        Ok((velocity, velocity.slope(density, law.diffusion), dq))
+        Ok((velocity, velocity.slope(density, law.diffusion)))
     }
 
     /// Advance the continuum by one RK4 step. No age or event counter is

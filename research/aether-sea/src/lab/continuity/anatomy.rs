@@ -99,30 +99,10 @@ fn pair(run: &Run) -> Result<[Island; 2]> {
     Ok(arcs)
 }
 
-// Second accounting convention. Keep the order of infinitesimal
-// amounts of activity on the phase circle. No tags or trajectory array.
-// After the last drive the spatial mean current is exactly the spin.
-// A primitive of the continuity equation therefore translates uniformly.
-#[derive(Clone, Copy)]
-struct MassArc {
-    start: f64,
-    length: f64,
-}
-
-impl MassArc {
-    fn from(run: &Run, a: &Island) -> Self {
-        debug_assert!(run.time() >= PARENT && run.setup.late_twist == 0.);
-        Self {
-            start: run.field.cumulative(a.midpoint() - 0.5 * a.width())
-                - run.setup.law.spin * run.time() / TAU,
-            length: run.field.inside(a),
-        }
-    }
-    fn overlap(self, other: Self) -> f64 {
-        let x = (other.start - self.start).rem_euclid(1.);
-        let end = x + other.length;
-        (self.length.min(end) - x).max(0.) + self.length.min((end - 1.).max(0.))
-    }
+use crate::lab::rank::MassArc;
+fn ranks_of(run: &Run, a: &Island) -> MassArc {
+    debug_assert!(run.time() >= PARENT && run.setup.late_twist == 0.);
+    MassArc::at(&run.field, a, run.setup.law.spin * run.time())
 }
 
 pub(super) fn flow() -> Result {
@@ -135,7 +115,7 @@ pub(super) fn flow() -> Result {
         .start()?;
         run.to(PARENT)?;
         let source = parent(&run)?;
-        let ranks = MassArc::from(&run, &source);
+        let ranks = ranks_of(&run, &source);
         let mut audit = [run.field.restrict(&source)?, run.field.whole()];
         let old = audit[0].total();
         for t in [
@@ -146,8 +126,8 @@ pub(super) fn flow() -> Result {
             let (x, y) = (run.field.inside(&a), run.field.inside(&b));
             let (u, v) = (audit[0].inside(&a), audit[0].inside(&b));
             let dim = old - u - v;
-            let ra = ranks.overlap(MassArc::from(&run, &a));
-            let rb = ranks.overlap(MassArc::from(&run, &b));
+            let ra = ranks.overlap(ranks_of(&run, &a));
+            let rb = ranks.overlap(ranks_of(&run, &b));
             let error = (x - audit[1].inside(&a))
                 .abs()
                 .max((y - audit[1].inside(&b)).abs());
@@ -170,8 +150,8 @@ pub(super) fn exchange() -> Result {
         .start()?;
         run.to(12.)?;
         let [a, b] = pair(&run)?;
-        let ra = MassArc::from(&run, &a);
-        let rb = MassArc::from(&run, &b);
+        let ra = ranks_of(&run, &a);
+        let rb = ranks_of(&run, &b);
         let mut audit = [run.field.restrict(&a)?, run.field.restrict(&b)?];
         for t in [
             12.5, 13., 14., 16., 20., 24., 32., 40., 48., 64., 80., 96., 128., 160.,
@@ -187,8 +167,8 @@ pub(super) fn exchange() -> Result {
                 x - left.1 - right.1,
                 y - left.2 - right.2,
             );
-            let ta = MassArc::from(&run, &a);
-            let tb = MassArc::from(&run, &b);
+            let ta = ranks_of(&run, &a);
+            let tb = ranks_of(&run, &b);
             let (aa, ab, ba, bb) = (
                 ra.overlap(ta),
                 ra.overlap(tb),

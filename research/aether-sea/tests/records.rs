@@ -517,3 +517,6 @@ mod resonance;
 
 #[path = "records/continuity.rs"]
 mod continuity;
+
+#[path = "records/fusion.rs"]
+mod fusion;

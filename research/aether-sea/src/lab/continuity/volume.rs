@@ -3,74 +3,19 @@
 //! are shared with the spectral run. No spectral reconstruction is used.
 use super::*;
 
-struct Grid {
-    cell: Vec<[f64; 4]>,
-    face: Vec<[f64; 4]>,
-    dx: f64,
-    dt: f64,
-    law: Law,
-}
-
-fn basis(x: f64) -> [f64; 4] {
-    [x.cos(), x.sin(), (2. * x).cos(), (2. * x).sin()]
-}
-
+use crate::lab::phase_grid::{polynomial, sample, Grid};
 impl Grid {
-    fn moment(&self, p: &[f64]) -> [f64; 4] {
-        let mut z = [0.; 4];
-        for (v, angle) in p.iter().zip(&self.cell) {
-            for k in 0..4 {
-                z[k] += v * angle[k];
-            }
-        }
-        z.map(|v| v / p.len() as f64)
-    }
-
-    // A centered conservative face flux. The checks below make this
-    // explicit Euler substep a nonnegative transfer on the test grids.
     fn euler(&self, p: &[f64], q: f64, drive: Drive, out: &mut [f64]) -> Result<f64> {
-        let [x, y, r, s] = self.moment(p);
+        let z @ [x, y, _, _] = self.moment(p);
         let a = x * x + y * y;
         let (second, q_next) = match self.law.response {
             Response::Instant => (self.law.second * a * a, 0.),
             Response::Delayed(tau) => (self.law.second * q * q, q + self.dt * (a - q) / tau),
             Response::Constant => (self.law.second, 0.),
         };
-        let d = self.law.diffusion / self.dx;
-        let step = self.dt / self.dx;
-        out.copy_from_slice(p);
-        for (i, &[c1, s1, c2, s2]) in self.face.iter().enumerate() {
-            let j = if i + 1 == p.len() { 0 } else { i + 1 };
-            let v = (self.law.first + drive.focus) * (y * c1 - x * s1)
-                + drive.twist * (x * c1 + y * s1)
-                + second * (s * c2 - r * s2);
-            if v.abs() > 2. * d || step * (2. * d + v.abs()) > 1. {
-                return Err("phase grid violates the positive flux bounds");
-            }
-            let flux = step * (0.5 * v * (p[i] + p[j]) - d * (p[j] - p[i]));
-            out[i] -= flux;
-            out[j] += flux;
-        }
+        self.flux(p, z, drive, second, out)?;
         Ok(q_next)
     }
-}
-
-// A local fourth-degree interpolant, in units of grid spacing.
-fn polynomial(p: &[f64], i: isize) -> [f64; 5] {
-    let [a, b, c, d, e] =
-        [-2, -1, 0, 1, 2].map(|k| p[(i + k).rem_euclid(p.len() as isize) as usize]);
-    let l = (a - 8. * b + 8. * d - e) / 12.;
-    let q = (-a + 16. * b - 30. * c + 16. * d - e) / 24.;
-    let r = (-a + 2. * b - 2. * d + e) / 12.;
-    let s = (a - 4. * b + 6. * c - 4. * d + e) / 24.;
-    [c, l, q, r, s]
-}
-
-fn sample(p: &[f64], x: f64) -> f64 {
-    let i = x.round() as isize;
-    let u = x - i as f64;
-    let [c, l, q, r, s] = polynomial(p, i);
-    c + u * (l + u * (q + u * (r + u * s)))
 }
 
 fn read(p: &[f64], dx: f64, floor: f64) -> Result<([f64; 2], f64, [f64; 2])> {
@@ -155,24 +100,6 @@ pub(super) fn run() -> Result {
         }
     }
     Ok(())
-}
-
-impl Grid {
-    fn new(cells: usize, rate: usize, law: Law) -> Self {
-        // Co-rotate with the unforced medium. The axes only label
-        // quadrature points and carry no observer information.
-        let dx = TAU / cells as f64;
-        Self {
-            cell: (0..cells).map(|i| basis(i as f64 * dx)).collect(),
-            face: (0..cells).map(|i| basis((i as f64 + 0.5) * dx)).collect(),
-            dx,
-            dt: 1. / rate as f64,
-            law,
-        }
-    }
-    fn ripple(&self, seed: f64) -> Vec<f64> {
-        self.cell.iter().map(|z| 1. + 2. * seed * z[0]).collect()
-    }
 }
 
 struct Section {

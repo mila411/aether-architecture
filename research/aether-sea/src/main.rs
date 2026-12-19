@@ -5,6 +5,18 @@ use std::{error::Error, io};
 
 const HELP: &str = "sea  |  an optical medium with moving phase boundaries
 
+  sea fusion [course]|profiles            spontaneous separation, fusion and return
+  sea fusion scan|check                  alternatives, damping and resolution
+  sea fusion traces|transport|cuts       optical history and passive provenance
+  sea fusion trials|scores               independent preparations and mirror controls
+  sea fusion episodes|futures            recurrence and equal-light interventions
+  sea fusion trigger                    read on rising light without a schedule
+  sea fusion grid                        independent finite-volume check
+  sea fusion measure LR MOMENT           one optical triple, e.g. +- fused
+  sea fusion read [DIGITS [fold]]       infer a history from that triple on stdin
+  sea fusion effects                     vary one history while holding the other
+  sea fusion report [DOCS]               self-contained replay of measured results
+
   sea continuity [bare]|mist             evolve only the motion, without stored strain
   sea continuity shape                   curvature and current without optical gates
   sea continuity inherit                 infer the earlier crest's own spontaneous light
@@ -166,6 +178,7 @@ fn run(args: &[String]) -> Check {
         ("help" | "-h" | "--help", []) => println!("{HELP}"),
         ("dilemma", args) => lab::dilemma::run(args)?,
         ("paradox", args) => lab::paradox::run(args)?,
+        ("fusion", args) => lab::fusion::run(args)?,
         ("continuity", args) => lab::continuity::run(args)?,
         ("resonance", args) => lab::resonance::run(args)?,
         ("origin", args) => lab::origin::run(args)?,
