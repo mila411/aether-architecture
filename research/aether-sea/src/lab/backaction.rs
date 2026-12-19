@@ -106,6 +106,7 @@ pub fn run(args: &[String]) -> Check {
                 "backaction/blackout",
                 "backaction/feedback",
                 "backaction/stops",
+                "backaction/equal",
             ],
             |p, n| {
                 let data = replay::table(p, n, None)?;

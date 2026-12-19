@@ -112,7 +112,7 @@ fn the_observatory_is_reproducible_from_plain_tables() {
     let page = ok(&["report", docs.to_str().unwrap()]);
     assert!(page.as_bytes() == fs::read(docs.join("backaction/index.html")).unwrap());
     for name in [
-        "course", "profiles", "long", "cone", "feedback", "blackout", "stops",
+        "course", "profiles", "long", "cone", "feedback", "blackout", "stops", "equal",
     ] {
         assert_eq!(page.matches(&format!("@backaction/{name}\n")).count(), 1);
     }

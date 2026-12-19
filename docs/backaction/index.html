@@ -98,6 +98,11 @@ tbody tr:last-child>*{border-bottom:0}
 #schedule button.alone{color:var(--fire);background:#462f27}
 #schedule button[aria-pressed=true]{color:var(--bg);background:var(--ink);outline:2px solid var(--ink)}
 #schedule button:hover{border-color:var(--ink)}
+#mesh,#equal label{max-width:100%}
+#taps{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin:20px 0}
+.strikes{display:grid;grid-template-columns:1.25em repeat(8,minmax(0,1fr));gap:4px;align-items:center;margin:6px 0;font:normal .83rem var(--mono)}
+.strikes i{height:9px;border:1px solid #48606b;border-radius:2px}
+.strikes i.lit{border-color:currentColor;background:currentColor}
 @media(max-width:930px){
  .grid,.stories{grid-template-columns:1fr}
  .deck{max-width:60ch}.tools{grid-template-columns:1fr 1fr}
@@ -108,6 +113,8 @@ tbody tr:last-child>*{border-bottom:0}
  header,footer{padding:16px 0}nav{font-size:.84rem;gap:8px 14px}
  h1{font-size:clamp(2.66rem,10vw,3.8rem)}.deck{font-size:1.13rem}
  section{padding:28px 0}.tag,label,.stamp,dt,.tick{font-size:.71rem}
+ #mesh{width:100%;font-size:.8rem}
+ .strikes{gap:2px;font-size:.71rem}.equal-table td,.equal-table th{padding:9px 2px}
  #schedule{gap:3px;font-size:.76rem}
  #schedule button{aspect-ratio:1;font-size:.85rem}
  .scope svg text{font-size:20px}
@@ -128,7 +135,7 @@ tbody tr:last-child>*{border-bottom:0}
 <a class="word" href="../index.html">
 <svg aria-hidden="true" viewBox="0 0 44 44" fill="none" stroke-width="1.65" stroke="#89e5d0"><circle cx="22" cy="22" r="20"/><ellipse cx="22" cy="22" rx="20" ry="9" transform="rotate(34 22 22)"/><ellipse cx="22" cy="22" rx="20" ry="9" transform="rotate(-34 22 22)"/><circle cx="22" cy="22" r="2" fill="#89e5d0"/></svg>
 Aether Architecture</a>
-<nav aria-label="Observations"><a href="#delay">Delay</a><a href="#asking">Ask again</a><a href="#stops">Tap counts</a><a href="#dark">Blackout</a><a href="../paper/index.html#afterword">Paper</a></nav>
+<nav aria-label="Observations"><a href="#delay">Delay</a><a href="#asking">Ask again</a><a href="#stops">Tap counts</a><a href="#equal">Equal cost</a><a href="#dark">Blackout</a><a href="../paper/index.html#afterword">Paper</a></nav>
 </header>
 <main>
 <section id="return" aria-labelledby="heading">
@@ -236,8 +243,8 @@ Aether Architecture</a>
 <div class="tag">03 &nbsp; / &nbsp; Prescribed requests</div>
 <h2 id="h6">What if one side stops?</h2>
 <p>Remove the decision circuits. Choose how many times A and B tap their own side of the +− world. Each shutter follows activity and takes up to half the local light. The fast medium carries signals over half a turn in 0.0625.</p>
-<p class="small">Each square is an independent fork of the same field. Both ports start at 8.75 if enabled. Attempts are 0.25 apart. Symbols report the return of two structural peaks through time 64.</p>
-<div class="actions"><button id="only-a">Only A · 8 taps</button><button id="unequal">A 8 · B 2</button><button id="each">Both · 8 taps</button></div>
+<p class="small">Each square is an independent fork of the same field. Both ports start at 8.75 if enabled. Attempts are 0.25 apart. Symbols report the return of two structural peaks through time 64, sampled every 0.05. Very brief returns can fall between samples.</p>
+<div class="actions"><button id="only-a">Only A · 8 taps</button><button id="one-b">A 8 · B 1</button><button id="unequal">A 8 · B 2</button><button id="balanced">Both · 5 taps</button><button id="each">Both · 8 taps</button></div>
 <p id="fate" class="note" aria-live="polite"></p>
 </div>
 <div class="scope">
@@ -247,10 +254,38 @@ Aether Architecture</a>
 </div>
 </div>
 </section>
+<section id="equal" aria-labelledby="h7">
+<div class="stories">
+<div>
+<div class="tag">04 &nbsp; / &nbsp; Equal cost</div>
+<h2 id="h7">Ten readings.<br>The same bill.</h2>
+<p>Hold the initial world, the number of readings and the total cost fixed. Take two thirds of the light. Split ten taps equally or give eight of them to A. Now check every integration step.</p>
+<div class="control">
+<label>Grid and clock<select id="mesh">
+<option value="160,1280">160 cells · 1,280 steps per unit</option>
+<option value="240,1920" selected>240 cells · 1,920 steps per unit</option>
+<option value="240,3840">240 cells · 3,840 steps per unit</option>
+<option value="480,3840">480 cells · 3,840 steps per unit</option>
+</select></label>
+</div>
+<p class="small">The laboratory uses a separate copy to set the last shutter. Earlier openings take up to half. Timing and position still differ. Times below refer to the fast +− world, through 64.</p>
+<p class="note" id="budget-note" aria-live="polite"></p>
+</div>
+<div class="scope">
+<div class="line"><span class="tag">Every step &nbsp; / &nbsp; Movement</span><a href="equal.csv" class="small">Data</a></div>
+<div id="taps" aria-label="Exposure schedules"></div>
+<table aria-label="Two ten-reading schedules" class="equal-table">
+<thead><tr><th>Observation</th><th class="mint">5 + 5</th><th class="gold">8 + 2</th></tr></thead>
+<tbody id="equal-data"></tbody>
+</table>
+<p class="small">“Taps with a pair” counts paid taps taken while two structural peaks were still separate. The longest return measures time between the first and last samples of the longest continuous pair after reunion. A dash means no qualifying event.</p>
+</div>
+</div>
+</section>
 <section id="dark" aria-labelledby="h4">
 <div class="stories">
 <div>
-<div class="tag">04 &nbsp; / &nbsp; A second source</div>
+<div class="tag">05 &nbsp; / &nbsp; A second source</div>
 <h2 id="h4">Everything is dark.<br>Is the past gone?</h2>
 <p>Take all the light at 8.75. Leave the old deposits sealed. Wait in darkness. Send the same fresh test light into each of nine worlds. After one time unit, take a quarter of it with a flat shutter. Compare the three bands at A.</p>
 <div class="control" id="black-form">
@@ -7954,6 +7989,36 @@ fast,+-,8,5,0.772905853995,10.5,,,10,,,1106,64
 fast,+-,8,6,0.799574971436,10.5,,,10,,,1106,64
 fast,+-,8,7,0.836503117417,10.5,,,10,,,1106,64
 fast,+-,8,8,0.859332309068,10.5,,,10,,,1106,64
+@backaction/equal
+n,rate,lag,code,mode,taps_a,taps_b,prior,offer,status,last_fraction,paid_taps,at_structural_pair,at_visible_pair,cost,light,a_one,a_two,a_solo,a_multi,a_dim,returned_ticks,longest_ticks,longest_span,e_one,e_two,e_dim,steps,limited,err_activity,err_light,err_spring,end
+160,1280,1,+-,fixed,8,0,0.5148258387548603,0.0200145783223239,ok,0.5000000000000000,8,3,2,0.5248331279160223,0.4751668720839785,10.0117187500,14.2578125000,10.0117187500,14.2164062500,0,1510,992,0.7742187500,10.0929687500,,36823,70721,0,5.55112e-15,2.22045e-15,4.16334e-15,64
+160,1280,1,+-,fixed,8,1,0.5920943961180560,0.0355860583449968,ok,0.5000000000000000,9,6,2,0.6098874252905546,0.3901125747094460,10.1515625000,,10.1515625000,14.7234375000,0,0,0,0.0000000000,43.3906250000,,67804,70721,0,3.77476e-15,1.55431e-15,9.99201e-15,64
+160,1280,1,+-,fixed,8,2,0.6496442558934403,0.0462456468377218,ok,0.5000000000000000,10,7,2,0.6727670793123013,0.3272329206876989,10.3203125000,,10.3203125000,,0,0,0,0.0000000000,,,70721,70721,0,3.77476e-15,1.55431e-15,3.27516e-15,64
+160,1280,1,+-,matched,8,2,0.6496442558934403,0.0462456468377218,ok,0.3680867700468924,10,7,2,0.6666666666666665,0.3333333333333331,10.3203125000,,10.3203125000,,0,0,0,0.0000000000,,,70721,70721,0,5.99520e-15,1.55431e-15,6.27276e-15,64
+160,1280,1,+-,fixed,5,5,0.6201055227211161,0.1091485878820446,ok,0.5000000000000000,10,10,2,0.6746798166621383,0.3253201833378619,10.4578125000,11.8390625000,10.4578125000,11.2710937500,0,1264,1020,0.7960937500,,,70721,70721,0,3.55271e-15,1.55431e-15,1.17129e-14,64
+160,1280,1,+-,matched,5,5,0.6201055227211161,0.1091485878820446,ok,0.4265849412167251,10,10,2,0.6666666666666664,0.3333333333333331,10.4523437500,14.6906250000,10.4523437500,11.2664062500,0,1110,1110,0.8664062500,,,70721,70721,0,6.88338e-15,1.55431e-15,4.27436e-15,64
+160,1280,1,+-,fixed,6,6,0.6746798166621383,0.1220782055191115,ok,0.5000000000000000,12,12,2,0.7357189194216940,0.2642810805783053,10.4820312500,,10.4820312500,11.4500000000,0,0,0,0.0000000000,,,70721,70721,0,7.54952e-15,1.55431e-15,8.60423e-15,64
+240,1920,1,+-,fixed,8,0,0.5167255407976808,0.0203678441209350,ok,0.5000000000000000,8,3,2,0.5269094628581484,0.4730905371427891,10.0213541667,14.2651041667,10.0213541667,14.2291666667,0,2132,1463,0.7614583333,10.1005208333,,55590,106081,0,1.70641e-12,9.37694e-13,6.55032e-15,64
+240,1920,1,+-,fixed,8,1,0.5937521039597665,0.0359132252153719,ok,0.5000000000000000,9,6,2,0.6117087165674526,0.3882912834333589,10.1578125000,,10.1578125000,14.7385416667,0,0,0,0.0000000000,49.5401041667,,105362,106081,0,1.70663e-12,8.12239e-13,3.94129e-15,64
+240,1920,1,+-,fixed,8,2,0.6501673712912102,0.0468127199916194,ok,0.5000000000000000,10,7,2,0.6735737312870198,0.3264262687137010,10.3239583333,,10.3239583333,,0,0,0,0.0000000000,,,106081,106081,0,1.70752e-12,7.20979e-13,1.92069e-14,64
+240,1920,1,+-,matched,8,2,0.6501673712912102,0.0468127199916194,ok,0.3524532515609056,10,7,2,0.6666666666666666,0.3333333333340645,10.3239583333,,10.3239583333,,0,0,0,0.0000000000,,,106081,106081,0,1.70663e-12,7.31637e-13,5.21805e-15,64
+240,1920,1,+-,fixed,5,5,0.6203810696326769,0.1082966451140860,ok,0.5000000000000000,10,10,2,0.6745293921897203,0.3254706078109976,10.4625000000,11.7781250000,10.4625000000,11.2859375000,0,2197,1587,0.8260416667,,,106081,106081,0,1.70575e-12,7.18092e-13,9.99201e-15,64
+240,1920,1,+-,matched,5,5,0.6203810696326769,0.1082966451140860,ok,0.4273964072038406,10,10,2,0.6666666666666671,0.3333333333340617,10.4567708333,11.8109375000,10.4567708333,11.2817708333,0,2165,1713,0.8916666667,,,106081,106081,0,1.70619e-12,7.28972e-13,7.88258e-15,64
+240,1920,1,+-,fixed,6,6,0.6745293921897203,0.1185801198792262,ok,0.5000000000000000,12,12,2,0.7338194521293332,0.2661805478712980,10.4843750000,,10.4843750000,11.4640625000,0,0,0,0.0000000000,,,106081,106081,0,1.70486e-12,6.31495e-13,1.08802e-14,64
+240,3840,2,+-,fixed,8,0,0.5166797220933211,0.0203720382552256,ok,0.5000000000000000,8,3,2,0.5268657412209340,0.4731342587725067,10.0210937500,14.2651041667,10.0210937500,14.2289062500,0,4267,2923,0.7609375000,10.0994791667,,111156,212161,0,1.19376e-11,6.55931e-12,1.16573e-14,64
+240,3840,2,+-,fixed,8,1,0.5937300822811722,0.0359188714963942,ok,0.5000000000000000,9,6,2,0.6116895180293693,0.3883104819649479,10.1575520833,,10.1575520833,14.7385416667,0,0,0,0.0000000000,49.5364583333,,210533,212161,0,1.19349e-11,5.68290e-12,9.88098e-15,64
+240,3840,2,+-,fixed,8,2,0.6501719467845528,0.0468113058912855,ok,0.5000000000000000,10,7,2,0.6735775997301954,0.3264224002647570,10.3236979167,,10.3236979167,,0,0,0,0.0000000000,,,212161,212161,0,1.19356e-11,5.04796e-12,1.09912e-14,64
+240,3840,2,+-,matched,8,2,0.6501719467845528,0.0468113058912855,ok,0.3523661553134438,10,7,2,0.6666666666666666,0.3333333333282159,10.3236979167,,10.3236979167,,0,0,0,0.0000000000,,,212161,212161,0,1.19328e-11,5.11768e-12,6.49480e-15,64
+240,3840,2,+-,fixed,5,5,0.6203667333515374,0.1083342557479459,ok,0.5000000000000000,10,10,2,0.6745338612255105,0.3254661387694662,10.4619791667,11.7807291667,10.4619791667,11.2867187500,0,4366,3167,0.8244791667,,,212161,212161,0,1.19399e-11,5.02354e-12,1.34892e-14,64
+240,3840,2,+-,matched,5,5,0.6203667333515374,0.1083342557479459,ok,0.4273803608606705,10,10,2,0.6666666666666666,0.3333333333282292,10.4562500000,11.8145833333,10.4562500000,11.2822916667,0,4295,3421,0.8906250000,,,212161,212161,0,1.19375e-11,5.10414e-12,1.11577e-14,64
+240,3840,2,+-,fixed,6,6,0.6745338612255105,0.1187237003439707,ok,0.5000000000000000,12,12,2,0.7338957113974959,0.2661042885980788,10.4838541667,,10.4838541667,11.4653645833,0,0,0,0.0000000000,,,212161,212161,0,1.19404e-11,4.42535e-12,4.71845e-15,64
+480,3840,1,+-,fixed,8,0,0.5185169113750888,0.0209115071402531,ok,0.5000000000000000,8,3,2,0.5289726649452153,0.4710273350603854,10.0299479167,14.2729166667,10.0299479167,14.2419270833,0,4029,2867,0.7463541667,10.1125000000,,111808,212161,0,1.02298e-11,5.60085e-12,1.01585e-14,64
+480,3840,1,+-,fixed,8,1,0.5954218765893995,0.0364669509754459,ok,0.5000000000000000,9,6,2,0.6136553520771224,0.3863446479277295,10.1630208333,,10.1630208333,14.7533854167,0,0,0,0.0000000000,,,212161,212161,0,1.02314e-11,4.85256e-12,5.77316e-15,64
+480,3840,1,+-,fixed,8,2,0.6510310683550917,0.0476254659545385,ok,0.5000000000000000,10,7,2,0.6748438013323610,0.3251561986719543,10.3270833333,,10.3270833333,,0,0,0,0.0000000000,,,212161,212161,0,1.02325e-11,4.31588e-12,1.76525e-14,64
+480,3840,1,+-,matched,8,2,0.6510310683550917,0.0476254659545385,ok,0.3283033141659980,10,7,2,0.6666666666666663,0.3333333333377183,10.3270833333,,10.3270833333,,0,0,0,0.0000000000,,,212161,212161,0,1.02303e-11,4.38494e-12,1.26010e-14,64
+480,3840,1,+-,fixed,5,5,0.6208814592350581,0.1075418290119953,ok,0.5000000000000000,10,10,2,0.6746523737410554,0.3253476262632480,10.4700520833,11.7403645833,10.4700520833,11.2755208333,0,4804,3270,0.8513020833,,,212161,212161,0,1.02318e-11,4.30345e-12,1.47105e-14,64
+480,3840,1,+-,matched,5,5,0.6208814592350581,0.1075418290119953,ok,0.4257432466254746,10,10,2,0.6666666666666666,0.3333333333377055,10.4640625000,11.7638020833,10.4640625000,11.2713541667,0,4806,3518,0.9158854167,,,212161,212161,0,1.02311e-11,4.37206e-12,2.62568e-14,64
+480,3840,1,+-,fixed,6,6,0.6746523737410554,0.1157072751397228,ok,0.5000000000000000,12,12,2,0.7325060113109167,0.2674939886928880,10.4914062500,11.9570312500,10.4914062500,11.4398437500,0,411,411,0.1067708333,,,212161,212161,0,1.02327e-11,3.80496e-12,7.54952e-15,64
 </script>
 <script>
 'use strict';
@@ -8095,6 +8160,28 @@ function decision(){
 }
 for(const id of ['code','sensor','precision','travel-feedback'])el(id).onchange=decision;
 decision();
+function equalBudget(){
+  const [n,rate]=value('mesh').split(',');
+  const rows=data.equal.filter(r=>r.n===n&&r.rate===rate&&r.mode==='matched').sort((a,b)=>+a.taps_a-Number(b.taps_a));
+  const pair=rows[0], skew=rows[1];
+  const glyphs=r=>[r.taps_a,r.taps_b].map((k,i)=>'<div class="strikes"><span>'+(i===0?'A':'B')+'</span>'+Array.from({length:8},(_,index)=>'<i class="'+(index<+k?'lit':'')+'"></i>').join('')+'</div>').join('');
+  el('taps').innerHTML=rows.map((r,i)=>'<div class="'+(i?'gold':'mint')+'"><div class="stamp">'+r.taps_a+' + '+r.taps_b+' taps</div><div aria-hidden="true">'+glyphs(r)+'</div></div>').join('');
+  const when=x=>x?number(x,3):'—';
+  const fields=[
+    ['Light taken',r=>pct(r.cost)],
+    ['Final setting',r=>pct(r.last_fraction)],
+    ['Taps with a pair',r=>r.at_structural_pair+' / '+r.paid_taps],
+    ['One peak',r=>when(r.a_one)],
+    ['Raw peaks return',r=>when(r.a_multi)],
+    ['Pair resolves',r=>when(r.a_two)],
+    ['Longest return',r=>number(r.longest_span,3)],
+    ['Visible return',r=>when(r.e_two)]
+  ];
+  el('equal-data').innerHTML=fields.map(([key,f])=>'<tr><th>'+key+'</th>'+rows.map(r=>'<td>'+f(r)+'</td>').join('')+'</tr>').join('');
+  text('budget-note','At this resolution, five taps each give a structural pair again at '+when(pair.a_two)+'. '+(skew.a_multi?'Several maxima return in the other run.':'With eight and two even the second maximum stays absent.')+' Both light profiles remain below the gate at all '+Number(pair.steps).toLocaleString('en-US')+' checks.');
+}
+el('mesh').onchange=equalBudget;
+equalBudget();
 const tapGrid=el('schedule');
 function tapLabel(s){const l=document.createElement('span');l.textContent=s;tapGrid.append(l)}
 tapLabel('');
@@ -8104,7 +8191,10 @@ function choose(a,b){
   const r=data.stops.find(row=>+row.taps_a===a&&+row.taps_b===b);
   for(const [row,button] of buttons)button.setAttribute('aria-pressed',String(row===r));
   const motion=r.a_one?'One peak at '+amount(r.a_one)+(r.a_two?', two again at '+amount(r.a_two)+'.':'. No pair returns by 64.'):'No reunion through 64.';
-  text('fate','A '+a+' · B '+b+' · '+pct(r.cost)+' taken. '+motion+' '+(r.e_two?'Light resolves a returning pair at '+amount(r.e_two)+'.':'No visible return was recorded.'));
+  const check=data.equal.find(x=>x.mode==='fixed'&&x.n==='240'&&x.lag==='1'&&+x.taps_a===a&&+x.taps_b===b);
+  const fine=check&&check.a_two?' The step-by-step check first detects a pair at '+number(check.a_two,3)+'.':'';
+  const raw=r.a_one&&!r.a_two?(r.a_multi?' Multiple maxima return at '+number(r.a_multi)+' without resolving.':' No second maximum returns.'):'';
+  text('fate','A '+a+' · B '+b+' · '+pct(r.cost)+' taken. '+motion+raw+fine+' '+(r.e_two?'Light resolves a returning pair at '+amount(r.e_two)+'.':'No visible return was recorded.'));
 }
 for(let b=0;b<=8;b++){
   tapLabel(b);
@@ -8120,6 +8210,8 @@ for(let b=0;b<=8;b++){
   }
 }
 el('only-a').onclick=()=>choose(8,0);
+el('one-b').onclick=()=>choose(8,1);
+el('balanced').onclick=()=>choose(5,5);
 el('unequal').onclick=()=>choose(8,2);
 el('each').onclick=()=>choose(8,8);
 choose(8,2);
