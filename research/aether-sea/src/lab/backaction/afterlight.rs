@@ -229,6 +229,8 @@ pub fn run(args: &[String]) -> Check {
                 "afterlight/shutters",
                 "afterlight/calibration",
                 "afterlight/course",
+                "afterlight/shared",
+                "afterlight/gates",
             ],
             |p, n| {
                 let data = replay::table(p, n, None)?;

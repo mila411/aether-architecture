@@ -89,12 +89,23 @@ details p{margin:10px 0 0}
 @media(max-width:500px){svg.plot text{font-size:20px}.meter{margin-top:10px}}
 @media(max-width:420px){.tools label{max-width:100%}.tools select{max-width:100%}.grid .card{padding:11px}.matrix button{font-size:.85rem}.grid small{font-size:.72rem}.numbers span{min-width:0}.row{gap:8px}.key{font-size:.73rem}h1{font-size:clamp(2.6rem,12vw,3.2rem)}}
 @supports not (grid-template-columns:subgrid){.matrix button{grid-template-columns:repeat(9,1fr)}}
+#effects>div{margin-top:20px}
+#effects>div:last-child{border-top:1px solid #536a72;padding-top:16px;font-weight:600}
+#effects .spread{gap:2px 8px}
+.axis{position:relative;margin-top:7px;height:16px;background:var(--bg)}
+.axis:after{content:"";position:absolute;top:-3px;bottom:-3px;width:1px;left:24%;background:var(--ink)}
+.axis span{position:absolute;top:0;bottom:0}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 40px;align-items:center}
+.compare td,.compare th{padding:6px 0;color:var(--ink)}
+#newShare{font-size:clamp(2.4rem,4.6vw,4rem)}
+@media(max-width:840px){.compare{grid-template-columns:1fr}}
+@media(max-width:420px){.compare td,.compare th{font-size:.8rem}#effects .spread{font-size:.83rem}#effects .spread code{font-size:.78rem}}
 </style>
 </head>
 <body>
 <header>
 <a class="brand" href="../index.html"><svg aria-hidden="true" viewBox="0 0 44 44" width="34" height="34" fill="none" stroke-width="1.65" stroke="#89e5d0"><circle cx="22" cy="22" r="20"/><ellipse cx="22" cy="22" rx="20" ry="9"/><ellipse cx="22" cy="22" rx="20" ry="9" transform="rotate(54 22 22)"/></svg>Aether Architecture</a>
-<nav aria-label="In this room"><a href="#phase">Phase</a><a href="#gate">The eye</a><a href="#age">False memory</a><a href="#ledger">Energy</a></nav>
+<nav aria-label="In this room"><a href="#phase">Phase</a><a href="#shared">Old light</a><a href="#gate">The eye</a><a href="#age">Memory</a><a href="#ledger">Energy</a></nav>
 </header>
 <main>
 <noscript>JavaScript is needed to replay these measurements. The <a href="envelope.csv">phase records</a> and <a href="shutters.csv">shutter records</a> are plain text.</noscript>
@@ -127,6 +138,39 @@ details p{margin:10px 0 0}
 </article>
 </div>
 <details><summary>What was equalized?</summary><p>Two signed inputs act on opposite sides of a phase circle. Each input is a stroke followed by its reversal. Zero means silence. At 8.75 the negative side absorbs light into deformation and velocity. At every phase we cap the energy at the smallest amount available across the nine histories. Excess goes to heat. The receiving world has no old photons or signals in flight. Its activity eye carries strain from its own unmarked preparation. The fixed detector uses a cold background. These are interventions on a model in Rust.</p></details>
+</section>
+<section id="shared">
+<div class="cap">A late arrival &nbsp; / &nbsp; One sea</div>
+<h2>What moved the old light?</h2>
+<p class="intro">Leave the first eye, A, where it is. Half a turn later a new counter opens in the same sea. Most of what it sees was already travelling when the first eye began to shine.</p>
+<div class="tools">
+<label>History<select id="past"></select></label>
+<label>Cells / steps per unit<select id="gridPair"></select></label>
+<label>Change first<select id="path"><option value="gate">The aperture schedule</option><option value="source">The radiating source</option></select></label>
+</div>
+<div class="grid">
+<figure class="card">
+<div class="spread"><small>Change in the second eye’s intake</small><small>Initial energy = 1</small></div>
+<div id="effects" aria-live="polite"></div>
+<figcaption id="route"></figcaption>
+</figure>
+<article>
+<small>New light in the live receipt</small>
+<div class="amount"><span id="newShare"></span></div>
+<p class="call" id="multiple"></p>
+<p id="arrival"></p>
+</article>
+</div>
+<details open><summary>Remove the old light. Switch off the return.</summary>
+<div class="compare">
+<table>
+<thead><tr><th>Old light</th><th>Return</th><th>Total</th><th>From A</th></tr></thead>
+<tbody id="counter"></tbody>
+</table>
+<p>At capture we either let uncollected light keep moving or divert it to a sink. In both cases the strain and signals in flight keep evolving. With the return switched off, all motion stored in A goes to heat. The counter receives the total. Only the laboratory can trace the share from A.</p>
+</div>
+</details>
+<p class="hint">Each comparison changes the entire four-unit exposure. In the lit runs the laboratory can replay every shutter fraction from another run while allowing the light to change. Both orders give the same net difference. The individual amounts depend on the order.</p>
 </section>
 <section id="gate">
 <div class="cap">The cost of holding on &nbsp; / &nbsp; +− direct</div>
@@ -201,7 +245,7 @@ details p{margin:10px 0 0}
 <article>
 <small>What this model assumes</small>
 <p class="call">Motion can preserve a difference that the amount of light alone would lose.</p>
-<p>The first shutter maps two directional intensities into a displacement and a velocity. The second eye only pays for light that reaches it. The mechanical work driving background strain is a separate account. This world still relies on a supplied aperture, common clock and calibration.</p>
+<p>The first shutter maps two directional intensities into a displacement and a velocity. The second eye absorbs only light that reaches it. The mechanical work driving background strain is a separate account. This world still relies on a supplied aperture, common clock and calibration.</p>
 <div class="links row"><a href="https://github.com/mila411/aether-architecture/blob/main/docs/notes/ETHER_AFTERLIGHT.md">Research note ↗</a><a href="https://github.com/mila411/aether-architecture/tree/main/docs/afterlight">All tables ↗</a><a href="../backaction/index.html#dark">Earlier blackout</a></div>
 </article>
 </div>
@@ -384,6 +428,55 @@ function age(){
  }
 }
 populate("precision",5,9);$("lag").oninput=age;$("precision").onchange=age;$("example").onclick=()=>{$("lag").value=9;$("precision").value=5;age()};age();
+
+for(const code of codes)$("past").add(new Option(showCode(code),code,false,code==="+-"));
+for(const opt of $("mesh").options)$("gridPair").add(new Option(opt.text,opt.value,false,opt.defaultSelected));
+function shared(){
+ const [n,rate]=$("gridPair").value.split(" / ");
+ const choose=r=>r.code===$("past").value&&r.n===n&&r.rate===rate;
+ const both=data.shared.filter(choose),square=data.gates.filter(choose);
+ const row=(lamp,gate)=>square.find(r=>r.source===lamp&&r.gate===gate);
+ const lit=both.find(r=>r.case==="lit"&&r.source==="on");
+ const delta=+row("on","on").received-Number(row("off","off").received);
+ const gateFirst=$("path").value==="gate",fixed=gateFirst?"on":"off";
+ const direct=+row("on",fixed).new_received;
+ const light=+row("on",fixed).received-Number(row("off",fixed).received);
+ const aperture=delta-light;
+ const parts=[["Returned light",direct],["Change in old light",light-direct]];
+ parts[gateFirst?"unshift":"push"](["Change of aperture",aperture]);
+ parts.push(["Total change",delta]);
+ const scale=74/Math.max(...parts.map(([,v])=>Math.abs(v)));
+ const chart=$("effects");
+ chart.replaceChildren();
+ for(const [label,value] of parts) {
+   const block=document.createElement("div");
+   const head=document.createElement("div");head.className="spread";
+   const name=document.createElement("span");name.textContent=label;
+   const reading=document.createElement("code");
+   reading.textContent=(value<0?"−":"+")+Math.abs(value).toFixed(7);
+   head.append(name,reading);
+   const axis=document.createElement("div");axis.className="axis";axis.setAttribute("aria-hidden","true");
+   const bar=document.createElement("span");
+   bar.style.width=(Math.abs(value)*scale)+"%";
+   bar.style.left=(24+Math.min(0,value*scale))+"%";
+   bar.style.background=value<0?"var(--fire)":"var(--sea)";
+   axis.append(bar);block.append(head,axis);chart.append(block);
+ }
+ put("route",gateFirst?"First impose the shutter pattern of the radiating world on a silent one. Then turn on the source while holding that pattern fixed.":"First turn on the source under the shutters of the silent world. Then allow the shutters to follow the changed motion.");
+ put("newShare",(100*lit.new_received/lit.received).toFixed(4)+"%");
+ put("multiple","Allowing A to shine increases intake by "+(delta/lit.new_received).toFixed(2)+" times the energy that reaches the counter from A.");
+ put("arrival","The first charge arrives on step "+lit.first+". The first contribution from A arrives on step "+lit.new_first+". The aperture is open for "+lit.open+" steps with A shining and "+row("off","off").open+" steps with A silent.");
+ $("counter").replaceChildren();
+ for(const r of both.filter(r=>r.source!=="erase")){
+   const tr=document.createElement("tr");
+   [r.case==="lit"?"Kept":"Removed",r.source==="on"?"On":"Off",Number(r.received).toFixed(6),Number(r.new_received).toFixed(6)].forEach((v,i)=>{
+      const c=document.createElement(i?"td":"th");c.textContent=v;tr.append(c);
+   });
+   $("counter").append(tr);
+ }
+}
+for(const id of ["past","gridPair","path"])$(id).onchange=shared;
+shared();
 
 function ledger(){
  const r=data.course.filter(r=>r.case===$("scenario").value&&r.incident==="direct")[+$("time").value];

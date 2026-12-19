@@ -110,7 +110,14 @@ fn the_offline_room_contains_only_the_expected_measurement_tables() {
     let result = run(&["report", root.to_str().unwrap()]);
     assert!(result == fs::read(root.join("afterlight/index.html")).unwrap());
     let html = std::str::from_utf8(&result).unwrap();
-    for name in ["envelope", "shutters", "calibration", "course"] {
+    for name in [
+        "envelope",
+        "shutters",
+        "calibration",
+        "course",
+        "shared",
+        "gates",
+    ] {
         assert_eq!(html.matches(&format!("@afterlight/{name}\n")).count(), 1);
     }
     assert!(!html.contains("@@RECORDS@@") && !html.contains("<script src="));
