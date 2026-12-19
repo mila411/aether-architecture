@@ -66,7 +66,7 @@ cargo test --offline --locked -p aether-sea -j 1 --test records backaction -- --
 "$s" backaction report docs | cmp - docs/backaction/index.html
 ```
 
-The live tests use small worlds, a literal delayed sum, actual optical pipes and a replay of the published tables. The record tests audit the larger sweeps without running them again. To regenerate **all** records use a separate directory and a suitable CPU worker. The full sweep takes many minutes. Select a single table for a shorter run.
+The live tests use small worlds, a literal delayed sum, actual optical pipes and a replay of the published tables. The record tests audit the larger sweeps without running them again. They rebuild the decision library from the zero-decimal A tapes, where neither shutter closes early, then check all 1,656 decisions without using the scored labels. To regenerate **all** records use a separate directory and a suitable CPU worker. The full sweep takes many minutes. Select a single table for a shorter run.
 
 ```sh
 set -eu
@@ -85,7 +85,6 @@ done
 ```
 
 Inspect any numerical differences, especially near a threshold or a rounding boundary. Rebuilding the replay from the archived CSVs is byte reproducible. Solver results can differ in their last places across platforms. The [experiment driver](../../research/aether-sea/src/lab/backaction.rs), [numerical law](../../research/aether-sea/src/continuity/local.rs) and [archived checks](../../research/aether-sea/tests/records/backaction.rs) are separate.
-
 
 ## Record provenance
 

@@ -272,8 +272,39 @@ fn a_new_beam_samples_motion_left_in_the_dark() {
 #[test]
 fn payment_and_stopping_are_reconstructed_from_the_receipts() {
     let feedback = table!("feedback");
+    // At zero decimals both ports stay open. Their tapes give independent
+    // templates for each round, even after higher-precision readers stop.
+    let mut templates = BTreeMap::<_, Vec<_>>::new();
+    for r in feedback
+        .iter()
+        .filter(|r| r["digits"] == "0" && r["port"] == "a")
+    {
+        assert_eq!(r["attempts"], "8");
+        templates
+            .entry([r["law"], r["gate"], r["round"]])
+            .or_default()
+            .push(r);
+    }
+    assert_eq!(templates.len(), 32);
     let mut worlds = BTreeMap::<_, Vec<_>>::new();
     for r in &feedback {
+        let bank = &templates[&[r["law"], r["gate"], r["round"]]];
+        assert_eq!(bank.len(), 9);
+        let digits = r["digits"].parse().unwrap();
+        let input = bins(r, digits);
+        // This check has neither the nearest label nor either ground truth.
+        let partners = bank
+            .iter()
+            .filter(|t| input != [0; 3] && bins(t, digits) == input)
+            .map(|t| &t["code"][1..])
+            .collect::<BTreeSet<_>>();
+        let decision = if partners.len() == 1 {
+            *partners.first().unwrap()
+        } else {
+            "?"
+        };
+        assert_eq!(r["accepted"], decision);
+
         let key = ["law", "gate", "code", "digits"].map(|k| r[k]);
         worlds.entry(key).or_default().push(r);
     }
