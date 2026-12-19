@@ -1,5 +1,5 @@
-use std::io::Write;
-use std::process::{Command, Output, Stdio};
+mod support;
+use std::process::{Command, Output};
 
 fn sea(args: &[&str]) -> Command {
     let mut c = Command::new(env!("CARGO_BIN_EXE_sea"));
@@ -16,19 +16,7 @@ fn ok(args: &[&str]) -> String {
     String::from_utf8(out.stdout).unwrap()
 }
 fn answer(args: &[&str], data: &str) -> Output {
-    let mut child = sea(args)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap();
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(data.as_bytes())
-        .unwrap();
-    child.wait_with_output().unwrap()
+    support::pipe(&mut sea(args), data.as_bytes())
 }
 fn reading(args: &[&str], tape: &str) -> Vec<String> {
     let out = answer(args, tape);
@@ -112,6 +100,8 @@ fn the_replay_is_an_offline_projection_of_the_log() {
         "scan",
         "scores",
         "trigger",
+        "control",
+        "refinement",
         "traces",
     ] {
         assert!(page.contains(&format!("@fusion/{name}\n")));

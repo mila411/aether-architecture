@@ -1,4 +1,5 @@
 //! The optical interface is a process boundary, with no ambient clock or map.
+mod support;
 use std::{
     io::Write,
     process::{Command, Output, Stdio},
@@ -13,16 +14,12 @@ fn run(args: &[&str]) -> Vec<u8> {
     r.stdout
 }
 fn read(args: &[&str], bytes: &[u8]) -> Output {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_sea"))
-        .arg("origin")
-        .args(args)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap();
-    child.stdin.take().unwrap().write_all(bytes).unwrap();
-    child.wait_with_output().unwrap()
+    support::pipe(
+        Command::new(env!("CARGO_BIN_EXE_sea"))
+            .arg("origin")
+            .args(args),
+        bytes,
+    )
 }
 
 #[test]
@@ -167,4 +164,26 @@ fn an_open_pipe_reports_each_flash_without_inventing_a_timeout() {
     drop(input);
     assert!(child.wait().unwrap().success());
     reader.join().unwrap();
+}
+
+#[test]
+fn a_long_stream_can_be_read_in_full_or_rejected_before_the_first_byte() {
+    let mut tape = b"out_pilot,out_probe,out_red,in_pilot,in_probe,in_red\n".to_vec();
+    for _ in 0..10_000 {
+        tape.extend_from_slice(b"1,0,0,0,0,1\n");
+    }
+    // Larger than common pipe capacities in both directions.
+    let good = read(&["watch"], &tape);
+    assert!(good.status.success());
+    assert_eq!(
+        String::from_utf8(good.stdout).unwrap().lines().count(),
+        10_001
+    );
+    let bad = read(&["watch", "0.1", "0"], &tape);
+    assert_eq!(bad.status.code(), Some(1));
+    assert_eq!(
+        bad.stderr,
+        b"sea: expected a positive threshold and patience\n"
+    );
+    assert!(bad.stdout.is_empty());
 }

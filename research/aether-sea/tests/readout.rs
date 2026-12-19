@@ -1,24 +1,11 @@
-use std::io::Write;
-use std::process::{Command, Output, Stdio};
+mod support;
+use std::process::{Command, Output};
 const SEA: &str = env!("CARGO_BIN_EXE_sea");
 const OPTICAL: &str = include_str!("../../../docs/phase3/newborn.csv");
 const AXIAL: &str = include_str!("../../../docs/phase3/hands.csv");
 
 fn align(trace: &str) -> Output {
-    let mut child = Command::new(SEA)
-        .arg("align")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap();
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(trace.as_bytes())
-        .unwrap();
-    child.wait_with_output().unwrap()
+    support::pipe(Command::new(SEA).arg("align"), trace.as_bytes())
 }
 
 #[test]

@@ -1,6 +1,6 @@
 //! Exercise the process boundary, not a call back into the solver.
-use std::io::Write;
-use std::process::{Command, Output, Stdio};
+mod support;
+use std::process::{Command, Output};
 
 fn sea() -> Command {
     let mut c = Command::new(env!("CARGO_BIN_EXE_sea"));
@@ -19,15 +19,7 @@ fn ok(args: &[&str]) -> String {
 }
 
 fn pipe(command: &str, data: &str) -> Output {
-    let mut p = sea()
-        .arg(command)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap();
-    p.stdin.take().unwrap().write_all(data.as_bytes()).unwrap();
-    p.wait_with_output().unwrap()
+    support::pipe(sea().arg(command), data.as_bytes())
 }
 
 fn hear(data: &str) -> Output {

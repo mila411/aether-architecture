@@ -1,20 +1,9 @@
 //! End-to-end tests. The readers only get the bytes printed by the simulator.
-use std::{
-    io::Write,
-    process::{Command, Output, Stdio},
-};
+mod support;
+use std::process::{Command, Output};
 const SEA: &str = env!("CARGO_BIN_EXE_sea");
 fn read(args: &[&str], data: &[u8]) -> Output {
-    let mut c = Command::new(SEA)
-        .arg("paradox")
-        .args(args)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap();
-    c.stdin.take().unwrap().write_all(data).unwrap();
-    c.wait_with_output().unwrap()
+    support::pipe(Command::new(SEA).arg("paradox").args(args), data)
 }
 #[test]
 fn archived_traces_can_be_reread_in_a_fresh_process() {

@@ -1,23 +1,13 @@
 //! End-to-end tests of the simulated instrument and the offline replay.
-use std::{
-    io::Write,
-    process::{Command, Output, Stdio},
-};
+mod support;
+use std::process::{Command, Output};
 
 const SEA: &str = env!("CARGO_BIN_EXE_sea");
 fn run(args: &[&str]) -> Output {
     Command::new(SEA).args(args).output().unwrap()
 }
 fn reread(input: &[u8]) -> Output {
-    let mut reader = Command::new(SEA)
-        .args(["paradox", "periods"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap();
-    reader.stdin.take().unwrap().write_all(input).unwrap();
-    reader.wait_with_output().unwrap()
+    support::pipe(Command::new(SEA).args(["paradox", "periods"]), input)
 }
 
 #[test]

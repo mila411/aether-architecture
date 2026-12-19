@@ -1,6 +1,6 @@
 //! Compare independent runs across a six-value optical boundary.
-use std::io::Write;
-use std::process::{Command, Output, Stdio};
+mod support;
+use std::process::{Command, Output};
 
 fn run(args: &[&str]) -> Vec<u8> {
     let r = Command::new(env!("CARGO_BIN_EXE_sea"))
@@ -13,15 +13,10 @@ fn run(args: &[&str]) -> Vec<u8> {
 }
 
 fn compare(tape: &[u8]) -> Output {
-    let mut task = Command::new(env!("CARGO_BIN_EXE_sea"))
-        .args(["resonance", "compare"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap();
-    task.stdin.take().unwrap().write_all(tape).unwrap();
-    task.wait_with_output().unwrap()
+    support::pipe(
+        Command::new(env!("CARGO_BIN_EXE_sea")).args(["resonance", "compare"]),
+        tape,
+    )
 }
 
 #[test]
