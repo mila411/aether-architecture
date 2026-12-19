@@ -17,18 +17,25 @@ pub(super) fn written(prep: Prep, code: &str) -> Result<Medium> {
 /// Prepare a second apparatus independently, using no stroke. Its
 /// activity survives, but it has no light, charge, strain or old rays.
 pub(super) fn cold(law: Law) -> Result<Medium> {
-    let fresh = written(Prep::new(law), "00")?;
-    let mut state = fresh.state();
+    background(&written(Prep::new(law), "00")?, false, false)
+}
+
+pub(super) fn background(world: &Medium, strain: bool, rays: bool) -> Result<Medium> {
+    let mut state = world.state();
     for c in &mut state.cells {
-        *c = Cell {
-            activity: c.activity,
-            ..Cell::default()
-        };
+        c.light = [0.; 2];
+        c.stored = 0.;
+        if !strain {
+            c.q = 0.;
+            c.p = 0.;
+        }
     }
-    for row in &mut state.history {
-        row.fill(0.);
+    if !rays {
+        for row in &mut state.history {
+            row.fill(0.);
+        }
     }
-    Medium::restore(law, state)
+    Medium::restore(world.law(), state)
 }
 
 pub(super) fn capture(source: &Medium, reverse: bool) -> Result<(Witness, Medium)> {
@@ -54,11 +61,7 @@ pub(super) fn capture(source: &Medium, reverse: bool) -> Result<(Witness, Medium
     }
     // Discard every uncollected photon. Only the warm control ever
     // receives the old activity, strain and in-flight force samples.
-    let mut state = old.state();
-    for c in &mut state.cells {
-        c.light = [0.; 2];
-    }
-    Ok((modes, Medium::restore(old.law(), state)?))
+    Ok((modes, background(&old, true, true)?))
 }
 
 #[derive(Default, Clone, Copy, PartialEq)]
@@ -75,6 +78,7 @@ pub(super) struct Plan {
     pub wait: f64,
     pub cut: Cut,
     pub eye: bool,
+    pub extended: bool,
 }
 
 /// Cover the arc pi/6 to pi/2. Count fractional boundary cells by
@@ -125,6 +129,8 @@ pub(super) struct Record {
     pub detectable: Option<usize>,
     pub last_open: Option<usize>,
     pub tape: Tape,
+    pub tail: f64,
+    pub peak: f64,
     pub end: Sample,
     pub removed: f64,
     pub initial_spring: f64,
@@ -148,7 +154,7 @@ impl Record {
             self.captured - a.bound - a.heat - a.emitted,
             a.emitted - b.light - b.stored,
             b.stored - a.received,
-            self.tape.iter().sum::<f64>() - b.stored,
+            self.tape.iter().sum::<f64>() + self.tail - b.stored,
         ] {
             self.error = self.error.max(residual.abs());
         }
@@ -225,7 +231,12 @@ pub(super) fn listen(
     diagnostics(&mut out.end, &body);
     record(out.end);
     let per_bin = law.rate / 2;
-    for k in 1..=BINS * per_bin {
+    let stop = if plan.extended {
+        20 * law.rate
+    } else {
+        BINS * per_bin
+    };
+    for k in 1..=stop {
         let flow = body.radiate(&mut sea, plan.response)?;
         let exchange = sea.step(&[])?;
         out.work += exchange.work;
@@ -240,7 +251,7 @@ pub(super) fn listen(
             out.last_open = Some(k);
         }
         let taken = sea.absorb(&fractions)?.iter().sum::<f64>() / n as f64;
-        out.tape[(k - 1) / per_bin] += taken;
+        *out.tape.get_mut((k - 1) / per_bin).unwrap_or(&mut out.tail) += taken;
         a.received += taken;
         if taken > 0. {
             out.first.get_or_insert(k);
@@ -254,5 +265,6 @@ pub(super) fn listen(
             record(out.end);
         }
     }
+    out.peak = body.modes().iter().map(|m| m.energy()).fold(0., f64::max);
     Ok(out)
 }

@@ -3,6 +3,7 @@ use super::*;
 use aether_sea::continuity::local::afterlight::Response;
 
 mod field;
+mod hosts;
 use self::field::*;
 
 const HEADER: &str = "b1,b2,b3,b4,b5,b6,b7,b8";
@@ -15,7 +16,21 @@ fn setting(name: &str) -> Result<Plan> {
     let mut p = Plan::default();
     match name {
         "free" | "warm" => (),
-        "eye" | "warm_eye" => p.eye = true,
+        "eye" | "warm_eye" | "strain" | "rays" | "awake" => p.eye = true,
+        "settled" | "erase" | "off" => {
+            p.eye = true;
+            p.wait = 0.5;
+            p.cut = match name {
+                "erase" => Cut::Reset,
+                "off" => Cut::Quench,
+                _ => Cut::Free,
+            };
+        }
+        _ if name.strip_prefix("host_").is_some_and(|s| ALL.contains(&s)) => {
+            p.eye = true;
+            p.wait = 0.5;
+        }
+        "alias" => p.wait = 9. / 32.,
         "reset" => p.cut = Cut::Reset,
         "quench" => p.cut = Cut::Quench,
         "locked" => p.response.turns = 0.,
@@ -58,10 +73,17 @@ fn measure(code: &str, side: &str, name: &str, course: bool) -> Result<Record> {
     let law = Law::default();
     let source = written(Prep::new(law), code)?;
     let (body, warm) = capture(&source, side == "reverse")?;
-    let sea = if name.starts_with("warm") {
-        warm
-    } else {
-        cold(law)?
+    let fresh = written(Prep::new(law), "00")?;
+    let sea = match name {
+        "warm" | "warm_eye" => warm,
+        "settled" | "erase" | "off" => hosts::settled(&fresh)?,
+        "awake" => background(&fresh, true, true)?,
+        "strain" => background(&fresh, true, false)?,
+        "rays" => background(&fresh, false, true)?,
+        _ => match name.strip_prefix("host_") {
+            Some(own) => hosts::settled(&written(Prep::new(law), own)?)?,
+            None => background(&fresh, false, false)?,
+        },
     };
     listen(body, sea, plan, |a| {
         if course {
@@ -74,7 +96,10 @@ fn measure(code: &str, side: &str, name: &str, course: bool) -> Result<Record> {
 
 fn course() -> Result {
     println!("case,code,incident,t,bound,kinetic,cross,heat,emitted,flying,received,aperture");
-    for &name in CASES {
+    for &name in CASES
+        .iter()
+        .chain(&["strain", "rays", "awake", "settled", "erase", "off"])
+    {
         for side in SIDES {
             measure("+-", side, name, true)?;
         }
@@ -180,6 +205,8 @@ pub fn run(args: &[String]) -> Check {
             println!("{HEADER}\n{}", tape_csv(x.tape));
         }
         ["course"] => course()?,
+        ["hosts"] => hosts::trials()?,
+        ["tails"] => hosts::tails()?,
         ["trials"] => trials(false)?,
         ["waits"] => trials(true)?,
         _ => return Err("unknown afterlight command or arguments, see sea help".into()),
