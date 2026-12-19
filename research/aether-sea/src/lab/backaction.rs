@@ -78,6 +78,10 @@ pub fn run(args: &[String]) -> Check {
         }
         ["matrix"] => trials::matrix()?,
         ["controls"] => trials::controls()?,
+        ["stops"] => optics::feedback::stops()?,
+        ["transfer"] => optics::feedback::transfer()?,
+        ["reach"] => trials::reach()?,
+        ["echo"] => blackout::refinement()?,
         ["dense"] => trials::dense()?,
         ["long"] => trials::long()?,
         ["legacy"] => legacy::run()?,

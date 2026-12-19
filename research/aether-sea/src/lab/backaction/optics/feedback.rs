@@ -89,61 +89,122 @@ impl Listener {
     }
 }
 
+struct Visit {
+    port: usize,
+    round: usize,
+    frame: usize,
+    pair: [bool; 2],
+    paid: f64,
+    charge: Bands,
+    vote: Answer,
+    accepted: char,
+}
+
+struct Outcome {
+    listeners: [Listener; 2],
+    activity: Events,
+    light: Events,
+    visits: Vec<Visit>,
+    cost: f64,
+}
+
+enum Rule<'a> {
+    Fixed([usize; 2]),
+    Learn(&'a [Library; TAPS], u32),
+}
+
+impl Clock {
+    fn follow(&self, start: &Run, rule: Rule<'_>, end: usize) -> Result<Outcome> {
+        let mut r = start.clone();
+        let mut listeners = [Listener::default(); 2];
+        let mut activity = Events::new(r.forms().0);
+        let mut light = Events::new(r.forms().1);
+        let mut visits = vec![];
+        for frame in READ..=end {
+            r.to(frame)?;
+            let age = frame - READ;
+            let round = age / self.stride;
+            if round < TAPS && age.is_multiple_of(self.stride) {
+                let open = match rule {
+                    Rule::Fixed(limits) => limits.map(|n| round < n),
+                    Rule::Learn(..) => listeners.map(Listener::active),
+                };
+                let pair = [
+                    active_pair(&r, Cell::density),
+                    active_pair(&r, Cell::intensity),
+                ];
+                let deposit = self.sample(&mut r, open)?;
+                if let Rule::Learn(training, digits) = rule {
+                    for (port, v) in listeners.iter_mut().enumerate() {
+                        if open[port] {
+                            let vote = v.integrate(deposit[port], &training[round], digits)?;
+                            visits.push(Visit {
+                                port,
+                                round,
+                                frame,
+                                pair,
+                                paid: deposit[port].iter().sum(),
+                                charge: v.charge,
+                                vote,
+                                accepted: v.result(),
+                            });
+                        }
+                    }
+                }
+            }
+            let (density, visible) = r.forms();
+            activity.add(frame, density);
+            light.add(frame, visible);
+        }
+        Ok(Outcome {
+            listeners,
+            activity,
+            light,
+            visits,
+            cost: r.sea.budget().stored,
+        })
+    }
+}
+
+fn starts(l: Law) -> Result<Vec<Run>> {
+    ALL.map(|code| Prep::new(l).start(code))
+        .into_iter()
+        .collect()
+}
+
 pub(in crate::lab::backaction) fn feedback() -> Result {
     println!("law,gate,code,digits,port,round,t,decision_by,structural_pair,visible_pair,paid,inner,middle,outer,nearest,ties,squared_bins,accepted,truth,attempts,payments,final,final_a,final_b,cost,a_one,a_two,a_multi,e_one,e_two,end");
     for name in ["wave", "fast"] {
         let l = law(name)?;
-        let starts = ALL
-            .map(|code| Prep::new(l).start(code))
-            .into_iter()
-            .collect::<Result<Vec<_>>>()?;
+        let runs = starts(l)?;
         for protocol in [Protocol::Train, Protocol::Bright] {
             let clock = Clock::new(l, protocol)?;
-            let training = clock.teach(&starts)?;
-            for (code, start) in ALL.into_iter().zip(&starts) {
+            let training = clock.teach(&runs)?;
+            for (code, start) in ALL.into_iter().zip(&runs) {
                 for digits in [0, 1, 2, 3, 5] {
-                    let mut r = start.clone();
-                    let mut listeners = [Listener::default(); 2];
-                    let mut a = Events::new(r.forms().0);
-                    let mut e = Events::new(r.forms().1);
-                    let mut rows = vec![];
                     let end = if code == "+-" { 1280 } else { END };
-                    for frame in READ..=end {
-                        r.to(frame)?;
-                        let age = frame - READ;
-                        let j = age / clock.stride;
-                        if j < TAPS && age.is_multiple_of(clock.stride) {
-                            let enabled = listeners.map(Listener::active);
-                            let structure = u8::from(active_pair(&r, Cell::density));
-                            let visible = u8::from(active_pair(&r, Cell::intensity));
-                            let pair = clock.sample(&mut r, enabled)?;
-                            for i in 0..2 {
-                                if !enabled[i] {
-                                    continue;
-                                }
-                                let vote = listeners[i].integrate(pair[i], &training[j], digits)?;
-                                let [x, y, z] = listeners[i].charge;
-                                let by = time(frame) + 0.5 * time(clock.stride);
-                                let row=format!("{name},{},{code},{digits},{},{},{},{by:.6},{structure},{visible},{:.14},{x:.14},{y:.14},{z:.14},{},{},{},{},{}",
-                                    protocol.name(),["a","b"][i],j+1,time(frame),pair[i].iter().sum::<f64>(),
-                                    vote.guess(),vote.ties,error(vote),listeners[i].result(),code.as_bytes()[1-i] as char);
-                                rows.push((i, row));
-                            }
-                        }
-                        let (density, light) = r.forms();
-                        a.add(frame, density);
-                        e.add(frame, light);
-                    }
-                    for (i, row) in rows {
+                    let Outcome {
+                        listeners,
+                        activity: a,
+                        light: e,
+                        cost,
+                        visits,
+                    } = clock.follow(start, Rule::Learn(&training, digits), end)?;
+                    for x in visits {
+                        let i = x.port;
                         let v = listeners[i];
+                        let [u, m, w] = x.charge;
+                        let by = time(x.frame) + 0.5 * time(clock.stride);
+                        let [structure, visible] = x.pair.map(u8::from);
+                        let row=format!("{name},{},{code},{digits},{},{},{},{by:.6},{structure},{visible},{:.14},{u:.14},{m:.14},{w:.14},{},{},{},{},{}",
+                            protocol.name(),["a","b"][i],x.round+1,time(x.frame),x.paid,x.vote.guess(),x.vote.ties,error(x.vote),x.accepted,code.as_bytes()[1-i] as char);
                         println!(
-                            "{row},{},{},{},{},{},{:.12},{},{},{},{},{},{}",
+                            "{row},{},{},{},{},{},{cost:.12},{},{},{},{},{},{}",
                             v.attempts,
                             v.payments,
                             v.result(),
                             listeners[0].result(),
                             listeners[1].result(),
-                            r.sea.budget().stored,
                             instant(a.fused),
                             instant(a.divided),
                             instant(a.multi),
@@ -159,6 +220,79 @@ pub(in crate::lab::backaction) fn feedback() -> Result {
     Ok(())
 }
 
+// Prescribe the number of requests on either side. This can replay
+// asymmetric observed stopping decisions without a decoder or a belief.
+pub(in crate::lab::backaction) fn stops() -> Result {
+    println!("law,code,taps_a,taps_b,cost,a_one,a_two,a_multi,a_last_pair,e_one,e_two,e_dim,end");
+    let l = law("fast")?;
+    let clock = Clock::new(l, Protocol::Train)?;
+    let start = Prep::new(l).start("+-")?;
+    for left in 0..=TAPS {
+        for right in 0..=TAPS {
+            let Outcome {
+                activity: a,
+                light: e,
+                cost,
+                ..
+            } = clock.follow(&start, Rule::Fixed([left, right]), 1280)?;
+            println!(
+                "fast,+-,{left},{right},{cost:.12},{},{},{},{},{},{},{},64",
+                instant(a.fused),
+                instant(a.divided),
+                instant(a.multi),
+                instant(a.last_pair),
+                instant(e.fused),
+                instant(e.divided),
+                e.dim
+            );
+        }
+    }
+    Ok(())
+}
+
+pub(in crate::lab::backaction) fn transfer() -> Result {
+    println!("n,rate,lag,calibration,digits,attempts_a,attempts_b,answer_a,answer_b,cost,a_one,a_two,a_multi,e_one,e_two,end");
+    let base = law("fast")?;
+    let fixed = Clock::new(base, Protocol::Train)?.teach(&starts(base)?)?;
+    for (n, k) in [(160, 1), (240, 1), (240, 2), (480, 1)] {
+        let l = Law {
+            cells: n,
+            radius: n / 2,
+            rate: n * 8 * k,
+            lag: k,
+            ..base
+        };
+        let clock = Clock::new(l, Protocol::Train)?;
+        let runs = starts(l)?;
+        let adapted = clock.teach(&runs)?;
+        let start = &runs[ALL.iter().position(|&code| code == "+-").unwrap()];
+        for (label, lib) in [("fixed", &fixed), ("local", &adapted)] {
+            for digits in [2, 3, 5] {
+                let Outcome {
+                    listeners: [a, b],
+                    activity,
+                    light,
+                    cost,
+                    ..
+                } = clock.follow(start, Rule::Learn(lib, digits), 1280)?;
+                println!(
+                    "{n},{},{k},{label},{digits},{},{},{},{},{cost:.12},{},{},{},{},{},64",
+                    l.rate,
+                    a.attempts,
+                    b.attempts,
+                    a.result(),
+                    b.result(),
+                    instant(activity.fused),
+                    instant(activity.divided),
+                    instant(activity.multi),
+                    instant(light.fused),
+                    instant(light.divided)
+                );
+            }
+        }
+    }
+    Ok(())
+}
 #[cfg(test)]
 mod tests {
     use super::*;

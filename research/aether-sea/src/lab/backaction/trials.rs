@@ -406,3 +406,26 @@ pub(super) fn dense() -> Result {
     }
     Ok(())
 }
+
+// Narrow the receiving arc only at the intervention. Keep the current
+// fields, rate and all still-relevant history from the original wide run.
+pub(super) fn reach() -> Result {
+    columns();
+    let wide = law("wave")?;
+    for code in ["+-", "00"] {
+        let original = Prep::new(wide).start(code)?;
+        for radius in [120, 114, 105, 90, 60, 48, 30, 15] {
+            let mut start = original.clone();
+            let mut state = start.sea.state();
+            state.history.drain(..(wide.radius - radius) * wide.lag);
+            start.sea = Medium::restore(Law { radius, ..wide }, state)?;
+            let world = World::new(&start, "cut", code);
+            for stop in [false, true] {
+                for action in [PASS, QUARTER, TRAIN] {
+                    world.trial(action, stop, END)?;
+                }
+            }
+        }
+    }
+    Ok(())
+}

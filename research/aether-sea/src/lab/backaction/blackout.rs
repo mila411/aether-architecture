@@ -112,6 +112,39 @@ pub(super) fn run() -> Result {
     Ok(())
 }
 
+// Keep the incident energy, delay speed and phase windows fixed. The
+// optical contrasts can be much smaller than the value of a single band.
+pub(super) fn refinement() -> Result {
+    println!("n,rate,lag,code,wait,pattern,inner,middle,outer,err_budget,err_spring");
+    for (n, lag) in [(160, 1), (240, 1), (240, 2), (480, 1), (960, 1)] {
+        let law = Law {
+            cells: n,
+            radius: n / 2,
+            lag,
+            rate: n * lag,
+            ..Law::default()
+        };
+        for code in ALL {
+            let start = Prep::new(law).start(code)?;
+            let mut r = extinguish(&start, false, false)?;
+            for dt in [10, 20, 160, 640, 1280] {
+                r.to(READ + dt)?;
+                for (kind, depth) in [("flat", 0.), ("striped", 0.5)] {
+                    let x = illuminate(&r, PROBE, depth)?;
+                    let [a, b, c] = x.paid[0];
+                    println!(
+                        "{n},{},{lag},{code},{},{kind},{a:.16e},{b:.16e},{c:.16e},{:.4e},{:.4e}",
+                        law.rate,
+                        time(dt),
+                        x.residual,
+                        x.work_error
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
+}
 #[cfg(test)]
 mod tests {
     use super::*;
