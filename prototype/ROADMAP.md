@@ -15,7 +15,7 @@ This roadmap applies only to the software transport. The [main research program]
 | Gap | Evidence required before advancing |
 | --- | --- |
 | G1 · Packaging | Recheck available package names. Test the public example and documentation in an unpacked artifact. The current doctest includes the parent README and the optical crate has a sibling path. A checkout test cannot establish package portability. |
-| G2 · Delivery | Specify acceptance, release, eligibility, observation, expiry and re-entry. Run J0–J7 for in-process and cross-process cases with and without an existing listener. |
+| G2 · Delivery | Specify acceptance, release, eligibility, observation, expiry and re-entry. The [local J1 and J2 tests](aether-core/tests/medium.rs) bracket delivery. Complete J0–J7 across processes, patterns and reconnects with and without an existing listener. |
 | G3 · Counters | Reconcile an event ledger per listener. Separate capacity rejection, intentional suppression, replay rejection, invalid input, expiry and lag. |
 | G4 · Saturation | Run L0–L5. Report first failure, limiting resource, sustained range, memory and recovery. The existing local round trip uses zero holdback. |
 | G5 · Baselines | Run C0–C4 at matched input. Compare freshness, error, loss, bytes and CPU, including regimes where the mechanism loses. |

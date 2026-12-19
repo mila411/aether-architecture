@@ -45,6 +45,49 @@ async fn stronger_successor_replaces_weak_only_within_its_band() {
     assert_eq!((stats.total_waves, stats.suppressed_waves), (3, 1));
 }
 
+// J1 and J2 use the public subscription boundary from the transport
+// protocol. The UTC clock never decides the order of these operations.
+#[tokio::test(start_paused = true)]
+async fn join_during_hold_observes_a_wave_emitted_to_an_empty_medium() {
+    let a = Aether::default();
+    let wave = signal("room.temp", 1., "in flight");
+    let id = *wave.id();
+    let start = Instant::now();
+    a.emit(wave).await.unwrap();
+    advance(Duration::from_millis(10)).await;
+    let mut new = a.try_subscribe(&Channel::new("room.*")).await.unwrap();
+    assert_eq!(start.elapsed(), Duration::from_millis(10));
+    assert!(matches!(new.try_recv(), Err(TryRecvError::Empty)));
+    a.flush().await.unwrap();
+    assert!(start.elapsed() >= Duration::from_millis(20));
+    assert_eq!(*new.try_recv().unwrap().id(), id);
+    assert!(matches!(new.try_recv(), Err(TryRecvError::Empty)));
+}
+
+#[tokio::test(start_paused = true)]
+async fn join_after_delivery_does_not_inherit_another_readers_backlog() {
+    let a = Aether::default();
+    let ch = Channel::new("room.*");
+    let mut first = a.try_subscribe(&ch).await.unwrap();
+    let old = signal("room.temp", 1., "queued");
+    let old_id = *old.id();
+    a.emit(old).await.unwrap();
+    a.flush().await.unwrap();
+
+    let mut new = a.try_subscribe(&ch).await.unwrap();
+    assert!(matches!(new.try_recv(), Err(TryRecvError::Empty)));
+    let probe = signal("room.temp", 1., "after join");
+    let probe_id = *probe.id();
+    assert_ne!(old_id, probe_id);
+    a.emit(probe).await.unwrap();
+    a.flush().await.unwrap();
+    assert_eq!(*first.try_recv().unwrap().id(), old_id);
+    for receiver in [&mut first, &mut new] {
+        assert_eq!(*receiver.try_recv().unwrap().id(), probe_id);
+        assert!(matches!(receiver.try_recv(), Err(TryRecvError::Empty)));
+    }
+}
+
 #[tokio::test(start_paused = true)]
 async fn slow_reader_loses_only_unread_weaker_copies() {
     let a = Aether::default();
