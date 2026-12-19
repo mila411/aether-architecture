@@ -1,0 +1,69 @@
+# What counts as an aether here?
+
+## Research
+
+The primary object is the medium. We ask whether we can build a digital world in which an old proposal about the carrier of light has consequences of its own. A service gives the world an emitter, absorber or inconveniently late observer. A stopped service is a way to disturb that world.
+
+A result consists of a **law**, a **preparation**, an **instrument** and a **comparison**. This distinction applies as much to a failure as to a positive signal.
+
+1. The law specifies the state that can survive until the next update. List any external clocks, neighbours, continuous fields, integrated variables and conserved quantities.
+2. The preparation sets initial and boundary conditions, contact opportunities and any subsequent interventions. A laboratory can have access to more information than the world.
+3. The instrument converts a local state or a history of encounters into readings. Its gate, sample spacing, orientation and resolution belong in the specification.
+4. The comparison asks how a second preparation, different solver or less informed reader changes the conclusion. Include null results and cases with no valid reading.
+
+A detected peak can be called a body. A concentration that can emit and receive, or a resolved aperture in the final passive model, can be called an observer. Reading means distinguishability under a specified rule. No dynamics of awareness is assumed.
+
+## Which world is running?
+
+The two library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+
+| Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
+| --- | --- | --- | --- |
+| [Optics](research/aether-optics/src/lib.rs) | Field components, material constants and detector state | Geometry, illumination, boundaries, sample rate | Does light vanish, or did one instrument lose the weak component? |
+| [Elastic sheet](research/aether-optics/src/elastic.rs) | Displacements, velocities, stress, heat, structure and optional material bodies | Mesh, constitutive laws, optional source and sink | Does a surviving path carry more energy at a downstream cut? |
+| [Matter](research/aether-optics/src/matter.rs) | Internal motion and its local coupling | Lattice and impulses | Can the distance between two peaks define a ruler after a disturbance? |
+| [Phase II](research/aether-optics/src/ether.rs) | A material sheet, motion, light, temperature, strain and structure | Preparation and subsequent probes | Does a dark crossing still affect a later receiver after transfer to another process? |
+| [Phase III](research/aether-sea/src/lib.rs) | A rotating field and tangent velocities, extended in [shear](research/aether-sea/src/shear.rs) and [continuum](research/aether-sea/src/continuum.rs) | Discretization, interactions, initial concentrations | Does a clock infer a reply when its partner is absent? |
+| [Moving ring](research/aether-sea/src/strand.rs) | Moving grains, bond state and individual appointments | Ring order and conversion of waiting times | Can local clocks remain compatible around a loop? |
+| [Before distance](research/aether-sea/src/origin.rs) | Local motion and memories of contacts | An opportunity process and local ordering | Do identical optical records determine population? |
+| [Resonance](research/aether-sea/src/origin/resonance.rs) | Six damped modes shared across contacts | Persistent grains and encounters | Can a stranger with the right state pass as a familiar contact? |
+| [Continuity](research/aether-sea/src/continuity.rs) and [reunion](research/aether-sea/src/continuity/inertia.rs) | A normalized density on an internal phase circle, optionally with shared response variables | Phase ordering, global coupling, integration time and apertures | Can one later reading assign two different histories or identify who returned? |
+
+## Follow one observation through the code
+
+In the [fusion laboratory](research/aether-sea/src/lab/fusion.rs) the writer displaces a distribution at two phase windows. The [field driver](research/aether-sea/src/lab/fusion/field.rs) advances the state. The shared strain and its rate are the only additional material state in the inertial law. The law has no count of observers, stimulus string, ancestry flag or scheduled reunion.
+
+A [fresh scan](research/aether-sea/src/continuity/sight.rs) finds connected bright intervals. A bridge containing two maxima cannot report a single reading. The [reader](research/aether-sea/src/lab/fusion/optics.rs) receives three intensities over a [pipe](research/aether-sea/src/lab/bands.rs). Its calibration comes from the laboratory. It cannot read the actual stimulus or simulation time. The [independent flux solver](research/aether-sea/src/lab/fusion/grid.rs) tests the trajectory. A passive retrospective calculation asks which earlier intervals contributed to each current one. Neither the scan nor this accounting feeds the motion.
+
+```text
+       preparation                   constitutive law
+two smooth displacements  ──────►  density + strain + rate
+                                          │
+                         ┌────────────────┴─────────────────┐
+                         ▼                                  ▼
+                  resolved apertures                 retrospective audit
+                   three intensities                 two ways to follow flow
+                         │                                  │
+                   pipe to reader                    recorded fractions
+                         │                                  │
+                  answer or abstain                  laboratory only
+```
+
+A second process is useful because its input can be inspected. It does not make the reader autonomous. The experimenter still chose the sample, the calibration and how the phases are oriented. See the [measurement note](docs/notes/ETHER_FUSION.md) for the costs of changing those choices.
+
+## What is distributed?
+
+- In [Phase II](docs/notes/ETHER.md) a saved sheet outlives its creating process. New experiments can use that sheet without a list of former senders.
+- In [Phase III](docs/notes/ETHER_PHASE3.md) Unix processes advance different parts of an evolving field. The code for [a partition](research/aether-sea/src/lab/partition.rs) makes their interface explicit. The [pressure and gravity controls](docs/notes/ETHER_PARADOX.md) expose the cost of global solves.
+- In [the pause experiment](docs/notes/ETHER_ORIGIN.md#silence) a primary and standby are simulated roles. The standby counts its own flashes. The external causal audit has more information than either role.
+- In [continuity](docs/notes/ETHER_CONTINUITY.md) and [fusion](docs/notes/ETHER_FUSION.md) the solver, restricted reader and offline replay have distinct responsibilities. A distributed deployment of the global moments is outside the claim.
+
+## Transport
+
+The [original prototype](prototype/README.md) is an independent Cargo workspace. Its envelope has explicit lifetime, reach and capture policies, and a choice of local or NATS transport. These policies gave rise to the project. A delivery deadline does not dictate how long a later medium retains a disturbance. Likewise optical cancellation, detector saturation and computational erasure make different claims.
+
+See [prototype architecture](prototype/ARCHITECTURE.md) for the software contract, [validation](docs/notes/VALIDATION.md) for planned systems measurements and [research roadmap](ROADMAP.md) for the next physical questions.
+
+## Reading the archive
+
+The [paper](docs/paper/aether-architecture.pdf) makes a single argument across the experiments. The [chronological index](docs/notes/README.md) preserves the stage boundaries. Material statements drawn from historical papers, mathematical tools borrowed from later literature, constitutive hypotheses proposed here and measurements on finite runs have different evidentiary status. The most recent run does not retroactively change an older one.

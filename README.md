@@ -1,0 +1,64 @@
+# Aether Architecture
+
+**What would a luminiferous aether let us know about the world if our clocks were made of it too?**
+
+In one of our worlds, all 32 grains wait for the neighbour on their right. The last two that could still move have already met. The clock that might tell us how long the world has been stuck has stopped with them.
+
+[![The moving ring at launch, after 25,088 encounters and after 25,366. Ready pairs fall from ten to four to zero.](docs/frames/waiting.svg)](docs/notes/ETHER_FRAMES.md#clocks)
+
+**[Read the paper (PDF)](docs/paper/aether-architecture.pdf)** · [Open the experiment book](research/README.md) · [Follow the research in order](docs/notes/README.md) · [See what remains open](ROADMAP.md)
+
+We build a succession of digital worlds in Rust. Each takes a demand once made of the light-bearing aether seriously. Make it rigid enough to transmit a wave. Let matter move through it. Give it a rest frame, then give an inhabitant only light with which to find that frame. The moments when these demands come into conflict are the subject of the work.
+
+The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplies the setting. A delivery system that fails can be a successful experiment.
+
+## Enter the observatories
+
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The six rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+
+| Room | Intervention | Observation to look for |
+| --- | --- | --- |
+| [Light](docs/light/README.md) | Cross two pulses | The electric field vanishes at a point. The energy remains. |
+| [Rest frames](docs/frames/README.md) | Reverse the bias of alternate clock pairs | After 32,618 encounters ten pairs can still move. |
+| [Before distance](docs/origin/README.md) | Double a connected world from 24 grains to 48 under paired contacts | All **17,562** corresponding optical records agree. One asymmetric probe breaks the match. |
+| [Resonance](docs/resonance/README.md) | Give two emitters equal optical histories | In one selected run only one sends an extra probe. The other crossed the threshold too soon. |
+| [Continuity](docs/continuity/README.md) | Remove persistent particles | A peak divides. A world born with two peaks can later give the same rounded reading. |
+| [Reunion](docs/fusion/README.md) | Give the two peaks different pasts | A single crest forms. It divides again. Each new aperture responds to both histories. |
+
+## A two-process experiment
+
+At the first reunion the reader receives only three intensities. It knows a finite calibration library. Run the same optical record through two readers. The second forgets which way round the two shoulders appeared.
+
+```sh
+cargo build --release --offline --locked -p aether-sea -j 1
+s=target/release/sea
+"$s" fusion measure +- fused | "$s" fusion read 5
+"$s" fusion measure +- fused | "$s" fusion read 5 fold
+```
+
+Both recover the pair of inputs `+-`. The first also assigns them in order. The second reports `unknown` for the order. See [the equations, counterexamples and precision limits](docs/notes/ETHER_FUSION.md) before treating a successful calibration as memory.
+
+[![Measured phase profiles before contact, during the bridge, as one crest and after division.](docs/paper/reunion.svg)](docs/notes/ETHER_FUSION.md#3-fusion-is-stricter-than-connection)
+
+## Reproduce or challenge a result
+
+Use current stable Rust on macOS or Linux. The root workspace has **no third-party crates** and forbids unsafe code. No broker, account, remote service or GPU is needed for these commands.
+
+```sh
+cargo test --offline --locked -p aether-sea --test fusion -j 1
+cargo test --offline --locked -p aether-optics --bin light_lab -j 1
+```
+
+| Location | What belongs there |
+| --- | --- |
+| [`research/aether-optics`](research/aether-optics/) | Waves, material laws, thermal history, moving bodies and the first internal instruments |
+| [`research/aether-sea`](research/aether-sea/) | Rotating media, local processes, clock conflicts, contact worlds and motion without grains |
+| [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
+| [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
+| [`tools/`](tools/) | Small publication checks built from the recorded data |
+
+The [architecture](ARCHITECTURE.md) says which assumptions each model retains. The [contribution guide](CONTRIBUTING.md) explains how to add a counterexample without overwriting the run it challenges. The [transport roadmap](prototype/ROADMAP.md) keeps performance and reliability questions separate from the research program.
+
+## License
+
+MIT, as declared in the workspace manifests.

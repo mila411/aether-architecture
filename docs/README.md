@@ -1,0 +1,22 @@
+# Reading the evidence
+
+[Paper (PDF)](paper/aether-architecture.pdf) · [Paper (HTML)](paper/index.html) · [Stage notes](notes/README.md) · [Experiment book](../research/README.md) · [Publication](PUBLISHING.md)
+
+To use the observatories, open [index.html](index.html) from an extracted copy of the repository. GitHub shows HTML source in a code view. The landing page needs the adjacent `dial.js`. Each individual room can be opened by itself. The browser replays archived measurements. No simulation worker runs in the background.
+
+| Measurement | Reproduction and data | Offline room |
+| --- | --- | --- |
+| Waves, glare and the moving instrument | [Light lab](light/README.md) | [Glare, crossing, slits, hits, motion](light/index.html) |
+| Field, thermal and matter experiments | [Early records](records/README.md) | [Printed results](notes/README.md#material) |
+| Observers exchanging light | [Exchange](exchange/README.md) | [Experimental design](notes/EXCHANGE.md) |
+| A sheet passed between processes | [Phase II](ether/README.md) | [Saved state](notes/ETHER.md) |
+| A pair of clocks in a rotating medium | [Phase III](phase3/README.md) | [Clock formation](notes/ETHER_PHASE3.md) |
+| Stiffness, motion and the lifespan of a clock | [Relaxation](dilemma/README.md) | [Range bound](notes/ETHER_DILEMMA.md#limit) |
+| Pressure, drag, reaction and observability | [Four dilemmas](paradox/README.md) | [Calibration](notes/ETHER_PARADOX.md#observer) |
+| The material frame and the computational frame | [Frames](frames/README.md) | [Moving grid and clock ring](frames/index.html) |
+| A world without a supplied geometry | [Before distance](origin/README.md) | [Double world](origin/index.html#cover) · [Silence](origin/index.html#silence) |
+| Anonymous contact memory | [Resonance](resonance/README.md) | [Two emitters](resonance/index.html#light) |
+| Motion without persistent particles | [Continuity](continuity/README.md) | [One past, two eyes](continuity/index.html#birth) |
+| Reunion, redivision and ancestry | [Fusion](fusion/README.md) | [Two pasts, one eye](fusion/index.html) |
+
+The current edition contains **339 CSV files**, including raw instrument rows, summaries, numerical controls, metadata and nested trial directories. They are not independent trials. Read the local data guide before counting. A blank field can stand for an unavailable measurement. Codes with leading zeros and signs must remain strings. Archived traces from separate stages can have different dimensions and incompatible time units.

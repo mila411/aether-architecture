@@ -1,0 +1,540 @@
+# Experiment book
+
+**Can we build a world in which light propagates through a luminiferous aether?** The medium must have a history of its own, even between the departure of the last source and the arrival of the first observer. Distributed services give us sources, bodies and observers with which to explore that world from the inside.
+
+The research result is a reproducible account of what happens under stated assumptions. A prediction that fails, a grid-dependent effect or a communication scheme that breaks down belongs in that account. Possible applications come afterwards.
+
+[Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
+
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the two research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## What remains when two different pasts meet?
+
+**One crest carries a record of both preparations.** In the opposite-history trial the two bright regions touch at 9.80. Their peaks stay distinct until the first single maximum at 10.40. At 11.35 the light again resolves into two apertures. Each responds to both histories.
+
+[Read the research note](../docs/notes/ETHER_FUSION.md) · [Reverse the histories](../docs/fusion/index.html) · [Reproduce 15 tables](../docs/fusion/README.md) · [Constitutive law](aether-sea/src/continuity/inertia.rs)
+
+```sh
+cargo build --offline --locked --release -p aether-sea -j 1
+s=target/release/sea
+"$s" fusion measure +- fused | "$s" fusion read 5
+"$s" fusion measure +- fused | "$s" fusion read 5 fold
+```
+
+Without the orientation of the two shoulders the reader can name the two preparations but cannot assign them. The same present light has three possible [continuations](../docs/fusion/futures.csv) if the laboratory changes the hidden rate of strain. Even the unforced division provides no unique particle ancestry.
+
+## Could an observer tell whether it was once a pair?
+
+Drop the list of grains. The state now consists of harmonics on a phase circle and, in one variant, a single material response. A weak ripple becomes one peak, then two. A different preparation starts with two peaks already visible. At time 16 the A aperture has the same three readings in both worlds at five decimal places. At time 8 the records still differ.
+
+[Read the research note](../docs/notes/ETHER_CONTINUITY.md) · [Compare the peaks](../docs/continuity/index.html#birth) · [Reproduce 20 tables](../docs/continuity/README.md) · [Field equation](aether-sea/src/continuity.rs)
+
+```sh
+s=target/release/sea
+"$s" continuity record fork a 16
+"$s" continuity record pair a 16
+```
+
+## Can a grain remember a meeting without knowing whom it met?
+
+**Two observers received the same light. Only one sent a second probe.** In trial 113 both crossed the emission threshold. One had fallen back below it when the next crest arrived. Holding the first crossing until that crest made both emit. Exact symmetry of the whole medium was preserved throughout the symmetric controls.
+
+[Research note](../docs/notes/ETHER_RESONANCE.md) · [Replay the two observers](../docs/resonance/index.html#light) · [Reproduce 13 tables](../docs/resonance/README.md) · [Two-grain law](aether-sea/src/origin/resonance.rs)
+
+```sh
+cargo build --offline --locked --release -p aether-sea -j 1
+s=target/release/sea
+{
+  "$s" resonance trace a remnant
+  "$s" resonance trace b remnant
+} | "$s" resonance compare
+```
+
+The first difference in emission occurs at interval 2. The first difference in absorbed light follows at interval 3. This is a selected example. Only one of 64 trials at this setting kept identical optical inputs up to the first extra probe and a single emitter through interval 64. [Unpaired encounters from birth](../docs/notes/ETHER_RESONANCE.md#free) produced no such matching input histories through the next crest.
+
+Each grain holds six damped modes shared across all its contacts. A previous partner ranked above an equally experienced stranger in 189 of 256 immediate comparisons. The overlap predicted where light would travel for a while. A stranger with the same physical state still produced an exact false reunion.
+
+## Can an observer tell how large the world is?
+
+**An observer heard exactly the same light in two connected worlds of 24 and 48 grains.** Both started without positions, distances or neighbours. In a controlled experiment we paired the opportunities for contact in the two worlds. All 17,562 corresponding optical records in eight trials matched. One additional probe from just one observer broke the equivalence. It returned when the observer's counterpart made the same choice.
+
+[Distance, time and the limits of an optical witness](../docs/notes/ETHER_ORIGIN.md) · [Open the offline observatory](../docs/origin/index.html#cover) · [Reproduce all 15 tables](../docs/origin/README.md) · [Rust contact law](aether-sea/src/origin.rs)
+
+```sh
+cargo build --offline --locked --release -p aether-sea -j 1
+s=target/release/sea
+"$s" origin trace dawn | "$s" origin hear
+"$s" origin trace double | "$s" origin hear
+"$s" origin beacon pause 2 | "$s" origin watch
+```
+
+The same problem appears when a service goes silent. In one trial a paused primary resumed and both sides wrote during the standby's 50th flash interval. The light reaching the standby remained identical to the permanent crash through interval 51.
+
+[![The standby and primary both write in interval 50. Their pause and crash traces first differ in interval 52.](../docs/origin/silence.svg)](../docs/origin/index.html#silence)
+
+The reduced model still assumes opportunities for contact, memory of a partner and an order of events at each grain. [Removing the lottery](../docs/notes/ETHER_ORIGIN.md#time) left every grown world stalled under mutual choice. Passing the next choice to the receiver kept all eight moving for the full 512 contacts.
+
+## Which was at rest, the aether or the machine?
+
+**An observer measured the wind. Then every particle waited for its neighbour.** In a ring of 32 moving particles, the two light traces gave an asymmetry of +0.19022. After 25,366 encounters each particle was waiting for the one to its right. No pair could meet again. The clocks that would have measured the interruption had stopped too.
+
+[![The 32 particles have 10 mutually ready pairs at launch, 4 after 25,088 encounters and none after 25,366.](../docs/frames/waiting.svg)](../docs/frames/index.html#clocks)
+
+[Open the offline observatory](../docs/frames/index.html) from a local checkout. Under **Grain clocks**, press **Play** to see the choices that led to the stop. In **Grid and wind**, move the grid while keeping observer and medium at rest. Even in still aether, the coarsest grid reported a directional difference of +0.13979.
+
+```sh
+cargo build --offline --release -p aether-sea -j 1
+s=target/release/sea
+"$s" frames trace 0.4 | "$s" paradox periods
+"$s" frames clocks
+```
+
+The [moving ring](aether-sea/src/strand.rs) uses local encounters. An ordinary run still admits a shared measure of time. The stall occurs under an additional hypothesis that gives the two ends of each bond incompatible clock rates around the loop. The [derivation](../docs/notes/ETHER_FRAMES.md#clocks) bounds the age of every particle in that case.
+
+[Two rest frames and the measurements](../docs/notes/ETHER_FRAMES.md) · [Replay guide and 18 tables](../docs/frames/README.md) · [Linear continuum comparison](../docs/notes/ETHER_FRAMES.md#continuum) · [Two material clocks](../docs/notes/ETHER_FRAMES.md#body)
+
+## Four dilemmas · Can the sea hide from its own clocks?
+
+**A clock can be synchronized with its neighbour. Can it be synchronized with itself after one trip around the world?** In a uniform optical model, fitting rulers, clock rates and remote offsets gave 17 candidate winds the same local readings. A winding path on the periodic sea separated them again. In the [evolving lattice](aether-sea/src/continuum.rs), stress relaxation can even make two successive optical cycles give different answers.
+
+```sh
+cargo build --offline --release -p aether-sea -j 1
+s=target/release/sea
+"$s" paradox
+"$s" paradox ring 0.4 elastic | "$s" paradox periods
+"$s" paradox compare docs/paradox/dials.csv docs/paradox/fixed.csv 1e-9
+```
+
+The first experiment puts moving matter, pressure, gravity, a pulse from two opposite spins, friction and heat exchange in the same sea. Changing the mass scale fourfold while compensating the other coefficients left both raw clock records unchanged. Holding the flash energy fixed externally changed 44 of 88 marks. The [reader](aether-sea/src/instruments.rs) sees only two rotating hands, tilt and light.
+
+[Four dilemmas and derivations](../docs/notes/ETHER_PARADOX.md) · [Limits of an observer](../docs/notes/ETHER_PARADOX.md#observer) · [29 tables and replay commands](../docs/paradox/README.md) · [Local processes and global constraints](../docs/notes/ETHER_PARADOX.md#process)
+
+## Can the same aether carry light and let matter pass?
+
+**A clock that can move can also weaken its own optical connection.** The [relaxing medium](aether-sea/src/shear.rs) lets light, material deformation and internal rotation load the same bonds. The weak-wave speed follows from rigidity and density. An additional hypothesis lets larger strains relax faster.
+
+```sh
+cargo build --offline --release -p aether-sea -j 1
+s=target/release/sea
+"$s" dilemma
+"$s" dilemma limit 0.25 4 8 10 0.5 0.69
+"$s" dilemma trial 0.25 4 2 0.000002
+```
+
+The [range calculation](../docs/notes/ETHER_DILEMMA.md#limit) gives the minimum stress relaxation time for a specified amplitude at a distance. The [moving specimens](../docs/notes/ETHER_DILEMMA.md#bodies) test whether a clock survives. In the [two-process experiment](../docs/notes/ETHER_DILEMMA.md#system), the source showed a second deflection at a dial reading of 2.396 turns. [Removing the other clock](../docs/dilemma/echo.csv) left that deflection almost unchanged. The source could not establish that anyone had answered.
+
+[Research note and derivation](../docs/notes/ETHER_DILEMMA.md) · [Measurements and reproduction](../docs/notes/ETHER_DILEMMA.md#run) · [Shared relaxation](../docs/dilemma/joint.csv) · [Separate rates](../docs/dilemma/split.csv)
+
+## Phase III · Clocks that cross a resting sea
+
+**Two clocks form while light is travelling through the medium.** In the original [`aether-sea`](aether-sea/src/lib.rs) experiments a site holds one orientation and its tangent velocity. Regions of concentrated rotation can move, scatter light, radiate and recoil. Two independent processes advance neighbouring regions on unequal schedules. The instruments supply no instructions during evolution.
+
+```sh
+cargo build --offline --release -p aether-sea -j 1
+s=target/release/sea
+"$s" align < docs/phase3/hands.csv
+"$s" hands | "$s" align
+```
+
+The first reading replays the [archived dials](../docs/phase3/hands.csv). The second grows two clocks from smooth clouds and measures their deflection on macOS or Linux. There are 267 samples on one dial and 466 on the other. Both runs give a half round trip of 1.690380 turns. The midpoint convention shifts the second dial by −0.130766 turns.
+
+The [research note](../docs/notes/ETHER_PHASE3.md) records what can go wrong. A source can mistake its own vibration for an echo. An uneven integration schedule can seed bands in a perfectly uniform sea. A disappearing signal can return on the next turn. The [experiments and controls](../docs/phase3/README.md) include the original readouts, a bare-state restart and a build using `rustc` alone.
+
+## Phase II · A world that remembers a dark crossing
+
+**Two opposing flashes left a mark where the optical displacement cancelled.** At the crossing, the links on either side still stretched. Later, four identical relays were placed around it. After one central flash, only the pair on the earlier writing axis turned their own rotation into light. Halving the grid spacing preserved the mark and silenced all four relays.
+
+[`ether::World`](aether-optics/src/ether.rs) evolves internal rotation, light, moving material, heat, permanent strain and structural change together. Its saved state contains the material and its law. There is no message log, station list or elapsed time in the file.
+
+```sh
+cargo run --offline --release -p aether-optics --bin ether -- demo
+```
+
+The demo writes `101.0` in a continuous ring, hands the medium to a late reader, probes it from both sides and cools it until the references are lost. To run the sheet as separate processes, use a fresh file for each experiment.
+
+```sh
+lab=$(mktemp -d)
+target/release/ether cross "$lab/sheet" x
+target/release/ether wait "$lab/sheet" 180 2
+cp "$lab/sheet" "$lab/other"
+target/release/ether echo "$lab/sheet"
+target/release/ether amplify "$lab/other" 72
+```
+
+The second copy receives no new flash. Each point can steer its own rotation towards a faint axial motion. This [amplifier](aether-optics/src/ether/amplifier.rs) relights the sheet even after we remove the structural pattern. A copy carrying only the pattern stays dark. The four relays in the first experiment respond to that same pattern when probed.
+
+[Phase II and its limits](../docs/notes/ETHER.md) · [Run with rustc only](../docs/ether/README.md#build) · [All 16 datasets](../docs/ether/README.md) · [Local relays](aether-optics/src/ether/relay.rs) · [Interference recorder](aether-optics/src/ether/recorder.rs)
+
+## Can two observers agree on a past neither saw?
+
+**Both observers correctly heard each other's answer in 32 trials. In ten of them, both reported an earlier flash that had never occurred.** Each observer used its own internal rotation as a clock, tipped that motion to emit light, then sent its judgement by the sign of a second emission. The two emitters differed in strength, size, timing and position.
+
+[Light appeared without a trigger](../docs/notes/EXCHANGE.md#birth) when a small variation in rotation grew in a medium with uniform axial motion. A second concentration [sent a wave back](../docs/notes/EXCHANGE.md#mirror) without an instruction to reply. In the exchange experiment we supplied the timing rule and the mechanical action that turns internal velocity. No waveform or reflection coefficient is prescribed.
+
+Reading the second waveform corrected all ten shared errors in the reference trial. [A control with the light coupling switched off](../docs/notes/EXCHANGE.md#late) also found a delayed disturbance from the old emitters. When we kept only the change to the surrounding medium, both observers correctly reclassified 16 of 16 cases with fluctuating strength and 3 of 16 when all four settings fluctuated on a smaller grid.
+
+In a [separate test](../docs/notes/EXCHANGE.md#estimate) only one emitter changed its drive by 2% of the nominal angle. Both observers identified which one changed and in which direction in all 32 cases. With only the surrounding trace left, they both inferred the earlier illumination correctly in 18 of 32 cases when fitting the change and the history together.
+
+[Research note and sources](../docs/notes/EXCHANGE.md) · [Rust experiment](aether-optics/examples/ether_exchange.rs) · [Local reader](aether-optics/examples/exchange_read.rs) · [Records](../docs/exchange/README.md) · [Replay without a simulation](../docs/notes/EXCHANGE.md#replay)
+
+## Can a clock remember light it never saw?
+
+A 1% variation in the initial rotation grew into a region of concentrated spin. We followed its centre and two material marks. The first two flashes cancelled at every reading point. Each mark used the rotation under its feet as a clock and the tilt of that same oscillation as a receiver. It recorded only 25 samples of the later light.
+
+[Two mirror histories](../docs/notes/EYE.md#twins) gave the same clock counts and ruler lengths before the second illumination. One choice of later light produced matching records. Another reversed the sign of every trace. A detector that kept only the magnitude lost this distinction. [Four later flashes](../docs/notes/EYE.md#axes) test which axis the earlier light crossed. A small imbalance in the later sources can also light up the centre.
+
+[Research note](../docs/notes/EYE.md) · [Rust experiment](aether-optics/examples/ether_eye.rs) · [Observer's records](../docs/records/eye_light.csv) · [Standalone reader](aether-optics/examples/eye_read.rs) · [Reproduce without a simulation](../docs/notes/EYE.md#replay)
+
+## What remains when the rings disappear?
+
+**Two linked rings became one visible loop and then none. The medium still carried a measurable history.** We extended [the same local springs](aether-optics/src/matter/volume.rs) to three spatial dimensions. Each snapshot is read afresh from the two internal displacements. At time 10 every cell passed [a test excluding zeros under convex interpolation](../docs/notes/THREADS.md#absence). Reversing the velocities brought the linked pair back. A [light pulse launched at time 10](../docs/notes/THREADS.md#light) still distinguished two mirror histories at an off-axis receiver. A receiver on the symmetry plane could not tell them apart.
+
+Where did the first loop come from? Two [linked examples](../docs/notes/THREADS.md#birth) survived refinement to 192³. We could already see linking in combinations of the **initial** displacement and velocity. In a [stricter experiment](../docs/notes/THREADS.md#radial) every such real combination started free of zeros. Neighbours exchanged internal angular momentum, then phase defects appeared. We found no nonzero linking number in those trials. A separate [ideal-fluid control](../docs/notes/THREADS.md#fluid) tests Thomson’s vortex hypothesis.
+
+[Two flashes](../docs/notes/THREADS.md#flash) in a uniformly rotating medium cancelled at the central site. Its optical displacement and velocity stayed zero. Its internal angular momentum still changed by the amount transferred across the six faces. A later light pulse showed a [0.00279% relative waveform difference](../docs/notes/THREADS.md#readback) at that site on a 145³ grid. With every internal coordinate and velocity initially zero, the same flashes excited no internal motion.
+
+[Research note and replication](../docs/notes/THREADS.md) · [Changes of topology](../docs/notes/THREADS.md#event) · [Time reversal](../docs/notes/THREADS.md#echo) · [A later light pulse](../docs/notes/THREADS.md#readback) · [Read the measurements offline](aether-optics/examples/ether3_read.rs)
+
+## Can the aether choose a length?
+
+**Turning one excitation through half a cycle changed approach into separation.** With the same direction of internal rotation, the measured separation of two peaks initially 12 units apart reached [10.936 or 12.743](../docs/records/pair_contact.csv) by time 24. The [local equation](aether-optics/src/matter.rs) has no pair forces. The [stress across the middle](../docs/notes/PAIRS.md#cut) predicts the two signs independently.
+
+With opposite rotations, one pair [repeatedly exchanged spin](../docs/records/pair_control.csv). The exchange frequency tracked the [difference between two internal frequencies](../docs/notes/PAIRS.md#beats). Its spacing briefly recovered after a push, then drifted over [thousands of time units](../docs/notes/PAIRS.md#life). Could it serve as a ruler? With the two spin maxima as marks, [three of thirteen transverse pulses](../docs/notes/PAIRS.md#ruler) made a round trip at the reference sensitivity. The easiest pair to read kept the spacing we gave it and had little tendency to restore it after a push.
+
+[Research note and replication](../docs/notes/PAIRS.md#replay) · [Two classical vortices](../docs/notes/PAIRS.md#vortex) · [Independent superposition](../docs/records/pair_prepared.csv) · [Perturbations](../docs/records/pair_press.csv) · [Optical readings](../docs/records/pair_wave.csv)
+
+## Can motion become matter?
+
+**We placed no bodies on the lattice. We excited it almost uniformly, with at most a 1% ripple.** At time 40, [twelve regions](../docs/records/matter_pattern.csv) exceeded three times the mean internal spin density. We tried to carry a clock and four marks on every one. On the finer grid, eight clocks completed six turns. Six retained all four marks and completed an optical round trip on every arm. [All outcomes](../docs/records/matter_cohort.csv) include the clocks that stopped giving usable readings.
+
+A separate pair of experiments gave a moving observer and a stationary one [identical return counts](../docs/records/matter_waves.csv). Fractions of a turn told them apart. The stationary instrument still bore the imprint of the direction from which it had formed.
+
+[Matter and reproduction](../docs/notes/MATTER.md) separates [Thomson’s vortex prediction](aether-optics/examples/kelvin_patch.rs) from [our mechanical hypothesis](aether-optics/src/matter.rs). The new lattice has no prescribed particle masses, moving supports or clock rates. We supply the springs, initial impulses and readout rules. The experiments measure [localisation](../docs/records/matter_formation.csv), [response to an impulse](../docs/records/matter_inertia.csv), [emission from two dark excitations](../docs/records/matter_overlap.csv) and [reversible uptake of light](../docs/records/matter_radiation.csv). In a [passive receiver](../docs/notes/MATTER.md#receiver), reversing the sign of the light pulse reversed the tilt of the clock’s internal oscillation. Both pulses slowed the clock by the same amount over four turns.
+
+```sh
+out=$(mktemp -d)
+rustc --edition=2021 -Funsafe_code research/aether-optics/examples/matter_read.rs -o "$out/matter_read"
+"$out/matter_read" < docs/records/matter_returns.csv
+```
+
+[Local observations](../docs/records/matter_returns.csv) · [Laboratory measurements](../docs/records/matter_paths.csv) · [Run the experiments with the Rust standard library](../docs/notes/MATTER.md#replay)
+
+## A clock made of light
+
+**The clock ticked 4,095 times. Each of four mirrors returned 2,047 pulses. Was the observer at rest?** In the [count log](../docs/records/observer_counts.csv), that record belongs both to a stationary instrument and to one travelling at 60% of the wave speed. The same material carries the clock mirror and all four marks. Its shape comes from [a choice of binding energy](aether-optics/src/observer/ruler.rs). Every clock tick is a round trip through the medium.
+
+A rigid ruler revealed a speed and an axis with an ambiguity of 180°. A stationary ruler held in an earlier deformed shape produced the **same counts** as the moving rigid one. In a separate experiment, two optical modes of different speeds sharing a rest frame let the observer recover the sign of the motion. In the [finite elastic sheet](aether-optics/examples/observer_sheet.rs), the return order remained asymmetric after the mirror centres relaxed. The measured delay varied with detector size and sensitivity. See [Clocks and rulers inside the medium](../docs/notes/OBSERVER.md) for the assumptions, controls and limits.
+
+The [reader](aether-optics/examples/observer_read.rs) builds on its own. It sees only local counts. Run it before looking at the [experimenter's key](../docs/records/observer_key.csv).
+
+```sh
+out=$(mktemp -d)
+rustc --edition=2021 -Funsafe_code research/aether-optics/examples/observer_read.rs -o "$out/observer_read"
+"$out/observer_read" < docs/records/observer_counts.csv
+"$out/observer_read" < docs/records/observer_colours.csv
+```
+
+[Create your own trial](../docs/notes/OBSERVER.md#replay) · [Single-mode fits](../docs/records/observer_fits.csv) · [Two-mode fits](../docs/records/observer_colour_fits.csv) · [Mirror edges and closed loops](../docs/records/observer_paths.csv) · [Finite detectors](../docs/records/observer_sheet.csv)
+
+## After the source leaves
+
+A source flashed once and left. After 16 steps with no bodies on the sheet, we copied the field. One copy continued undisturbed. We put a freely moving absorber in the other. **At step 96 the sheet with the absorber held 2.83% less optical energy.** The absorber had moved and taken up heat. Neither run carried any message.
+
+We [repeated the experiment](../docs/notes/MOBILE_NODES.md#control) with a message on the pulse. One message was still valid when the absorber appeared. The other had already expired. Only the first was delivered. With no reply, the measured energies, the local waveform and the body's motion agreed with the uncoded case to within 10⁻¹¹ at all 81 samples from step 16 through step 96.
+
+```sh
+cargo test --locked --offline -j 1 --manifest-path prototype/Cargo.toml -p aether-core --test mobile \
+  a_free_pulse_responds_to_matter_and_ignores_message_expiry -- --exact --nocapture --test-threads 1
+```
+
+[Birth and motion of nodes](../docs/notes/MOBILE_NODES.md) includes a [Rust-only experiment](../docs/notes/MOBILE_NODES.md#replay), [motion and recoil](../docs/records/mobile_motion.csv), [paired histories](../docs/records/mobile_births.csv), [two moving bodies](../docs/records/mobile_layouts.csv) and [conditions and checksums](../docs/records/mobile_cases.csv).
+
+With three pulses emitted at times 0, 8 and 16, a [mobile receiver](aether-optics/src/elastic/mobile.rs) introduced just after the last emission decoded **2, 3, 1** in that order. One introduced at time 40 decoded **3, 2** in the same 32 time units. The order records when each message became readable. The arrival of a wavefront is a separate measurement.
+
+<details>
+<summary>Replay the three pulses and the two-body experiment</summary>
+
+```sh
+cargo rustc -q --locked --offline -j 1 --manifest-path prototype/Cargo.toml -p aether-core --example mobile_link \
+  --config profile.dev.package.aether-optics.opt-level=3 -- -Copt-level=3 -Ccodegen-units=1
+prototype/target/debug/examples/mobile_link birth --train --ages 0,24
+prototype/target/debug/examples/mobile_link layout --work 0.12 --impulse 0.8 --tilt -0.8 --fraction 0.02
+```
+
+</details>
+
+## When a node stops or disappears
+
+A service can stop reading while its body still absorbs light and warms the aether. [EmbeddedBody](aether-optics/src/elastic/body.rs) adds mass, optical friction and an independent temperature to a moving patch. Extracting that body carries away its share of the motion and heat. Waves already in the host can still deliver a result.
+
+In [five address-free requests](../prototype/aether-core/examples/body_link.rs), the same history branches just before A sends its second reply. At an exploratory 3.6% threshold on a 25×15 grid, the readers were `AAAAA` without failure, `AA---` when A stopped and `AABBB` when its body disappeared. **The requester received `A-BBB` in the last case.** Moving the extraction past the emission, at the same time, let the second reply arrive too. The default sensitivity produced duplicate work. At 3.6% on a 49×29 grid, a strong reply from A made B read request 2 as well. [Matching reply energy to request energy](../docs/notes/EMBEDDED_NODES.md#equal) removed this duplicate on the finer grid. Both grids then gave the same reader sequences above.
+
+```sh
+cargo rustc -q --locked --offline -j 1 --manifest-path prototype/Cargo.toml -p aether-core --example body_link \
+  --config profile.dev.package.aether-optics.opt-level=3 -- -Copt-level=3 -Ccodegen-units=1
+prototype/target/debug/examples/body_link --fraction 0.036
+prototype/target/debug/examples/body_link --fraction 0.036 --launched
+prototype/target/debug/examples/body_link --fraction 0.036 --work 0.00017
+```
+
+The [report](../docs/notes/EMBEDDED_NODES.md) separates [local heat](../docs/records/body_history.csv), [later pulses](../docs/records/body_probes.csv), [what was decoded and returned](../docs/records/body_sequences.csv) and [reproduction commands](../docs/records/body_cases.csv). The sender has no destination list, failure detector or retry rule.
+
+## A phase transition in the medium
+
+Heat the same sheet to a reaction temperature of 1.08 from opposite directions. On stationary copies, **14.54%** of a focused pulse crossed the final section after heating and **10.89%** after cooling. The wave still crossed when the extra junctions had entirely lost their stiffness. [The phase model](aether-optics/src/elastic/phase.rs) couples light, elastic strain, neighbouring cells and latent heat. It has no knowledge of a service or a destination.
+
+What if the only service reading requests stops? At the [previous experiment's](../docs/notes/ANNEALING.md#local) exposure threshold of 0.076, the last three requests were lost. A more sensitive receiver sometimes took over. On a finer grid at a single exploratory threshold, the two directions produced `AABBB` and `BB-AA`. The missing third request never returned. The [research report](../docs/notes/PHASE_TRANSITION.md) explains why a change of reader alone is weak evidence for a new optical path.
+
+```sh
+cargo run -q --locked --offline -j 1 -p aether-optics --example phase_cell -- --hold 8
+cargo rustc -q --locked --offline -j 1 --manifest-path prototype/Cargo.toml -p aether-core --example phase_link \
+  --config profile.dev.package.aether-optics.opt-level=3 -- -Copt-level=3 -Ccodegen-units=1
+prototype/target/debug/examples/phase_link --start a --stop a
+```
+
+A negative `decoded` means that the station did not read that request. Omit `--stop a` for the uninterrupted control. See the [two-way temperature sweeps](../docs/records/phase_spinodals.csv), [pulse measurements](../docs/records/phase_pairs.csv), [failure trials](../docs/records/phase_sequences.csv) and [commands and checksums](../docs/records/phase_cases.csv).
+
+## Can the aether forget a path?
+
+Move a pause without moving the last three pulses. In both runs, four pulses enter near A, three near B, and the same broad request leaves at time 120. Two stations start listening six time units later. **Only A decodes the request in the first run. Only B decodes it in the second.** Both use the same local threshold and neither is named by the sender.
+
+```sh
+cargo rustc -q --locked --offline -j 1 --manifest-path prototype/Cargo.toml -p aether-core --example anneal_link \
+  --config profile.dev.package.aether-optics.opt-level=3 -- -Copt-level=3 -Ccodegen-units=1
+prototype/target/debug/examples/anneal_link --idle 64 --a 4 --b 3
+prototype/target/debug/examples/anneal_link --a 4 --idle 64 --b 3
+```
+
+Look for a nonnegative `dose_decoded`. Append `--locked` to each executable invocation to hold the same diagonal springs at their initial strengths. A then reads both requests. The [records](../docs/records/anneal_links.csv) also include duplicates and misses when timing, resolution or material properties change.
+
+[Annealing](aether-optics/src/elastic/annealing.rs) lets the stress-free shape recover. [Reversible bonds](aether-optics/src/elastic/bonds.rs) redistribute stiffness across a cell's two diagonals. In the [single-flash experiment](aether-optics/examples/anneal_cell.rs), heating shortened the time for the RMS rest shear to halve from 44.22 to 25.76. A yield threshold could arrest that recovery even while bonds reformed. Both mechanisms are opt-in.
+
+[Local feedback](../prototype/aether-core/examples/anneal_loop.rs) can reinforce the first responder. A connected strip did not guarantee better transmission, and no single threshold delivered every tested handover to exactly one station. See the [report](../docs/notes/ANNEALING.md), [cross sections](../docs/records/anneal_cuts.csv), [receiver sequences](../docs/records/anneal_cycles.csv) and [reproduction index](../docs/records/anneal_cases.csv).
+
+## Does a path survive the light?
+
+A flash can change the shape that a patch of aether would take if all stresses vanished. On a 30-node sheet, the largest shear after cooling was **0.002733**. The elastic part had fallen below **9 × 10⁻¹¹**. Try the [one-flash experiment](aether-optics/examples/shape_memory.rs) and the [four-node transverse modes](aether-optics/examples/transverse_flow.rs).
+
+```sh
+cargo run -q --locked --offline -j 1 -p aether-optics --example shape_memory
+cargo run -q --locked --offline -j 1 -p aether-optics --example transverse_flow
+```
+
+In a second experiment, twelve messages entered through one side of a sheet. After a long pause, a thirteenth message illuminated both sides. At one detection threshold only A decoded it after a history on A, and only B after a history on B. Holding the emitter fixed in the laboratory changed the result. The [frame records](../docs/records/plastic_links.csv) include misses and duplicates.
+
+A dense strip could span the interior under some thermal laws. Did it guide a later pulse? With the inlet and outlet restored, a focused pulse carried **less** energy across the matching strip at the final cut in all 15 paired tests. See the [measurements by cross section](../docs/records/plastic_aperture.csv) and the [research report](../docs/notes/PLASTICITY.md) for the role of the entrance, receiver width and thermal history.
+
+[Viscoplasticity](aether-optics/src/elastic/plasticity.rs) changes the in-plane rest shape. [Transverse flow](aether-optics/src/elastic/relaxation.rs) can also relax the spring that carries light. Both are opt-in. The [experiment index](../docs/records/plastic_cases.csv) lists the commands and checksums.
+
+## Can one transmission stir the next?
+
+Light stresses the moving sheet. Nearby patches can circulate in opposite directions, reverse, and nearly recover their original orientation. In one experiment with 12 bursts, the optical energy stayed below 1% of its post-burst peak after 11.04 time units. The in-plane kinetic energy took **527.60** to do the same. The sheet's RMS speed fell and stayed below 1% of its own peak after **1656.24**. Splitting the same work between two emitters shortened that interval to **1124.32**. We recorded every 0.08 time units through 3600.
+
+In a [four-source experiment](../docs/records/flow_turns.csv), changing only the order of illumination reversed the tiny orbit of a material point. Over eight cycles, the point made 8.05 turns around its mean position. The surrounding patch changed orientation by less than 0.003 degrees from start to finish.
+
+```sh
+cargo run -q --locked --offline -j 1 --manifest-path prototype/Cargo.toml -p aether-core --example flow_link -- --wait 4 --join 12
+```
+
+Two stations join 12 time units after a synthetic `Wave` has left. In this run, B decodes the frame at 18.40. Both miss it if they join at 20. [LightProbes](aether-optics/src/elastic/drag.rs) follows several weak signals through the same evolving geometry, heat and velocity field. A station can compare full, partial and zero drag without injecting additional heat. The ordinary frame already travels with the material.
+
+The [research notes](../docs/notes/FLOW.md) explain how to separate shear from rotation, [exchange the two ends of a path](../docs/records/flow_exchange.csv), and distinguish a threshold crossing from a decoded frame. The [recorded response sequences](../docs/records/flow_responses.csv) show why a small change in optical transport can lead to alternating, duplicate or missed detections. The [experiment index](../docs/records/flow_cases.csv) lists the settings for each run.
+
+## What moves after the last light fades?
+
+A sheet at its reference temperature still has internal energy. With `with_thermal_fluctuations`, viscous stresses exchange that energy with in-plane motion. A perfectly dark sheet stays optically dark. The next pulse crosses a material that has continued to move.
+
+```sh
+cargo run --locked --offline -j 1 -p aether-optics --example thermal_motion -- 42
+```
+
+This [small experiment](aether-optics/examples/thermal_motion.rs) follows three sheets with the same random draws. One starts dark. Two absorb a uniform flash, and one of those can cool. The last columns show local velocity and the remaining light. Fluctuations are opt-in. The [two-receiver experiment](../prototype/aether-core/examples/thermal_fluctuations.rs) starts with no designated responder and records both missed and duplicate detections.
+
+With the threshold and fluctuation strength fixed after a short trial series, we sent 128 probes on each of eight new sheets. Four alternated from the start. On one sheet, both receivers detected probes 2 through 28. Only A detected probe 29. The next 99 detections alternated between B and A. Moving probe 21 alone to a separate optical mode changed the outcome eight periods later. Both receivers detected probe 29. Turning off fluctuations left all 128 probes undetected in the matching control. The [detection sequences](../docs/records/thermal_fluctuation_paths.csv) and [experiment notes](../docs/notes/THERMAL_FLUCTUATIONS.md) show the missed probes, duplicates and restarts as well as the physical model and commands.
+
+## Does the aether cool down?
+
+A sheet can exchange heat with its surroundings through its faces, its rim, or radiation. By default the sheet is insulated. With the bath enabled, a quiet region can recover its density, stiffness and viscosity while the remaining light and motion continue to evolve.
+
+```rust
+use aether_core::spatial::{Dissipation, ElasticSheet, HeatBath, Material, ThermalFeedback};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut sheet = ElasticSheet::<1>::uniform(5, 4, Material::REFERENCE, 0.04)?
+        .with_dissipation(Dissipation {
+            absorption_rate: 0.4, conductivity: 0.3, ..Dissipation::viscous(0.35)
+        })?
+        .with_thermal_feedback(ThermalFeedback {
+            expansion: 0.05, modulus_slope: 0.8, viscosity_slope: 1.25,
+        })?
+        .with_heat_bath(HeatBath { edge: 0.35, ..Default::default() })?;
+    sheet.kick_with_work(0, 0.1, |p| if p == [2, 2] { 1. } else { 0. })?;
+    for _ in 0..1600 { sheet.advance()?; }
+    let b = sheet.balance();
+    assert!(b.exchange.net() > 0.099);
+    assert!((b.accounted_energy() - 0.1).abs() < 0.0005);
+    println!("in sheet {}  net heat released {}", b.energy(), b.exchange.net());
+    Ok(())
+}
+```
+
+In the [continuous experiment](../prototype/aether-core/examples/thermal_equilibrium.rs), two independent receivers alternated for all 256 probes with eight reusable sets of modes at the reference cooling rate. Insulation led to duplicate detection on probe 14 with the same eight sets. Four times the cooling rate left only the first probe detectable. In separate runs with 64 probes followed by a 720-unit pause, restarting the probe source alone produced four misses. Adding a single local burst on either side at restart restored alternation for the next 16 probes.
+
+See [the protocol, equations, data and limits](../docs/notes/THERMAL_EQUILIBRIUM.md) for the distinction between a periodic thermal state and successful job sharing. The [CSV summary tool](../prototype/aether-core/examples/thermal_summary.rs) runs without a simulator or external dependencies.
+
+## Can earlier traffic steer light?
+
+A busy region can become faster **and** receive less energy from the next pulse. In one two-receiver experiment, four transmissions near B raised A's share of the absorbed probe energy from 49.61% to 56.97%. B still decoded the frame first. The control had the same traffic and heat production mechanisms with temperature feedback disabled.
+
+```rust
+use aether_core::spatial::{Dissipation, ElasticSheet, Material, ThermalFeedback};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut sheet = ElasticSheet::<1>::uniform(7, 5, Material::REFERENCE, 0.05)?
+        .with_dissipation(Dissipation::viscous(0.2))?
+        .with_thermal_feedback(ThermalFeedback {
+            expansion: 0.03, modulus_slope: 2.0, viscosity_slope: 1.0,
+        })?;
+    sheet.kick_profile(|p| [if p == [3, 2] { 0.35 } else { 0.0 }])?;
+    for _ in 0..40 { sheet.advance()?; }
+    let p = sheet.at([3., 2.]).unwrap();
+    assert!(p.material.shear_modulus() > 1.);
+    assert!(p.dissipation.optical_viscosity > 0.2);
+    println!("density {}  temperature rise {}", p.material.density(), p.temperature_rise);
+    Ok(())
+}
+```
+
+The [two-worker experiment](../prototype/aether-core/examples/thermal_routing.rs) sends real `Wave` frames through one simulated sheet. With one side initially active, two stations using only their own fixed sensitivity alternated for eight jobs. Starting with both sides active gave duplicate work on every job. Starting cold gave no deliveries at that setting. See the [reproduction commands, equations, resolution checks and counterexamples](../docs/notes/THERMAL_FEEDBACK.md). Feedback is opt-in.
+
+## How long does a signal leave a trace?
+
+A pulse can fall below a receiver's threshold while the material still moves. A later pulse in another channel feels that motion. In the 9 × 7 experiment below, raising viscosity from 0.10 to 0.20 moved the last successful observation at (6, 3) from time 36.88 to 18.80 within a 48-unit run. The receiver sampled every 0.04 time units.
+
+```rust
+use aether_core::{AetherConfig, SpatialAether, Wave};
+use aether_core::spatial::{Dissipation, ElasticSheet, Material};
+use serde_json::json;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let sheet = ElasticSheet::<1>::uniform(9, 7, Material::REFERENCE, 0.04)?
+        .with_dissipation(Dissipation::viscous(0.2))?;
+    let mut air = SpatialAether::new(sheet, AetherConfig::default(), 0.65)?
+        .with_material_attenuation();
+    assert!(air.emit_at([3., 3.], Wave::new("telemetry.load", json!(42)))?);
+    let mut station = air.station([6., 3.], "telemetry.*")?;
+    for _ in 0..60 {
+        air.advance()?;
+        if let Some(reading) = station.try_recv(&air)? {
+            assert_eq!(reading.wave.payload(), &json!(42));
+            let b = air.sheet().balance();
+            assert!(b.generated.optical() > 0. && b.generated.mechanical() > 0.);
+            println!("light {}  motion {}  heat {}", b.optical, b.kinetic + b.strain, b.thermal);
+            return Ok(());
+        }
+    }
+    Err("no signal during this observation".into())
+}
+```
+
+```sh
+cargo run -p aether-optics --example attenuation
+cargo run --manifest-path prototype/Cargo.toml -p aether-core --example lifetime -- --materials
+cargo run --manifest-path prototype/Cargo.toml -p aether-core --example lifetime -- --refine
+cargo run --manifest-path prototype/Cargo.toml -p aether-core --example lifetime -- --memory
+cargo run --manifest-path prototype/Cargo.toml -p aether-core --example thermal_link
+```
+
+[Lifetime](../prototype/aether-core/examples/lifetime.rs) compares viscosities at equal injected energy. Use `--trace` to inspect heat and readable intervals, or `--memory --refine` to measure the effect on a second transmission. [Thermal link](../prototype/aether-core/examples/thermal_link.rs) connects the sheet to two services. Add `--loopback` to use a disposable local NATS broker and OpenSSL. The [model, papers, measurements and limitations](../docs/notes/DISSIPATION.md) describe both instantaneous viscosity and finite stress relaxation. The sheet defaults to lossless propagation. Material attenuation keeps hard age and hop limits. The in-process signal basis contains recoverable data. Use synthetic messages.
+
+## Can one transmission change the path of the next?
+
+An `ElasticSheet` moves under its own elastic stress. Light also exerts stress on that same sheet. `SpatialAether` encodes a `Wave` into a local disturbance. A station can join later and decode what is passing its position. No receiver list or delay table enters the update.
+
+```rust
+use aether_core::{AetherConfig, SpatialAether, Wave};
+use aether_core::spatial::{ElasticSheet, Material};
+use serde_json::json;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let sheet = ElasticSheet::<2>::uniform(17, 13, Material::REFERENCE, 0.1)?;
+    let mut air = SpatialAether::new(sheet, AetherConfig::default(), 0.3)?;
+    assert!(air.emit_at([6., 6.], Wave::new("room.data", json!(22)))?);
+    for _ in 0..12 {
+        air.advance()?;
+    }
+    let mut station = air.station([10., 6.], "room.*")?;
+    for _ in 0..70 {
+        air.advance()?;
+        if let Some(reading) = station.try_recv(&air)? {
+            assert_eq!(reading.wave.payload(), &json!(22));
+            println!("tick {}  velocity {:?}", reading.tick, reading.velocity);
+            return Ok(());
+        }
+    }
+    Err("no signal during this observation".into())
+}
+```
+
+```sh
+cargo run -p aether-optics --example elastic
+cargo run -p aether-optics --example elastic -- swirl
+cargo run --manifest-path prototype/Cargo.toml -p aether-core --example motion
+cargo run --manifest-path prototype/Cargo.toml -p aether-core --example motion -- --refine
+cargo run --manifest-path prototype/Cargo.toml -p aether-core --example motion_link
+cargo run --manifest-path prototype/Cargo.toml -p aether-core --example wavefront
+```
+
+[Motion](../prototype/aether-core/examples/motion.rs) removes the first optical signal while preserving the sheet's motion and strain. Compare the next signal at two stations, or pass `--trace` for the field samples. [Motion link](../prototype/aether-core/examples/motion_link.rs) keeps both signals in flight and connects two independent local services. [Wavefront](../prototype/aether-core/examples/wavefront.rs) compares decoded arrival times with a plane pulse. A coarse grid can yield an early detection. The [equations, measurements and limits](../docs/notes/MOTION.md) describe this two-dimensional model, its free edges and its finite number of signal modes. The spatial experiments use clear data in one process. Use synthetic inputs.
+
+## Aether wind
+
+Run the Michelson–Morley experiment with the apparatus fixed and the material moving. Change the density, shear modulus or wind vector. Read the travel times in each arm, the interference phase and individual detection events as CSV.
+
+```sh
+cargo run -q -p aether-optics --example michelson
+cargo run -q -p aether-optics --example michelson -- --events
+cargo run -q -p aether-optics --example mm1887
+cargo run -q --release -p aether-optics --example wind_pulse
+```
+
+The [long-arm model](aether-optics/src/michelson.rs) predicts a shift of about 0.4 fringe for a rigid instrument under the original assumptions. The [published readings](aether-optics/examples/mm1887.rs) show a much smaller signal. A separate [short-pulse experiment](aether-optics/examples/wind_pulse.rs) measures reflections on a translating elastic grid. The [derivation and controls](../docs/notes/WIND.md) explain the historical wave model, numerical errors and the modern single-photon extension.
+
+## A material aether in Rust
+
+Each cell has a density ρ and a shear modulus G. A source pushes its local cell. Neighbours exchange equal and opposite forces, including at a change of material. The simulation advances without a list of receivers.
+
+```rust
+use aether_optics::{Material, Plane, PointForce};
+
+fn main() -> Result<(), &'static str> {
+    let dense = Material::new(2.25, 1.)?;
+    let mut world = Plane::from_fn(81, 61, |x, y| {
+        if x + y < 70 { Material::REFERENCE } else { dense }
+    })?;
+
+    world.advance(&[PointForce { x: 30, y: 30, value: 1. }])?;
+    for _ in 0..20 {
+        world.advance(&[])?;
+    }
+    let probe = world.at(43, 30).unwrap();
+    println!("u = {}, velocity = {}", probe.displacement, probe.velocity);
+    Ok(())
+}
+```
+
+```sh
+cargo run --release -p aether-optics --example pulse
+cargo run -p aether-optics --example interface -- 1 1 2.25 1 30
+cargo test -p aether-optics --test materials
+```
+
+[Pulse](aether-optics/examples/pulse.rs) samples the time-dependent field in three media. [Interface](aether-optics/examples/interface.rs) takes ρ and G on each side, then the incident angle in degrees. Both write numeric CSV to stdout. The [Rust model and validation notes](../docs/notes/MATERIALS.md) explain how to measure reflection, refraction, transmission and evanescent decay. This is a stationary, lossless transverse-wave model with one polarization. The crate uses only the Rust standard library.
+
+## Light lab
+
+```sh
+cargo run --release -p aether-optics
+```
+
+Open `target/aether-optics/index.html` locally. Compare a weak beam with and without glare, follow two crossing pulses, change the phase of two apertures, accumulate individual detection events and move an interferometer through the medium. The lab uses only the Rust standard library and produces a self-contained viewer and five CSV files. See [Optical hypotheses, equations and results](../docs/notes/LIGHT.md) for the historical sources, controls, numerical precision and limitations.
