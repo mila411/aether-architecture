@@ -1,16 +1,13 @@
-//! Persistence: append-only log and snapshot for restart recovery.
+//! Encrypted outgoing journal. Record indices and snapshot metadata are
+//! authenticated. A snapshot is a checkpoint, not a copy of the log.
 
-use crate::{AetherStats, Wave};
-use anyhow::Result;
+use crate::{envelope::GroupKey, AetherError, AetherStats, Result, Wave};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sled::{Db, Tree};
-use std::path::Path;
+use std::{path::Path, sync::Arc};
 
-const META_TREE: &str = "meta";
-const LOG_TREE: &str = "log";
-const KEY_LAST_INDEX: &[u8] = b"last_index";
-const KEY_SNAPSHOT: &[u8] = b"snapshot";
+const KEY_SNAPSHOT: &[u8] = b"aether/snapshot/v1";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AetherSnapshot {
@@ -19,71 +16,73 @@ pub struct AetherSnapshot {
     pub timestamp: DateTime<Utc>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct WaveStore {
     db: Db,
     log: Tree,
-    meta: Tree,
+    key: Arc<GroupKey>,
+}
+
+fn storage(err: sled::Error) -> AetherError {
+    AetherError::PersistenceError(err.to_string())
+}
+
+fn domain(index: &[u8]) -> Vec<u8> {
+    [b"aether/log/v1/".as_slice(), index].concat()
 }
 
 impl WaveStore {
-    pub fn open(path: impl AsRef<Path>) -> Result<Self> {
-        let db = sled::open(path)?;
-        let log = db.open_tree(LOG_TREE)?;
-        let meta = db.open_tree(META_TREE)?;
-        Ok(Self { db, log, meta })
+    pub fn open(path: impl AsRef<Path>, key_path: impl AsRef<Path>) -> Result<Self> {
+        Self::with_key(path.as_ref(), Arc::new(GroupKey::load(key_path.as_ref())?))
+    }
+
+    pub(crate) fn with_key(path: &Path, key: Arc<GroupKey>) -> Result<Self> {
+        let db = sled::open(path).map_err(storage)?;
+        let log = db.open_tree("log").map_err(storage)?;
+        let store = Self { db, log, key };
+        // Fail before appending to an old plaintext or differently keyed log.
+        if let Some((index, value)) = store.log.last().map_err(storage)? {
+            store.key.decode::<Wave>(&domain(&index), &value)?;
+        }
+        store.load_snapshot()?;
+        Ok(store)
     }
 
     pub fn append_wave(&self, wave: &Wave) -> Result<u64> {
-        let index = self.next_index()?;
+        let index = self.db.generate_id().map_err(storage)?;
         let key = index.to_be_bytes();
-        let value = serde_json::to_vec(wave)?;
-        self.log.insert(key, value)?;
-        self.meta.insert(KEY_LAST_INDEX, index.to_be_bytes().as_slice())?;
+        let value = self.key.encode(&domain(&key), wave)?;
+        self.log.insert(key, value).map_err(storage)?;
         Ok(index)
     }
 
     pub fn load_snapshot(&self) -> Result<Option<AetherSnapshot>> {
-        match self.meta.get(KEY_SNAPSHOT)? {
-            Some(bytes) => {
-                let snapshot = serde_json::from_slice::<AetherSnapshot>(&bytes)?;
-                Ok(Some(snapshot))
-            }
-            None => Ok(None),
-        }
+        self.db
+            .get(KEY_SNAPSHOT)
+            .map_err(storage)?
+            .map(|value| self.key.decode(KEY_SNAPSHOT, &value))
+            .transpose()
     }
 
     pub fn save_snapshot(&self, snapshot: &AetherSnapshot) -> Result<()> {
-        let bytes = serde_json::to_vec(snapshot)?;
-        self.meta.insert(KEY_SNAPSHOT, bytes)?;
+        self.db
+            .insert(KEY_SNAPSHOT, self.key.encode(KEY_SNAPSHOT, snapshot)?)
+            .map_err(storage)?;
         Ok(())
     }
 
     pub fn read_from(&self, start_index: u64) -> Result<Vec<Wave>> {
-        let mut waves = Vec::new();
-        for item in self
-            .log
+        self.log
             .range(start_index.to_be_bytes()..)
-        {
-            let (_, value) = item?;
-            let wave = serde_json::from_slice::<Wave>(&value)?;
-            waves.push(wave);
-        }
-        Ok(waves)
-    }
-
-    fn next_index(&self) -> Result<u64> {
-        if let Some(bytes) = self.meta.get(KEY_LAST_INDEX)? {
-            let mut arr = [0u8; 8];
-            arr.copy_from_slice(&bytes);
-            Ok(u64::from_be_bytes(arr) + 1)
-        } else {
-            Ok(0)
-        }
+            .map(|entry| {
+                let (index, value) = entry.map_err(storage)?;
+                self.key.decode(&domain(&index), &value)
+            })
+            .collect()
     }
 
     pub fn flush(&self) -> Result<()> {
-        self.db.flush()?;
+        self.db.flush().map_err(storage)?;
         Ok(())
     }
 }

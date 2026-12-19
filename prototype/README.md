@@ -1,363 +1,154 @@
-<p align="center">
-  <img src=".github/image/logs.png" alt="logs" width=85%>
-</p>
+# The original messaging experiment
 
-# Aether Architecture
+This is where Aether Architecture began. The [research workspace](../research/) grew out of a question about what remains between services when nobody is listening. The transport below implements explicit software delivery policies. Experiments with an evolving optical medium live [one directory up](../).
 
-> An innovative microservice framework applying 19th‑century aether theory to system architecture
+This directory is a separate Cargo workspace. Start here from the checkout root.
 
-## 🌌 Concept
-
-**Aether theory** was once assumed to be the medium through which light and electromagnetic waves travel. Applying this theory to system architecture addresses challenges in traditional microservice architectures.
-
-### Core concepts
-
-1. **Aether Layer**
-   - A common communication medium encompassing all services
-   - Eliminates direct coupling between services
-   - Messages propagate as “waves”
-
-2. **Wave Propagation**
-   - Messages propagate like waves to multiple services
-   - Models physical phenomena such as attenuation, interference, and resonance
-   - A new form of event‑driven architecture
-
-3. **Aether Vibration**
-   - Services function as “vibrators” on the aether
-   - Send and receive messages at specific frequencies (channels)
-   - Harmony between services via resonance
-
-4. **Properties as a Medium**
-   - No service discovery required
-   - Connecting to the aether automatically connects to the whole
-   - Achieves complete loose coupling
-
-## 🏗️ Architecture
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                    Aether Layer                         │
-│        (Universal Communication Medium)                 │
-│                                                          │
-│   ┌─────────┐      ┌─────────┐      ┌─────────┐       │
-│   │ Service │◄────►│ Service │◄────►│ Service │       │
-│   │  Alpha  │ wave │  Beta   │ wave │  Gamma  │       │
-│   └─────────┘      └─────────┘      └─────────┘       │
-│        ▲                                    ▲            │
-│        │         Vibration & Resonance     │            │
-│        └────────────────┬──────────────────┘            │
-│                         │                                │
-│                   ┌──────────┐                          │
-│                   │ Gateway  │                          │
-│                   └──────────┘                          │
-└─────────────────────────────────────────────────────────┘
+```sh
+cd prototype
 ```
 
-## 🚀 Features
+## Communication experiments
 
-- **Complete loose coupling**: Services only know the aether, not each other
-- **Dynamic propagation**: Messages naturally travel like waves
-- **Frequency‑based routing**: Message filtering by channel (frequency)
-- **Time‑synchronized frequency hopping**: Channel changes by time slot for concealment and robustness
-- **Noise floor filtering**: Drop low‑amplitude waves to hide services and reduce noise
-- **Attenuation and re‑amplification**: Message lifetime control and resend control
-- **Interference patterns**: Interactions among multiple messages
-- **Resonance detection**: Automatic discovery of related services
+**A publisher names a frequency. The medium decides which waves can still be heard.** A service can join a running system by subscribing to a channel pattern. Publishers need no recipient names, addresses, discovery calls or subscriber counts.
 
-## ✅ Production features (Rust)
+The `aether-core` crate implements a lossy communication medium for microservices. A newer, stronger reading can displace a fading reading. Two signals with opposing phases can cancel. A slow listener can lose access to an unread value even after a fast listener has read it. These are delivery policies. The optical model in `aether-optics` retains the field through interference and keeps observation separate from propagation.
 
-- **Config management**: Environment overlays, typed config, hot reload
-- **Observability**: Structured logs, Prometheus metrics, OTLP tracing
-- **Error handling**: Contextual errors, recoverable/unrecoverable distinction
-- **Backpressure**: Task management, channel capacity control, rate limiting
-- **Performance**: Zero‑copy payloads (`bytes`), buffer pool
-- **Reliability**: Retry/timeout/circuit breaker
-- **Persistence**: Append‑only log + snapshot, restart recovery
-- **Security**: TLS/mTLS, auth/allow‑list, input validation, secret handling
-- **Operations**: Graceful shutdown, health checks, panic hook, resource limits
-- **Testing**: Property tests, benchmarks, fault injection
-- **Resource monitoring**: RSS/VMS, leak hints, allocator metrics
+[Delivery model](ARCHITECTURE.md) · [Core](aether-core/src/aether.rs) · [Interference](aether-core/src/field.rs) · [Trust boundaries](#security-boundaries) · [Validation plan](../docs/notes/VALIDATION.md)
 
-## 📦 Project structure
+## Try the medium locally
 
-```
-aether-architecture/
-├── aether-core/           # Core implementation of the Aether layer
-│   ├── src/
-│   │   ├── lib.rs
-│   │   ├── aether.rs      # Aether layer
-│   │   ├── wave.rs        # Wave messages
-│   │   ├── vibrator.rs    # Service vibrator
-│   │   └── physics.rs     # Physics simulation
-│   ├── benches/
-│   │   └── aether_bench.rs
-│   ├── examples/
-│   │   └── hopping_demo.rs
-│   ├── tests/
-│   │   ├── fault_injection.rs
-│   │   └── property_tests.rs
-│   └── Cargo.toml
-├── aether-service-alpha/  # Sample service A
-├── aether-service-beta/   # Sample service B
-├── aether-gateway/        # Aether gateway
-├── config/                # Default configs
-│   └── default.toml
-└── Cargo.toml
+Use a recent Rust toolchain with Cargo. These experiments run in a single process with no broker, certificate files or external services.
+
+```sh
+cargo run --locked -p aether-core --example field_demo
+cargo run --locked -p aether-core --example capture_sweep
+cargo run --locked -p aether-core --example hopping_demo
 ```
 
-## 🔧 Usage
+The first experiment emits four waves. A temperature reading of 22 displaces 19. Two vibration readings cancel at opposite phases. Only one reading reaches the observer.
 
-### Initialize the Aether layer
+```text
+room.temperature {"reading":22} amplitude=0.855
+released=1 suppressed=3
+```
+
+The second experiment checks 16 predictions against actual delivery. The third demonstrates deterministic time-slot channel selection. Frequency hopping is predictable and provides no confidentiality.
+
+## Publish without addressing a service
 
 ```rust
-use aether_core::{Aether, AetherConfig};
+use aether_core::{Aether, Channel, Vibrator, Wave};
+use serde_json::json;
 
 #[tokio::main]
-async fn main() {
-    let aether = Aether::new(AetherConfig::default());
+async fn main() -> anyhow::Result<()> {
+    let medium = Aether::default();
+    let mut listener = medium.try_subscribe(&Channel::new("room.*")).await?;
+    let sensor = Vibrator::create("sensor", &medium).await;
+
+    for (reading, strength) in [(19, 0.15), (22, 0.90)] {
+        sensor.emit(
+            Wave::builder("room.temperature")
+                .interference_key("room-7")
+                .amplitude(strength)
+                .payload(json!({ "reading": reading }))
+                .build(),
+        ).await?;
+    }
+
+    medium.flush().await?;
+    let wave = listener.try_recv()?;
+    assert_eq!(wave.payload()["reading"], 22);
+    Ok(())
 }
 ```
 
-### Create a service
+- A concrete channel uses nonempty dot-separated tokens containing ASCII letters, digits, underscores or hyphens. A subscription of `room.*` matches one child token. A standalone `*` observes every channel.
+- Only waves with the **same exact channel and interference key** compete. An omitted key is its own group. Use a different key per entity when independent updates share a channel.
+- `emit().await` acknowledges processing by the medium. A wave may expire, be suppressed, or still be waiting. `flush().await` waits for preceding outgoing windows, reports deferred publication failures, flushes the broker connection and syncs the optional journal. It cannot confirm application processing. Keep the runtime alive through shutdown.
+- `Subscription::recv` reports lag and closure. `Vibrator::receive` waits across patterns, skips its own source, suppresses overlapping pattern copies and applies the service noise floor.
+- Prefer `try_new`, `try_subscribe` and `try_resonate_on` for fallible configuration. Their convenience counterparts panic on setup failures.
 
-```rust
-use aether_core::{Vibrator, Wave, Channel};
+## Run the three sample processes
 
-let mut vibrator = Vibrator::new("service-alpha", &aether);
+The executable configuration in [config/default.toml](config/default.toml) uses a localhost NATS server, mutual TLS, an encryption key and publisher signatures. The library default is in-process. Use OpenSSL with Ed25519 support, Bash and a local `nats-server`. Stay in the prototype directory so the examples find their configuration.
 
-// Listen on a specific frequency (channel)
-vibrator.resonate_on(Channel::new("orders")).await;
+```sh
+# Generate a disposable 30-day CA and certificates, a group key and signing keys once.
+bash scripts/gen_tls_certs.sh
 
-// Receive messages
-while let Some(wave) = vibrator.receive().await {
-    println!("Received wave: {:?}", wave);
-}
-
-// Send a message
-vibrator.emit(Wave::new("order.created", payload)).await;
-```
-
-## 🎯 Comparison with traditional architectures
-
-| Feature          | Traditional microservices | Aether architecture      |
-| ---------------- | ------------------------- | ------------------------ |
-| Service coupling | Service name/URL          | Via aether medium        |
-| Discovery        | Required (Consul, etc.)   | Not required (automatic) |
-| Messaging        | Point‑to‑Point            | Wave Propagation         |
-| Routing          | Explicit configuration    | Frequency‑based          |
-| Scalability      | Complex                   | Naturally scales         |
-
-## 🌊 Core concept details
-
-### Wave
-
-Messages are represented as “waves” with the following properties:
-
-- **Amplitude**: Message importance
-- **Frequency**: Message category (channel)
-- **Phase**: Message state
-- **Attenuation**: Decay over time
-
-### Vibrator
-
-Each microservice works as a vibrator:
-
-- Resonates at specific frequencies (message reception)
-- Emits waves (message sending)
-- Detects interference patterns
-
-### Physics
-
-Simulates real physical phenomena:
-
-- **Interference**: Interactions between multiple waves
-- **Resonance**: Amplification at the same frequency
-- **Diffraction**: Obstacle avoidance
-- **Reflection**: Wave return on errors
-
-## 🛠️ Build and run
-
-```bash
-# Build
-cargo build --release
-
-# Start NATS (required for inter-process communication)
-# Option A: local nats-server
-# nats-server
-# Option B: Docker
-# docker run --rm -p 4222:4222 nats:2
-
-# Start services
-cargo run --bin aether-service-alpha
-cargo run --bin aether-service-beta
-cargo run --bin aether-gateway
-
-# Test
-cargo test
-```
-
-## 📚 Theoretical background
-
-The aether theory was proposed in the 19th century and later rejected by the theory of relativity. However, its concept of an “all‑pervasive medium” helps solve the following challenges in distributed systems:
-
-1. **Complexity of service meshes**: The Aether layer provides a single abstraction
-2. **Dynamic topology**: Service additions and removals are handled naturally
-3. **Event‑driven complexity**: An intuitive model via wave propagation
-
-## 🎓 Applicability
-
-- **IoT networks**: Autonomous communication between devices
-- **Edge computing**: Dynamic node join/leave
-- **Real‑time systems**: Low‑latency wave propagation
-- **Distributed AI**: Collaborative learning between models
-
-
-## Quickstart
-
-### Prerequisites
-
-- Rust 1.70+
-- Cargo
-- NATS server (for inter-process messaging)
-
-### Installation
-
-```bash
-git clone <repository-url>
-cd aether-architecture
-cargo build --release
-```
-
-### Basic usage
-
-#### 1. Initialize the Aether layer
-
-```rust
-use aether_core::Aether;
-
-let aether = Aether::default();
-```
-
-#### 2. Create a service (vibrator)
-
-```rust
-use aether_core::{Vibrator, Channel};
-
-let mut service = Vibrator::create("my-service", &aether).await;
-service.resonate_on(Channel::new("events")).await;
-```
-
-#### 3. Send and receive messages
-
-```rust
-// Send
-service.emit_wave(
-    Channel::new("user.created"),
-    serde_json::json!({"user_id": "123"})
-).await?;
-
-// Receive
-while let Some(wave) = service.receive().await {
-    println!("Received: {:?}", wave.payload());
-}
-```
-
-#### 4. Time‑synchronized hopping & noise floor (quick demo)
-
-Time‑based frequency hopping rotates the channel each time slot. The noise floor filters weak waves so only “visible” signals are processed.
-
-```rust
-use aether_core::{Vibrator, Channel, Wave};
-
-let hop_count = 4;
-let hop_interval_ms = 200;
-
-let mut receiver = Vibrator::create("receiver", &aether).await;
-receiver.resonate_hopping(Channel::new("orders"), hop_count).await;
-
-let sender = Vibrator::create("sender", &aether).await;
-sender
-    .emit_time_hopping_wave(
-        Channel::new("orders"),
-        hop_count,
-        hop_interval_ms,
-        serde_json::json!({"msg": "hop"}),
-    )
-    .await?;
-```
-
-Optional config (examples):
-
-```toml
-[aether]
-min_amplitude = 0.01
-
-[service]
-noise_floor = 0.05
-```
-
-### Run the samples
-
-#### Terminal 1: Start NATS
-
-```bash
-nats-server
-```
-
-#### Terminal 2: Start Gateway
-
-```bash
-cargo run --bin gateway
-```
-
-#### Terminal 3: Start Service Beta
-
-```bash
-cargo run --bin service-beta
-```
-
-#### Terminal 4: Start Service Alpha
-
-```bash
-cargo run --bin service-alpha
-```
-
-When Service Alpha creates an order, waves propagate through the Aether layer,
-Service Beta checks inventory and returns the result.
-You can observe all waves in the Gateway.
-
-### Run tests
-
-```bash
-cargo test
-```
-
-### TLS demo (certificate generation + run)
-
-```bash
-./scripts/gen_tls_certs.sh
+# Terminal 1
 nats-server -c config/nats-tls.conf
+
+# Optional round trip over two independent connections
+cargo run --locked -p aether-core --example tls_demo
+
+# Terminals 2, 3 and 4, in order
+cargo run --locked --bin gateway
+cargo run --locked --bin service-beta
+cargo run --locked --bin service-alpha
 ```
 
-In another terminal:
+Wait for the gateway and Beta to subscribe before starting Alpha. Alpha emits a synthetic order. Beta checks its local inventory, then emits an availability result and a confirmation. Alpha emits a simulated payment request. There is no payment provider or transaction. The gateway observes the flow, and the services continue without it. Stop each process with Ctrl-C.
 
-```bash
-cargo run -p aether-core --example tls_demo
+The generator refuses to overwrite an existing directory. Keep old keys if an existing journal needs them. The sample shares a local client certificate and places all credentials under `certs/` for development. In a deployment, isolate the broker's files, issue separate client identities and give each publisher only its own private signing key. A receive-only gateway needs no signing key.
+
+## Tune delivery
+
+| Setting | Default | Effect |
+| --- | ---: | --- |
+| `attenuation_factor` | 0.95 | Amplitude multiplier per emission |
+| `decay_time_ms` | 60000 | Time for amplitude to fall to 1/e |
+| `min_amplitude` | 0.01 | A wave at or below this floor disappears |
+| `max_age_ms` / `max_propagation` | 300000 / 10 | Hard time and hop limits |
+| `interference_window_ms` | 20 | Holdback per medium, once at origin and again at NATS ingress |
+| `capture_ratio` | 2.0 | Minimum newer-to-older amplitude ratio for capture |
+| `capture_unread` | true | Revoke weaker unread queue copies and filter recovery |
+| `channel_buffer_size` | 1000 | Entry bound per interference field and requested broadcast capacity per pattern |
+| `max_pending_bytes` | 16777216 | Ciphertext budget per interference field, excluding released queues |
+| `clock_skew_ms` | 2000 | Accepted future timestamp tolerance |
+| `replay_capacity` | 65536 | Maximum live received IDs per process and medium |
+
+Set the window to zero for immediate release. Disable `capture_unread` separately to keep prior queued records. With `enable_physics = false`, attenuation and interference stop. Age, hop, authorization, size and amplitude limits remain active.
+
+Applications load TOML defaults, environment-specific and service files, then `AETHER_CONFIG` and nested environment overrides such as `AETHER__AETHER__CAPTURE_RATIO=3`. The sample watcher reports changed configuration. Restart services to apply new policies and credentials. OTLP tracing is opt-in with `--features otlp`. The optional allocator uses `--features jemalloc`.
+
+## Security boundaries
+
+The table describes the ordinary `Aether` transport. `SpatialAether` is a separate experiment. Its mode vectors contain recoverable message data and its checksum only detects decoding errors.
+
+| Stage | Protection | Limit |
+| --- | --- | --- |
+| Before release | Each pending wave has a random, memory-only encryption key. Cancellation discards its key and ciphertext. | The publisher already knows the value. No guarantee of complete process-memory erasure. |
+| Unread queues | A separate sealed record is shared across matching subscriptions. Revocation drops the remaining local key. | A reader that has opened the record keeps its copy. |
+| NATS | Mutual TLS, Ed25519 signatures, and ChaCha20-Poly1305 over the entire signed wave. The fixed subject is `aether.v1.waves`. | Every group-key holder can decrypt traffic. Message sizes, timing and connections remain observable. |
+| Optional sled journal | Encrypted outgoing records bound to their indices and encrypted checkpoints. Recovery rechecks policy and visibility. | Previously released records remain decryptable with the key. There is no automatic compaction, rollback protection or retroactive key destruction. |
+
+**Use this for replaceable state, measurements and simulations.** It intentionally loses information. There is no durable consumer acknowledgement or globally agreed order. Do not rely on it as the sole record of a financial transaction, audit event or irreversible command. The design has no independent security audit or military certification.
+
+NATS refuses incomplete TLS configuration, missing group keys and absent publisher trust data. Receivers authenticate the source and validate fields before interference. A full replay cache rejects new IDs until entries expire. Replay memory resets on restart. A trusted publisher can still choose high amplitudes. Configure separate trust domains for unrelated participants.
+
+### Changes from the original prototype
+
+The NATS protocol and journal format changed. Plain JSON subjects, unsecured NATS connections and old plaintext logs are unsupported. Start with a fresh storage path and preserve any old data separately. The local `auth_token` is never serialized. Use `WaveStore::open(path, key_path)` for explicit journal access and the `Subscription` wrapper for raw receives. See the [design and operational limits](ARCHITECTURE.md) for details.
+
+## Verify
+
+```sh
+cargo test --locked --workspace
+cargo test --locked --workspace --all-features --all-targets
+cargo clippy --locked --workspace --all-features --all-targets -- -D warnings
+cargo fmt --all -- --check
+
+# Separate localhost integration test with disposable keys and a private broker
+cargo test -p aether-core --test nats_mtls -- --ignored --nocapture
 ```
 
-### Documentation
+The integration test requires a local loopback port, NATS and OpenSSL. It starts and stops its own broker and does not use the sample credentials. No paid services are required.
 
-- [Architecture guide](./ARCHITECTURE.md) - Detailed implementation guide
+The [original run log](.github/image/logs.png) predates the current transport. Use the examples above for new measurements.
 
+## License
 
-## 📄 License
-
-MIT License
-
-## 🤝 Contributing
-
-This project is an experimental concept implementation. Ideas and improvements are welcome!
-
----
-
-*"Like an invisible medium filling the universe, the Aether layer connects all services"*
+MIT

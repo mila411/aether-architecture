@@ -1,54 +1,38 @@
 #!/usr/bin/env bash
+# Disposable localhost credentials. Generate only into a new directory.
 set -euo pipefail
+umask 077
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+dest="${1:-$root/certs}"
+mkdir -m 700 "$dest" || { echo "Choose a new directory. Existing keys are never replaced." >&2; exit 1; }
+cd "$dest"
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CERT_DIR="$ROOT_DIR/certs"
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 30 \
+  -keyout ca.key -out ca.pem -subj "/CN=aether-local-ca" \
+  -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"
 
-mkdir -p "$CERT_DIR"
+issue() {
+  local name="$1" purpose="$2"
+  openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
+    -keyout "$name.key" -out "$name.csr" -subj "/CN=$name"
+  {
+    echo "basicConstraints=critical,CA:FALSE"
+    echo "keyUsage=critical,digitalSignature"
+    echo "extendedKeyUsage=$purpose"
+    if [[ "$purpose" == "serverAuth" ]]; then
+      echo "subjectAltName=DNS:localhost,IP:127.0.0.1"
+    fi
+  } > "$name.ext"
+  openssl x509 -req -in "$name.csr" -CA ca.pem -CAkey ca.key -CAcreateserial \
+    -out "$name.pem" -days 30 -extfile "$name.ext"
+}
 
-# CA
-openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
-  -keyout "$CERT_DIR/ca.key" \
-  -out "$CERT_DIR/ca.pem" \
-  -subj "/CN=aether-ca"
-
-# Server cert (localhost)
-openssl req -newkey rsa:2048 -nodes \
-  -keyout "$CERT_DIR/server.key" \
-  -out "$CERT_DIR/server.csr" \
-  -subj "/CN=localhost"
-
-cat > "$CERT_DIR/server.ext" <<'EOF'
-subjectAltName=DNS:localhost,IP:127.0.0.1
-extendedKeyUsage=serverAuth
-EOF
-
-openssl x509 -req \
-  -in "$CERT_DIR/server.csr" \
-  -CA "$CERT_DIR/ca.pem" \
-  -CAkey "$CERT_DIR/ca.key" \
-  -CAcreateserial \
-  -out "$CERT_DIR/server.pem" \
-  -days 365 \
-  -extfile "$CERT_DIR/server.ext"
-
-# Client cert
-openssl req -newkey rsa:2048 -nodes \
-  -keyout "$CERT_DIR/client.key" \
-  -out "$CERT_DIR/client.csr" \
-  -subj "/CN=aether-client"
-
-cat > "$CERT_DIR/client.ext" <<'EOF'
-extendedKeyUsage=clientAuth
-EOF
-
-openssl x509 -req \
-  -in "$CERT_DIR/client.csr" \
-  -CA "$CERT_DIR/ca.pem" \
-  -CAkey "$CERT_DIR/ca.key" \
-  -CAcreateserial \
-  -out "$CERT_DIR/client.pem" \
-  -days 365 \
-  -extfile "$CERT_DIR/client.ext"
-
-echo "Generated TLS certs in $CERT_DIR"
+issue server serverAuth
+issue client clientAuth
+openssl rand -out wave.key 32
+for source in service-alpha service-beta tls-sender; do
+  openssl genpkey -algorithm ED25519 -outform DER -out "$source.der"
+  # The final 32 bytes of an Ed25519 SubjectPublicKeyInfo are the raw key.
+  openssl pkey -inform DER -in "$source.der" -pubout -outform DER | tail -c 32 > "$source.pub"
+done
+echo "Created 30-day development certificates and a binary wave key in $dest"

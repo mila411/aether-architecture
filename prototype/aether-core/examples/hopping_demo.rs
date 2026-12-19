@@ -1,6 +1,6 @@
 use aether_core::{Aether, AetherConfig, Channel, Vibrator, VibratorConfig, Wave};
 use serde_json::json;
-use tokio::time::{sleep, Duration, timeout};
+use tokio::time::{sleep, timeout, Duration};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {

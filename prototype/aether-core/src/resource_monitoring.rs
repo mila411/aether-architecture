@@ -41,11 +41,8 @@ pub fn start_resource_monitoring(config: ResourceMonitorConfig) -> Option<JoinHa
             if let Some(pid) = pid {
                 system.refresh_process(pid);
                 if let Some(process) = system.process(pid) {
-                    let rss_kb = process.memory();
-                    let vmem_kb = process.virtual_memory();
-                    let rss_bytes = rss_kb.saturating_mul(1024);
-                    let vmem_bytes = vmem_kb.saturating_mul(1024);
-
+                    let rss_bytes = process.memory();
+                    let vmem_bytes = process.virtual_memory();
                     metrics::gauge!("process_memory_rss_bytes").set(rss_bytes as f64);
                     metrics::gauge!("process_memory_vms_bytes").set(vmem_bytes as f64);
 
@@ -54,9 +51,8 @@ pub fn start_resource_monitoring(config: ResourceMonitorConfig) -> Option<JoinHa
                         if let Some((prev_mem, prev_time)) = last_mem {
                             let elapsed = now.duration_since(prev_time).as_secs_f64();
                             if elapsed > 1.0 {
-                                let growth_per_min = ((rss_bytes.saturating_sub(prev_mem)) as f64)
-                                    / elapsed
-                                    * 60.0;
+                                let growth_per_min =
+                                    ((rss_bytes.saturating_sub(prev_mem)) as f64) / elapsed * 60.0;
                                 metrics::gauge!("process_memory_growth_bytes_per_min")
                                     .set(growth_per_min);
                                 if growth_per_min as u64 > config.leak_growth_bytes_per_min {

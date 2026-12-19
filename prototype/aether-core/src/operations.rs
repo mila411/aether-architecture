@@ -1,6 +1,6 @@
 //! Operations: graceful shutdown, health checks, panic hook, and resource limits.
 
-use anyhow::{anyhow, Result};
+use anyhow::Result;
 use std::time::Duration;
 use tokio::net::TcpListener;
 use tokio::sync::watch;
@@ -41,34 +41,31 @@ pub fn install_panic_hook() {
 
 pub fn apply_resource_limits(memory_bytes: Option<u64>, cpu_seconds: Option<u64>) -> Result<()> {
     #[cfg(unix)]
-    unsafe {
-        if let Some(bytes) = memory_bytes {
-            let limit = libc::rlimit {
-                rlim_cur: bytes as libc::rlim_t,
-                rlim_max: bytes as libc::rlim_t,
-            };
-            if libc::setrlimit(libc::RLIMIT_AS, &limit) != 0 {
-                return Err(anyhow!("failed to set RLIMIT_AS"));
-            }
-        }
-
-        if let Some(seconds) = cpu_seconds {
-            let limit = libc::rlimit {
-                rlim_cur: seconds as libc::rlim_t,
-                rlim_max: seconds as libc::rlim_t,
-            };
-            if libc::setrlimit(libc::RLIMIT_CPU, &limit) != 0 {
-                return Err(anyhow!("failed to set RLIMIT_CPU"));
-            }
-        }
-    }
-
-    #[cfg(not(unix))]
     {
-        let _ = memory_bytes;
-        let _ = cpu_seconds;
+        use rustix::process::{setrlimit, Resource, Rlimit};
+        let set = |resource, value| {
+            setrlimit(
+                resource,
+                Rlimit {
+                    current: Some(value),
+                    maximum: Some(value),
+                },
+            )
+        };
+        if let Some(bytes) = memory_bytes {
+            #[cfg(not(target_os = "openbsd"))]
+            set(Resource::As, bytes)?;
+            #[cfg(target_os = "openbsd")]
+            set(Resource::Data, bytes)?;
+        }
+        if let Some(seconds) = cpu_seconds {
+            set(Resource::Cpu, seconds)?;
+        }
     }
-
+    #[cfg(not(unix))]
+    if memory_bytes.is_some() || cpu_seconds.is_some() {
+        anyhow::bail!("process limits require Unix");
+    }
     Ok(())
 }
 
@@ -85,8 +82,7 @@ pub fn spawn_health_server(bind: String) -> JoinHandle<()> {
                     match listener.accept().await {
                         Ok((mut socket, _)) => {
                             tokio::spawn(async move {
-                                let response =
-                                    "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nOK";
+                                let response = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nOK";
                                 if let Err(err) = tokio::io::AsyncWriteExt::write_all(
                                     &mut socket,
                                     response.as_bytes(),

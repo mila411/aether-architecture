@@ -3,9 +3,13 @@
 use crate::config::AppConfig;
 use metrics_exporter_prometheus::PrometheusBuilder;
 use metrics_exporter_prometheus::PrometheusHandle;
+#[cfg(feature = "otlp")]
 use opentelemetry::KeyValue;
+#[cfg(feature = "otlp")]
 use opentelemetry_otlp::WithExportConfig;
+#[cfg(feature = "otlp")]
 use opentelemetry_sdk::runtime::Tokio;
+#[cfg(feature = "otlp")]
 use opentelemetry_sdk::trace as sdktrace;
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -23,6 +27,7 @@ pub struct ObservabilityGuard {
 
 impl Drop for ObservabilityGuard {
     fn drop(&mut self) {
+        #[cfg(feature = "otlp")]
         opentelemetry::global::shutdown_tracer_provider();
     }
 }
@@ -32,25 +37,36 @@ pub fn init_observability(config: &AppConfig) -> anyhow::Result<ObservabilityGua
         .or_else(|_| EnvFilter::try_new(config.logging.level.clone()))
         .unwrap_or_else(|_| EnvFilter::new("info"));
 
-    let fmt_layer: Box<dyn tracing_subscriber::Layer<_> + Send + Sync> = if config.observability.log_json {
-        fmt::layer()
-            .json()
-            .with_target(false)
-            .with_thread_ids(true)
-            .with_thread_names(true)
-            .with_filter(env_filter)
-            .boxed()
-    } else {
-        fmt::layer()
-            .with_target(false)
-            .with_thread_ids(true)
-            .with_thread_names(true)
-            .with_filter(env_filter)
-            .boxed()
-    };
+    let fmt_layer: Box<dyn tracing_subscriber::Layer<_> + Send + Sync> =
+        if config.observability.log_json {
+            fmt::layer()
+                .json()
+                .with_target(false)
+                .with_thread_ids(true)
+                .with_thread_names(true)
+                .with_filter(env_filter)
+                .boxed()
+        } else {
+            fmt::layer()
+                .with_target(false)
+                .with_thread_ids(true)
+                .with_thread_names(true)
+                .with_filter(env_filter)
+                .boxed()
+        };
 
     let registry = tracing_subscriber::registry().with(fmt_layer);
 
+    #[cfg(not(feature = "otlp"))]
+    {
+        anyhow::ensure!(
+            config.observability.otlp_endpoint.is_none(),
+            "enable the otlp feature to configure an OTLP endpoint"
+        );
+        registry.init();
+    }
+
+    #[cfg(feature = "otlp")]
     if let Some(endpoint) = config.observability.otlp_endpoint.as_ref() {
         let resource = opentelemetry_sdk::Resource::new(vec![KeyValue::new(
             "service.name",

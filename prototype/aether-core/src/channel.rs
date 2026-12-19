@@ -9,17 +9,12 @@ use std::time::{SystemTime, UNIX_EPOCH};
 pub struct Channel {
     /// Channel name (e.g., "orders", "payments", "notifications")
     name: String,
-    /// Supports hierarchical structure (e.g., "orders.created", "orders.updated")
-    segments: Vec<String>,
 }
 
 impl Channel {
     /// Create a new channel
     pub fn new(name: impl Into<String>) -> Self {
-        let name = name.into();
-        let segments = name.split('.').map(|s| s.to_string()).collect();
-
-        Self { name, segments }
+        Self { name: name.into() }
     }
 
     /// Get the channel name
@@ -34,19 +29,25 @@ impl Channel {
             return true;
         }
 
-        if self.segments.len() != pattern.segments.len() {
-            // Support patterns like "orders.*"
-            if pattern.segments.last() == Some(&"*".to_string()) {
-                let pattern_prefix = &pattern.segments[..pattern.segments.len() - 1];
-                return self.segments.starts_with(pattern_prefix);
+        let mut actual = self.name.split('.');
+        for token in pattern.name.split('.') {
+            match actual.next() {
+                Some(part) if token == "*" || token == part => {}
+                _ => return false,
             }
-            return false;
         }
+        actual.next().is_none()
+    }
 
-        self.segments
-            .iter()
-            .zip(pattern.segments.iter())
-            .all(|(s, p)| p == "*" || s == p)
+    pub(crate) fn valid(&self, max_len: usize, pattern: bool) -> bool {
+        self.name.len() <= max_len
+            && self.name.split('.').all(|token| {
+                (pattern && token == "*")
+                    || (!token.is_empty()
+                        && token
+                            .bytes()
+                            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-')))
+            })
     }
 
     /// Create a child channel by concatenation

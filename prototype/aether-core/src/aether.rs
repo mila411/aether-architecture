@@ -1,379 +1,247 @@
-//! Aether - Aether layer implementation
+//! A shared physical medium. Only a released wave reaches disk, NATS or a listener.
 
-use crate::{channel::Channel, wave::Wave, AetherError, Result};
-use async_nats::ConnectOptions;
+pub use crate::policy::AetherConfig;
+use crate::{
+    envelope::{GroupKey, Wire, SUBJECT},
+    field::{Field, Queued, Unread},
+    AetherError, AetherSnapshot, Channel, Result, Wave, WaveStore,
+};
+use async_nats::{Client, ConnectOptions};
+use chrono::Utc;
 use futures::StreamExt;
-use std::collections::HashMap;
-use std::sync::Arc;
-use tokio::sync::{broadcast, OnceCell, RwLock};
-use tracing::{debug, info, warn};
+use std::{
+    cmp::Reverse,
+    collections::{BinaryHeap, HashMap, HashSet},
+    path::Path,
+    sync::{Arc, Mutex},
+};
+use tokio::{
+    sync::{broadcast, mpsc, oneshot, OnceCell, RwLock},
+    task::JoinHandle,
+    time::sleep_until,
+};
+use uuid::Uuid;
 
-/// Aether layer configuration
-#[derive(Debug, Clone)]
-pub struct AetherConfig {
-    /// Buffer size per channel
-    pub channel_buffer_size: usize,
-
-    /// Maximum propagation count for waves
-    pub max_propagation: u32,
-
-    /// Attenuation factor
-    pub attenuation_factor: f64,
-
-    /// Minimum amplitude accepted by the Aether layer
-    pub min_amplitude: f64,
-
-    /// Enable physics engine
-    pub enable_physics: bool,
-
-    /// Use NATS as the transport backend
-    pub use_nats: bool,
-
-    /// NATS server URL
-    pub nats_url: String,
-
-    /// Require TLS for NATS connection
-    pub nats_tls_required: bool,
-
-    /// Authentication token for waves
-    pub auth_token: Option<String>,
-
-    /// Allowed source list (optional)
-    pub allowed_sources: Vec<String>,
-
-    /// Maximum payload size (bytes)
-    pub max_payload_bytes: usize,
-
-    /// Maximum channel name length
-    pub max_channel_length: usize,
-
-    /// mTLS CA certificate path
-    pub nats_mtls_ca_path: Option<String>,
-
-    /// mTLS client certificate path
-    pub nats_mtls_client_cert_path: Option<String>,
-
-    /// mTLS client key path
-    pub nats_mtls_client_key_path: Option<String>,
-
-    /// Enable persistence
-    pub persistence_enabled: bool,
-
-    /// Persistence storage path
-    pub persistence_path: String,
-
-    /// Snapshot interval (in waves)
-    pub snapshot_interval: u64,
-}
-
-impl Default for AetherConfig {
-    fn default() -> Self {
-        Self {
-            channel_buffer_size: 1000,
-            max_propagation: 10,
-            attenuation_factor: 0.95,
-            min_amplitude: 0.01,
-            enable_physics: true,
-            use_nats: true,
-            nats_url: "nats://127.0.0.1:4222".to_string(),
-            nats_tls_required: false,
-            auth_token: None,
-            allowed_sources: Vec::new(),
-            max_payload_bytes: 1024 * 1024,
-            max_channel_length: 128,
-            nats_mtls_ca_path: None,
-            nats_mtls_client_cert_path: None,
-            nats_mtls_client_key_path: None,
-            persistence_enabled: false,
-            persistence_path: "./data/aether".to_string(),
-            snapshot_interval: 1000,
-        }
-    }
-}
-
-/// Aether layer - communication medium encompassing all services
-pub struct Aether {
-    /// Configuration
-    config: AetherConfig,
-
-    /// Broadcast channels per channel
-    channels: Arc<RwLock<HashMap<String, broadcast::Sender<Wave>>>>,
-
-    /// Statistics
-    stats: Arc<RwLock<AetherStats>>,
-
-    /// NATS client
-    nats_client: Arc<OnceCell<async_nats::Client>>,
-
-    /// Persistence store
-    store: Option<crate::persistence::WaveStore>,
-}
-
-/// Aether layer statistics
 #[derive(Debug, Default, Clone, Copy, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct AetherStats {
+    /// Outgoing waves released after the window.
     pub total_waves: u64,
     pub active_channels: usize,
     pub total_vibrators: usize,
+    pub suppressed_waves: u64,
+    pub revoked_waves: u64,
+    pub expired_waves: u64,
+    pub rejected_frames: u64,
+    pub replayed_frames: u64,
+    pub received_waves: u64,
+    pub delivery_errors: u64,
+}
+
+#[derive(Clone)]
+pub struct Aether {
+    medium: Arc<Medium>,
+    publisher: Arc<OnceCell<mpsc::Sender<Command>>>,
+    listener: Arc<OnceCell<Listener>>,
+}
+
+struct Listener(JoinHandle<()>);
+
+impl Drop for Listener {
+    fn drop(&mut self) {
+        self.0.abort();
+    }
+}
+
+struct Medium {
+    config: Arc<AetherConfig>,
+    channels: RwLock<HashMap<Channel, broadcast::Sender<Arc<Queued>>>>,
+    stats: Mutex<AetherStats>,
+    unread: Mutex<Unread>,
+    client: OnceCell<Client>,
+    wire: Option<Wire>,
+    store: Option<WaveStore>,
+}
+
+/// A subscriber rechecks lifetime and amplitude at the moment of observation.
+pub struct Subscription {
+    rx: broadcast::Receiver<Arc<Queued>>,
+    config: Arc<AetherConfig>,
+}
+
+impl Subscription {
+    fn observe(&self, wave: Arc<Queued>) -> Option<Wave> {
+        let mut wave = wave.read().unwrap_or_else(|_| {
+            metrics::counter!("aether_queue_errors_total").increment(1);
+            None
+        })?;
+        self.config.visible(&mut wave, Utc::now()).then_some(wave)
+    }
+
+    pub async fn recv(&mut self) -> std::result::Result<Wave, broadcast::error::RecvError> {
+        loop {
+            let wave = self.rx.recv().await?;
+            if let Some(wave) = self.observe(wave) {
+                return Ok(wave);
+            }
+        }
+    }
+
+    pub fn try_recv(&mut self) -> std::result::Result<Wave, broadcast::error::TryRecvError> {
+        loop {
+            let wave = self.rx.try_recv()?;
+            if let Some(wave) = self.observe(wave) {
+                return Ok(wave);
+            }
+        }
+    }
+}
+
+impl Default for Aether {
+    fn default() -> Self {
+        Self::new(AetherConfig::default())
+    }
 }
 
 impl Aether {
-    /// Create a new Aether layer
+    /// Convenience constructor for known-good local configuration.
+    /// Use try_new for configuration supplied by a file or user.
     pub fn new(config: AetherConfig) -> Self {
-        info!("Initializing Aether layer...");
+        Self::try_new(config).expect("invalid Aether configuration")
+    }
+
+    pub fn try_new(config: AetherConfig) -> Result<Self> {
+        config.validate()?;
+        let key = config
+            .wave_key_path
+            .as_deref()
+            .map(|path| GroupKey::load(Path::new(path)).map(Arc::new))
+            .transpose()?;
+        let wire = if config.use_nats {
+            Some(Wire::new(
+                &config,
+                key.clone().ok_or(AetherError::ProtectionFailed)?,
+            )?)
+        } else {
+            None
+        };
         let store = if config.persistence_enabled {
-            match crate::persistence::WaveStore::open(&config.persistence_path) {
-                Ok(store) => Some(store),
-                Err(err) => {
-                    warn!("Failed to open persistence store: {}", err);
-                    None
-                }
-            }
+            Some(WaveStore::with_key(
+                Path::new(&config.persistence_path),
+                key.clone().ok_or(AetherError::ProtectionFailed)?,
+            )?)
         } else {
             None
         };
-        Self {
-            config,
-            channels: Arc::new(RwLock::new(HashMap::new())),
-            stats: Arc::new(RwLock::new(AetherStats::default())),
-            nats_client: Arc::new(OnceCell::new()),
-            store,
-        }
+        Ok(Self {
+            medium: Arc::new(Medium {
+                config: Arc::new(config),
+                channels: RwLock::new(HashMap::new()),
+                stats: Mutex::new(AetherStats::default()),
+                unread: Mutex::default(),
+                client: OnceCell::new(),
+                wire,
+                store,
+            }),
+            publisher: Arc::default(),
+            listener: Arc::default(),
+        })
     }
 
-    /// Create an Aether layer with default configuration
-    pub fn default() -> Self {
-        Self::new(AetherConfig::default())
-    }
-
-    /// Emit a wave into the Aether layer
+    /// Admit a wave. A later arrival can still suppress it until its deadline.
+    /// Call flush to await publication and surface deferred I/O errors.
     pub async fn emit(&self, mut wave: Wave) -> Result<()> {
-        // Validate channel name
-        let channel_name = wave.channel().name();
-        if !is_valid_channel_name(channel_name, self.config.max_channel_length) {
-            return Err(AetherError::ValidationFailed(format!(
-                "invalid channel name: {}",
-                channel_name
-            )));
+        let config = self.config();
+        config.prepare_emission(&mut wave, Utc::now())?;
+        if let Some(wire) = &self.medium.wire {
+            wire.authorize(&wave)?;
         }
-
-        // Validate payload size
-        let payload_size = if let Some(bytes) = wave.payload_bytes() {
-            bytes.len()
+        if wave.propagation_count() >= config.max_propagation {
+            self.medium.expired();
+            return Ok(());
+        }
+        if config.enable_physics {
+            wave.propagate_with(config.attenuation_factor);
         } else {
-            serde_json::to_vec(wave.payload())
-                .map_err(|e| AetherError::ValidationFailed(e.to_string()))?
-                .len()
-        };
-
-        if payload_size > self.config.max_payload_bytes {
-            return Err(AetherError::ValidationFailed(format!(
-                "payload too large: {} bytes",
-                payload_size
-            )));
+            wave.advance_hop();
         }
-
-        // Auth token validation
-        if let Some(expected) = &self.config.auth_token {
-            match wave.auth_token() {
-                Some(token) if token == expected => {}
-                _ => {
-                    return Err(AetherError::AuthorizationFailed(
-                        "missing or invalid auth token".to_string(),
-                    ));
-                }
-            }
-        }
-
-        // Source authorization
-        if !self.config.allowed_sources.is_empty() {
-            match wave.source() {
-                Some(source) if self.config.allowed_sources.contains(&source.to_string()) => {}
-                _ => {
-                    return Err(AetherError::AuthorizationFailed(
-                        "source not allowed".to_string(),
-                    ));
-                }
-            }
-        }
-
-        // Check propagation count
-        if wave.propagation_count() >= self.config.max_propagation {
-            warn!("Wave {} reached max propagation count", wave.id());
+        if !config.visible(&mut wave, Utc::now()) {
+            self.medium.expired();
             return Ok(());
         }
-
-        // Validity check
-        if !wave.is_valid_with_threshold(self.config.min_amplitude) {
-            debug!("Skipping invalid wave {}", wave.id());
-            return Ok(());
+        if config.use_nats {
+            self.medium.client().await?;
         }
+        let tx = self
+            .publisher
+            .get_or_init(|| async {
+                // Serialize admission, release, and flush barriers. Backpressure
+                // callers instead of spawning one task per wave.
+                let (tx, rx) = mpsc::channel(1);
+                tokio::spawn(Arc::clone(&self.medium).publish_loop(rx));
+                tx
+            })
+            .await;
+        request(tx, |ack| Command::Offer(Box::new(wave), ack)).await
+    }
 
-        wave.propagate();
-
-        let channel_name = wave.channel().name().to_string();
-
-        let persisted_index = if let Some(store) = &self.store {
-            match store.append_wave(&wave) {
-                Ok(index) => Some(index),
-                Err(err) => {
-                    warn!("Failed to persist wave: {}", err);
-                    None
-                }
-            }
-        } else {
-            None
-        };
-
-        if self.config.use_nats {
-            let subject = nats_subject(&channel_name);
-            let payload = serde_json::to_vec(&wave)
-                .map_err(|e| AetherError::TransmissionFailed(e.to_string()))?;
-            let client = self.nats_client().await?;
-
-            if let Err(e) = client.publish(subject, payload.into()).await {
-                return Err(AetherError::TransmissionFailed(e.to_string()));
-            }
-
-            // Update statistics
-            let mut stats = self.stats.write().await;
-            stats.total_waves += 1;
-
-            if let (Some(index), Some(store)) = (persisted_index, &self.store) {
-                if self.config.snapshot_interval > 0
-                    && stats.total_waves % self.config.snapshot_interval == 0
-                {
-                    let snapshot = crate::persistence::AetherSnapshot {
-                        last_index: index,
-                        stats: *stats,
-                        timestamp: chrono::Utc::now(),
-                    };
-                    if let Err(err) = store.save_snapshot(&snapshot) {
-                        warn!("Failed to save snapshot: {}", err);
-                    }
-                }
-            }
-
-            metrics::counter!("aether_waves_total").increment(1);
-
-            debug!("Published wave {} to NATS", wave.id());
-            return Ok(());
+    /// Finish all prior outgoing windows, flush NATS and sync the journal.
+    /// This never forces a pending wave out before its original deadline.
+    pub async fn flush(&self) -> Result<()> {
+        if let Some(tx) = self.publisher.get() {
+            request(tx, Command::Flush).await?;
         }
-
-        // Create channel if it does not exist
-        let sender = {
-            let mut channels = self.channels.write().await;
-            channels
-                .entry(channel_name.clone())
-                .or_insert_with(|| {
-                    debug!("Creating new channel: {}", channel_name);
-                    let (tx, _) = broadcast::channel(self.config.channel_buffer_size);
-                    tx
-                })
-                .clone()
-        };
-
-        // Send wave
-        match sender.send(wave.clone()) {
-            Ok(receiver_count) => {
-                debug!(
-                    "Sent wave {} to channel {} ({} receivers)",
-                    wave.id(),
-                    channel_name,
-                    receiver_count
-                );
-
-                // Update statistics
-                let mut stats = self.stats.write().await;
-                stats.total_waves += 1;
-
-                if let (Some(index), Some(store)) = (persisted_index, &self.store) {
-                    if self.config.snapshot_interval > 0
-                        && stats.total_waves % self.config.snapshot_interval == 0
-                    {
-                        let snapshot = crate::persistence::AetherSnapshot {
-                            last_index: index,
-                            stats: *stats,
-                            timestamp: chrono::Utc::now(),
-                        };
-                        if let Err(err) = store.save_snapshot(&snapshot) {
-                            warn!("Failed to save snapshot: {}", err);
-                        }
-                    }
-                }
-
-                metrics::counter!("aether_waves_total").increment(1);
-            }
-            Err(e) => {
-                warn!("Failed to send wave: {:?}", e);
-            }
-        }
-
         Ok(())
     }
 
-    /// Get a receiver to listen on a specific channel
-    pub async fn subscribe(&self, channel: &Channel) -> broadcast::Receiver<Wave> {
-        let channel_name = channel.name().to_string();
-
-        let mut channels = self.channels.write().await;
-        let mut created = false;
-        let sender = channels
-            .entry(channel_name.clone())
-            .or_insert_with(|| {
-                created = true;
-                debug!("Creating channel {} (subscribe)", channel_name);
-                let (tx, _) = broadcast::channel(self.config.channel_buffer_size);
-                tx
-            })
-            .clone();
-
-        if created {
-            metrics::gauge!("aether_active_channels").set(channels.len() as f64);
+    /// Subscribe to a validated pattern. Wait for NATS subscription readiness
+    /// before acknowledging, including the first subscription on a connection.
+    pub async fn try_subscribe(&self, channel: &Channel) -> Result<Subscription> {
+        if !channel.valid(self.config().max_channel_length, true) {
+            return Err(AetherError::ValidationFailed("invalid subscription".into()));
         }
-
-        if self.config.use_nats && created {
-            let subject = nats_subject(&channel_name);
-            let sender_clone = sender.clone();
-            let client_result = self.nats_client().await;
-
-            match client_result {
-                Ok(client) => {
-                    tokio::spawn(async move {
-                        let subject_for_log = subject.clone();
-                        match client.subscribe(subject).await {
-                            Ok(mut subscriber) => {
-                                while let Some(message) = subscriber.next().await {
-                                    match serde_json::from_slice::<Wave>(&message.payload) {
-                                        Ok(wave) => {
-                                            let _ = sender_clone.send(wave);
-                                        }
-                                        Err(err) => {
-                                            warn!("Failed to decode wave from NATS: {}", err);
-                                        }
-                                    }
-                                }
-                            }
-                            Err(err) => {
-                                warn!(
-                                    "Failed to subscribe to NATS subject {}: {}",
-                                    subject_for_log, err
-                                );
-                            }
-                        }
-                    });
-                }
-                Err(err) => {
-                    warn!("Failed to connect to NATS: {}", err);
-                }
+        let rx = {
+            let mut channels = self.medium.channels.write().await;
+            channels.retain(|_, sender| sender.receiver_count() > 0);
+            let rx = channels
+                .entry(channel.clone())
+                .or_insert_with(|| broadcast::channel(self.config().channel_buffer_size).0)
+                .subscribe();
+            metrics::gauge!("aether_active_channels").set(channels.len() as f64);
+            rx
+        };
+        if self.config().use_nats {
+            let listener = self
+                .listener
+                .get_or_try_init(|| async {
+                    let client = self.medium.client().await?;
+                    let sub = client.subscribe(SUBJECT).await.map_err(transport)?;
+                    client.flush().await.map_err(transport)?;
+                    Ok::<_, AetherError>(Listener(tokio::spawn(
+                        Arc::clone(&self.medium).listen(sub),
+                    )))
+                })
+                .await?;
+            if listener.0.is_finished() {
+                return Err(AetherError::ConnectionFailed(
+                    "NATS subscription ended".into(),
+                ));
             }
         }
-
-        sender.subscribe()
+        Ok(Subscription {
+            rx,
+            config: Arc::clone(&self.medium.config),
+        })
     }
 
-    /// Listen on multiple channels
-    pub async fn subscribe_many(&self, channels: Vec<Channel>) -> Vec<broadcast::Receiver<Wave>> {
+    /// Convenience for known-good local subscriptions.
+    pub async fn subscribe(&self, channel: &Channel) -> Subscription {
+        self.try_subscribe(channel)
+            .await
+            .expect("Aether subscription failed")
+    }
+
+    pub async fn subscribe_many(&self, channels: Vec<Channel>) -> Vec<Subscription> {
         let mut receivers = Vec::new();
         for channel in channels {
             receivers.push(self.subscribe(&channel).await);
@@ -381,135 +249,402 @@ impl Aether {
         receivers
     }
 
-    /// Get Aether layer statistics
     pub async fn stats(&self) -> AetherStats {
-        let stats = self.stats.read().await;
-        let channels = self.channels.read().await;
-
+        let active_channels = self.active_channels().await.len();
         AetherStats {
-            total_waves: stats.total_waves,
-            active_channels: channels.len(),
-            total_vibrators: stats.total_vibrators,
+            active_channels,
+            ..*self.medium.stats.lock().unwrap()
         }
     }
 
-    /// Get list of active channels
     pub async fn active_channels(&self) -> Vec<String> {
-        let channels = self.channels.read().await;
-        channels.keys().cloned().collect()
+        self.medium
+            .channels
+            .read()
+            .await
+            .iter()
+            .filter(|(_, sender)| sender.receiver_count() > 0)
+            .map(|(ch, _)| ch.name().to_owned())
+            .collect()
     }
 
-    /// Remove a specific channel (cleanup)
     pub async fn remove_channel(&self, channel: &Channel) -> Result<()> {
-        let channel_name = channel.name();
-        let mut channels = self.channels.write().await;
-
-        if channels.remove(channel_name).is_some() {
-            info!("Removed channel {}", channel_name);
-            Ok(())
-        } else {
-            Err(AetherError::ChannelNotFound(channel_name.to_string()))
-        }
+        self.medium
+            .channels
+            .write()
+            .await
+            .remove(channel)
+            .map(|_| ())
+            .ok_or_else(|| AetherError::ChannelNotFound(channel.name().into()))
     }
 
-    /// Clear the Aether layer
     pub async fn clear(&self) {
-        let mut channels = self.channels.write().await;
-        channels.clear();
-        info!("Cleared the Aether layer");
+        self.medium.channels.write().await.clear();
     }
 
-    /// Get configuration
     pub fn config(&self) -> &AetherConfig {
-        &self.config
+        &self.medium.config
     }
 
-    /// Recover waves from persistence store since last snapshot
-    pub fn recover_waves(&self) -> Result<Vec<Wave>> {
-        if let Some(store) = &self.store {
-            let snapshot = store
-                .load_snapshot()
-                .map_err(|e| AetherError::PersistenceError(e.to_string()))?;
-            let start_index = snapshot.map(|s| s.last_index + 1).unwrap_or(0);
-            store
-                .read_from(start_index)
-                .map_err(|e| AetherError::PersistenceError(e.to_string()))
+    pub(crate) fn vibrator_count(&self, added: bool) {
+        let mut stats = self.medium.stats.lock().unwrap();
+        if added {
+            stats.total_vibrators += 1;
         } else {
-            Ok(Vec::new())
+            stats.total_vibrators -= 1;
         }
     }
 
-    async fn nats_client(&self) -> Result<async_nats::Client> {
-        let url = self.config.nats_url.clone();
-        let tls_required = self.config.nats_tls_required;
-        let client = self
-            .nats_client
-            .get_or_try_init(|| async move {
-                if tls_required && !url.starts_with("tls://") {
-                    return Err(AetherError::ConnectionFailed(
-                        "TLS required for NATS connection".to_string(),
-                    ));
+    /// Return still-visible outgoing records after the last checkpoint.
+    pub fn recover_waves(&self) -> Result<Vec<Wave>> {
+        let Some(store) = &self.medium.store else {
+            return Ok(Vec::new());
+        };
+        let start = store
+            .load_snapshot()?
+            .map(|s| s.last_index.saturating_add(1))
+            .unwrap_or(0);
+        let mut waves = store.read_from(start)?;
+        let now = Utc::now();
+        for wave in &waves {
+            self.config().validate_wave(wave, now)?;
+        }
+        waves.retain_mut(|wave| self.config().visible(wave, now));
+        if self.config().enable_physics && self.config().capture_unread {
+            crate::field::filter_recovery(&mut waves, self.config().capture_ratio);
+        }
+        Ok(waves)
+    }
+}
+
+type Ack = oneshot::Sender<Result<()>>;
+
+enum Command {
+    Offer(Box<Wave>, Ack),
+    Flush(Ack),
+}
+
+fn transport(err: impl std::fmt::Display) -> AetherError {
+    AetherError::TransmissionFailed(err.to_string())
+}
+
+async fn request(tx: &mpsc::Sender<Command>, command: impl FnOnce(Ack) -> Command) -> Result<()> {
+    let (ack, reply) = oneshot::channel();
+    tx.send(command(ack))
+        .await
+        .map_err(|_| transport("publisher closed"))?;
+    reply.await.map_err(transport)?
+}
+
+async fn next_deadline(field: &Field) {
+    match field.deadline() {
+        Some(deadline) => sleep_until(deadline).await,
+        None => std::future::pending().await,
+    }
+}
+
+impl Medium {
+    fn expired(&self) {
+        self.stats.lock().unwrap().expired_waves += 1;
+        metrics::counter!("aether_expired_total").increment(1);
+    }
+
+    fn admit(&self, field: &mut Field, mut wave: Wave) -> Result<()> {
+        let now = Utc::now();
+        if !self.config.visible(&mut wave, now) {
+            self.expired();
+            return Ok(());
+        }
+        let removed = field.admit(wave, &self.config, now)?;
+        self.stats.lock().unwrap().suppressed_waves += removed;
+        metrics::counter!("aether_suppressed_total").increment(removed);
+        Ok(())
+    }
+
+    async fn publish_loop(self: Arc<Self>, mut commands: mpsc::Receiver<Command>) {
+        let mut field = Field::default();
+        let mut failure = None;
+        loop {
+            tokio::select! {
+                biased;
+                _ = next_deadline(&field) => self.release(&mut field, &mut failure).await,
+                command = commands.recv() => match command {
+                    Some(Command::Offer(wave, ack)) => {
+                        let result = if self.config.window().is_zero() {
+                            self.publish(*wave).await
+                        } else {
+                            self.admit(&mut field, *wave)
+                        };
+                        let _ = ack.send(result);
+                    }
+                    barrier => {
+                        while let Some(deadline) = field.deadline() {
+                            sleep_until(deadline).await;
+                            self.release(&mut field, &mut failure).await;
+                        }
+                        let synced = self.sync().await;
+                        if let Some(Command::Flush(ack)) = barrier {
+                            let _ = ack.send(failure.take().map_or(synced, Err));
+                        } else {
+                            break;
+                        }
+                    }
                 }
+            }
+        }
+    }
 
-                let mut options = ConnectOptions::new();
+    async fn release(&self, field: &mut Field, failure: &mut Option<AetherError>) {
+        let result = match field.release() {
+            Ok(wave) => self.publish(wave).await,
+            Err(e) => Err(e),
+        };
+        if let Err(err) = result {
+            self.stats.lock().unwrap().delivery_errors += 1;
+            tracing::error!("deferred publication failed: {}", err);
+            failure.get_or_insert(err);
+        }
+    }
 
-                if tls_required {
-                    options = options.require_tls(true);
+    async fn sync(&self) -> Result<()> {
+        if let Some(client) = self.client.get() {
+            client.flush().await.map_err(transport)?;
+        }
+        if let Some(store) = &self.store {
+            let store = store.clone();
+            tokio::task::spawn_blocking(move || store.flush())
+                .await
+                .map_err(transport)??;
+        }
+        Ok(())
+    }
+
+    async fn publish(&self, mut wave: Wave) -> Result<()> {
+        if !self.config.visible(&mut wave, Utc::now()) {
+            self.expired();
+            return Ok(());
+        }
+        if let Some(wire) = &self.wire {
+            let packet = wire.encode(&wave)?;
+            self.client()
+                .await?
+                .publish(SUBJECT, packet.into())
+                .await
+                .map_err(transport)?;
+        } else {
+            self.distribute(&wave).await?;
+        }
+        let stats = {
+            let mut stats = self.stats.lock().unwrap();
+            stats.total_waves += 1;
+            *stats
+        };
+        metrics::counter!("aether_waves_total").increment(1);
+        if let Some(store) = &self.store {
+            let store = store.clone();
+            let interval = self.config.snapshot_interval;
+            tokio::task::spawn_blocking(move || -> Result<()> {
+                let index = store.append_wave(&wave)?;
+                if interval > 0 && stats.total_waves.is_multiple_of(interval) {
+                    store.save_snapshot(&AetherSnapshot {
+                        last_index: index,
+                        stats,
+                        timestamp: Utc::now(),
+                    })?;
                 }
-
-                if let Some(ca_path) = &self.config.nats_mtls_ca_path {
-                    options = options.add_root_certificates(ca_path.into());
-                }
-
-                if let (Some(cert_path), Some(key_path)) = (
-                    &self.config.nats_mtls_client_cert_path,
-                    &self.config.nats_mtls_client_key_path,
-                ) {
-                    options = options.add_client_certificate(cert_path.into(), key_path.into());
-                }
-
-                options
-                    .connect(url)
-                    .await
-                    .map_err(|e| AetherError::ConnectionFailed(e.to_string()))
+                Ok(())
             })
-            .await?;
-        Ok(client.clone())
-    }
-}
-
-impl Clone for Aether {
-    fn clone(&self) -> Self {
-        Self {
-            config: self.config.clone(),
-            channels: Arc::clone(&self.channels),
-            stats: Arc::clone(&self.stats),
-            nats_client: Arc::clone(&self.nats_client),
-            store: self.store.clone(),
+            .await
+            .map_err(transport)??;
         }
+        Ok(())
+    }
+
+    async fn distribute(&self, wave: &Wave) -> Result<()> {
+        let channels = self.channels.read().await;
+        let mut matching = channels
+            .iter()
+            .filter(|(pattern, sender)| {
+                sender.receiver_count() > 0 && wave.channel().matches(pattern)
+            })
+            .peekable();
+        if matching.peek().is_none() {
+            return Ok(());
+        }
+        let (queued, revoked) =
+            self.unread
+                .lock()
+                .unwrap()
+                .enqueue(wave, &self.config, Utc::now())?;
+        self.stats.lock().unwrap().revoked_waves += revoked;
+        metrics::counter!("aether_revoked_total").increment(revoked);
+        for (_, sender) in matching {
+            let _ = sender.send(Arc::clone(&queued));
+        }
+        Ok(())
+    }
+
+    async fn client(&self) -> Result<&Client> {
+        let config = &self.config;
+        self.client
+            .get_or_try_init(|| async {
+                let path = |p: &Option<String>| {
+                    p.as_deref()
+                        .map(std::path::PathBuf::from)
+                        .ok_or_else(|| AetherError::ValidationFailed("missing TLS file".into()))
+                };
+                ConnectOptions::new()
+                    .require_tls(true)
+                    .add_root_certificates(path(&config.nats_mtls_ca_path)?)
+                    .add_client_certificate(
+                        path(&config.nats_mtls_client_cert_path)?,
+                        path(&config.nats_mtls_client_key_path)?,
+                    )
+                    .connect(config.nats_url.as_str())
+                    .await
+                    .map_err(|err| AetherError::ConnectionFailed(err.to_string()))
+            })
+            .await
+    }
+
+    // One authenticated stream per medium, even with overlapping patterns.
+    async fn listen(self: Arc<Self>, mut sub: async_nats::Subscriber) {
+        let mut field = Field::default();
+        let mut seen = ReplayWindow::default();
+        loop {
+            tokio::select! {
+                biased;
+                _ = next_deadline(&field) => match field.release() {
+                    Ok(mut wave) => {
+                        if !self.config.visible(&mut wave, Utc::now()) {
+                            self.expired();
+                        } else if self.distribute(&wave).await.is_err() {
+                            self.rejected();
+                        }
+                    }
+                    Err(_) => self.rejected(),
+                },
+                packet = sub.next() => {
+                    let Some(packet) = packet else { break };
+                    if packet.subject.as_str() != SUBJECT
+                        || self.ingest(&packet.payload, &mut seen, &mut field).await.is_err() {
+                        self.rejected();
+                    }
+                }
+            }
+        }
+        self.channels.write().await.clear();
+    }
+
+    fn rejected(&self) {
+        self.stats.lock().unwrap().rejected_frames += 1;
+        metrics::counter!("aether_rejected_frames_total").increment(1);
+    }
+
+    async fn ingest(
+        &self,
+        packet: &[u8],
+        seen: &mut ReplayWindow,
+        field: &mut Field,
+    ) -> Result<()> {
+        if packet.len() > self.config.frame_limit() {
+            return Err(AetherError::ValidationFailed("frame too large".into()));
+        }
+        let mut wave: Wave = self
+            .wire
+            .as_ref()
+            .ok_or(AetherError::ProtectionFailed)?
+            .decode(packet)?;
+        let now = Utc::now();
+        self.config.validate_wave(&wave, now)?;
+        if !self.config.visible(&mut wave, now) {
+            self.expired();
+            return Ok(());
+        }
+        if !self
+            .channels
+            .read()
+            .await
+            .iter()
+            .any(|(ch, tx)| tx.receiver_count() > 0 && wave.channel().matches(ch))
+        {
+            return Ok(());
+        }
+        if !seen.accept(&wave, &self.config, now.timestamp_millis())? {
+            self.stats.lock().unwrap().replayed_frames += 1;
+            return Ok(());
+        }
+        self.stats.lock().unwrap().received_waves += 1;
+        if self.config.window().is_zero() {
+            self.distribute(&wave).await?;
+        } else {
+            self.admit(field, wave)?;
+        }
+        Ok(())
     }
 }
 
-fn nats_subject(channel_name: &str) -> String {
-    if channel_name == "*" {
-        ">".to_string()
-    } else {
-        channel_name.to_string()
-    }
+type FrameId = (Uuid, u32);
+
+/// Never evict an unexpired ID to make room for a new frame.
+#[derive(Default)]
+struct ReplayWindow {
+    ids: HashSet<FrameId>,
+    expiry: BinaryHeap<Reverse<(i64, FrameId)>>,
 }
 
-fn is_valid_channel_name(name: &str, max_len: usize) -> bool {
-    if name.is_empty() || name.len() > max_len {
-        return false;
+impl ReplayWindow {
+    fn accept(&mut self, wave: &Wave, config: &AetherConfig, now_ms: i64) -> Result<bool> {
+        while let Some(&Reverse((until, id))) = self.expiry.peek() {
+            if until >= now_ms {
+                break;
+            }
+            self.expiry.pop();
+            self.ids.remove(&id);
+        }
+        let id = (*wave.id(), wave.propagation_count());
+        if self.ids.contains(&id) {
+            return Ok(false);
+        }
+        if self.ids.len() >= config.replay_capacity {
+            return Err(AetherError::CapacityExceeded);
+        }
+        let expiry = wave
+            .timestamp()
+            .timestamp_millis()
+            .saturating_add(config.max_age_ms as i64);
+        self.ids.insert(id);
+        self.expiry.push(Reverse((expiry, id)));
+        Ok(true)
     }
-    name.chars()
-        .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-' || c == '*')
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::wave::WaveType;
+
+    #[test]
+    fn replay_capacity_fails_closed_until_the_id_expires() {
+        let config = AetherConfig {
+            replay_capacity: 1,
+            ..Default::default()
+        };
+        let mut cache = ReplayWindow::default();
+        let wave = Wave::builder("sample").build();
+        let now = wave.timestamp().timestamp_millis();
+        assert!(cache.accept(&wave, &config, now).unwrap());
+        assert!(!cache.accept(&wave, &config, now).unwrap());
+        let later = now + config.max_age_ms as i64 + 1;
+        let new = Wave::builder("sample")
+            .timestamp(chrono::DateTime::from_timestamp_millis(later).unwrap())
+            .build();
+        assert!(matches!(
+            cache.accept(&new, &config, now),
+            Err(AetherError::CapacityExceeded)
+        ));
+        assert!(!cache.accept(&wave, &config, now).unwrap());
+        assert!(cache.accept(&new, &config, later).unwrap());
+    }
 
     #[tokio::test]
     async fn test_aether_creation() {

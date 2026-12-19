@@ -1,21 +1,18 @@
 //! Vibrator - a vibrating entity on the Aether layer (microservice)
 
-use crate::{aether::Aether, channel::Channel, wave::Wave, Result};
+use crate::{aether::Aether, channel::Channel, wave::Wave, AetherError, Result, Subscription};
 use bytes::Bytes;
-use tokio::sync::broadcast;
+use tokio::sync::broadcast::error::RecvError;
 use tracing::{debug, info};
 
 /// Vibrator configuration
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct VibratorConfig {
     /// Vibrator name
     pub name: String,
 
     /// Channels to resonate with automatically
     pub resonant_channels: Vec<Channel>,
-
-    /// Receive buffer size
-    pub buffer_size: usize,
 
     /// Auth token for wave authentication
     pub auth_token: Option<String>,
@@ -29,7 +26,6 @@ impl VibratorConfig {
         Self {
             name: name.into(),
             resonant_channels: Vec::new(),
-            buffer_size: 100,
             auth_token: None,
             noise_floor: 0.01,
         }
@@ -64,7 +60,8 @@ pub struct Vibrator {
     aether: Aether,
 
     /// Receivers for resonant channels
-    receivers: Vec<(Channel, broadcast::Receiver<Wave>)>,
+    receivers: Vec<(Channel, Subscription)>,
+    cursor: usize,
 }
 
 /// Lightweight emitter handle for concurrent tasks
@@ -75,24 +72,47 @@ pub struct VibratorEmitter {
     auth_token: Option<String>,
 }
 
+impl Drop for Vibrator {
+    fn drop(&mut self) {
+        self.aether.vibrator_count(false);
+    }
+}
+
 impl Vibrator {
     /// Create a new vibrator
     pub async fn new(config: VibratorConfig, aether: &Aether) -> Self {
+        Self::try_new(config, aether)
+            .await
+            .expect("invalid vibrator or subscription")
+    }
+
+    pub async fn try_new(config: VibratorConfig, aether: &Aether) -> Result<Self> {
+        if !(0.0..=1.0).contains(&config.noise_floor)
+            || config.name.is_empty()
+            || config.name.len() > 256
+            || config.name.contains(char::is_control)
+        {
+            return Err(AetherError::InvalidVibrator(
+                "invalid name or noise floor".into(),
+            ));
+        }
         info!("Initializing vibrator {}...", config.name);
+        aether.vibrator_count(true);
 
         let mut vibrator = Self {
             config,
             aether: aether.clone(),
             receivers: Vec::new(),
+            cursor: 0,
         };
 
         // Set initial resonant channels
         let channels = vibrator.config.resonant_channels.clone();
         for channel in channels {
-            vibrator.resonate_on(channel).await;
+            vibrator.try_resonate_on(channel).await?;
         }
 
-        vibrator
+        Ok(vibrator)
     }
 
     /// Simple constructor
@@ -102,13 +122,23 @@ impl Vibrator {
 
     /// Start resonating on a specific channel (start listening)
     pub async fn resonate_on(&mut self, channel: Channel) {
+        self.try_resonate_on(channel)
+            .await
+            .expect("Aether subscription failed")
+    }
+
+    pub async fn try_resonate_on(&mut self, channel: Channel) -> Result<()> {
+        if self.receivers.iter().any(|(ch, _)| ch == &channel) {
+            return Ok(());
+        }
         debug!(
             "Vibrator {} started resonating on channel {}",
             self.config.name, channel
         );
 
-        let receiver = self.aether.subscribe(&channel).await;
+        let receiver = self.aether.try_subscribe(&channel).await?;
         self.receivers.push((channel, receiver));
+        Ok(())
     }
 
     /// Resonates on multiple channels
@@ -126,6 +156,7 @@ impl Vibrator {
 
     /// Emit a wave (send a message)
     pub async fn emit(&self, mut wave: Wave) -> Result<()> {
+        wave.set_source(&self.config.name);
         if let Some(token) = &self.config.auth_token {
             wave.set_auth_token(token.clone());
         }
@@ -139,12 +170,7 @@ impl Vibrator {
         channel: impl Into<Channel>,
         payload: serde_json::Value,
     ) -> Result<()> {
-        let wave = Wave::builder(channel)
-            .payload(payload)
-            .source(self.config.name.clone())
-            .build();
-
-        self.emit(wave).await
+        self.emit(Wave::new(channel, payload)).await
     }
 
     /// Build and emit a frequency-hopped wave
@@ -172,14 +198,9 @@ impl Vibrator {
         self.emit_wave(channel, payload).await
     }
 
-    /// Build and emit a wave with raw bytes payload (zero-copy)
+    /// Build and emit a wave with raw bytes payload
     pub async fn emit_bytes(&self, channel: impl Into<Channel>, payload: Bytes) -> Result<()> {
-        let wave = Wave::builder(channel)
-            .payload_bytes(payload)
-            .source(self.config.name.clone())
-            .build();
-
-        self.emit(wave).await
+        self.emit(Wave::new_bytes(channel, payload)).await
     }
 
     /// Create a lightweight emitter handle for concurrent tasks
@@ -191,76 +212,65 @@ impl Vibrator {
         }
     }
 
-    /// Receive the next wave (from any channel)
+    /// Wait on all receivers. Rotate the first polled receiver so a busy
+    /// frequency cannot starve the others. Ignore overlapping pattern copies.
     pub async fn receive(&mut self) -> Option<Wave> {
-        if self.receivers.is_empty() {
-            return None;
-        }
-
-        // Try non-blocking receive from all receivers
-        loop {
-            for (channel, receiver) in &mut self.receivers {
-                match receiver.try_recv() {
-                    Ok(wave) => {
-                        // Optionally ignore waves sent by self
-                        if let Some(source) = wave.source() {
-                            if source == self.config.name {
-                                continue;
-                            }
-                        }
-
-                        if wave.amplitude().value() < self.config.noise_floor {
-                            continue;
-                        }
-
-                        debug!(
-                            "Vibrator {} received wave {} from channel {}",
-                            self.config.name,
-                            wave.id(),
-                            channel
-                        );
-                        return Some(wave);
-                    }
-                    Err(broadcast::error::TryRecvError::Empty) => continue,
-                    Err(broadcast::error::TryRecvError::Lagged(skipped)) => {
-                        debug!("Vibrator {} missed {} waves", self.config.name, skipped);
-                        continue;
-                    }
-                    Err(broadcast::error::TryRecvError::Closed) => {
-                        debug!("Channel {} was closed", channel);
-                        continue;
-                    }
+        while !self.receivers.is_empty() {
+            let (result, index) = {
+                let mut waits: Vec<_> = self
+                    .receivers
+                    .iter_mut()
+                    .map(|(_, rx)| Box::pin(rx.recv()))
+                    .collect();
+                waits.rotate_left(self.cursor);
+                let (result, offset, _) = futures::future::select_all(waits).await;
+                (result, (self.cursor + offset) % self.receivers.len())
+            };
+            self.cursor = (index + 1) % self.receivers.len();
+            match result {
+                Ok(wave)
+                    if self.accepts(&wave)
+                        && !self.receivers[..index]
+                            .iter()
+                            .any(|(ch, _)| wave.channel().matches(ch)) =>
+                {
+                    return Some(wave)
                 }
-            }
-
-            // If all receivers are empty, wait briefly
-            tokio::time::sleep(tokio::time::Duration::from_millis(10)).await;
-        }
-    }
-
-    /// Receive only from a specific channel
-    pub async fn receive_from(&mut self, channel: &Channel) -> Option<Wave> {
-        for (ch, receiver) in &mut self.receivers {
-            if ch == channel {
-                loop {
-                    match receiver.recv().await {
-                        Ok(wave) => {
-                            if let Some(source) = wave.source() {
-                                if source == self.config.name {
-                                    continue;
-                                }
-                            }
-                            if wave.amplitude().value() < self.config.noise_floor {
-                                continue;
-                            }
-                            return Some(wave);
-                        }
-                        Err(_) => return None,
-                    }
+                Ok(_) => {}
+                Err(RecvError::Lagged(skipped)) => {
+                    metrics::counter!("aether_lagged_total").increment(skipped);
+                }
+                Err(RecvError::Closed) => {
+                    self.receivers.remove(index);
+                    self.cursor = 0;
                 }
             }
         }
         None
+    }
+
+    fn accepts(&self, wave: &Wave) -> bool {
+        wave.source() != Some(self.config.name.as_str())
+            && wave.amplitude().value() >= self.config.noise_floor
+    }
+
+    /// Receive only from a specific subscribed channel or pattern.
+    pub async fn receive_from(&mut self, channel: &Channel) -> Option<Wave> {
+        let index = self.receivers.iter().position(|(ch, _)| ch == channel)?;
+        loop {
+            match self.receivers[index].1.recv().await {
+                Ok(wave) if self.accepts(&wave) => return Some(wave),
+                Ok(_) => {}
+                Err(RecvError::Lagged(skipped)) => {
+                    metrics::counter!("aether_lagged_total").increment(skipped);
+                }
+                Err(RecvError::Closed) => {
+                    self.receivers.remove(index);
+                    self.cursor = 0;
+                    return None;
+                }
+            }
+        }
     }
 
     /// Get vibrator name
@@ -281,6 +291,7 @@ impl VibratorEmitter {
 
     pub async fn emit(&self, wave: Wave) -> Result<()> {
         let mut wave = wave;
+        wave.set_source(&self.name);
         if let Some(token) = &self.auth_token {
             wave.set_auth_token(token.clone());
         }
@@ -292,12 +303,7 @@ impl VibratorEmitter {
         channel: impl Into<Channel>,
         payload: serde_json::Value,
     ) -> Result<()> {
-        let wave = Wave::builder(channel)
-            .payload(payload)
-            .source(self.name.clone())
-            .build();
-
-        self.emit(wave).await
+        self.emit(Wave::new(channel, payload)).await
     }
 
     pub async fn emit_hopping_wave(
@@ -324,12 +330,7 @@ impl VibratorEmitter {
     }
 
     pub async fn emit_bytes(&self, channel: impl Into<Channel>, payload: Bytes) -> Result<()> {
-        let wave = Wave::builder(channel)
-            .payload_bytes(payload)
-            .source(self.name.clone())
-            .build();
-
-        self.emit(wave).await
+        self.emit(Wave::new_bytes(channel, payload)).await
     }
 }
 

@@ -1,0 +1,6 @@
+[operations]
+health_bind = "127.0.0.1:8081"
+
+[aether]
+persistence_path = "./data/service-alpha"
+signing_key_path = "./certs/service-alpha.der"

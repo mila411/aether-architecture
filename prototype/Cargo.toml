@@ -16,8 +16,7 @@ license = "MIT"
 [workspace.dependencies]
 tokio = { version = "1.42", features = ["full"] }
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-async-trait = "0.1"
+serde_json = { version = "1.0", features = ["raw_value"] }
 uuid = { version = "1.11", features = ["v4", "serde"] }
 chrono = { version = "0.4", features = ["serde"] }
 tracing = "0.1"
@@ -25,17 +24,22 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 anyhow = "1.0"
 async-nats = "0.38"
 futures = "0.3"
-config = "0.14"
+config = { version = "0.14", default-features = false, features = ["toml"] }
 notify = "6.1"
 metrics = "0.22.4"
-metrics-exporter-prometheus = "0.13"
+metrics-exporter-prometheus = { version = "0.13", default-features = false }
 opentelemetry = "0.23"
 opentelemetry_sdk = { version = "0.23", features = ["rt-tokio"] }
 opentelemetry-otlp = { version = "0.16", features = ["tonic"] }
 tracing-opentelemetry = "0.24"
 bytes = { version = "1.7", features = ["serde"] }
 sled = "0.34"
-libc = "0.2"
-sysinfo = "0.30"
+ring = "0.17"
+zeroize = "1"
+rustix = { version = "1", features = ["process"] }
+sysinfo = { version = "0.30", default-features = false }
 jemallocator = "0.5"
 jemalloc-ctl = "0.5"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

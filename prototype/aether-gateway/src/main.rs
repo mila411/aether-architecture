@@ -62,7 +62,7 @@ async fn main() -> anyhow::Result<()> {
     });
 
     // Initialize the Aether layer
-    let aether = Aether::new(app_config.aether_config());
+    let aether = Aether::try_new(app_config.aether_config())?;
 
     // Vibrator that monitors all channels
     let channels = if app_config.service.channels.is_empty() {
@@ -72,7 +72,7 @@ async fn main() -> anyhow::Result<()> {
             .service
             .channels
             .iter()
-            .map(|ch| Channel::new(ch))
+            .map(Channel::new)
             .collect()
     };
     let config = VibratorConfig::new(app_config.service.name.clone())
@@ -80,7 +80,7 @@ async fn main() -> anyhow::Result<()> {
         .with_auth_token(app_config.aether.auth_token.clone())
         .with_noise_floor(app_config.service.noise_floor);
 
-    let mut vibrator = Vibrator::new(config, &aether).await;
+    let mut vibrator = Vibrator::try_new(config, &aether).await?;
     let mut task_manager = TaskManager::new(
         app_config.service.max_inflight,
         app_config.service.rate_limit_per_sec,
@@ -124,16 +124,19 @@ async fn main() -> anyhow::Result<()> {
                         })
                         .await;
                     task_manager.reap().await;
+                } else {
+                    anyhow::bail!("Aether subscription ended");
                 }
             }
         }
     }
 
-    tokio::time::sleep(tokio::time::Duration::from_millis(
-        app_config.operations.shutdown_grace_ms,
-    ))
-    .await;
-
+    task_manager
+        .drain(std::time::Duration::from_millis(
+            app_config.operations.shutdown_grace_ms,
+        ))
+        .await;
+    aether.flush().await?;
     Ok(())
 }
 
@@ -196,7 +199,15 @@ async fn print_stats(aether: &Aether) {
     let channels = aether.active_channels().await;
 
     info!("📊 ===== Aether Layer Stats =====");
-    info!("   Total waves: {}", stats.total_waves);
+    info!("   Authenticated incoming waves: {}", stats.received_waves);
+    info!(
+        "   Suppressed: {}, revoked: {}, expired: {}",
+        stats.suppressed_waves, stats.revoked_waves, stats.expired_waves
+    );
+    info!(
+        "   Rejected frames: {}, replays: {}",
+        stats.rejected_frames, stats.replayed_frames
+    );
     info!("   Active channels: {}", stats.active_channels);
     info!("   Channel list: {:?}", channels);
     info!("=============================");

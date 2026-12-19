@@ -36,7 +36,9 @@ pub struct TaskManager {
 impl TaskManager {
     pub fn new(max_inflight: usize, rate_limit_per_sec: Option<f64>) -> Self {
         let max_inflight = max_inflight.max(1);
-        let rate_limiter = rate_limit_per_sec.filter(|v| *v > 0.0).map(RateLimiter::new);
+        let rate_limiter = rate_limit_per_sec
+            .filter(|v| *v > 0.0)
+            .map(RateLimiter::new);
 
         Self {
             semaphore: Arc::new(Semaphore::new(max_inflight)),
@@ -62,6 +64,20 @@ impl TaskManager {
             let _permit = permit;
             fut.await;
         });
+    }
+
+    pub async fn drain(&mut self, grace: Duration) {
+        let finish = async {
+            while let Some(result) = self.join_set.join_next().await {
+                if let Err(err) = result {
+                    warn!("Task failed: {}", err);
+                }
+            }
+        };
+        if tokio::time::timeout(grace, finish).await.is_err() {
+            warn!("Shutdown grace period elapsed, stopping remaining tasks");
+            self.join_set.shutdown().await;
+        }
     }
 
     pub async fn reap(&mut self) {

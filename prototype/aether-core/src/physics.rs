@@ -3,10 +3,30 @@
 use crate::wave::{Amplitude, Wave};
 use std::collections::HashMap;
 
+#[derive(Clone, Copy)]
+struct Sample {
+    amplitude: f64,
+    phase: f64,
+}
+
+impl From<&Wave> for Sample {
+    fn from(wave: &Wave) -> Self {
+        Self {
+            amplitude: wave.amplitude().value(),
+            phase: wave.phase(),
+        }
+    }
+}
+
+/// Magnitude of the vector sum of two phasors.
+pub(crate) fn resultant(a: f64, b: f64, delta: f64) -> f64 {
+    (a + b * delta.cos()).hypot(b * delta.sin())
+}
+
 /// Physics engine - simulates interactions between waves
 pub struct PhysicsEngine {
     /// Wave history (for interference calculations)
-    wave_history: HashMap<String, Vec<Wave>>,
+    wave_history: HashMap<String, Vec<Sample>>,
 
     /// Detection threshold for interference patterns
     interference_threshold: f64,
@@ -22,24 +42,16 @@ impl PhysicsEngine {
 
     /// Calculate interference between two waves
     pub fn calculate_interference(wave1: &Wave, wave2: &Wave) -> Interference {
-        let amp1 = wave1.amplitude().value();
-        let amp2 = wave2.amplitude().value();
+        Self::interference(wave1.into(), wave2.into())
+    }
 
-        // Interference pattern by phase difference
-        // Same phase -> constructive, opposite phase -> destructive
-        let phase_diff =
-            (wave1.propagation_count() as f64 - wave2.propagation_count() as f64).abs();
-
-        if phase_diff < 0.5 {
-            // Constructive interference
-            Interference::Constructive {
-                amplitude: Amplitude::new((amp1 + amp2).min(1.0)),
-            }
+    fn interference(a: Sample, b: Sample) -> Interference {
+        let delta = a.phase - b.phase;
+        let amplitude = Amplitude::new(resultant(a.amplitude, b.amplitude, delta));
+        if delta.cos() >= 0.0 {
+            Interference::Constructive { amplitude }
         } else {
-            // Destructive interference
-            Interference::Destructive {
-                amplitude: Amplitude::new((amp1 - amp2).abs()),
-            }
+            Interference::Destructive { amplitude }
         }
     }
 
@@ -69,10 +81,7 @@ impl PhysicsEngine {
 
     /// Detect interference patterns from multiple waves
     pub fn detect_patterns(&mut self, channel: &str, wave: Wave) -> Option<InterferencePattern> {
-        let history = self
-            .wave_history
-            .entry(channel.to_string())
-            .or_insert_with(Vec::new);
+        let history = self.wave_history.entry(channel.to_string()).or_default();
 
         // Remove old entries if history grows too large
         if history.len() > 100 {
@@ -84,13 +93,13 @@ impl PhysicsEngine {
         let mut destructive_count = 0;
 
         for historical_wave in history.iter() {
-            match Self::calculate_interference(&wave, historical_wave) {
+            match Self::interference((&wave).into(), *historical_wave) {
                 Interference::Constructive { .. } => constructive_count += 1,
                 Interference::Destructive { .. } => destructive_count += 1,
             }
         }
 
-        history.push(wave);
+        history.push((&wave).into());
 
         let total = constructive_count + destructive_count;
         let threshold = if total == 0 {
@@ -117,8 +126,7 @@ impl PhysicsEngine {
     /// Simulate wave diffraction (avoid obstacles)
     pub fn diffract(&self, wave: &mut Wave, obstacle_strength: f64) {
         // Obstacles attenuate amplitude
-        let mut amplitude = *wave.amplitude();
-        amplitude.attenuate(1.0 - obstacle_strength);
+        wave.attenuate(1.0 - obstacle_strength);
     }
 }
 
@@ -184,6 +192,13 @@ mod tests {
             }
             _ => panic!("Expected constructive interference"),
         }
+    }
+
+    #[test]
+    fn diffraction_changes_the_wave() {
+        let mut wave = Wave::builder("test").amplitude(0.8).build();
+        PhysicsEngine::new().diffract(&mut wave, 0.75);
+        assert_eq!(wave.amplitude().value(), 0.2);
     }
 
     #[test]

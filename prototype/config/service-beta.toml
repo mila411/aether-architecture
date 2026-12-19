@@ -1,0 +1,6 @@
+[operations]
+health_bind = "127.0.0.1:8082"
+
+[aether]
+persistence_path = "./data/service-beta"
+signing_key_path = "./certs/service-beta.der"

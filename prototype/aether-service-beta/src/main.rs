@@ -4,9 +4,9 @@
 
 use aether_core::{
     apply_resource_limits, init_observability, init_ops, install_panic_hook, load_config,
-    shutdown_signal, start_resource_monitoring, wait_for_shutdown, watch_config, Aether, Channel,
-    OpsConfig, ResourceMonitorConfig, TaskManager, Vibrator, VibratorConfig, VibratorEmitter, Wave,
-    CircuitBreaker, RetryPolicy, retry_with_timeout,
+    retry_with_timeout, shutdown_signal, start_resource_monitoring, wait_for_shutdown,
+    watch_config, Aether, Channel, CircuitBreaker, OpsConfig, ResourceMonitorConfig, RetryPolicy,
+    TaskManager, Vibrator, VibratorConfig, VibratorEmitter, Wave,
 };
 use anyhow::Context;
 use serde_json::json;
@@ -53,8 +53,7 @@ async fn main() -> anyhow::Result<()> {
     info!("🌊 Starting Service Beta (inventory management service)...");
 
     // Watch config changes
-    let mut config_rx =
-        watch_config("service-beta").context("failed to start config watcher")?;
+    let mut config_rx = watch_config("service-beta").context("failed to start config watcher")?;
     tokio::spawn(async move {
         while config_rx.changed().await.is_ok() {
             let updated = config_rx.borrow().clone();
@@ -63,7 +62,7 @@ async fn main() -> anyhow::Result<()> {
     });
 
     // Initialize the Aether layer
-    let aether = Aether::new(app_config.aether_config());
+    let aether = Aether::try_new(app_config.aether_config())?;
 
     // Create vibrator
     let channels = if app_config.service.channels.is_empty() {
@@ -73,7 +72,7 @@ async fn main() -> anyhow::Result<()> {
             .service
             .channels
             .iter()
-            .map(|ch| Channel::new(ch))
+            .map(Channel::new)
             .collect()
     };
     let config = VibratorConfig::new(app_config.service.name.clone())
@@ -81,7 +80,7 @@ async fn main() -> anyhow::Result<()> {
         .with_auth_token(app_config.aether.auth_token.clone())
         .with_noise_floor(app_config.service.noise_floor);
 
-    let mut vibrator = Vibrator::new(config, &aether).await;
+    let mut vibrator = Vibrator::try_new(config, &aether).await?;
     let emitter = vibrator.emitter();
     let mut task_manager = TaskManager::new(
         app_config.service.max_inflight,
@@ -129,7 +128,6 @@ async fn main() -> anyhow::Result<()> {
                     let emitter = emitter.clone();
                     let retry_policy = retry_policy.clone();
                     let breaker = breaker.clone();
-                    let timeout = timeout;
                     let inventory = std::sync::Arc::clone(&inventory);
                     task_manager
                         .spawn(async move {
@@ -137,13 +135,19 @@ async fn main() -> anyhow::Result<()> {
                         })
                         .await;
                     task_manager.reap().await;
+                } else {
+                    anyhow::bail!("Aether subscription ended");
                 }
             }
         }
     }
 
-    tokio::time::sleep(tokio::time::Duration::from_millis(app_config.operations.shutdown_grace_ms)).await;
-
+    task_manager
+        .drain(std::time::Duration::from_millis(
+            app_config.operations.shutdown_grace_ms,
+        ))
+        .await;
+    aether.flush().await?;
     Ok(())
 }
 
@@ -165,13 +169,13 @@ async fn handle_wave(
     );
 
     match channel {
-        "inventory.check" => {
+        "inventory.check" | "orders.created" => {
             handle_inventory_check(vibrator, inventory, wave, retry_policy, timeout, breaker).await
         }
         "inventory.reserve" => {
-            handle_inventory_reserve(vibrator, inventory, wave, retry_policy, timeout, breaker).await
+            handle_inventory_reserve(vibrator, inventory, wave, retry_policy, timeout, breaker)
+                .await
         }
-        ch if ch.starts_with("orders.") => handle_order_event(vibrator, wave).await,
         _ => {
             info!("Unknown channel: {}", channel);
         }
@@ -212,6 +216,8 @@ async fn handle_inventory_check(
             }
         }
 
+        drop(inventory_guard);
+
         // Send inventory check result
         let result = json!({
             "order_id": payload.get("order_id"),
@@ -239,7 +245,10 @@ async fn handle_inventory_check(
             if is_recoverable(&e) {
                 warn!("Failed to send inventory check result (recoverable): {}", e);
             } else {
-                error!("Failed to send inventory check result (unrecoverable): {}", e);
+                error!(
+                    "Failed to send inventory check result (unrecoverable): {}",
+                    e
+                );
             }
         } else {
             info!("✅ Inventory check result sent");
@@ -299,6 +308,8 @@ async fn handle_inventory_reserve(
             }
         }
 
+        drop(inventory_guard);
+
         // Reservation completion notice
         let result = json!({
             "order_id": payload.get("order_id"),
@@ -319,7 +330,10 @@ async fn handle_inventory_reserve(
             if is_recoverable(&e) {
                 warn!("Failed to send reservation completion (recoverable): {}", e);
             } else {
-                error!("Failed to send reservation completion (unrecoverable): {}", e);
+                error!(
+                    "Failed to send reservation completion (unrecoverable): {}",
+                    e
+                );
             }
         }
     }
@@ -329,13 +343,4 @@ fn is_recoverable(err: &anyhow::Error) -> bool {
     err.downcast_ref::<aether_core::AetherError>()
         .map(|e| e.is_recoverable())
         .unwrap_or(false)
-}
-
-async fn handle_order_event(_vibrator: &VibratorEmitter, wave: Wave) {
-    let channel = wave.channel().name();
-
-    if channel == "orders.created" {
-        info!("📦 New order detected");
-        // Optionally auto-reserve inventory, etc.
-    }
 }

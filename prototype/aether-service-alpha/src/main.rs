@@ -4,9 +4,9 @@
 
 use aether_core::{
     apply_resource_limits, init_observability, init_ops, install_panic_hook, load_config,
-    shutdown_signal, start_resource_monitoring, wait_for_shutdown, watch_config, Aether, Channel,
-    OpsConfig, ResourceMonitorConfig, TaskManager, Vibrator, VibratorConfig, VibratorEmitter, Wave,
-    CircuitBreaker, RetryPolicy, retry_with_timeout,
+    retry_with_timeout, shutdown_signal, start_resource_monitoring, wait_for_shutdown,
+    watch_config, Aether, Channel, CircuitBreaker, OpsConfig, ResourceMonitorConfig, RetryPolicy,
+    TaskManager, Vibrator, VibratorConfig, VibratorEmitter, Wave,
 };
 use anyhow::Context;
 use serde_json::json;
@@ -52,8 +52,7 @@ async fn main() -> anyhow::Result<()> {
     info!("🌊 Starting Service Alpha (order processing service)...");
 
     // Watch config changes
-    let mut config_rx =
-        watch_config("service-alpha").context("failed to start config watcher")?;
+    let mut config_rx = watch_config("service-alpha").context("failed to start config watcher")?;
     tokio::spawn(async move {
         while config_rx.changed().await.is_ok() {
             let updated = config_rx.borrow().clone();
@@ -62,17 +61,20 @@ async fn main() -> anyhow::Result<()> {
     });
 
     // Initialize the Aether layer
-    let aether = Aether::new(app_config.aether_config());
+    let aether = Aether::try_new(app_config.aether_config())?;
 
     // Create vibrator
     let channels = if app_config.service.channels.is_empty() {
-        vec![Channel::new("orders.*"), Channel::new("payments.completed")]
+        vec![
+            Channel::new("orders.confirmed"),
+            Channel::new("payments.completed"),
+        ]
     } else {
         app_config
             .service
             .channels
             .iter()
-            .map(|ch| Channel::new(ch))
+            .map(Channel::new)
             .collect()
     };
     let config = VibratorConfig::new(app_config.service.name.clone())
@@ -81,7 +83,7 @@ async fn main() -> anyhow::Result<()> {
         .with_noise_floor(app_config.service.noise_floor);
 
     let service_name = config.name.clone();
-    let mut vibrator = Vibrator::new(config, &aether).await;
+    let mut vibrator = Vibrator::try_new(config, &aether).await?;
     let emitter = vibrator.emitter();
     let mut task_manager = TaskManager::new(
         app_config.service.max_inflight,
@@ -109,7 +111,6 @@ async fn main() -> anyhow::Result<()> {
         let service_name = service_name.clone();
         let retry_policy = retry_policy.clone();
         let breaker = breaker.clone();
-        let timeout = timeout;
         let auth_token = app_config.aether.auth_token.clone();
         async move {
             tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
@@ -167,20 +168,25 @@ async fn main() -> anyhow::Result<()> {
                     let emitter = emitter.clone();
                     let retry_policy = retry_policy.clone();
                     let breaker = breaker.clone();
-                    let timeout = timeout;
                     task_manager
                         .spawn(async move {
                             handle_wave(&emitter, wave, &retry_policy, timeout, &breaker).await;
                         })
                         .await;
                     task_manager.reap().await;
+                } else {
+                    anyhow::bail!("Aether subscription ended");
                 }
             }
         }
     }
 
-    tokio::time::sleep(tokio::time::Duration::from_millis(app_config.operations.shutdown_grace_ms)).await;
-
+    task_manager
+        .drain(std::time::Duration::from_millis(
+            app_config.operations.shutdown_grace_ms,
+        ))
+        .await;
+    aether.flush().await?;
     Ok(())
 }
 
@@ -222,69 +228,34 @@ async fn handle_order_wave(
 ) {
     let payload = wave.payload();
 
-    match wave.channel().name() {
-        "orders.created" => {
-            info!("📦 Processing new order: {:?}", payload);
+    if wave.channel().name() == "orders.confirmed" {
+        info!("✅ Order confirmed");
 
-            // Validate order
-            tokio::time::sleep(tokio::time::Duration::from_secs(1)).await;
+        // Send payment request
+        let payment_request = json!({
+            "order_id": payload.get("order_id"),
+            "amount": payload.get("total"),
+            "method": "credit_card"
+        });
 
-            // Send inventory check wave
-            let inventory_check = json!({
-                "order_id": payload.get("order_id"),
-                "items": payload.get("items"),
-                "timestamp": chrono::Utc::now().to_rfc3339()
-            });
-
-            let send_result = breaker
-                .call(|| async {
-                    retry_with_timeout(retry_policy, timeout, || {
-                        vibrator.emit_wave(Channel::new("inventory.check"), inventory_check.clone())
-                    })
-                    .await
+        let send_result = breaker
+            .call(|| async {
+                retry_with_timeout(retry_policy, timeout, || {
+                    vibrator.emit_wave(Channel::new("payments.request"), payment_request.clone())
                 })
-                .await;
+                .await
+            })
+            .await;
 
-            if let Err(e) = send_result {
-                if is_recoverable(&e) {
-                    warn!("Failed to send inventory check (recoverable): {}", e);
-                } else {
-                    error!("Failed to send inventory check (unrecoverable): {}", e);
-                }
+        if let Err(e) = send_result {
+            if is_recoverable(&e) {
+                warn!("Failed to send payment request (recoverable): {}", e);
             } else {
-                info!("📊 Inventory check request sent");
+                error!("Failed to send payment request (unrecoverable): {}", e);
             }
+        } else {
+            info!("💳 Payment request sent");
         }
-        "orders.confirmed" => {
-            info!("✅ Order confirmed: {:?}", payload);
-
-            // Send payment request
-            let payment_request = json!({
-                "order_id": payload.get("order_id"),
-                "amount": payload.get("total"),
-                "method": "credit_card"
-            });
-
-            let send_result = breaker
-                .call(|| async {
-                    retry_with_timeout(retry_policy, timeout, || {
-                        vibrator.emit_wave(Channel::new("payments.request"), payment_request.clone())
-                    })
-                    .await
-                })
-                .await;
-
-            if let Err(e) = send_result {
-                if is_recoverable(&e) {
-                    warn!("Failed to send payment request (recoverable): {}", e);
-                } else {
-                    error!("Failed to send payment request (unrecoverable): {}", e);
-                }
-            } else {
-                info!("💳 Payment request sent");
-            }
-        }
-        _ => {}
     }
 }
 
@@ -295,7 +266,7 @@ async fn handle_payment_completed(
     timeout: std::time::Duration,
     breaker: &CircuitBreaker,
 ) {
-    info!("💰 Received payment completion: {:?}", wave.payload());
+    info!("💰 Received payment completion");
 
     // Send order completion wave
     let order_completed = json!({

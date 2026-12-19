@@ -26,7 +26,7 @@ impl Amplitude {
 
     /// Amplify via resonance
     pub fn amplify(&mut self, factor: f64) {
-        self.0 = (self.0 * factor).min(1.0);
+        self.0 = (self.0 * factor).clamp(0.0, 1.0);
     }
 }
 
@@ -52,7 +52,7 @@ pub enum WaveType {
 }
 
 /// Wave message propagating through the Aether layer
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct Wave {
     /// Schema version
     #[serde(default = "default_schema_version")]
@@ -86,7 +86,18 @@ pub struct Wave {
     #[serde(default)]
     metadata: serde_json::Value,
 
-    /// Wave phase (current state)
+    // Local authorization is never a part of a wire or stored wave.
+    #[serde(skip)]
+    auth_token: Option<String>,
+
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    decayed_at: Option<DateTime<Utc>>,
+
+    /// Optional isolation between independent signals on one channel.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    interference_key: Option<String>,
+
+    /// Wave phase (radians)
     #[serde(default)]
     phase: f64,
 
@@ -95,43 +106,28 @@ pub struct Wave {
     propagation_count: u32,
 }
 
+impl std::fmt::Debug for Wave {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Wave")
+            .field("id", &self.id)
+            .field("channel", &self.channel)
+            .field("amplitude", &self.amplitude)
+            .field("propagation_count", &self.propagation_count)
+            .finish_non_exhaustive()
+    }
+}
+
 const DEFAULT_MIN_AMPLITUDE: f64 = 0.01;
 
 impl Wave {
     /// Create a new wave
     pub fn new(channel: impl Into<Channel>, payload: serde_json::Value) -> Self {
-        Self {
-            schema_version: current_schema_version(),
-            id: Uuid::new_v4(),
-            wave_type: WaveType::Event,
-            channel: channel.into(),
-            payload,
-            payload_bytes: None,
-            amplitude: Amplitude::default(),
-            source: None,
-            timestamp: Utc::now(),
-            metadata: serde_json::json!({}),
-            phase: 0.0,
-            propagation_count: 0,
-        }
+        Self::builder(channel).payload(payload).build()
     }
 
-    /// Create a new wave with raw bytes payload
+    /// Create a new wave with a raw bytes payload
     pub fn new_bytes(channel: impl Into<Channel>, payload: Bytes) -> Self {
-        Self {
-            schema_version: current_schema_version(),
-            id: Uuid::new_v4(),
-            wave_type: WaveType::Event,
-            channel: channel.into(),
-            payload: serde_json::Value::Null,
-            payload_bytes: Some(payload),
-            amplitude: Amplitude::default(),
-            source: None,
-            timestamp: Utc::now(),
-            metadata: serde_json::json!({}),
-            phase: 0.0,
-            propagation_count: 0,
-        }
+        Self::builder(channel).payload_bytes(payload).build()
     }
 
     /// Build a wave using the builder pattern
@@ -165,16 +161,31 @@ impl Wave {
     }
 
     pub fn auth_token(&self) -> Option<&str> {
-        self.metadata.get("auth_token").and_then(|v| v.as_str())
+        self.auth_token.as_deref()
     }
 
     pub fn set_auth_token(&mut self, token: impl Into<String>) {
-        let token = token.into();
-        if let Some(obj) = self.metadata.as_object_mut() {
-            obj.insert("auth_token".to_string(), serde_json::Value::String(token));
-        } else {
-            self.metadata = serde_json::json!({ "auth_token": token });
-        }
+        self.auth_token = Some(token.into());
+    }
+
+    pub(crate) fn clear_auth_token(&mut self) {
+        self.auth_token = None;
+    }
+
+    pub(crate) fn set_source(&mut self, name: &str) {
+        self.source = Some(name.to_owned());
+    }
+
+    pub fn phase(&self) -> f64 {
+        self.phase
+    }
+
+    pub fn interference_key(&self) -> Option<&str> {
+        self.interference_key.as_deref()
+    }
+
+    pub fn metadata(&self) -> &serde_json::Value {
+        &self.metadata
     }
 
     pub fn amplitude(&self) -> &Amplitude {
@@ -195,16 +206,33 @@ impl Wave {
 
     /// Schema compatibility check
     pub fn is_compatible(&self) -> bool {
-        self.schema_version <= current_schema_version()
+        self.schema_version == current_schema_version()
     }
 
     /// Propagate the wave (increment hop count)
     pub fn propagate(&mut self) {
-        self.propagation_count += 1;
-        // Attenuate on each propagation
-        self.amplitude.attenuate(0.95);
-        // Advance phase
-        self.phase += std::f64::consts::PI / 4.0;
+        self.propagate_with(0.95);
+    }
+
+    // A spatial transducer carries these two values on its physical
+    // quadratures and restores them from a local observation.
+    pub(crate) fn set_carrier(&mut self, amplitude: f64, phase: f64) {
+        self.amplitude = Amplitude::new(amplitude);
+        self.phase = phase.rem_euclid(std::f64::consts::TAU);
+    }
+
+    pub(crate) fn advance_hop(&mut self) {
+        self.propagation_count = self.propagation_count.saturating_add(1);
+    }
+
+    pub(crate) fn propagate_with(&mut self, factor: f64) {
+        self.advance_hop();
+        self.attenuate(factor);
+        self.phase = (self.phase + std::f64::consts::FRAC_PI_4).rem_euclid(std::f64::consts::TAU);
+    }
+
+    pub(crate) fn attenuate(&mut self, factor: f64) {
+        self.amplitude.attenuate(factor);
     }
 
     /// Whether the wave is valid (amplitude above threshold)
@@ -217,13 +245,35 @@ impl Wave {
         self.amplitude.value() > min_amplitude
     }
 
-    /// Apply attenuation over time
+    /// Apply only the elapsed time since the last observation.
     pub fn apply_time_decay(&mut self) {
-        let elapsed = Utc::now().signed_duration_since(self.timestamp);
-        let seconds = elapsed.num_seconds() as f64;
-        let decay_factor = (-seconds / 60.0).exp(); // Attenuate over 60 seconds
-        self.amplitude.attenuate(decay_factor);
+        self.decay_at(Utc::now(), 60_000);
     }
+
+    pub(crate) fn decay_origin(&self) -> DateTime<Utc> {
+        self.decayed_at.unwrap_or(self.timestamp)
+    }
+
+    /// A transducer has measured a new amplitude at this instant. A later
+    /// policy hop should charge only the time since that measurement.
+    pub(crate) fn measured_at(&mut self, now: DateTime<Utc>) {
+        if now > self.decay_origin() {
+            self.decayed_at = Some(now);
+        }
+    }
+
+    pub(crate) fn decay_at(&mut self, now: DateTime<Utc>, tau_ms: u64) {
+        let origin = self.decay_origin();
+        if now > origin {
+            self.amplitude.attenuate(decay_factor(origin, now, tau_ms));
+            self.decayed_at = Some(now);
+        }
+    }
+}
+
+pub(crate) fn decay_factor(origin: DateTime<Utc>, now: DateTime<Utc>, tau_ms: u64) -> f64 {
+    let elapsed = (now - origin).to_std().unwrap_or_default().as_secs_f64();
+    (-elapsed * 1000.0 / tau_ms as f64).exp()
 }
 
 /// Wave builder
@@ -236,6 +286,9 @@ pub struct WaveBuilder {
     source: Option<String>,
     metadata: serde_json::Value,
     schema_version: u16,
+    phase: f64,
+    timestamp: Option<DateTime<Utc>>,
+    interference_key: Option<String>,
 }
 
 impl WaveBuilder {
@@ -249,6 +302,9 @@ impl WaveBuilder {
             source: None,
             metadata: serde_json::json!({}),
             schema_version: current_schema_version(),
+            phase: 0.0,
+            timestamp: None,
+            interference_key: None,
         }
     }
 
@@ -282,6 +338,21 @@ impl WaveBuilder {
         self
     }
 
+    pub fn phase(mut self, radians: f64) -> Self {
+        self.phase = radians;
+        self
+    }
+
+    pub fn timestamp(mut self, timestamp: DateTime<Utc>) -> Self {
+        self.timestamp = Some(timestamp);
+        self
+    }
+
+    pub fn interference_key(mut self, key: impl Into<String>) -> Self {
+        self.interference_key = Some(key.into());
+        self
+    }
+
     pub fn schema_version(mut self, version: u16) -> Self {
         self.schema_version = version;
         self
@@ -303,9 +374,12 @@ impl WaveBuilder {
             payload_bytes: self.payload_bytes,
             amplitude: self.amplitude,
             source: self.source,
-            timestamp: Utc::now(),
+            timestamp: self.timestamp.unwrap_or_else(Utc::now),
             metadata: self.metadata,
-            phase: 0.0,
+            phase: self.phase,
+            interference_key: self.interference_key,
+            auth_token: None,
+            decayed_at: None,
             propagation_count: 0,
         }
     }
@@ -322,6 +396,16 @@ fn default_schema_version() -> u16 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn split_observation_matches_one_elapsed_interval() {
+        let mut wave = Wave::builder("time").build();
+        let start = *wave.timestamp();
+        for seconds in [1, 2, 2, 1, 4] {
+            wave.decay_at(start + chrono::TimeDelta::seconds(seconds), 4000);
+        }
+        assert!((wave.amplitude().value() - 1.0 / std::f64::consts::E).abs() < 1e-12);
+    }
 
     #[test]
     fn test_wave_creation() {

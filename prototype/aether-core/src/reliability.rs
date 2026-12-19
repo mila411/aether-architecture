@@ -49,7 +49,11 @@ enum CircuitState {
 }
 
 impl CircuitBreaker {
-    pub fn new(failure_threshold: usize, open_duration: Duration, half_open_successes: usize) -> Self {
+    pub fn new(
+        failure_threshold: usize,
+        open_duration: Duration,
+        half_open_successes: usize,
+    ) -> Self {
         Self {
             state: Arc::new(Mutex::new(CircuitState::Closed { failures: 0 })),
             failure_threshold: failure_threshold.max(1),
@@ -65,14 +69,11 @@ impl CircuitBreaker {
     {
         {
             let mut state = self.state.lock().await;
-            match &mut *state {
-                CircuitState::Open { opened_at } => {
-                    if opened_at.elapsed() < self.open_duration {
-                        return Err(anyhow!("circuit open"));
-                    }
-                    *state = CircuitState::HalfOpen { successes: 0 };
+            if let CircuitState::Open { opened_at } = &mut *state {
+                if opened_at.elapsed() < self.open_duration {
+                    return Err(anyhow!("circuit open"));
                 }
-                _ => {}
+                *state = CircuitState::HalfOpen { successes: 0 };
             }
         }
 

@@ -22,7 +22,9 @@ impl BytePool {
 
     pub async fn acquire(&self) -> PooledBytesMut {
         let mut pool = self.inner.lock().await;
-        let buffer = pool.pop().unwrap_or_else(|| BytesMut::with_capacity(self.buffer_capacity));
+        let buffer = pool
+            .pop()
+            .unwrap_or_else(|| BytesMut::with_capacity(self.buffer_capacity));
         PooledBytesMut {
             pool: self.clone(),
             buffer: Some(buffer),
@@ -44,11 +46,13 @@ pub struct PooledBytesMut {
     buffer: Option<BytesMut>,
 }
 
-impl PooledBytesMut {
-    pub fn as_mut(&mut self) -> &mut BytesMut {
+impl AsMut<BytesMut> for PooledBytesMut {
+    fn as_mut(&mut self) -> &mut BytesMut {
         self.buffer.as_mut().expect("buffer already taken")
     }
+}
 
+impl PooledBytesMut {
     pub fn len(&self) -> usize {
         self.buffer.as_ref().map(|b| b.len()).unwrap_or(0)
     }

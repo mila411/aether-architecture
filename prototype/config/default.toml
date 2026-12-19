@@ -1,22 +1,37 @@
 [aether]
 channel_buffer_size = 1000
+max_pending_bytes = 16777216
 max_propagation = 10
 attenuation_factor = 0.95
 min_amplitude = 0.01
 enable_physics = true
+decay_time_ms = 60000
+max_age_ms = 300000
+clock_skew_ms = 2000
+interference_window_ms = 20
+capture_ratio = 2.0
+capture_unread = true
+replay_capacity = 65536
+
+# These executables run in separate processes. See scripts/gen_tls_certs.sh.
 use_nats = true
-nats_url = "nats://127.0.0.1:4222"
-nats_tls_required = false
-# auth_token = "${AETHER_AUTH_TOKEN}"
+nats_url = "tls://localhost:4223"
+nats_tls_required = true
+wave_key_path = "./certs/wave.key"
 # allowed_sources = ["service-alpha", "service-beta", "aether-gateway"]
 max_payload_bytes = 1048576
 max_channel_length = 128
-# nats_mtls_ca_path = "./certs/ca.pem"
-# nats_mtls_client_cert_path = "./certs/client.pem"
-# nats_mtls_client_key_path = "./certs/client.key"
+nats_mtls_ca_path = "./certs/ca.pem"
+nats_mtls_client_cert_path = "./certs/client.pem"
+nats_mtls_client_key_path = "./certs/client.key"
 persistence_enabled = false
 persistence_path = "./data/aether"
 snapshot_interval = 1000
+
+[aether.trusted_sources]
+service-alpha = "./certs/service-alpha.pub"
+service-beta = "./certs/service-beta.pub"
+tls-sender = "./certs/tls-sender.pub"
 
 [logging]
 level = "info"

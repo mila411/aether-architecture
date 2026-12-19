@@ -6,10 +6,10 @@ authors.workspace = true
 license.workspace = true
 
 [dependencies]
+aether-optics = { path = "../../research/aether-optics" }
 tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-async-trait.workspace = true
 uuid.workspace = true
 chrono.workspace = true
 tracing.workspace = true
@@ -21,22 +21,29 @@ config.workspace = true
 notify.workspace = true
 metrics.workspace = true
 metrics-exporter-prometheus.workspace = true
-opentelemetry.workspace = true
-opentelemetry_sdk.workspace = true
-opentelemetry-otlp.workspace = true
-tracing-opentelemetry.workspace = true
+opentelemetry = { workspace = true, optional = true }
+opentelemetry_sdk = { workspace = true, optional = true }
+opentelemetry-otlp = { workspace = true, optional = true }
+tracing-opentelemetry = { workspace = true, optional = true }
 tracing-subscriber.workspace = true
 bytes.workspace = true
 sled.workspace = true
-libc.workspace = true
+ring.workspace = true
+zeroize.workspace = true
 sysinfo.workspace = true
 jemallocator = { workspace = true, optional = true }
 jemalloc-ctl = { workspace = true, optional = true }
 
 [features]
+otlp = ["dep:opentelemetry", "dep:opentelemetry_sdk", "dep:opentelemetry-otlp", "dep:tracing-opentelemetry"]
 jemalloc = ["jemallocator", "jemalloc-ctl"]
 
+[target.'cfg(unix)'.dependencies]
+rustix.workspace = true
+
 [dev-dependencies]
+tempfile = "3"
+tokio = { workspace = true, features = ["test-util"] }
 proptest = "1.5"
 criterion = { version = "0.5", features = ["async"] }
 
@@ -47,3 +54,6 @@ path = "src/lib.rs"
 [[bench]]
 name = "aether_bench"
 harness = false
+
+[lints]
+workspace = true
