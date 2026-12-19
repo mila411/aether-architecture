@@ -51,6 +51,8 @@ pub struct Material {
     pub loss: f64,
     pub radiation: f64,
     pub yield_energy: f64,
+    /// Fractional smoothing width. Zero keeps the exact yield law.
+    pub rounding: f64,
     pub port: Port,
 }
 
@@ -62,6 +64,7 @@ impl Default for Material {
             loss: 0.,
             radiation: 32.,
             yield_energy: 0.54,
+            rounding: 0.,
             port: Port::Common,
         }
     }
@@ -100,6 +103,7 @@ impl Body {
             ..
         } = material;
         if !(1e-7..=1.).contains(&dt)
+            || !(0.0..=1.).contains(&material.rounding)
             || !turns.iter().all(|&f| (0.0..=0.25).contains(&(f * dt)))
             || ![absorption, loss, radiation, yield_energy]
                 .iter()
@@ -167,7 +171,22 @@ impl Body {
             Port::Common => sum * sum,
             Port::Separate => 0.5 * (a.velocity * a.velocity + b.velocity * b.velocity),
         };
-        let radiated = (projected - self.material.yield_energy).max(0.) * self.leak;
+        let y = self.material.yield_energy;
+        let width = self.material.rounding;
+        let d = projected - y;
+        let excess = if width == 0. {
+            d.max(0.)
+        } else {
+            // Rationalize the negative branch to keep arbitrarily weak light.
+            let w = 4. * width * width * projected * y;
+            let root = (d * d + w).sqrt();
+            if d < 0. {
+                0.5 * w / (root - d)
+            } else {
+                0.5 * (d + root)
+            }
+        };
+        let radiated = excess.min(projected) * self.leak;
         if radiated > 0. {
             match self.material.port {
                 Port::Common => {

@@ -5,6 +5,7 @@ use aether_sea::continuity::local::{
     afterlight::recall::{Bench, Body, Clock, Flow, Material, Mount, Packet, Port, Status, Tape},
     Cell,
 };
+mod probes;
 mod source;
 mod world;
 
@@ -36,6 +37,7 @@ struct Scene {
     gap: f64,
     cycles: f64,
     phase: f64,
+    power: i32,
     bias: [f64; 2],
     axis: usize,
 }
@@ -51,6 +53,7 @@ impl Scene {
             gap: 1.,
             cycles: 4.,
             phase: 0.,
+            power: 4,
             bias: [0.; 2],
             axis: 1,
         }
@@ -97,7 +100,7 @@ impl Scene {
                 1.
             } else {
                 let x = self.cycles * (k as f64 + 0.5) / rate as f64 + self.phase;
-                (1. + (TAU * x).cos()).powi(4)
+                (1. + (TAU * x).cos()).powi(self.power)
             }
         };
         let norm = (0..len).map(profile).sum::<f64>();
@@ -162,6 +165,8 @@ pub fn run(args: &[String]) -> Check {
     match words.as_slice() {
         ["source"] => source::survey()?,
         ["course"] => source::course()?,
+        ["spectra"] => probes::spectra()?,
+        ["twins"] => probes::twins()?,
         ["world"] => world::survey(false)?,
         ["timeline"] => world::survey(true)?,
         ["measure", name] => world::measure(named(name)?)?,

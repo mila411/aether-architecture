@@ -260,3 +260,47 @@ fn clock_failure_cannot_change_the_source_or_invent_a_complete_tape() -> Result 
     assert_eq!(blind.eye().status(), Status::Waiting);
     Ok(())
 }
+
+#[test]
+fn any_positive_rounding_in_this_family_allows_an_early_leak() -> Result {
+    for width in [0., 0.0001, 0.001, 0.01, 0.1, 1.] {
+        let mut m = Body::new(
+            Material {
+                rounding: width,
+                ..Material::default()
+            },
+            1. / 240.,
+        )?;
+        let f = m.step(balanced(0, 0.5));
+        assert_eq!(f.radiated > 0., width > 0.);
+        assert!(f.radiated <= f.projected);
+        assert!((f.incident - m.energy() - f.radiated - f.rejected).abs() < 1e-14);
+    }
+    Ok(())
+}
+
+#[test]
+fn opposite_contacts_can_leave_the_same_motion() -> Result {
+    for rate in [240, 480, 960] {
+        let mut a = Body::new(Material::default(), 1. / rate as f64)?;
+        let mut b = a.clone();
+        for i in 0..rate / 4 {
+            let x = a.step(if i == 0 {
+                Packet::new(0, [1., 0.])?
+            } else {
+                Packet::default()
+            });
+            let y = b.step(if i == rate / 16 {
+                Packet::new(0, [0., 1.])?
+            } else {
+                Packet::default()
+            });
+            assert_eq!(x.radiated + y.radiated, 0.);
+        }
+        for (x, y) in a.modes().iter().zip(b.modes()) {
+            assert!((x.velocity - y.velocity).abs() < 1e-13);
+            assert!((x.displacement - y.displacement).abs() < 1e-13);
+        }
+    }
+    Ok(())
+}
