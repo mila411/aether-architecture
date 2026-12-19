@@ -5,6 +5,19 @@ use std::{error::Error, io};
 
 const HELP: &str = "sea  |  an optical medium with moving phase boundaries
 
+  sea recall source|course              local energy and unscheduled returns
+  sea recall world|timeline            light reaching a self-starting eye
+  sea recall spectra|twins             waveform, leakage and equal-motion controls
+  sea recall histories [GROUP]         cross two old episodes or add a weak train
+  sea recall past LR cue|LR [GROUP]    only the completed deposits, if any
+  sea recall read [DIGITS [exact|near]]  infer an ordered history from stdin
+  sea recall calibrate [CSV]           build the mixed library from histories
+  sea recall scores [DIR]              test known and changed receiving conditions
+  sea recall chain                     let a third body supply the entire prompt
+  sea recall leak                      can a leak start the clock on its own?
+  sea recall report [DOCS]             compile the offline Recall observatory
+  sea recall measure CASE              eight local clock bins, if the eye finishes
+
   sea afterlight measure LR direct|reverse [CASE]
                                          eight paid receipts at a late observer
       CASE      settled (default), phase, level, eye, free, alias, off or see guide
@@ -216,6 +229,7 @@ fn run(args: &[String]) -> Check {
         ("help" | "-h" | "--help", []) => println!("{HELP}"),
         ("dilemma", args) => lab::dilemma::run(args)?,
         ("paradox", args) => lab::paradox::run(args)?,
+        ("recall", args) => lab::backaction::afterlight::recall::run(args)?,
         ("afterlight", args) => lab::backaction::afterlight::run(args)?,
         ("backaction", args) => lab::backaction::run(args)?,
         ("fusion", args) => lab::fusion::run(args)?,

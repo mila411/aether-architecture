@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="A late flash starts another body and a local clock. Explore a passive Rust experiment on mechanical memory in a model luminiferous aether.">
+<title>Recall · Aether Architecture · Observatory IX</title>
+<style>
+:root{--sea:#8ee4cd;--paper:#f4f0e6;--night:#08171f;--slate:#102630;--edge:#31505a;--mute:#b2c7cf;--gold:#ffbf86;--violet:#c6b6ff;--serif:Georgia,'Times New Roman',serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{background:var(--night);color:var(--paper);margin:0;font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,footer,header{width:min(1248px,92%);margin:auto}
+p,h1,h2,h3,figure{margin:0}
+a{color:var(--sea);text-underline-offset:.25em}
+button,input,select{font:inherit;accent-color:var(--sea);color:inherit;cursor:pointer}
+button,select{padding:9px 14px;border-radius:4px;border:1px solid #456672;background:#122c36;min-height:40px}
+button:hover,select:hover{border-color:var(--sea)}
+a:hover{color:white}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header,.links,.row,footer,.strip,.rail,.toolbar,.scale,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.strip,.scale,.rail{justify-content:space-between}
+header{border-bottom:1px solid var(--edge);padding:20px 0}
+header a,.tabs a{text-decoration:none;color:inherit}
+.brand,.tag,.eyebrow,.tick,.scale,.counter,.label,.key,.matrix,.charges,.readout{font:500 .78rem/1.45 var(--mono)}
+.brand,.tag,.eyebrow,.label{letter-spacing:.11em;text-transform:uppercase}
+.brand{font-size:.86rem}
+.brand svg{width:35px;height:35px}
+.links{font-size:.92rem;gap:24px}
+.tag,.label,.muted,figcaption,footer,.key{color:var(--mute)}
+.eyebrow,.scale{color:var(--sea)}
+.intro{display:flex;align-items:center;gap:26px;margin:25px 0 20px}
+h1,h2,h3{font:normal 2.2rem/1.12 var(--serif);letter-spacing:-.025em}
+h1{font-size:clamp(3.1rem,5.2vw,4.8rem);letter-spacing:-.05em}
+.intro p{font:1.25rem/1.35 var(--serif);color:var(--mute);max-width:29em;border-left:1px solid var(--edge);padding-left:25px}
+.tabs{display:flex;gap:22px;align-items:stretch;border-bottom:1px solid var(--edge);margin-bottom:22px;flex-wrap:wrap}
+.tabs a{padding:10px 1px 12px;border-bottom:3px solid transparent;color:var(--mute)}
+.tabs a[aria-current]{border-color:var(--sea);color:var(--sea)}
+.tabs small{font: .79rem var(--mono);padding-right:7px}
+.layout{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(300px,1fr);gap:clamp(16px,2.3vw,34px);align-items:start}
+.panel{background:var(--slate);border:1px solid #2b4853;border-radius:7px;padding:clamp(16px,2vw,28px);min-width:0}
+.panel h2{margin:10px 0 12px;font-size:clamp(1.8rem,3.1vw,2.7rem)}
+.panel>p,.aside p,.description{color:var(--mute);max-width:60em}
+.panel p+p,.aside p+p{margin-top:10px}
+.aside{padding:6px 0;min-width:0}
+.aside h2{font-size:clamp(1.75rem,2.5vw,2.2rem);margin:12px 0}
+.aside h3{font-size:1.54rem;margin:18px 0 8px}
+.aside h2 i,h3 i{color:var(--sea);font-weight:normal}
+.aside strong,.panel p strong{color:var(--paper)}
+select{max-width:100%;min-width:0}
+.toolbar{align-items:end;margin:19px 0;gap:12px 16px}
+.toolbar label{display:flex;flex-direction:column;gap:4px;font-size:.83rem;color:var(--mute);max-width:100%}
+.toolbar label select{color:var(--paper);font-size:.95rem}
+.key{gap:16px;display:flex;flex-wrap:wrap;align-items:center}
+.key b{display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:4px}
+.matrix{display:grid;grid-template-columns:3.3em repeat(13,minmax(0,1fr));gap:4px;margin:9px 0}
+.matrix>*{min-width:0}
+.matrix .cell{border:1px solid #49626b;border-radius:3px;min-height:0;min-width:0;padding:0;height:clamp(23px,2.65vw,36px);font-size:1rem;font-weight:650;line-height:1}
+.cell:hover,.cell[data-pick]{outline:2px solid var(--paper);outline-offset:1px;z-index:2}
+.cell[data-pick]{outline:2px solid var(--gold);box-shadow:inset 0 0 0 2px var(--night)}
+.cell:focus-visible{outline:3px solid white;outline-offset:1px}
+.yl,.xl{text-align:center;align-self:center;color:var(--mute);padding:2px 0}
+.yl{text-align:right;padding-right:6px}
+.selected{color:var(--gold);font-weight:bold}
+.scale{gap:6px;letter-spacing:.01em}
+.matrixwrap{margin:18px 0 11px}
+figcaption,.caption{font: .9rem/1.5 system-ui,sans-serif;margin-top:13px;color:var(--mute)}
+.strong{background:var(--sea);color:var(--night);border-color:var(--sea);font-weight:630}
+.strong:hover{background:#b9f5e7}
+.line{margin:16px 0;padding:16px 0;border-block:1px solid var(--edge)}
+.value{font:400 clamp(2rem,3.5vw,3.25rem)/1.13 var(--serif);color:var(--sea);letter-spacing:-.035em}
+.value small{font:500 .92rem var(--mono);letter-spacing:0;color:var(--mute)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0 15px}
+.metrics b{display:block;font:500 1.17rem/1.55 var(--mono)}
+.fire{color:var(--gold)}.sea{color:var(--sea)}.purple{color:var(--violet)}
+.track{margin:12px 0 17px}
+.event{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 0;line-height:1.35;min-height:38px;position:relative}
+.event .dot{display:block;width:9px;height:9px;border-radius:100%;background:currentColor;justify-self:center}
+.event:not(:last-child)::after{content:"";background:var(--edge);width:1px;height:calc(100% - 14px);position:absolute;left:7.5px;top:calc(50% + 7px)}
+.event .time{font: .88rem var(--mono);text-align:right}
+.event.skip{color:#91a8b2}
+.event.skip .dot{background:transparent;border:1px solid #75949f}
+.more{margin:24px 0 0;padding:19px 0;border-top:1px solid var(--edge);display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.more p{font:1.12rem/1.54 var(--serif);color:var(--mute);max-width:38em}
+.more a{font: .94rem system-ui,sans-serif}
+h3{font-size:1.4rem;margin-bottom:7px}
+svg.plot{display:block;width:100%;height:auto;overflow:visible;}
+.chart{margin:15px 0}
+input[type=range]{min-width:40px;width:100%;margin:8px 0;height:1.5rem}
+.rail .tick{color:var(--sea);font-size:.91rem}
+.row button{font-size:.9rem}
+.charges{display:flex;gap:8px;height:158px;align-items:stretch;border-bottom:1px solid var(--edge);padding:0 0 8px;margin:18px 0 4px}
+.column{display:flex;flex-direction:column;align-items:center;justify-content:end;min-width:0;flex:1;gap:5px;color:var(--mute)}
+.column span{width:84%;background:var(--sea);border-radius:3px 3px 0 0}
+.charges .missing{align-self:center;margin:auto;max-width:25em;text-align:center;color:var(--gold);font-size:.95rem}
+.readout{font-size:.84rem;overflow-wrap:anywhere;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:15px 0}
+th,td{padding:8px 0 8px 7px;border-bottom:1px solid var(--edge);font-variant-numeric:tabular-nums;text-align:right}
+th{font-weight:500;color:var(--mute)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+code{font: .92em var(--mono);color:var(--gold)}
+footer{border-top:1px solid var(--edge);padding:20px 0 35px;font-size:.88rem}
+#widths td{padding-block:4px}#widths button{font:500 .85rem var(--mono);width:5.4rem;padding:5px}
+#widths button[aria-pressed="true"]{background:var(--sea);color:var(--night)}
+#leakTable th{font-size:.83rem}#mesh:disabled{opacity:.78;cursor:default}
+[hidden]{display:none!important}
+@media(max-width:970px){.layout{grid-template-columns:1fr}.aside{max-width:760px}.matrix .cell{height:32px}.panel{padding:20px}.tabs{gap:14px}.intro p{font-size:1.12rem}}
+@media(max-width:660px){body{font-size:15px}main,footer,header{width:93%}header{padding:13px 0}.brand{font-size:.76rem}.links{gap:13px;font-size:.85rem}.intro{flex-wrap:wrap;margin:16px 0 10px;gap:6px 14px}.intro p{width:100%;padding:0;border:none}.tabs{gap:0 15px;line-height:1.2;margin-bottom:14px}.tabs a{padding:9px 0 7px}.tabs small{display:none}.more{grid-template-columns:1fr;gap:15px}.matrix{gap:3px;font-size:.68rem}.matrix .cell{height:26px;font-size:.85rem}.panel{padding:15px 13px}.toolbar{gap:9px;margin:14px 0}.scale,.key,.readout{font-size:.73rem}.metrics{gap:9px}.metrics b{font-size:1rem}.label,.eyebrow{font-size:.72rem}.charges{height:116px;gap:5px}th,td{font-size:.82rem}.row{gap:8px}button{padding:8px 10px}}
+@media(max-width:400px){.panel{padding:13px 10px}.matrix{gap:2px;grid-template-columns:2.9em repeat(13,minmax(0,1fr))}.matrix .cell{font-size:.75rem}.key{gap:9px}.scale{font-size:.7rem}.links{gap:11px}}
+@media(max-width:560px){.plot text{font-size:21px}#sweep .plot text{font-size:19px}.cell{touch-action:manipulation}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html"><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#8ee4cd" stroke-width="1.6"><circle cx="20" cy="20" r="17"/><path d="M3 20Q8 2 14 20T25 20T37 20"/><circle cx="20" cy="20" r="2.7" fill="#ffbf86" stroke="none"/></svg>Aether Architecture</a>
+<nav class="links" aria-label="Project"><a href="../afterlight/index.html">← Afterlight</a><a href="../paper/index.html#recall">Paper</a><a href="README.md">Reproduce</a></nav></header>
+<main>
+<div class="intro"><h1>Recall</h1><p>One body remembers in the dark. Can its light make another body remember too?</p></div>
+<nav class="tabs" aria-label="Experiments"><a href="#chain"><small>01</small>The chain</a><a href="#dark"><small>02</small>In darkness</a><a href="#cue"><small>03</small>Later light</a><a href="#clock"><small>04</small>First tick</a><a href="#leak"><small>05</small>Faint light</a><a href="#read"><small>06</small>Read a past</a></nav>
+<noscript>These interactive plots replay numerical records. Enable JavaScript or <a href="../notes/ETHER_RECALL.md">read the results</a>.</noscript>
+<section id="chain" data-view>
+<div class="layout">
+<div class="panel">
+<div class="strip"><span class="eyebrow">Observatory IX · 104 trials</span><span class="tag">C → A → B</span></div>
+<h2>Which body answers?</h2>
+<p>C releases light from two earlier impacts. The same one-sixth share reaches A in every square. Choose a square to change A’s natural frequency or the distance the light must travel.</p>
+<div class="matrixwrap"><div class="scale"><span>Frequency ↓</span><span>Flight time in units of 1/48 →</span></div>
+<div class="matrix" id="matrix" role="group" aria-label="Choose a trial using arrow keys or a click"></div>
+<div class="key"><span>· A silent</span><span>○ B still counting</span><span>● B finished</span><span class="sea">Brighter = more from A</span></div></div>
+<div class="row"><button id="flipLength" class="strong">Change distance</button><button id="flipBody">Change body</button><button id="reset">Reset</button></div>
+<figcaption>54 returns from A. In 22, A returns more light than C delivered. B completes 32 records before the laboratory stops.</figcaption>
+</div>
+<aside class="aside" aria-live="polite">
+<div id="chainLabel" class="eyebrow"></div><h2 id="chainTitle"></h2>
+<div class="metrics" id="chainMoney"></div>
+<div id="chainTrack" class="track"></div>
+<p id="chainText"></p>
+</aside></div>
+<div class="more"><div><h3>Distance changes the answer</h3><p>Compare flights of 6/48 and 12/48 for a body turning 4 times per unit. Then change its frequency to 4.125. The two answers exchange places. The travel time changes the alignment of arriving light with motion already in A.</p></div><div><h3>What the colours measure</h3><p>Local energy is measured at the two bodies. One unit equals 0.05 of the original sea’s light. The laboratory supplies the guide and initial impacts. Its clock only labels the results.</p><a href="chain.csv">Full grid and controls ↗</a></div></div>
+</section>
+<section id="dark" data-view hidden>
+<div class="layout">
+<div class="panel"><span class="eyebrow">Two earlier impacts · no later light</span>
+<h2>Wait for the beat</h2>
+<div class="toolbar"><label>Preparation<select id="darkCase"><option value="dark">4 and 4.25 turns</option><option value="equal">Equal frequencies</option><option value="early">Longer gap between impacts</option></select></label>
+<button id="jump">First return</button><button id="replay">Play</button></div>
+<div class="key"><span><b class="sea"></b>Velocity 1</span><span><b class="purple"></b>Velocity 2</span><span><b class="fire"></b>Common motion</span></div>
+<div class="chart" id="motion"></div>
+<label for="scrub" class="rail"><span class="label">Laboratory step</span><span class="tick" id="step"></span></label>
+<input type="range" id="scrub" min="1" max="960" value="351">
+<div class="row"><button id="last">Last incident light</button><button id="back">−1</button><button id="forward">+1</button></div>
+<figcaption>Each step lasts 1/240 of a unit. Velocities are sampled at the end of the step and common energy at its midpoint. The full record continues to ten.</figcaption></div>
+<aside class="aside"><div class="eyebrow">At the radiating port</div><h2 id="darkTitle"></h2>
+<div class="metrics" id="darkMoney"></div>
+<p id="darkText"></p>
+<div class="line"><h3>What makes a flash possible?</h3><p>Only the shared velocity can radiate. In the first trial the two motions initially oppose each other. A difference of 0.25 turns per unit slowly changes their alignment.</p></div>
+<p>An entire unit in just one mode stays below the yield of 0.54. So do the two half payments with the interference term removed.</p></aside>
+</div>
+<div class="more"><div><h3>Is the silence exact?</h3><p>Round the sharp edge of the yield law by just 0.0001. A faint leak begins at step 61. Cumulative light still takes until step 351 to reach one millionth of a local unit.</p></div><div><h3>The price of waiting</h3><p>Loss drains both motions while their phases turn. At loss 0.2, the default pair never crosses the yield in this run.</p><a href="course.csv">Motion at every step ↗</a> · <a href="spectra.csv">Rounded ports ↗</a></div></div>
+</section>
+<section id="cue" data-view hidden>
+<div class="layout"><div class="panel">
+<span class="eyebrow">One old impact · a later train</span><h2>How much can a little light release?</h2>
+<div class="toolbar"><label>Body frequency<select id="freq"><option>3</option><option selected>4</option><option>5</option></select></label>
+<label>Train phase<select id="phase"><option value="0">Aligned</option><option value="0.25">¼ turn</option><option value="0.5">½ turn</option><option value="0.75">¾ turn</option></select></label></div>
+<p>Every train lasts two units and carries 0.08. Choose a bar to inspect one modulation frequency.</p>
+<div class="chart" id="sweep"></div><div class="key"><span><b class="sea"></b>Returned by A</span><span><b class="fire"></b>Entire later input</span></div>
+<label class="rail" for="tone"><span class="label">Cycles per unit</span><span class="tick" id="hz"></span></label>
+<input type="range" id="tone" min="2" max="6" value="4" step="0.5">
+</div>
+<aside class="aside" aria-live="polite"><span class="eyebrow">Energy returned by A</span><div class="value" id="cueSum"></div><h2 id="cueTitle"></h2><p id="cueText"></p><div class="metrics" id="cueMoney"></div>
+<p>Narrow peaks in the drive can excite a higher harmonic. Compare two waves at the same energy with the four-turn body and aligned phase.</p><div id="harmonics"></div></aside></div>
+<div class="more"><div><h3>What resonates?</h3><p>The drive is a modulation of incident energy. The numerical sea carries two directional energies. It has no optical carrier phase. Every flash debits the new motion of the body.</p></div><div><h3>Return above the line</h3><p>Any excess over 0.08 must have come from the first impact. A return below that line can still involve both motions.</p><a href="source.csv">Source controls ↗</a></div></div>
+</section>
+<section id="clock" data-view hidden>
+<div class="layout"><div class="panel">
+<div class="eyebrow">A local payment · eight half turns</div><h2>Can the clock afford to start?</h2>
+<div class="toolbar"><label>Source<select id="clockCase"><option value="dark">Two old impacts</option><option value="cue">Later light</option><option value="opposite">Opposite phase</option><option value="early">Longer gap</option><option value="detuned">Detuned train</option></select></label>
+<label>Eye and surroundings<select id="apparatus">
+<option value="grid">Quiet receiver</option><option value="later">Add initial darkness</option><option value="hard">Higher starting cost</option><option value="slow">Slow clock</option><option value="fast">Fast clock</option><option value="wane">Dissipative clock</option><option value="blind">Closed pilot</option><option value="settled">Moving background</option><option value="moving">Moving background with shutter</option><option value="gate">Activity shutter in quiet sea</option></select></label></div>
+<div class="scale"><span>B’s local deposits</span><span id="binStatus"></span></div>
+<div id="clockBars" class="charges"></div><p class="caption" id="clockDetail"></p>
+<div class="metrics" id="clockBudget"></div>
+<figcaption>All amounts here use whole-sea units. The pilot spring absorbs before the first bin. Its charge cannot be read twice.</figcaption>
+</div><aside class="aside" aria-live="polite"><span class="eyebrow">External audit · solver steps</span>
+<h2 id="clockTitle"></h2><div class="track" id="clockTrack"></div>
+<p id="clockText"></p><h3>Where did the time come from?</h3><p>Local light winds a spring. Its own velocity reversals close the bins. The local activity changes the rate. A clock can fail before it seals the last bin.</p></aside></div>
+<div class="more"><div><h3>Three ways to have no record</h3><p>B can remain below threshold, run out of spring energy or simply need more time than the laboratory allowed. Only the laboratory knows which happened.</p></div><div><h3>One direction of influence</h3><p>B removes light from the finite sea. The input guide to A is physically separate. B’s clock cannot change the source on this bench.</p><a href="world.csv">All 97 runs ↗</a> · <a href="timeline.csv">Sampled eye states ↗</a></div></div>
+</section>
+<section id="leak" data-view hidden>
+<div class="layout"><div class="panel">
+<div class="eyebrow">Two instruments · two thresholds</div><h2>Can a clock wake before the burst?</h2>
+<div class="toolbar"><label>Old light<select id="leakCase"><option value="dark">Two old impacts</option><option value="cue">Later light</option><option value="equal">Equal frequencies</option><option value="alone">One old impact</option><option value="separate">Split radiation</option><option value="opposite">Opposite phase</option></select></label>
+<label>Cost to start B<select id="cost"><option value="0.000001">10⁻⁶ · usual</option><option value="0.000000001">10⁻⁹</option><option value="0.000000000001" selected>10⁻¹² · sensitive</option></select></label>
+<label>Sites / steps per unit<select id="mesh"><option value="120/240">120 / 240</option><option value="240/240" selected>240 / 240</option><option value="240/480">240 / 480</option><option value="480/480">480 / 480</option></select></label></div>
+<p>Choose how sharply A holds its light. At zero width the port is perfectly dark below 0.54. A rounded port leaks. The column <strong>Yield</strong> marks the first time the moving body exceeds 0.54 in that run.</p>
+<table id="leakTable"><thead><tr><th>Width</th><th>Light</th><th>Yield</th><th>Wake</th><th>Bins</th></tr></thead><tbody id="widths"></tbody></table>
+<p class="caption">The laboratory sees the first emission, crossing and wake in solver steps. B gets only the sealed deposits. The last three controls use the 240 / 240 mesh.</p>
+<div class="row line"><button id="silentTwin">Try equal frequencies</button><button id="earlyPilot">Restore early wake</button></div>
+</div><aside class="aside" aria-live="polite"><span class="eyebrow" id="leakLabel"></span>
+<h2 id="leakTitle"></h2><div class="track" id="leakTrack"></div>
+<p id="leakText"></p><h3>Would the old record change?</h3><p id="leakCompare"></p></aside></div>
+<div class="more"><div><h3>How early is early?</h3><p>The fastest path takes one hop per update, including the step that emitted. A clock awake before this bound has to be running on earlier light. A later wake leaves the cause open.</p></div><div><h3>The cost of leaking</h3><p>Every trickle subtracts from the motion. At width 0.1, the old pair never reaches the sharp yield. B can still fill its whole record.</p><a href="leak.csv">All 225 observations ↗</a></div></div>
+</section>
+<section id="read" data-view hidden>
+<div class="layout">
+<div class="panel"><span class="eyebrow">Two processes · one optical record</span><h2>Whose past fits?</h2>
+<p>Choose messages in the laboratory. Only B’s completed deposits cross to the reader. It has 90 examples and no arrival times.</p>
+<div class="toolbar"><label>First past<select id="firstCode"></select></label><label>Second input<select id="secondCode"></select></label><label>Condition<select id="group">
+<option value="base">Calibrated</option><option value="shift">Initial darkness</option><option value="delay">Longer separation</option><option value="clock">1% faster clock</option><option value="settled">Moving background</option><option value="mesh">Coarser grid</option><option value="erase">Erase directions</option><option value="phase">Flip the train phase</option></select></label></div>
+<div id="blindBars" class="charges"></div>
+<div class="readout" id="blindNumbers"></div>
+<div class="toolbar"><label>Decimal places<select id="digits"><option>6</option><option selected>8</option><option>10</option><option>12</option></select></label><label>Decision<select id="rule"><option value="exact">Require a match</option><option value="near">Take nearest</option></select></label>
+<button id="mistake">Try a false answer</button></div>
+</div>
+<aside class="aside" aria-live="polite"><span class="eyebrow">Reader’s answer</span><div class="value" id="verdict"></div><p id="reading"></p>
+<div id="score"></div><p>The pair of signs is an earlier two-stroke preparation. The guide keeps only its aggregate directional imbalance. <code>cue</code> means that a weak train follows the first impact.</p>
+<h3>Opposite light, one motion</h3><p id="alias"></p>
+</aside></div>
+<div class="more"><div><h3>How good is perfect agreement?</h3><p>The calibrated runs also supplied the examples. A shift of the whole train tests timing. A change in the relative gap, the eye or the mesh tests a different world.</p></div><div><h3>Read the evidence</h3><p>Each reading can be re-created with two Rust processes and the eight-column pipe.</p><a href="histories.csv">All 639 trials ↗</a> · <a href="twins.csv">Opposing histories ↗</a> · <a href="scores.csv">Scores ↗</a></div></div>
+</section>
+</main>
+<footer><span>Rust records · no live solver · no network required</span><a href="../notes/ETHER_RECALL.md">Research note 32 ↗</a><a href="../paper/index.html#recall">Read the argument ↗</a></footer>
+<script id="records" type="text/plain">@@RECORDS@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), data={};
+for(const block of $("records").textContent.trim().split("@recall/").slice(1)){
+ const [name,keys,...lines]=block.trim().split(/\r?\n/), columns=keys.split(",");
+ data[name]=lines.map(s=>{const a=s.split(",");return Object.fromEntries(columns.map((k,i)=>[k,a[i]]))});
+}
+const fixed=(x,d=6)=>Number(x).toFixed(d), get=id=>$(id).value;
+const ink="#f4f0e6",mute="#afc6d1",sea="#8ee4cd",gold="#ffbf86",purple="#c6b6ff",line="#395662";
+const set=(id,v)=>$(id).textContent=v,put=(id,v)=>$(id).innerHTML=v;
+const metric=(name,v,c="")=>'<div><span class="label">'+name+'</span><b class="'+c+'">'+v+'</b></div>';
+function stages(id,items){
+ put(id,items.map(([what,time,c])=>'<div class="event '+(time?c:"skip")+'"><i class="dot"></i><span>'+what+'</span><span class="time">'+(time||"—")+'</span></div>').join(""));
+}
+const trials=data.chain.filter(x=>x.test==="scan"), peak=Math.max(...trials.map(x=>+x.from_a));
+let selected=trials.findIndex(x=>x.f==="4.125"&&x.length==="12");
+const frequencies=[...new Set(trials.map(x=>x.f))];
+let matrix='<span></span>'+Array.from({length:13},(_,i)=>'<span class="xl" id="x'+(i+2)+'">'+(i+2)+'</span>').join("");
+trials.forEach((x,i)=>{
+ if(i%13===0)matrix+='<span class="yl" id="y'+Math.floor(i/13)+'">'+x.f+'</span>';
+ const v=Math.sqrt(x.from_a/peak),color='rgb('+[22+117*v,46+182*v,57+148*v].map(Math.round).join(",")+')';
+ const title=x.f+' turns, flight '+x.length+'/48. A emits '+fixed(x.from_a)+'. B '+x.status;
+ matrix+='<button class="cell" id="cell'+i+'" data-square="'+i+'" style="background:'+color+';color:'+(v>.45?"#061921":ink)+'" aria-label="'+title+'" title="'+title+'">'+(x.status==="full"?"●":x.status==="recording"?"○":"·")+'</button>';
+});
+put("matrix",matrix);
+function choose(i,focus=false){
+ selected=i;
+ const r=trials[i];
+ document.querySelectorAll(".matrix .cell").forEach((el,j)=>{
+  el.toggleAttribute("data-pick",j===i);
+  el.setAttribute("aria-pressed",j===i?"true":"false");
+  el.tabIndex=j===i?0:-1;
+ });
+ document.querySelectorAll(".matrix .selected").forEach(n=>n.classList.remove("selected"));
+ $("x"+r.length).classList.add("selected");$("y"+Math.floor(i/13)).classList.add("selected");
+ if(focus)$("cell"+i).focus({preventScroll:true});
+ set("chainLabel",r.f+" turns per unit · "+r.length+"/48 flight");
+ set("chainTitle",r.status==="full"?"B completes a record":r.status==="recording"?"B is still counting":"A remains silent");
+ put("chainMoney",metric("Light reaching A",fixed(r.delivered),"purple")+metric("Light leaving A",fixed(r.from_a),"sea"));
+ stages("chainTrack",[["C releases light",r.c_emit,"purple"],["First light reaches A",r.arrival,"purple"],["A begins to shine",r.a_emit,"sea"],["B absorbs light",r.front,"fire"],["B’s clock starts",r.wake,"fire"],["B seals bin 8",r.finish,"fire"]]);
+ set("chainText",(!r.a_emit?"The same energy reached A, but its common motion never crossed the yield.":+r.excess>0?"At least "+fixed(Math.floor(r.excess*1e6)/1e6)+" of the return had to come from A’s earlier motion.":"The return fits inside the energy C supplied.")+" "+(r.status==="recording"?"B sealed "+r.bins+" of 8 bins by step 2,400.":"The laboratory records steps. B never sees them."));
+ set("flipLength","Try "+(r.length==="6"?"12":"6")+"/48");
+ set("flipBody","Try "+(r.f==="4"?"4.125":"4")+" turns");
+}
+$("matrix").onclick=e=>{const b=e.target.closest("button");if(b)choose(+b.dataset.square)};
+$("matrix").onkeydown=e=>{
+ const dir={ArrowDown:13,ArrowUp:-13,ArrowLeft:-1,ArrowRight:1}[e.key];
+ if(dir){e.preventDefault();choose(Math.max(0,Math.min(selected+dir,103)),true);}
+};
+$("flipLength").onclick=()=>choose(13*Math.floor(selected/13)+(trials[selected].length==="6"?10:4));
+$("flipBody").onclick=()=>choose(13*frequencies.indexOf(trials[selected].f==="4"?"4.125":"4")+selected%13);
+$("reset").onclick=()=>choose(trials.findIndex(x=>x.f==="4.125"&&x.length==="12"));
+choose(selected);
+const path=(d,c,w=1.8,extra="")=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" '+extra+'/>';
+const text=(x,y,s,c=mute,anchor="start")=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+anchor+'" font-size="13" font-family="ui-monospace,monospace">'+s+'</text>';
+const svg=(body,title,h=280)=>'<svg class="plot" role="img" viewBox="-8 -6 635 '+(h+12)+'" aria-label="'+title+'">'+body+'</svg>';
+let timer;
+const stop=()=>{clearInterval(timer);timer=null;set("replay","Play")};
+const wave=r=>data.course.filter(x=>x.case===r);
+const bench=r=>data.source.find(x=>x.series==="base"&&x.case===r&&x.rate==="240");
+const place=k=>34+566*(k-1)/959;
+function plotDark(){
+ const id=get("darkCase"),rows=wave(id),r=bench(id);
+ let p="";
+ for(let t=0;t<=4;t++){let x=place(Math.max(1,t*240));p+=path("M"+x+" 21V274",line,1)+text(x,293,t,mute,"middle");}
+ p+=path("M34 76H600 M34 274H600",line,1);
+ p+=text(7,12,"velocity",mute)+text(7,153,"common energy",mute)+text(600,156,"yield 0.54",gold,"end");
+ p+=path("M34 189.76H600",gold,1.2,'stroke-dasharray="5 4"');
+ for(const [k,c] of [["p1",sea],["p2",purple],["projection",gold]]){
+  const points=rows.map((r,i)=>(i===0?"M":"L")+place(+r.step).toFixed(2)+" "+(k==="projection"?274-156*r[k]:76-70*r[k]).toFixed(2)).join("");
+  p+=path(points,c,1.65);
+ }
+ p+=path("M"+place(+r.tail)+" 21V274",ink,1,'stroke-dasharray="2 4"');
+ if(r.first)p+=path("M"+place(+r.first)+" 21V274",sea,1,'stroke-dasharray="2 4"');
+ p+='<g id="hand"><path stroke="'+ink+'" d="M0 17V274"/><circle id="dot" r="4" fill="'+gold+'" stroke="#08171f"/></g>';
+ put("motion",svg(p,"Two velocities, their common energy and the threshold. Horizontal axis in time units.",302));
+ set("jump",r.first?"First return":"No return");
+ $("jump").disabled=!r.first;
+ updateDark();
+}
+function updateDark(){
+ const name=get("darkCase"),r=bench(name),k=+get("scrub"),s=wave(name)[k-1];
+ $("hand").setAttribute("transform","translate("+place(k)+" 0)");$("dot").setAttribute("cy",274-156*s.projection);
+ set("step",k+" / 960 · end "+fixed(k/240,4));
+ set("darkTitle",k<61?"The guide is still dark":k<+r.tail?"One impact in memory":k===+r.tail?"The last light arrives":+s.return>0?"A gives up motion":+s.emitted>0?"Between flashes":"No light leaves A");
+ put("darkMoney",metric("Projection",fixed(s.projection,5),"fire")+metric("This step",fixed(s.return,7),"sea")+metric("Total returned",fixed(s.emitted,6))+metric("Yield",r.yield));
+ set("darkText",r.first?"After the last impact at step "+r.tail+", both motions turn without any more input. The first light leaves at step "+r.first+".":"With equal frequencies the motions remain opposed. No light leaves A through the full ten units.");
+}
+$("motion").onclick=e=>{
+ const g=$("motion").querySelector("svg"),p=g.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+ const x=p.matrixTransform(g.getScreenCTM().inverse()).x;
+ stop();scrub(Math.round(1+(x-34)*959/566));
+};
+function scrub(k){$("scrub").value=k;updateDark()}
+$("darkCase").onchange=()=>{stop();plotDark();scrub(bench(get("darkCase")).first||351)};
+$("jump").onclick=()=>{stop();scrub(bench(get("darkCase")).first||351)};
+$("last").onclick=()=>{stop();scrub(bench(get("darkCase")).tail)};
+$("back").onclick=()=>{stop();scrub(+get("scrub")-1)};
+$("forward").onclick=()=>{stop();scrub(+get("scrub")+1)};
+$("scrub").oninput=()=>{stop();updateDark()};
+$("replay").onclick=()=>{
+ if(timer){stop();return;}
+ if(+get("scrub")>=960)scrub(1);
+ set("replay","Pause");
+ timer=setInterval(()=>{scrub(+get("scrub")+2);if(+get("scrub")>=960)stop()},35);
+};
+plotDark();
+function plotSweep(){
+ const hz=get("tone"),series=data.source.filter(r=>r.series==="sweep"&&r.f1===get("freq")&&r.phase===get("phase"));
+ const r=series.find(x=>+x.freq===+hz);
+ let chart="";
+ for(const v of [0,.04,.08,.12,.16,.2]){
+  const y=225-1000*v;
+  chart+=path("M50 "+y+"H610",line,1)+text(46,y+4,fixed(v,2),mute,"end");
+ }
+ series.forEach((x,j)=>{
+  const y=225-1000*x.emitted,t=62+j*62,w=+x.freq===+hz;
+  chart+='<g data-hz="'+x.freq+'" style="cursor:pointer"><title>'+x.freq+' cycles · '+fixed(x.emitted)+'</title><rect x="'+(t-8)+'" y="16" width="60" height="240" fill="transparent"/><rect x="'+t+'" y="'+Math.min(y,222)+'" width="42" height="'+Math.max(3,225-y)+'" fill="'+(+x.emitted>0?sea:line)+'" opacity="'+(w?1:.58)+'"/>';
+  if(w)chart+=path("M"+t+" 261h42",gold,3);
+  chart+=text(t+21,249,x.freq,w?gold:mute,"middle")+'</g>';
+ });
+ chart+=path("M50 145H610",gold,1.8,'stroke-dasharray="6 4" pointer-events="none"');
+ put("sweep",svg(chart,"Total return at nine frequencies. The dashed line is the whole later payment.",270));
+ set("hz",hz);set("cueSum",fixed(r.emitted));
+ set("cueTitle",+r.excess>0?"The old motion contributed":r.first?"A weak return":"No return");
+ set("cueText",+r.excess>0?"At least "+fixed(Math.floor(r.excess*1e6)/1e6)+" came from the earlier absorption. The laboratory can subtract the whole train from the output.":r.first?"The total alone cannot establish that A needed the first impact.":"The shared motion never exceeded the threshold. The second mode still took energy.");
+ put("cueMoney",metric("First light",r.first?"Step "+r.first:"None")+metric("After train",fixed(r.after),"sea"));
+}
+$("freq").onchange=()=>{$("tone").value=get("freq");plotSweep()};
+$("phase").onchange=$("tone").oninput=plotSweep;
+$("sweep").onclick=e=>{const group=e.target.closest("[data-hz]");if(group){$("tone").value=group.dataset.hz;plotSweep()}};
+function table(headers,rows){return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.map(a=>'<tr>'+a.map(v=>'<td>'+v+'</td>').join("")+'</tr>').join("")+'</tbody></table>'}
+const harmonic=data.spectra.filter(r=>r.test==="profile"&&r.phase==="0"&&r.yield==="0.54"&&["2","4"].includes(r.freq));
+put("harmonics",table(["Envelope","At 2","At 4"],["1","4"].map(p=>[p==="1"?"One + cosine":"Fourth power",...harmonic.filter(r=>r.power===p).map(r=>fixed(r.emitted,5))])));
+plotSweep();
+const bins=Array.from({length:8},(_,j)=>"b"+(j+1));
+const tape=r=>bins.map(k=>+r[k]);
+function bars(id,r){
+ if(r.status!=="full"){put(id,'<span class="missing">No completed record</span>');return;}
+ const v=tape(r),max=Math.max(...v);
+ put(id,v.map((n,i)=>'<div class="column" title="Bin '+(i+1)+' · '+fixed(n,12)+'"><span style="height:'+94*n/max+'%"></span>'+(i+1)+'</div>').join(""));
+}
+function plotClock(){
+ const r=data.world.find(r=>r.case===get("clockCase")&&r.set===get("apparatus")&&r.n==="240"&&r.rate==="240");
+ set("binStatus",r.bins+" / 8 sealed");
+ bars("clockBars",r);
+ set("clockDetail",r.status==="full"?"Each bar ends when the local spring reverses velocity. Heights are relative to the largest deposit in this record.":"Only the laboratory can see the partial payments. The reader receives an empty pipe after its header.");
+ set("clockTitle",{waiting:"The clock never starts",recording:"The run ends too soon",spent:"The clock runs down",full:"Eight local half turns"}[r.status]);
+ stages("clockTrack",[["A releases light",r.source,"sea"],["First payment at B",r.front,"fire"],["Clock starts",r.wake,"fire"],["Last bin closes",r.finish,"fire"]]);
+ put("clockBudget",metric("A radiated",fixed(r.emitted,8),"sea")+metric("B absorbed",fixed(r.received,8),"fire")+metric("Pilot + heat",fixed(+r.clock + +r.spent,8))+metric("In bins",fixed(r.stored,8)));
+ set("clockText",r.status==="full"?"The clock is set in motion by an actual withdrawal. The light that starts it cannot enter bin one.":r.status==="spent"?"The spring fell below a quarter of its starting threshold. Light in the completed bins survives, but the record is sealed.":r.status==="recording"?"At step 2,400 the spring still has energy. The observation is incomplete.":r.front?"The pilot paid for motion but could not reach the threshold.":r.source?"Light left A. This receiver made no payment.":"A did not emit, so B had nothing to absorb.");
+}
+$("clockCase").onchange=$("apparatus").onchange=plotClock;
+plotClock();
+let widthChoice="0.01";
+function plotLeak(){
+ const limited=["alone","separate","opposite"].includes(get("leakCase"));
+ $("mesh").disabled=limited;
+ if(limited)$("mesh").value="240/240";
+ const rows=data.leak.filter(r=>r.case===get("leakCase")&&r.threshold===get("cost")&&r.n+"/"+r.rate===get("mesh"));
+ const r=rows.find(r=>r.width===widthChoice),sharp=rows[0];
+ put("widths",rows.map(x=>'<tr><td><button type="button" data-width="'+x.width+'" aria-pressed="'+(x===r)+'">'+(x.width==="0"?"Sharp":x.width)+'</button></td><td>'+(x.source||"—")+'</td><td>'+(x.crossing||"—")+'</td><td class="'+(x.cause==="precursor"||x.cause==="no_crossing"?"fire":"")+'">'+(x.wake||"—")+'</td><td>'+x.bins+'/8</td></tr>').join(""));
+ for(const btn of $("widths").querySelectorAll("button"))btn.onclick=()=>{
+  widthChoice=btn.dataset.width;plotLeak();
+  $("widths").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+ };
+ set("leakLabel","Width "+r.width+" · "+r.status);
+ set("leakTitle",{asleep:"No local start",precursor:+r.wake<+r.crossing?"B wakes before A crosses":"B wakes before the front",no_crossing:"A never crosses. B wakes.",unresolved:"The clock starts in reach"}[r.cause]);
+ const steps=[["First light from A",r.source,"sea"],["B absorbs light",r.front,"fire"],["A exceeds 0.54",r.crossing,"purple"],["Earliest arrival from that crossing",r.earliest,"purple"],["B’s clock starts",r.wake,"fire"],["Last bin closes",r.finish,"fire"]];
+ stages("leakTrack",steps.sort((a,b)=>(+a[1]||Infinity)-(+b[1]||Infinity)));
+ set("leakText",{asleep:r.front?"Light reaches B. The pilot never stores enough to turn.":"The body and its receiver stay dark.",precursor:"The clock starts "+(+r.earliest-+r.wake)+" steps before any light from that crossing could arrive. The earlier leak paid for it.",no_crossing:"Light below the old threshold is enough to wind the clock. The largest projection here is "+fixed(r.projection,5)+".",unresolved:r.width==="0"?"The sharp port keeps all light inside until the crossing.":"Both the leak and light from the crossing could already have arrived. Timing alone cannot tell us which started the clock."}[r.cause]);
+ const both=sharp.status==="full"&&r.status==="full";
+ const same=both&&bins.every(k=>Math.round(+r[k]*1e8)===Math.round(+sharp[k]*1e8));
+ set("leakCompare",r.width==="0"?"This is the sharp reference. Select a nonzero width to compare.":both?(same?"All eight deposits match the sharp reference at eight decimal places.":"At least one deposit differs from the sharp reference at eight decimal places."):r.status==="full"?"Only the leaking run finishes. B can read eight deposits without a strong burst.":sharp.status==="full"?"Only the sharp reference finishes.":"Neither run supplies a complete record.");
+}
+for(const id of ["leakCase","cost","mesh"])$(id).onchange=plotLeak;
+function resetLeak(equal){
+ $("leakCase").value=equal?"equal":"dark";$("cost").value="0.000000000001";$("mesh").value="240/240";
+ widthChoice=equal?"0.0001":"0.01";plotLeak();
+}
+$("silentTwin").onclick=()=>resetLeak(true);
+$("earlyPilot").onclick=()=>resetLeak(false);
+plotLeak();
+const codes=["00","+0","-0","0+","0-","++","+-","-+","--"];
+function options(id,items){for(const v of items)$(id).add(new Option(v,v))}
+options("firstCode",codes); options("secondCode",["cue",...codes]);
+$("firstCode").value="+-";$("secondCode").value="-+";
+function readNow(){
+ const group=get("group"),rule=get("rule"),digits=+get("digits");
+ if(group==="phase")$("secondCode").value="cue";
+ $("secondCode").disabled=group==="phase";
+ const a=get("firstCode"),b=get("secondCode"),kind=b==="cue"?"cue":"dark";
+ const r=data.histories.find(m=>m.group===group&&m.old===a&&m.next===b);
+ const scale=10**digits,pattern=v=>tape(v).map(x=>Math.round(x*scale));
+ const received=pattern(r);
+ bars("blindBars",r);
+ set("blindNumbers",r.status==="full"?received.join(" · ")+"   × 10^−"+digits:"Header only. No eight-bin row.");
+ let d=Infinity,answers=[];
+ if(r.status==="full")for(const example of data.library){
+  const z=pattern(example).reduce((s,x,j)=>s+Math.abs(x-received[j]),0);
+  if(rule==="exact"&&z>0)continue;
+  if(z<d){d=z;answers=[example]}else if(z===d)answers.push(example);
+ }
+ const unique=answers.length===1,correct=unique&&answers[0].old===a&&answers[0].next===b;
+ const msg=r.status!=="full"?"No record":unique?(answers[0].old+" / "+answers[0].next):answers.length?(answers.length+" candidates"):"No match";
+ $("verdict").style.color=unique&&!correct?gold:sea;set("verdict",msg);
+ set("reading",r.status!=="full"?"The reader cannot distinguish failure from a late start.":unique?(correct?"Correct on this input. ":"The instrument chose a different history. ")+(d>0?"It found a nearest neighbour at distance "+d+".":"All eight rounded bins agree.") :answers.length?"Several pasts are consistent with these deposits.":"The frozen library has no exact copy.");
+ const s=data.scores.find(v=>v.group===group&&v.kind===kind&&v.rule===rule&&+v.digits===digits);
+ put("score",table(["Whole group",kind==="cue"?"9 prompts":"81 pairs"],[["Distinct records",s.patterns],["Correct",s.correct],["Wrong",s.wrong],["Tied",s.tie],["Outside library",s.outside],["No record",s.missing]]));
+ const twins=data.twins.filter(r=>r.case===kind&&r.test==="matched");
+ const delta=Math.max(...bins.map(k=>Math.abs(twins[0][k]-twins[1][k])));
+ set("alias","In a separate control, opposite first directions with a 1/16 difference in arrival time lead to the same motion. Largest bin difference here is "+delta.toExponential(2)+".");
+}
+for(const id of ["firstCode","secondCode","group","digits","rule"])$(id).onchange=readNow;
+$("mistake").onclick=()=>{
+ for(const [key,value] of Object.entries({firstCode:"+-",secondCode:"-+",group:"clock",digits:"8",rule:"near"}))$(key).value=value;
+ readNow();
+};
+readNow();
+function view(){
+ stop();
+ const key=location.hash.slice(1),id=["chain","dark","cue","clock","leak","read"].includes(key)?key:"chain";
+ document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.id!==id);
+ document.querySelectorAll(".tabs a").forEach(a=>a.hash==="#"+id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+}
+document.querySelectorAll(".tabs a").forEach(a=>a.onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();history.pushState(null,"",a.hash);view();
+});
+window.addEventListener("hashchange",view);
+window.addEventListener("popstate",view);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+view();
+</script>
+</body>
+</html>

@@ -48,6 +48,7 @@ These English editions retain the questions, equations, interventions and limits
 29. [Reunion](ETHER_FUSION.md) gives the two regions different histories and lets the medium bring them together again.
 30. [The price of looking](ETHER_BACKACTION.md) gives light a finite travel time and lets the act of reading change the next division.
 31. [Afterlight](ETHER_AFTERLIGHT.md) makes an absorber move, follows the return of light to a late eye and tests whether the older field could tell the same story.
+32. [Recall](ETHER_RECALL.md) removes the appointments to emit and observe, then tests whether a dark return can prompt another and pay for a clock.
 
 ## The original systems question
 

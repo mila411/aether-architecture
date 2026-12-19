@@ -14,7 +14,7 @@ The experiments make claims about constructed media. Their historical sources, n
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The eight rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The nine rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -26,6 +26,15 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Reunion](docs/fusion/README.md) | Give the two peaks different pasts | A single crest forms. It divides again. Each new aperture responds to both histories. |
 | [The price of looking](docs/backaction/README.md) | Let the shutters absorb light | Ten readings remove two thirds of the light. With five each the motion divides again. With eight and two it stays together through time 64. |
 | [Afterlight](docs/afterlight/README.md) | Equalize the energy at every emitting site | Nine pasts give nine readings. Erasing the internal phase leaves one. |
+| [Recall](docs/recall/README.md) | Remove the appointments to emit and to observe | Two old impacts keep a body dark for 259 empty steps. Its light can then wake another body. |
+
+## Who decides when to shine?
+
+In [Recall](docs/notes/ETHER_RECALL.md) the last outside light reaches a body at step 121. One absorber begins to shine at 641. Its return makes another shine at 771. The clock that will measure this light only starts at 1,291. Shorten one path while keeping the energy fixed and the second body can stay dark. [Exchange the outcomes](docs/recall/index.html#chain) by changing its frequency.
+
+[![A grid of 104 delayed returns. Four outlined cells exchange silence and a finished record when the flight time doubles.](docs/recall/chain.svg)](docs/recall/index.html#chain)
+
+[Let the material leak](docs/recall/index.html#leak) and the clock can start before the strong burst. It can even finish without one. We supplied a yield law, two mechanical modes and a spring that must pay to start. Absolute darkness depends on the first of those choices.
 
 ## Can one eye pass on a past the other never saw?
 
@@ -53,11 +62,17 @@ s=target/release/sea
 # Equal energy at every site, with original and erased mechanical phases
 "$s" afterlight measure +- direct phase | "$s" afterlight read phase 8
 "$s" afterlight measure +- direct level | "$s" afterlight read level 8
+
+# A clock that starts on local light, then one that runs 1% faster
+"$s" recall past +- -+ | "$s" recall read 8
+"$s" recall past +- -+ clock | "$s" recall read 8 near
 ```
 
 Both passive readers recover the pair of inputs `+-`. The first also assigns them in order. The second reports `unknown` for the order. See [the equations, counterexamples and precision limits](docs/notes/ETHER_FUSION.md) before treating a successful calibration as memory. The third pipe transmits only B’s three absorbed amounts. It identifies B as `-` and A as `+` under [nominal calibration](docs/backaction/README.md).
 
-The last two pipes carry eight charges each. One matches `+-` direct alone. The other matches all 18 cases. These are calibration repeats. See [what a changed recipient does](docs/notes/ETHER_AFTERLIGHT.md#5-a-reader-can-inherit-a-mistake).
+The two Afterlight pipes carry eight charges each. One matches `+-` direct alone. The other matches all 18 cases. These are calibration repeats. See [what a changed recipient does](docs/notes/ETHER_AFTERLIGHT.md#5-a-reader-can-inherit-a-mistake).
+
+In the last two pipes [the same two old impacts](docs/recall/README.md) reach a reader with no timestamps. The first read returns `+-,-+,1,unique`. With a faster clock the nearest answer is `-0,+-,1,unique`. Choosing the exact rule instead yields no match.
 
 [![Measured phase profiles before contact, during the bridge, as one crest and after division.](docs/paper/reunion.svg)](docs/notes/ETHER_FUSION.md#3-fusion-is-stricter-than-connection)
 
@@ -66,6 +81,7 @@ The last two pipes carry eight charges each. One matches `+-` direct alone. The 
 Use current stable Rust on macOS or Linux. The root workspace has **no third-party crates** and forbids unsafe code. No broker, account, remote service or GPU is needed for these commands.
 
 ```sh
+cargo test --offline --locked -p aether-sea --test recall --test recall_cli -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-sea --test afterlight --test afterlight_cli -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-sea --test backaction -j 1
 cargo test --offline --locked -p aether-sea --test fusion -j 1

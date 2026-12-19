@@ -182,6 +182,82 @@ fn shutters() -> String {
     svg
 }
 
+fn recall() -> String {
+    let data = fs::read_to_string("docs/recall/chain.csv").unwrap();
+    let header = data.lines().next().unwrap().split(',').collect::<Vec<_>>();
+    let column = |key| header.iter().position(|&v| v == key).unwrap();
+    let rows = records(&data, "test,n,rate,f,length,delay,c_emit,arrival,a_emit,");
+    let mut scan = rows.iter().filter(|v| v[0] == "scan");
+    let mut out = String::from(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="396" viewBox="0 0 1000 396" role="img" aria-labelledby="title desc">
+<title id="title">A delayed return can start a second one</title>
+<desc id="desc">Eight rows of natural frequencies in A by thirteen flight times from C. Each body receives 0.075719. A radiates in 54 cells, more than this input in 22. B finishes 32 times. The highlighted four cells exchange silence and a complete record when the flight doubles.</desc>
+<rect width="1000" height="396" rx="6" fill="#102630"/>
+<g fill="#d3e4e6" font-family="ui-monospace,monospace" font-size="19" text-anchor="middle">
+<text x="92" y="31" text-anchor="end">f(A)</text>
+<text x="119" y="31" fill="#8ee4cd" text-anchor="start">C to A   /   flight in 48ths of a time unit</text>
+"##,
+    );
+    for j in 0..13 {
+        let x = 146 + 66 * j;
+        writeln!(out, r##"<text x="{x}" y="62">{}</text>"##, j + 2).unwrap();
+    }
+    let mut totals = [0; 3];
+    for (i, freq) in ["3", "3.5", "3.75", "4", "4.125", "4.25", "4.5", "5"]
+        .iter()
+        .enumerate()
+    {
+        let y = 88 + 33 * i;
+        writeln!(out,r##"<text x="92" y="{}" text-anchor="end">{freq}</text><line x1="117" x2="966" y1="{y}" y2="{y}" stroke="#344e58"/>"##,y+6).unwrap();
+        for j in 0..13 {
+            let row = scan.next().unwrap();
+            let x = 146 + 66 * j;
+            let length = j + 2;
+            let number = |k| row[column(k)].parse::<f64>().unwrap();
+            assert_eq!(row[column("f")], *freq);
+            assert_eq!(number("length"), length as f64);
+            assert!((number("delivered") - 0.07571894841024733).abs() < 1e-10);
+            let lit = number("from_a") > 0.;
+            let excess = number("from_a") > number("delivered");
+            let full = row[column("status")] == "full";
+            assert_eq!(lit, !row[column("a_emit")].is_empty());
+            assert_eq!(full, !row[column("finish")].is_empty());
+            assert_eq!(excess, number("excess") > 0.);
+            if matches!(i, 3 | 4) && matches!(length, 6 | 12) {
+                assert_eq!(lit, (i == 3) == (length == 6));
+                assert_eq!((lit, lit), (full, excess));
+                writeln!(out,r##"<rect x="{}" y="{}" width="54" height="29" rx="4" fill="none" stroke="#f8efe0" stroke-width="1.5"/>"##,x-27,y-15).unwrap();
+            }
+            totals[0] += usize::from(lit);
+            totals[1] += usize::from(excess);
+            totals[2] += usize::from(full);
+            let colour = if excess { "#ffbf86" } else { "#8ee4cd" };
+            if lit {
+                let fill = if full { colour } else { "#102630" };
+                writeln!(out,r#"<circle cx="{x}" cy="{y}" r="8" fill="{fill}" stroke="{colour}" stroke-width="2.5"/>"#).unwrap();
+            } else {
+                writeln!(
+                    out,
+                    r##"<circle cx="{x}" cy="{y}" r="2.7" fill="#8da4ab"/>"##
+                )
+                .unwrap();
+            }
+        }
+    }
+    assert!(scan.next().is_none());
+    assert_eq!(totals, [54, 22, 32]);
+    out.push_str(r##"</g>
+<g font-family="system-ui,sans-serif" font-size="18" fill="#eff4eb">
+<circle cx="52" cy="366" r="3" fill="#8da4ab"/><text x="68" y="372">A silent</text>
+<circle cx="221" cy="366" r="8" fill="none" stroke="#8ee4cd" stroke-width="2.5"/><text x="241" y="372">B still counting</text>
+<circle cx="470" cy="366" r="9" fill="#8ee4cd"/><text x="490" y="372">B finished</text>
+<circle cx="677" cy="366" r="9" fill="#ffbf86"/><text x="697" y="372">A returned more than C sent</text>
+</g>
+</svg>
+"##);
+    out
+}
+
 fn main() {
     let write = match env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => false,
@@ -195,6 +271,7 @@ fn main() {
         ("docs/dial.js", dial()),
         ("docs/paper/reunion.svg", reunion()),
         ("docs/afterlight/shutters.svg", shutters()),
+        ("docs/recall/chain.svg", recall()),
     ] {
         if write {
             fs::write(path, &body).unwrap();

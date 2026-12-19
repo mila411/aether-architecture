@@ -4,13 +4,23 @@ use std::io::{Read, Write};
 use std::path::Path;
 
 pub(super) fn table(docs: &Path, name: &str, sample: Option<(usize, usize)>) -> Check<String> {
+    bounded(docs, name, sample, 1_000_000)
+}
+
+/// Fixed bound chosen by the caller for each recorded experiment.
+pub(super) fn bounded(
+    docs: &Path,
+    name: &str,
+    sample: Option<(usize, usize)>,
+    limit: usize,
+) -> Check<String> {
     let mut input = String::new();
     std::fs::File::open(docs.join(format!("{name}.csv")))?
-        .take(1_000_001)
+        .take(limit as u64 + 1)
         .read_to_string(&mut input)?;
     // Plain unquoted CSV only. In particular no HTML end tag, entity,
     // JavaScript string delimiter or other executable text can enter.
-    if input.len() > 1_000_000
+    if input.len() > limit
         || !input
             .bytes()
             .all(|c| c.is_ascii_alphanumeric() || b"\n\r,_.-+?".contains(&c))

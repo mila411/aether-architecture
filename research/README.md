@@ -8,6 +8,24 @@ The research result is a reproducible account of what happens under stated assum
 
 Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the two research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
 
+## What starts a clock that has never turned?
+
+[Recall](../docs/notes/ETHER_RECALL.md) removes the command to emit and the command to begin a record. Put two old flashes into different modes. A beat can release light into darkness. A weak train can also draw out more energy than it supplied. Let a third body supply the train itself and vary the flight time. Then test whether a slight leak can start the receiving clock before the large return.
+
+[Try all 104 paths and frequencies](../docs/recall/index.html#chain) · [Check 225 leakage tests](../docs/recall/index.html#leak) · [Reproduce 11 tables](../docs/recall/README.md) · [Material step](aether-sea/src/continuity/local/afterlight/recall.rs) · [Clock](aether-sea/src/continuity/local/afterlight/recall/eye.rs)
+
+```sh
+cargo build --release --offline --locked -p aether-sea -j 1
+s=target/release/sea
+"$s" recall measure dark
+"$s" recall past +- -+ | "$s" recall read 8
+"$s" recall past +- -+ shift | "$s" recall read 8
+"$s" recall past +- -+ clock | "$s" recall read 8
+"$s" recall past +- -+ clock | "$s" recall read 8 near
+```
+
+The first two pipes agree across 180 extra dark steps. The last two receive an identical record from the faster clock. Exact matching abstains. The nearest record gives a different pair of pasts. The [matched-motion control](../docs/recall/twins.csv) shows how opposite first inputs can lead to identical motion even before light leaves the source.
+
 ## Can an eye pass on a past it absorbed?
 
 **Give the second eye nothing but light paid for by the first.** Equalize the stored energy site by site. At eight decimal places each of nine histories and its incident reversal produces a different optical record on each of four meshes. Set the internal phases alike as well. Every record in each group is now the same.

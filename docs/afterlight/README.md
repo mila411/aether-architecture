@@ -1,6 +1,6 @@
 # Afterlight
 
-[Open the offline room](index.html) · [Read the research note and equations](../notes/ETHER_AFTERLIGHT.md) · [Previous experiment](../backaction/README.md) · [Paper](../paper/index.html#afterlight)
+[Open the offline room](index.html) · [Read the research note and equations](../notes/ETHER_AFTERLIGHT.md) · [Previous experiment](../backaction/README.md) · [Paper](../paper/index.html#afterlight) · [Next experiment · Recall](../recall/README.md)
 
 [Erase phase](index.html#phase) while holding every emitting site's energy fixed. In [the original sea](index.html#shared) try changing the source and aperture in either order. Look for [a shutter that reopens](index.html#gate), [a false history](index.html#age) and [the fate of one absorption](index.html#ledger). The room replays six embedded tables offline. It does no numerical integration.
 
