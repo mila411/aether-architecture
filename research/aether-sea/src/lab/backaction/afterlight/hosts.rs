@@ -108,3 +108,90 @@ pub(super) fn tails() -> Result {
     }
     Ok(())
 }
+
+pub(super) fn power() -> Result {
+    println!("n,rate,code,incident,retained,captured,heat,bound,emitted,flying,received,first,last_open,open,gaps,reopen,longest,err_budget,err_spring,limited,{HEADER}");
+    for (n, lag) in MESHES {
+        let law = mesh(n, lag);
+        let host = settled(&written(Prep::new(law), "00")?)?;
+        for code in ALL {
+            if law != Law::default() && code != "+-" {
+                continue;
+            }
+            let source = written(Prep::new(law), code)?;
+            for side in SIDES {
+                let (body, _) = capture(&source, side == "reverse")?;
+                for retained in [0_f64, 0.0625, 0.125, 0.25, 0.5, 0.75, 1.] {
+                    let mut plan = setting("settled")?;
+                    if retained == 0. {
+                        plan.cut = Cut::Quench;
+                    } else {
+                        // A half unit of loss at amplitude rate -ln(f)
+                        // leaves fraction f of the original energy.
+                        plan.hold_loss = Some(-retained.ln());
+                    }
+                    let x = listen(body.clone(), host.clone(), plan, |_| {})?;
+                    let a = x.end;
+                    println!("{n},{},{code},{side},{retained},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{},{},{},{},{},{},{:.5e},{:.5e},{},{}",
+                        law.rate,x.captured,a.heat,a.bound,a.emitted,a.flying,a.received,step(x.first),
+                        step(x.last_open),x.open,x.gaps,x.reopen,x.longest,x.error,x.spring_error,x.limited,
+                        tape_csv(x.tape));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Only the sender changes here. Gain is applied later to the measured
+/// tape. The two timing variations keep the age of the receiver fixed.
+pub(super) fn transfer() -> Result {
+    heading();
+    let law = Law::default();
+    let host = settled(&written(Prep::new(law), "00")?)?;
+    for name in [
+        "faint", "strong", "low", "high", "gentle", "heavy", "early", "late", "outside",
+    ] {
+        let mut prep = Prep::new(law);
+        let mut plan = setting("settled")?;
+        match name {
+            "faint" => prep.impulse *= 0.95,
+            "strong" => prep.impulse *= 1.05,
+            "low" => prep.ripple -= 0.0001,
+            "high" => prep.ripple += 0.0001,
+            "gentle" => prep.law.damping *= 0.99,
+            "heavy" => prep.law.damping *= 1.01,
+            "early" => plan.wait -= law.dt(),
+            "late" => plan.wait += law.dt(),
+            _ => (),
+        }
+        for code in ALL {
+            let outsider = name == "outside";
+            if outsider && code != "+0" {
+                continue;
+            }
+            let source = if outsider {
+                let run = prep.prepare(code, [false, false])?;
+                if !optics::active_pair(&run, Cell::intensity) {
+                    return Err("missing outsider pair");
+                }
+                run.sea
+            } else {
+                written(prep, code)?
+            };
+            for side in SIDES {
+                let (body, _) = capture(&source, side == "reverse")?;
+                let x = listen(body, host.clone(), plan, |_| {})?;
+                row(
+                    name,
+                    law,
+                    if outsider { "X0" } else { code },
+                    side,
+                    plan,
+                    &x,
+                );
+            }
+        }
+    }
+    Ok(())
+}

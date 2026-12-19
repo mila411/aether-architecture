@@ -79,6 +79,7 @@ pub(super) struct Plan {
     pub cut: Cut,
     pub eye: bool,
     pub extended: bool,
+    pub hold_loss: Option<f64>,
 }
 
 /// Cover the arc pi/6 to pi/2. Count fractional boundary cells by
@@ -140,6 +141,10 @@ pub(super) struct Record {
     pub error: f64,
     pub spring_error: f64,
     pub limited: usize,
+    pub open: usize,
+    pub gaps: usize,
+    pub reopen: usize,
+    pub longest: usize,
 }
 
 impl Record {
@@ -209,7 +214,11 @@ pub(super) fn listen(
         Cut::Reset => body.reset_phase(),
         Cut::Quench => out.end.heat = body.quench(),
     }
-    out.end.heat += body.hold(plan.response, plan.wait)?;
+    let isolated = Response {
+        loss: plan.hold_loss.unwrap_or(plan.response.loss),
+        ..plan.response
+    };
+    out.end.heat += body.hold(isolated, plan.wait)?;
     out.check(&sea, &body)?;
     let shutter = |sea: &Medium, fractions: &mut [f64]| -> f64 {
         let mut width = 0.;
@@ -230,6 +239,7 @@ pub(super) fn listen(
     out.end.aperture = shutter(&sea, &mut fractions);
     diagnostics(&mut out.end, &body);
     record(out.end);
+    let mut closed = 0;
     let per_bin = law.rate / 2;
     let stop = if plan.extended {
         20 * law.rate
@@ -249,6 +259,13 @@ pub(super) fn listen(
         a.aperture = shutter(&sea, &mut fractions);
         if a.aperture > 0. {
             out.last_open = Some(k);
+            out.open += 1;
+            out.reopen += usize::from(closed > 0);
+            closed = 0;
+        } else {
+            out.gaps += usize::from(closed == 0);
+            closed += 1;
+            out.longest = out.longest.max(closed);
         }
         let taken = sea.absorb(&fractions)?.iter().sum::<f64>() / n as f64;
         *out.tape.get_mut((k - 1) / per_bin).unwrap_or(&mut out.tail) += taken;

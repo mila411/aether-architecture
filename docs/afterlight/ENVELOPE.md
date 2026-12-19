@@ -1,0 +1,9 @@
+# Can the original strokes survive without their map of brightness?
+
+An extra test specified after the receiver cross and transfer trials. With a reset phase the two incident directions collapse, yet the nine unmodified writers can still give different records. Their stored energies differ from one location to the next. A reversal imposed just before capture cannot establish that the *earlier strokes* reached B through internal phase.
+
+Before testing, compute a ceiling at every phase on a separate calibration pass. Use the smallest local energy paid by A across the nine ordinary preparations. Freeze this array once per mesh. On fresh runs remove excess energy as heat and leave the angle of each excited mode unchanged. This is a laboratory control with access to a family of preparations. Neither a label nor a target tape enters the dynamics. Report the retained energy, departures from the common map and any failed saturation. Test the same ceiling on both incident directions.
+
+Repeat with every internal phase set to zero at the same local energy. Couple into the independently settled, unmarked activity eye. Let A turn freely for half a unit before coupling as before. Record the two versions separately for every writer on all four meshes. Run a fixed detector alongside on independent copies of the cold world. Check both absolute and profile-only contrasts, the number of distinguishable *original* histories with the incident direction held fixed, and the first precision at which all can be separated. Retain collisions, dark eyes and changes with resolution. A response in the reset control would have to be explained before crediting the phase.
+
+Also record the aperture through the seven survival fractions in the earlier [power experiment](TRANSFER.md) at the nominal mesh. A last-open time cannot describe a gap.

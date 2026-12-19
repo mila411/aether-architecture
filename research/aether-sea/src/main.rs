@@ -8,6 +8,11 @@ const HELP: &str = "sea  |  an optical medium with moving phase boundaries
   sea afterlight measure LR direct|reverse [CASE]
                                          eight paid receipts at a late observer
   sea afterlight course|trials|waits    track radiation, matched currents and dark holds
+  sea afterlight read [LIB [DIGITS [RULE]]]
+      LIB       settled (default), eye, free or hold
+      RULE      exact (default), guard or shape
+  sea afterlight calibrate|scores [DOCS] rebuild a library or judge unseen tapes
+  sea afterlight power|transfer         reduce the return and change only the source
   sea afterlight hosts|tails            cross the two pasts and follow complete emission
 
   sea backaction [course]|profiles      compare charged and undisturbed fields

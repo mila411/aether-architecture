@@ -4,6 +4,7 @@ use aether_sea::continuity::local::afterlight::Response;
 
 mod field;
 mod hosts;
+mod reader;
 use self::field::*;
 
 const HEADER: &str = "b1,b2,b3,b4,b5,b6,b7,b8";
@@ -204,8 +205,17 @@ pub fn run(args: &[String]) -> Check {
             let x = measure(code, side, rest.first().copied().unwrap_or("free"), false)?;
             println!("{HEADER}\n{}", tape_csv(x.tape));
         }
+        ["read", rest @ ..] if rest.len() <= 3 => reader::read(rest)?,
+        ["calibrate", rest @ ..] if rest.len() <= 1 => {
+            reader::calibrate(rest.first().copied().unwrap_or("docs"))?
+        }
+        ["scores", rest @ ..] if rest.len() <= 1 => {
+            reader::scores(rest.first().copied().unwrap_or("docs"))?
+        }
         ["course"] => course()?,
         ["hosts"] => hosts::trials()?,
+        ["power"] => hosts::power()?,
+        ["transfer"] => hosts::transfer()?,
         ["tails"] => hosts::tails()?,
         ["trials"] => trials(false)?,
         ["waits"] => trials(true)?,
