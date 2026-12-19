@@ -5,6 +5,10 @@ use std::{error::Error, io};
 
 const HELP: &str = "sea  |  an optical medium with moving phase boundaries
 
+  sea afterlight measure LR direct|reverse [CASE]
+                                         eight paid receipts at a late observer
+  sea afterlight course|trials|waits    track radiation, matched currents and dark holds
+
   sea backaction [course]|profiles      compare charged and undisturbed fields
   sea backaction run LR LAW SIDE DOSE ACTION [stop]
       LAW       instant, wave or fast
@@ -200,6 +204,7 @@ fn run(args: &[String]) -> Check {
         ("help" | "-h" | "--help", []) => println!("{HELP}"),
         ("dilemma", args) => lab::dilemma::run(args)?,
         ("paradox", args) => lab::paradox::run(args)?,
+        ("afterlight", args) => lab::backaction::afterlight::run(args)?,
         ("backaction", args) => lab::backaction::run(args)?,
         ("fusion", args) => lab::fusion::run(args)?,
         ("continuity", args) => lab::continuity::run(args)?,

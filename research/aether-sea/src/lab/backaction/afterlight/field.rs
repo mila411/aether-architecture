@@ -1,0 +1,258 @@
+//! Only a Witness crosses into the cold experiment. The old sea is
+//! retained separately for a deliberate contamination control.
+use super::*;
+use aether_sea::continuity::local::afterlight::{Response, Witness};
+
+pub(super) const BINS: usize = 8;
+pub(super) type Tape = [f64; BINS];
+
+pub(super) fn written(prep: Prep, code: &str) -> Result<Medium> {
+    let run = prep.start(code)?;
+    if !optics::active_pair(&run, Cell::intensity) {
+        return Err("missing pair at capture");
+    }
+    Ok(run.sea)
+}
+
+/// Prepare a second apparatus independently, using no stroke. Its
+/// activity survives, but it has no light, charge, strain or old rays.
+pub(super) fn cold(law: Law) -> Result<Medium> {
+    let fresh = written(Prep::new(law), "00")?;
+    let mut state = fresh.state();
+    for c in &mut state.cells {
+        *c = Cell {
+            activity: c.activity,
+            ..Cell::default()
+        };
+    }
+    for row in &mut state.history {
+        row.fill(0.);
+    }
+    Medium::restore(law, state)
+}
+
+pub(super) fn capture(source: &Medium, reverse: bool) -> Result<(Witness, Medium)> {
+    let mut state = source.state();
+    if reverse {
+        for cell in &mut state.cells {
+            cell.light.swap(0, 1);
+        }
+    }
+    let mut old = Medium::restore(source.law(), state)?;
+    let fractions = mask(
+        old.cells(),
+        Action {
+            side: "a",
+            ..Action::both(0.25)
+        },
+        None,
+    );
+    let modes = Witness::capture(&mut old, &fractions)?;
+    let b = old.budget();
+    if (b.light + modes.energy() - 1.).abs() > 1e-10 || b.stored != 0. {
+        return Err("incorrect debit at capture");
+    }
+    // Discard every uncollected photon. Only the warm control ever
+    // receives the old activity, strain and in-flight force samples.
+    let mut state = old.state();
+    for c in &mut state.cells {
+        c.light = [0.; 2];
+    }
+    Ok((modes, Medium::restore(old.law(), state)?))
+}
+
+#[derive(Default, Clone, Copy, PartialEq)]
+pub(super) enum Cut {
+    #[default]
+    Free,
+    Reset,
+    Quench,
+}
+
+#[derive(Clone, Copy, Default)]
+pub(super) struct Plan {
+    pub response: Response,
+    pub wait: f64,
+    pub cut: Cut,
+    pub eye: bool,
+}
+
+/// Cover the arc pi/6 to pi/2. Count fractional boundary cells by
+/// angular overlap so changes in grid do not shift the receiver edges.
+fn arc(i: usize, n: usize) -> f64 {
+    let x = i as f64;
+    let n = n as f64;
+    ((x + 0.5).min(n / 4.) - (x - 0.5).max(n / 12.)).max(0.)
+}
+
+/// Conservative earliest possible visit to the detector, in steps.
+/// No optical energy can travel more than one cell per solver tick.
+fn gap(modes: &Witness, aperture: &[f64]) -> usize {
+    let n = aperture.len();
+    let mut nearest = n;
+    for (i, m) in modes.modes().iter().enumerate() {
+        if m.energy() == 0. {
+            continue;
+        }
+        for (j, &x) in aperture.iter().enumerate() {
+            if x > 0. {
+                let d = i.abs_diff(j);
+                nearest = nearest.min(d.min(n - d));
+            }
+        }
+    }
+    nearest
+}
+
+#[derive(Clone, Copy, Default)]
+pub(super) struct Sample {
+    pub step: usize,
+    pub bound: f64,
+    pub kinetic: f64,
+    pub cross: f64,
+    pub heat: f64,
+    pub emitted: f64,
+    pub flying: f64,
+    pub received: f64,
+    pub aperture: f64,
+}
+
+#[derive(Default, Clone)]
+pub(super) struct Record {
+    pub captured: f64,
+    pub gap: usize,
+    pub first: Option<usize>,
+    pub detectable: Option<usize>,
+    pub last_open: Option<usize>,
+    pub tape: Tape,
+    pub end: Sample,
+    pub removed: f64,
+    pub initial_spring: f64,
+    pub work: f64,
+    pub dissipated: f64,
+    pub spring: f64,
+    pub error: f64,
+    pub spring_error: f64,
+    pub limited: usize,
+}
+
+impl Record {
+    fn check(&mut self, sea: &Medium, body: &Witness) -> Result {
+        let b = sea.budget();
+        let a = &mut self.end;
+        a.bound = body.energy();
+        a.flying = b.light;
+        self.spring = b.mechanical;
+        for residual in [
+            1. - b.activity,
+            self.captured - a.bound - a.heat - a.emitted,
+            a.emitted - b.light - b.stored,
+            b.stored - a.received,
+            self.tape.iter().sum::<f64>() - b.stored,
+        ] {
+            self.error = self.error.max(residual.abs());
+        }
+        self.spring_error = self
+            .spring_error
+            .max((b.mechanical - self.initial_spring + self.dissipated - self.work).abs());
+        if self.error.max(self.spring_error) > 1e-9 {
+            return Err("afterlight account failed");
+        }
+        if a.step < self.gap && b.stored != 0. {
+            return Err("receipt before possible arrival");
+        }
+        Ok(())
+    }
+}
+
+fn diagnostics(sample: &mut Sample, body: &Witness) {
+    let n = body.modes().len() as f64;
+    sample.kinetic = body.modes().iter().map(|m| m.velocity.powi(2)).sum::<f64>() / n;
+    sample.cross = body
+        .modes()
+        .iter()
+        .map(|m| m.displacement * m.velocity)
+        .sum::<f64>()
+        / n;
+}
+
+/// Fixed bins start at coupling. No code, direction flag or source ledger
+/// enters the new sea. The callback is a read-only laboratory instrument.
+pub(super) fn listen(
+    mut body: Witness,
+    mut sea: Medium,
+    plan: Plan,
+    mut record: impl FnMut(Sample),
+) -> Result<Record> {
+    let law = sea.law();
+    let n = law.cells;
+    let arc: Vec<_> = (0..n).map(|i| arc(i, n)).collect();
+    let mut fractions = vec![0.; n];
+    let mut out = Record {
+        captured: body.energy(),
+        gap: gap(&body, &arc),
+        initial_spring: sea.budget().mechanical,
+        ..Record::default()
+    };
+    if out.gap == 0 || out.gap == n || !law.rate.is_multiple_of(20) {
+        return Err("empty excitation, overlapping arcs or off-cadence clock");
+    }
+    out.removed = 1. - out.captured;
+    match plan.cut {
+        Cut::Free => (),
+        Cut::Reset => body.reset_phase(),
+        Cut::Quench => out.end.heat = body.quench(),
+    }
+    out.end.heat += body.hold(plan.response, plan.wait)?;
+    out.check(&sea, &body)?;
+    let shutter = |sea: &Medium, fractions: &mut [f64]| -> f64 {
+        let mut width = 0.;
+        for ((cell, &w), f) in sea.cells().iter().zip(&arc).zip(fractions) {
+            if w == 0. {
+                continue;
+            }
+            let weight = if plan.eye {
+                w * gate(cell.density())
+            } else {
+                w
+            };
+            *f = -(-4. * law.dt() * weight).exp_m1();
+            width += weight;
+        }
+        width / n as f64
+    };
+    out.end.aperture = shutter(&sea, &mut fractions);
+    diagnostics(&mut out.end, &body);
+    record(out.end);
+    let per_bin = law.rate / 2;
+    for k in 1..=BINS * per_bin {
+        let flow = body.radiate(&mut sea, plan.response)?;
+        let exchange = sea.step(&[])?;
+        out.work += exchange.work;
+        out.dissipated += exchange.heat;
+        out.limited += exchange.limited;
+        let a = &mut out.end;
+        a.step = k;
+        a.heat += flow.heat;
+        a.emitted += flow.emitted;
+        a.aperture = shutter(&sea, &mut fractions);
+        if a.aperture > 0. {
+            out.last_open = Some(k);
+        }
+        let taken = sea.absorb(&fractions)?.iter().sum::<f64>() / n as f64;
+        out.tape[(k - 1) / per_bin] += taken;
+        a.received += taken;
+        if taken > 0. {
+            out.first.get_or_insert(k);
+        }
+        if a.received >= 1e-12 {
+            out.detectable.get_or_insert(k);
+        }
+        out.check(&sea, &body)?;
+        if k.is_multiple_of(law.rate / 20) {
+            diagnostics(&mut out.end, &body);
+            record(out.end);
+        }
+    }
+    Ok(out)
+}

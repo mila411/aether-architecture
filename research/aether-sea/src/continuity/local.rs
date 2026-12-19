@@ -14,6 +14,7 @@ use std::{
     f64::consts::{PI, TAU},
 };
 
+pub mod afterlight;
 mod signals;
 use signals::Messages;
 
