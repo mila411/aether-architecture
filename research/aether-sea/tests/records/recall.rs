@@ -207,3 +207,88 @@ fn the_same_prompt_can_be_silent_or_start_two_more_instruments() {
         }
     }
 }
+
+#[test]
+fn faint_light_can_start_a_clock_before_the_common_velocity_crosses() {
+    let runs = table!("leak");
+    let worlds = table!("world");
+    assert_eq!(runs.len(), 225);
+    let mut counts = [0; 4];
+    let mut full_without_crossing = 0;
+    for r in &runs {
+        let awake = !r["wake"].is_empty();
+        let crosses = n(r, "projection") > 0.54;
+        assert_eq!(crosses, !r["crossing"].is_empty());
+        assert_eq!(crosses, !r["earliest"].is_empty());
+        if crosses {
+            assert_eq!(n(r, "earliest"), n(r, "crossing") + n(r, "n") / 3. - 1.);
+        }
+        if awake {
+            assert!(n(r, "wake") >= n(r, "front"));
+            assert!(n(r, "front") >= n(r, "source") + n(r, "n") / 3. - 1.);
+        }
+        let (i, outcome) = if !awake {
+            (0, "asleep")
+        } else if !crosses {
+            full_without_crossing += usize::from(r["status"] == "full");
+            (1, "no_crossing")
+        } else if n(r, "wake") < n(r, "earliest") {
+            (2, "precursor")
+        } else {
+            (3, "unresolved")
+        };
+        assert_eq!(r["cause"], outcome);
+        counts[i] += 1;
+        assert!(n(r, "error") < 1e-10);
+        assert_eq!(r["status"] == "full", !r["finish"].is_empty());
+        assert!(BINS
+            .iter()
+            .all(|k| r[*k].is_empty() == r["finish"].is_empty()));
+        if r["width"] == "0" {
+            assert_eq!(r["source"], r["crossing"]);
+            if r["threshold"] == "0.000001" {
+                let baseline = find(
+                    &worlds,
+                    &[
+                        ("set", "grid"),
+                        ("case", r["case"]),
+                        ("n", r["n"]),
+                        ("rate", r["rate"]),
+                    ],
+                );
+                for key in ["source", "front", "wake", "finish", "status"] {
+                    assert_eq!(r[key], baseline[key]);
+                }
+                assert!(BINS.iter().all(|k| r[*k] == baseline[*k]));
+            }
+        }
+    }
+    assert_eq!(counts, [43, 86, 18, 78]);
+    assert_eq!(full_without_crossing, 85);
+    for (sites, rate) in [
+        ("120", "240"),
+        ("240", "240"),
+        ("240", "480"),
+        ("480", "480"),
+    ] {
+        let sensitive = |case, width| {
+            find(
+                &runs,
+                &[
+                    ("case", case),
+                    ("n", sites),
+                    ("rate", rate),
+                    ("threshold", "0.000000000001"),
+                    ("width", width),
+                ],
+            )
+        };
+        for label in ["dark", "cue"] {
+            let early = sensitive(label, "0.01");
+            assert!(n(early, "wake") < n(early, "crossing"));
+        }
+        let weak = sensitive("equal", "0.0001");
+        assert_eq!(weak["cause"], "no_crossing");
+        assert_eq!(weak["status"], "full");
+    }
+}

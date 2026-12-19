@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 //! Standalone cross-platform check. Run at the workspace root.
 mod compare_tables;
-const FILES: [(&str, usize); 10] = [
+const FILES: [(&str, usize); 11] = [
     ("source", 394),
     ("course", 14400),
     ("world", 97),
@@ -12,6 +12,7 @@ const FILES: [(&str, usize); 10] = [
     ("library", 90),
     ("scores", 120),
     ("chain", 198),
+    ("leak", 225),
 ];
 
 fn compare(table: &str, key: &str, a: &str, b: &str) -> Result<f64, &'static str> {

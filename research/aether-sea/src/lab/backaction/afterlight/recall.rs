@@ -10,6 +10,7 @@ use aether_sea::continuity::local::{
 };
 mod chain;
 mod histories;
+mod leak;
 mod probes;
 mod reader;
 mod source;
@@ -174,6 +175,7 @@ pub fn run(args: &[String]) -> Check {
             include_str!("recall/observatory.html"),
             &[
                 "recall/chain",
+                "recall/leak",
                 "recall/course",
                 "recall/source",
                 "recall/spectra",
@@ -212,6 +214,7 @@ pub fn run(args: &[String]) -> Check {
         ["source"] => source::survey()?,
         ["course"] => source::course()?,
         ["chain"] => chain::survey()?,
+        ["leak"] => leak::survey()?,
         ["spectra"] => probes::spectra()?,
         ["twins"] => probes::twins()?,
         ["histories"] => histories::table(None)?,

@@ -13,7 +13,7 @@ pub(super) struct Track {
     peak: Option<usize>,
     bursts: usize,
     peak_power: f64,
-    projected: f64,
+    pub projected: f64,
     pub err: f64,
 }
 

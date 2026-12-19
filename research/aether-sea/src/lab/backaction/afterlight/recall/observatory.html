@@ -101,6 +101,9 @@ th{font-weight:500;color:var(--mute)}
 th:first-child,td:first-child{text-align:left;padding-left:0}
 code{font: .92em var(--mono);color:var(--gold)}
 footer{border-top:1px solid var(--edge);padding:20px 0 35px;font-size:.88rem}
+#widths td{padding-block:4px}#widths button{font:500 .85rem var(--mono);width:5.4rem;padding:5px}
+#widths button[aria-pressed="true"]{background:var(--sea);color:var(--night)}
+#leakTable th{font-size:.83rem}#mesh:disabled{opacity:.78;cursor:default}
 [hidden]{display:none!important}
 @media(max-width:970px){.layout{grid-template-columns:1fr}.aside{max-width:760px}.matrix .cell{height:32px}.panel{padding:20px}.tabs{gap:14px}.intro p{font-size:1.12rem}}
 @media(max-width:660px){body{font-size:15px}main,footer,header{width:93%}header{padding:13px 0}.brand{font-size:.76rem}.links{gap:13px;font-size:.85rem}.intro{flex-wrap:wrap;margin:16px 0 10px;gap:6px 14px}.intro p{width:100%;padding:0;border:none}.tabs{gap:0 15px;line-height:1.2;margin-bottom:14px}.tabs a{padding:9px 0 7px}.tabs small{display:none}.more{grid-template-columns:1fr;gap:15px}.matrix{gap:3px;font-size:.68rem}.matrix .cell{height:26px;font-size:.85rem}.panel{padding:15px 13px}.toolbar{gap:9px;margin:14px 0}.scale,.key,.readout{font-size:.73rem}.metrics{gap:9px}.metrics b{font-size:1rem}.label,.eyebrow{font-size:.72rem}.charges{height:116px;gap:5px}th,td{font-size:.82rem}.row{gap:8px}button{padding:8px 10px}}
@@ -114,7 +117,7 @@ footer{border-top:1px solid var(--edge);padding:20px 0 35px;font-size:.88rem}
 <nav class="links" aria-label="Project"><a href="../afterlight/index.html">← Afterlight</a><a href="../paper/index.html#recall">Paper</a><a href="README.md">Reproduce</a></nav></header>
 <main>
 <div class="intro"><h1>Recall</h1><p>One body remembers in the dark. Can its light make another body remember too?</p></div>
-<nav class="tabs" aria-label="Experiments"><a href="#chain"><small>01</small>The chain</a><a href="#dark"><small>02</small>In darkness</a><a href="#cue"><small>03</small>Later light</a><a href="#clock"><small>04</small>First tick</a><a href="#read"><small>05</small>Read a past</a></nav>
+<nav class="tabs" aria-label="Experiments"><a href="#chain"><small>01</small>The chain</a><a href="#dark"><small>02</small>In darkness</a><a href="#cue"><small>03</small>Later light</a><a href="#clock"><small>04</small>First tick</a><a href="#leak"><small>05</small>Faint light</a><a href="#read"><small>06</small>Read a past</a></nav>
 <noscript>These interactive plots replay numerical records. Enable JavaScript or <a href="../notes/ETHER_RECALL.md">read the results</a>.</noscript>
 <section id="chain" data-view>
 <div class="layout">
@@ -184,6 +187,21 @@ footer{border-top:1px solid var(--edge);padding:20px 0 35px;font-size:.88rem}
 <h2 id="clockTitle"></h2><div class="track" id="clockTrack"></div>
 <p id="clockText"></p><h3>Where did the time come from?</h3><p>Local light winds a spring. Its own velocity reversals close the bins. The local activity changes the rate. A clock can fail before it seals the last bin.</p></aside></div>
 <div class="more"><div><h3>Three ways to have no record</h3><p>B can remain below threshold, run out of spring energy or simply need more time than the laboratory allowed. Only the laboratory knows which happened.</p></div><div><h3>One direction of influence</h3><p>B removes light from the finite sea. The input guide to A is physically separate. B’s clock cannot change the source on this bench.</p><a href="world.csv">All 97 runs ↗</a> · <a href="timeline.csv">Sampled eye states ↗</a></div></div>
+</section>
+<section id="leak" data-view hidden>
+<div class="layout"><div class="panel">
+<div class="eyebrow">Two instruments · two thresholds</div><h2>Can a clock wake before the burst?</h2>
+<div class="toolbar"><label>Old light<select id="leakCase"><option value="dark">Two old impacts</option><option value="cue">Later light</option><option value="equal">Equal frequencies</option><option value="alone">One old impact</option><option value="separate">Split radiation</option><option value="opposite">Opposite phase</option></select></label>
+<label>Cost to start B<select id="cost"><option value="0.000001">10⁻⁶ · usual</option><option value="0.000000001">10⁻⁹</option><option value="0.000000000001" selected>10⁻¹² · sensitive</option></select></label>
+<label>Sites / steps per unit<select id="mesh"><option value="120/240">120 / 240</option><option value="240/240" selected>240 / 240</option><option value="240/480">240 / 480</option><option value="480/480">480 / 480</option></select></label></div>
+<p>Choose how sharply A holds its light. At zero width the port is perfectly dark below 0.54. A rounded port leaks. The column <strong>Yield</strong> marks the first time the moving body exceeds 0.54 in that run.</p>
+<table id="leakTable"><thead><tr><th>Width</th><th>Light</th><th>Yield</th><th>Wake</th><th>Bins</th></tr></thead><tbody id="widths"></tbody></table>
+<p class="caption">The laboratory sees the first emission, crossing and wake in solver steps. B gets only the sealed deposits. The last three controls use the 240 / 240 mesh.</p>
+<div class="row line"><button id="silentTwin">Try equal frequencies</button><button id="earlyPilot">Restore early wake</button></div>
+</div><aside class="aside" aria-live="polite"><span class="eyebrow" id="leakLabel"></span>
+<h2 id="leakTitle"></h2><div class="track" id="leakTrack"></div>
+<p id="leakText"></p><h3>Would the old record change?</h3><p id="leakCompare"></p></aside></div>
+<div class="more"><div><h3>How early is early?</h3><p>The fastest path takes one hop per update, including the step that emitted. A clock awake before this bound has to be running on earlier light. A later wake leaves the cause open.</p></div><div><h3>The cost of leaking</h3><p>Every trickle subtracts from the motion. At width 0.1, the old pair never reaches the sharp yield. B can still fill its whole record.</p><a href="leak.csv">All 225 observations ↗</a></div></div>
 </section>
 <section id="read" data-view hidden>
 <div class="layout">
@@ -359,6 +377,35 @@ function plotClock(){
 }
 $("clockCase").onchange=$("apparatus").onchange=plotClock;
 plotClock();
+let widthChoice="0.01";
+function plotLeak(){
+ const limited=["alone","separate","opposite"].includes(get("leakCase"));
+ $("mesh").disabled=limited;
+ if(limited)$("mesh").value="240/240";
+ const rows=data.leak.filter(r=>r.case===get("leakCase")&&r.threshold===get("cost")&&r.n+"/"+r.rate===get("mesh"));
+ const r=rows.find(r=>r.width===widthChoice),sharp=rows[0];
+ put("widths",rows.map(x=>'<tr><td><button type="button" data-width="'+x.width+'" aria-pressed="'+(x===r)+'">'+(x.width==="0"?"Sharp":x.width)+'</button></td><td>'+(x.source||"—")+'</td><td>'+(x.crossing||"—")+'</td><td class="'+(x.cause==="precursor"||x.cause==="no_crossing"?"fire":"")+'">'+(x.wake||"—")+'</td><td>'+x.bins+'/8</td></tr>').join(""));
+ for(const btn of $("widths").querySelectorAll("button"))btn.onclick=()=>{
+  widthChoice=btn.dataset.width;plotLeak();
+  $("widths").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+ };
+ set("leakLabel","Width "+r.width+" · "+r.status);
+ set("leakTitle",{asleep:"No local start",precursor:+r.wake<+r.crossing?"B wakes before A crosses":"B wakes before the front",no_crossing:"A never crosses. B wakes.",unresolved:"The clock starts in reach"}[r.cause]);
+ const steps=[["First light from A",r.source,"sea"],["B absorbs light",r.front,"fire"],["A exceeds 0.54",r.crossing,"purple"],["Earliest arrival from that crossing",r.earliest,"purple"],["B’s clock starts",r.wake,"fire"],["Last bin closes",r.finish,"fire"]];
+ stages("leakTrack",steps.sort((a,b)=>(+a[1]||Infinity)-(+b[1]||Infinity)));
+ set("leakText",{asleep:r.front?"Light reaches B. The pilot never stores enough to turn.":"The body and its receiver stay dark.",precursor:"The clock starts "+(+r.earliest-+r.wake)+" steps before any light from that crossing could arrive. The earlier leak paid for it.",no_crossing:"Light below the old threshold is enough to wind the clock. The largest projection here is "+fixed(r.projection,5)+".",unresolved:r.width==="0"?"The sharp port keeps all light inside until the crossing.":"Both the leak and light from the crossing could already have arrived. Timing alone cannot tell us which started the clock."}[r.cause]);
+ const both=sharp.status==="full"&&r.status==="full";
+ const same=both&&bins.every(k=>Math.round(+r[k]*1e8)===Math.round(+sharp[k]*1e8));
+ set("leakCompare",r.width==="0"?"This is the sharp reference. Select a nonzero width to compare.":both?(same?"All eight deposits match the sharp reference at eight decimal places.":"At least one deposit differs from the sharp reference at eight decimal places."):r.status==="full"?"Only the leaking run finishes. B can read eight deposits without a strong burst.":sharp.status==="full"?"Only the sharp reference finishes.":"Neither run supplies a complete record.");
+}
+for(const id of ["leakCase","cost","mesh"])$(id).onchange=plotLeak;
+function resetLeak(equal){
+ $("leakCase").value=equal?"equal":"dark";$("cost").value="0.000000000001";$("mesh").value="240/240";
+ widthChoice=equal?"0.0001":"0.01";plotLeak();
+}
+$("silentTwin").onclick=()=>resetLeak(true);
+$("earlyPilot").onclick=()=>resetLeak(false);
+plotLeak();
 const codes=["00","+0","-0","0+","0-","++","+-","-+","--"];
 function options(id,items){for(const v of items)$(id).add(new Option(v,v))}
 options("firstCode",codes); options("secondCode",["cue",...codes]);
@@ -397,7 +444,7 @@ $("mistake").onclick=()=>{
 readNow();
 function view(){
  stop();
- const key=location.hash.slice(1),id=["chain","dark","cue","clock","read"].includes(key)?key:"chain";
+ const key=location.hash.slice(1),id=["chain","dark","cue","clock","leak","read"].includes(key)?key:"chain";
  document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.id!==id);
  document.querySelectorAll(".tabs a").forEach(a=>a.hash==="#"+id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
 }

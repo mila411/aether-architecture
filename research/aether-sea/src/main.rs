@@ -14,6 +14,7 @@ const HELP: &str = "sea  |  an optical medium with moving phase boundaries
   sea recall calibrate [CSV]           build the mixed library from histories
   sea recall scores [DIR]              test known and changed receiving conditions
   sea recall chain                     let a third body supply the entire prompt
+  sea recall leak                      can a leak start the clock on its own?
   sea recall report [DOCS]             compile the offline Recall observatory
   sea recall measure CASE              eight local clock bins, if the eye finishes
 
