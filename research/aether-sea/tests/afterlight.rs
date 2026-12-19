@@ -186,3 +186,38 @@ fn a_ceiling_retains_angle_without_filling_an_underpaid_site() -> Result {
     }
     Ok(())
 }
+
+#[test]
+fn a_passive_trace_requires_optical_drive_and_exact_apertures() -> Result {
+    use aether_sea::continuity::local::{afterlight::Trace, Coupling};
+    let mut sea = source(120, [0.75, 0.25])?;
+    let mixed = Medium::restore(
+        Law {
+            coupling: Coupling::Neither,
+            ..sea.law()
+        },
+        sea.state(),
+    )?;
+    assert!(Trace::start(&mixed).is_err());
+    let mut audit = Trace::start(&sea)?;
+    let gate = [0.25; 120];
+    assert!(audit.partition(&sea, &gate).is_err());
+    let mut w = Witness::capture(&mut sea, &gate)?;
+    assert!(audit.advance(&sea).is_err());
+    let mut audit = Trace::start(&sea)?;
+    let emitted = w.radiate(&mut sea, Response::default())?.emitted;
+    audit.advance(&sea)?;
+    assert!(audit.advance(&sea).is_err());
+    assert!(audit.partition(&sea, &gate).is_err());
+    sea.step(&[])?;
+    assert!(audit.partition(&sea, &[1.1; 120]).is_err());
+    let (here, flying) = audit.partition(&sea, &gate)?;
+    assert!((here - 0.25 * emitted).abs() < 1e-14);
+    assert!((flying - 0.75 * emitted).abs() < 1e-14);
+    sea.absorb(&gate)?;
+    audit.advance(&sea)?;
+    sea.step(&[])?;
+    let (later, rest) = audit.partition(&sea, &gate)?;
+    assert!((here + later + rest - emitted).abs() < 1e-14);
+    Ok(())
+}

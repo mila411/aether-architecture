@@ -265,3 +265,93 @@ fn blind_scores_include_refusals_and_confident_mistakes() {
         4
     );
 }
+
+#[test]
+fn old_light_can_identify_the_past_even_with_a_silent_emitter() {
+    let data = table!("shared");
+    assert_eq!(data.len(), 216);
+    let hosts = table!("hosts");
+    for r in &data {
+        let returned = ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8"].map(|k| n(r, k));
+        for (part, all) in returned.into_iter().zip(tape(r)) {
+            assert!((0. ..=all + 1e-14).contains(&part));
+        }
+        close(n(r, "new_received"), returned.iter().sum());
+        close(n(r, "received"), tape(r).iter().sum());
+        close(
+            n(r, "captured") + n(r, "background") + n(r, "discarded"),
+            1.,
+        );
+        close(
+            n(r, "captured"),
+            n(r, "bound") + n(r, "heat") + n(r, "emitted"),
+        );
+        close(n(r, "emitted"), n(r, "new_flying") + n(r, "new_received"));
+        close(
+            n(r, "background") + n(r, "emitted"),
+            n(r, "flying") + n(r, "received"),
+        );
+        assert!(n(r, "err_budget") < 5e-13 && n(r, "err_spring") < 5e-14);
+        assert_eq!(r["limited"], "0");
+        if r["source"] == "off" {
+            assert_eq!(r["new_first"], "");
+            assert_eq!(returned, [0.; 8]);
+            assert_eq!(n(r, "emitted"), 0.);
+        } else {
+            assert!(n(r, "new_first") >= n(r, "gap"));
+        }
+        if r["case"] == "dark" {
+            assert_eq!(n(r, "background"), 0.);
+            assert_eq!(r["first"], r["new_first"]);
+            for (a, b) in returned.into_iter().zip(tape(r)) {
+                close(a, b);
+            }
+            if r["n"] == "240" && r["rate"] == "240" && r["source"] == "on" {
+                let same = format!("host_{}", r["code"]);
+                let prior = find(
+                    &hosts,
+                    &[("case", &same), ("code", r["code"]), ("incident", "direct")],
+                );
+                assert_eq!(tape(r), tape(prior));
+            }
+        } else {
+            assert_eq!(r["first"], "1");
+            assert_eq!(n(r, "discarded"), 0.);
+            if r["source"] == "on" {
+                let off = find(
+                    &data,
+                    &[
+                        ("n", r["n"]),
+                        ("rate", r["rate"]),
+                        ("case", "lit"),
+                        ("code", r["code"]),
+                        ("source", "off"),
+                    ],
+                );
+                let factor = (n(r, "received") - n(off, "received")) / n(r, "new_received");
+                assert!((17.59..26.68).contains(&factor));
+                assert!(n(r, "open") < n(off, "open"));
+            }
+        }
+    }
+    for (grid, rate) in MESHES {
+        for (case, source, distinct) in [
+            ("lit", "on", 9),
+            ("lit", "off", 9),
+            ("dark", "on", 9),
+            ("dark", "off", 1),
+        ] {
+            let tapes: BTreeSet<_> = data
+                .iter()
+                .filter(|r| {
+                    r["case"] == case
+                        && r["n"] == grid
+                        && r["rate"] == rate
+                        && r["source"] == source
+                })
+                .map(|r| bins(r, 7))
+                .collect();
+            assert_eq!(tapes.len(), distinct);
+        }
+    }
+}

@@ -50,9 +50,9 @@ fn hosts(law: Law) -> Result<Vec<(String, Medium)>> {
     Ok(options)
 }
 
-const MESHES: [(usize, usize); 4] = [(160, 1), (240, 1), (240, 2), (480, 1)];
+pub(super) const MESHES: [(usize, usize); 4] = [(160, 1), (240, 1), (240, 2), (480, 1)];
 
-fn mesh(n: usize, lag: usize) -> Law {
+pub(super) fn mesh(n: usize, lag: usize) -> Law {
     Law {
         cells: n,
         radius: n / 2,

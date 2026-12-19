@@ -118,3 +118,28 @@ fn the_offline_room_contains_only_the_expected_measurement_tables() {
     assert_eq!(missing.status.code(), Some(1));
     assert!(missing.stdout.is_empty());
 }
+
+#[test]
+fn the_late_counter_has_no_access_to_the_laboratory_labels() {
+    let rows = include_str!("../../../docs/afterlight/shared.csv");
+    for (light, source) in [
+        ("lit", "on"),
+        ("lit", "off"),
+        ("dark", "on"),
+        ("dark", "off"),
+    ] {
+        let bytes = run(&["late", "+-", light, source]);
+        let mut input = std::str::from_utf8(&bytes).unwrap().lines();
+        assert_eq!(input.next(), Some("b1,b2,b3,b4,b5,b6,b7,b8"));
+        let receipt: Vec<_> = input.next().unwrap().split(',').collect();
+        assert_eq!(receipt.len(), 8);
+        assert_eq!(input.next(), None);
+        let record = rows
+            .lines()
+            .find(|r| r.starts_with(&format!("{light},240,240,+-,{source},")))
+            .unwrap();
+        for (a, b) in receipt.iter().zip(record.split(',').skip(23)) {
+            assert!((a.parse::<f64>().unwrap() - b.parse::<f64>().unwrap()).abs() < 1e-12);
+        }
+    }
+}

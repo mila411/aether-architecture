@@ -4,6 +4,9 @@
 use super::{Medium, Result};
 use std::f64::consts::{FRAC_1_SQRT_2, TAU};
 
+mod trace;
+pub use trace::Trace;
+
 /// At rest until excited. Both quadratures use energy-normalized units.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Mode {

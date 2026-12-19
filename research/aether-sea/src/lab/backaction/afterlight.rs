@@ -5,6 +5,7 @@ use aether_sea::continuity::local::afterlight::Response;
 mod field;
 mod hosts;
 mod reader;
+mod shared;
 use self::field::*;
 
 const HEADER: &str = "b1,b2,b3,b4,b5,b6,b7,b8";
@@ -247,6 +248,11 @@ pub fn run(args: &[String]) -> Check {
         )?,
         ["course"] => course()?,
         ["hosts"] => hosts::trials()?,
+        ["shared"] => shared::run()?,
+        ["late", code, light, response] => {
+            let x = shared::measure(code, light, response)?;
+            println!("{HEADER}\n{}", tape_csv(x.tape));
+        }
         ["power"] => hosts::power()?,
         ["shutters"] => hosts::shutters()?,
         ["envelope"] => hosts::envelope()?,
