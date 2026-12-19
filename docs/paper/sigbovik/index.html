@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Luminiferous Aether as a Runtime Dependency</title>
+<meta name="author" content="Aether Architecture Team">
+<meta name="description" content="Who can report that time has stopped when the clock is made of the same medium? A short paper with proofs, measurements and counterexamples in Rust.">
+<style>
+:root{color-scheme:light;--ink:#171614;--link:#7a2319}
+*{box-sizing:border-box}
+body{margin:0;background:#eceae5;color:var(--ink);font:18px/1.42 "Times New Roman",Times,serif}
+a{color:var(--link);text-underline-offset:.15em;text-decoration-thickness:1px}
+a:hover,a:focus-visible{background:#ffedbd;color:#171614}
+nav{display:flex;flex-wrap:wrap;gap:.6em 1.2em;align-items:baseline;max-width:57rem;margin:1.5rem auto;padding:0 .9rem;font:normal 15px/1.4 Arial,sans-serif}
+nav strong{margin-right:auto}
+main{max-width:57rem;margin:auto}
+.sheet{margin:0 0 1.5em;background:white;padding:3em 3.6em;box-shadow:0 1px 7px #24211920}
+h1,h2,h3,p,figure,ol,pre{margin:0}
+h1{max-width:13em;margin:auto;text-align:center;font-size:2.34em;line-height:1.02;letter-spacing:-.025em;font-weight:normal;text-wrap:balance}
+.byline{margin:.83em auto 1.5em;text-align:center;font-size:1.09em}
+.byline a{color:inherit;text-decoration:none}
+.abstract{font-size:.98em;line-height:1.3;margin:0 1.8em}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.75em;align-items:start}
+h2{font-size:1.47em;line-height:1.1;margin-bottom:.5em;letter-spacing:-.015em;text-wrap:balance}
+h3{font-size:1.085em;line-height:1.18;margin:1.05em 0 .32em}
+h3:first-child{margin-top:0}
+p+p{margin-top:.47em}
+p{orphans:2;widows:2}
+.lead{font-size:1.06em;line-height:1.25;margin-bottom:1em}
+.figure{margin:1.05em 0 1.2em}
+figure img{display:block;width:100%;height:auto}
+figcaption,caption{font-size:.935em;line-height:1.22;text-align:left}
+figcaption{margin-top:.48em}
+table{margin:.8em 0 .75em;width:100%;border-collapse:collapse;font-size:.96em;line-height:1.22;font-variant-numeric:tabular-nums}
+caption{font-size:1em;margin-bottom:.45em}
+th,td{padding:.22em .35em;text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:.12em}
+th:last-child,td:last-child{padding-right:.12em}
+thead{border-top:1.2px solid;border-bottom:1px solid}
+tbody{border-bottom:1.2px solid}
+tbody tr+tr{border-top:1px solid #ddd}
+td,th{vertical-align:baseline}
+.equation{display:block;text-align:center;font-size:1.055em;margin:.64em auto;line-height:1.23}
+sup,sub{font-size:.73em;line-height:0}
+.nowrap{white-space:nowrap}
+code,pre{font-family:"Courier New",monospace;font-size:.89em}
+pre{line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;border-block:1px solid;padding:.55em 0;margin:.45em 0}
+.refs{font-size:.92em;line-height:1.18;padding-left:1.42em}
+.refs li{margin-bottom:.36em}
+.refs li::marker{font-variant-numeric:tabular-nums}
+.refs a{color:inherit;text-decoration-color:#87786d}
+code{overflow-wrap:anywhere}
+.compact{font-size:.94em;line-height:1.22}
+:target{scroll-margin-top:1rem}
+@media screen and (max-width:840px){
+ .sheet{padding:2em 1.7em}
+ .cols{column-gap:1.15em}
+}
+@media screen and (max-width:725px){
+ body{background:white}
+ nav{font-size:14px;margin-bottom:.75em}
+ nav strong{width:100%}
+ .sheet{padding:1.25em max(16px,4vw);margin:0;box-shadow:none}
+ .sheet+.sheet{border-top:1px solid #aca69b}
+ .cols{display:block}
+ .cols>div+div{margin-top:.8em}
+ h1{font-size:1.83em}
+ .byline{margin:.8em 0 1em}
+ .abstract{margin:0}
+ .figure{margin:1.2em 0}
+ table{font-size:clamp(.78em,3.8vw,.98em)}
+ th,td{padding:.25em .15em}
+ .equation{font-size:1em}
+}
+@media screen and (max-width:360px){
+ #ring table{font-size:13px}
+}
+@page{size:letter;margin:.77in .80in .83in}
+@media print{
+ body{background:white;color:black;font:10.9pt/1.23 "Times New Roman",Times,serif}
+ nav{display:none}
+ a,.refs a{color:inherit;text-decoration:none}
+ main{max-width:none}
+ .sheet{padding:0;margin:0;box-shadow:none}
+ .sheet:not(:last-child){break-after:page}
+ h2{text-wrap:wrap}
+ figure,pre,table{break-inside:avoid}
+ .cols{column-gap:1.65em}
+ .figure{margin:1em 0 1.12em}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Manuscript">
+<strong>Research draft for SIGBOVIK</strong>
+<a href="aether-runtime-dependency.pdf">PDF</a>
+<a href="../index.html">Long report</a>
+<a href="../../index.html">Observatories</a>
+<a href="README.md">Reproduction</a>
+</nav>
+<main>
+<article>
+<section class="sheet" id="abstract" aria-labelledby="title">
+<h1 id="title">The Luminiferous Aether&nbsp;<br>as a Runtime Dependency</h1>
+<p class="byline"><a href="https://github.com/mila411/aether-architecture/tree/48bc156f28a9eb567251da8910d36c929d1c9499">Aether Architecture Team</a></p>
+<p class="abstract"><strong>Abstract.</strong> We implemented the luminiferous aether in Rust. This adds no third-party dependencies to the build and one to the passage of time. In one experiment a clock stopped after 1.55811 turns. All 32 grains were waiting for their right neighbours. We ask what an observer can establish when the same fictitious medium must carry the light, keep the time and pay for the observation. We bound the motion of a ring of incompatible clocks and double a connected world without changing its ordinary optical records. When reading consumes light, the next division can disappear. Two old impacts can eventually light a dark medium and start a distant clock. This paper reports computational experiments. It makes no claim about an aether in nature, consciousness or protocol safety.</p>
+<figure class="figure">
+<img src="ring.svg" alt="Thirty-two arrows on each of three rings. The number of mutual pairs falls from ten to four to zero. All final arrows point clockwise.">
+<figcaption><strong><a href="https://github.com/mila411/aether-architecture/blob/48bc156f28a9eb567251da8910d36c929d1c9499/docs/frames/waits.csv">Figure 1.</a></strong> Three states of the same clock. Each arrow points to the neighbour a grain is waiting for. A thick link joins two grains that agree to meet. At right, every grain has made a choice. The executor has none.</figcaption>
+</figure>
+<h2 id="witness">1 &nbsp; Who will report the outage?</h2>
+<div class="cols">
+<div>
+<p>A service misses a heartbeat. A second service waits three periods and declares the first dead. This arrangement takes for granted that the failure has spared the second service three periods.</p>
+<p>We began with a broadcast system in which a sender could emit a wave without naming a destination. We wanted to know how much of the system could be entrusted to the thing between its endpoints. Eventually we entrusted it with the endpoints. The prototype gave us a place to run the experiment. Its reliability was expendable.</p>
+<p>We took four questions from earlier proposals. From Huygens [<a href="#r1">1</a>], what passes between neighbours when light travels? From Stokes [<a href="#r2">2</a>], how can a substance resist rapid vibration and yield to a passing body?</p>
+</div>
+<div>
+<p>From Maxwell [<a href="#r3">3</a>], what carries transverse disturbances? From Thomson [<a href="#r4">4</a>], could a body itself consist of persistent motion in the medium?</p>
+<p>We put conflicting demands into the equations and measure the cost. In one <a href="https://github.com/mila411/aether-architecture/blob/48bc156f28a9eb567251da8910d36c929d1c9499/docs/dilemma/bodies.csv">test</a>, quadrupling density and shear modulus preserves wave speed and body displacement (2.775111 at time 24) while heat rises from 0.186483 to 0.745932. The body inherits its inertia from the very material we are trying to make easy to cross.</p>
+<p>The experimenter may inspect everything. An observer inside the medium must pay for evidence. We can count the contacts before a clock stops. We have been unable to obtain a reading from the clock on how long it has been stopped.</p>
+</div>
+</div>
+</section>
+
+<section class="sheet" id="ring" aria-labelledby="h2">
+<h2 id="h2">2 &nbsp; The last appointment</h2>
+<p class="lead">The laboratory can keep a log. Can it obtain another tick from the apparatus? We give each contact its own time unit and let the apparatus decide.</p>
+<div class="cols">
+<div>
+<h3>What moves</h3>
+<p>The first apparatus is a ring of 32 moving grains. Neighbour order is fixed. Each grain carries a five-dimensional unit vector. Two components turn like a hand. A disturbance of another serves as light. Internal spring energy depends on bond length, so light can load the bond.</p>
+<p>A fixed window interpolates between the two grains that straddle it. In separate runs launch light in opposite directions. Measure the interval between the first two downward zero crossings in turns of the local hand. Calling these readings <i>P</i><sub>+</sub> and <i>P</i><sub>−</sub>, we report</p>
+<div class="equation"><i>D</i> = (<i>P</i><sub>−</sub> − <i>P</i><sub>+</sub>) / (<i>P</i><sub>−</sub> + <i>P</i><sub>+</sub>).</div>
+<p>Leave <i>D</i> blank if either run fails to deliver two crossings. Zero would be a measurement.</p>
+<h3>How to make an appointment</h3>
+<p>Each bond draws intervals independently in [0.6Δ, Δ). Appointments fall at their midpoints. Convert the wait into each endpoint's units by multiplying by <i>L</i> on the left and <i>R</i> on the right. A grain chooses its earlier appointment. The lower bond index breaks ties.</p>
+<p>Only a mutual choice allows a contact. Each grain advances by its wait and deducts it from its other wait. Free motion uses grain units. The impulse uses bond units. Other grains wait.</p>
+<p>With <i>L</i> = 1 − ε and <i>R</i> = 1 + ε, set <i>q</i> = <i>R</i>/<i>L</i>. A consistent assignment of constant rates would require <i>q</i><sup><i>N</i></sup> = 1 after one trip around the ring. The program never uses this test to decide whether it should stop.</p>
+</div>
+<div>
+<h3>Proposition 1. A finite supply of meetings</h3>
+<p>For the same orientation on every bond, <span class="nowrap">0 &lt; |ε| &lt; 1</span> and <i>N</i> finite, every grain's accumulated free motion <i>A</i><sub>i</sub> is bounded. Only finitely many contacts can occur.</p>
+<p><i>Proof.</i> Neither endpoint can pass its next appointment on a bond. Both <i>A</i><sub>i</sub>/<i>L</i> and <i>A</i><sub>i+1</sub>/<i>R</i> therefore lie in the same interval of width at most Δ, starting at zero before the first meeting. Thus</p>
+<div class="equation">|<i>A</i><sub>i+1</sub> − <i>q A</i><sub>i</sub>| ≤ <i>R</i>Δ.</div>
+<p>Iterate around the ring from any grain <i>i</i>. The triangle inequality gives</p>
+<div class="equation">|1 − <i>q</i><sup><i>N</i></sup>| <i>A</i><sub>i</sub> ≤ <i>R</i>Δ (1 + <i>q</i> + … + <i>q</i><sup><i>N</i>−1</sup>).</div>
+<p>Cancel the geometric sum. For every <i>i</i>,</p>
+<div class="equation"><strong><i>A</i><sub>i</sub> ≤ (1 − ε²) Δ / (2 |ε|).</strong></div>
+<p>Repeated meetings on any bond cost a positive minimum interval. Infinitely many meetings would exhaust this bound on some bond. □</p>
+<p>This is an exact arithmetic result about age. The hand may turn at a variable rate. In Figure 1 the largest age was 9.912 against a bound of 39.0625. An exhaustive rescan found no mutual choice. Front, back and shuffled execution all stopped at contact 25,366.</p>
+<h3>The inconvenient control</h3>
+<p>With one tenth of the bias the apparatus still worked when we ended the usual two-turn experiment. We extended the run. It stopped at 16.72550 turns. Reversing alternate bonds restores a loop product of one. The bound then says nothing.</p>
+</div>
+</div>
+<table>
+<caption><strong><a href="https://github.com/mila411/aether-architecture/blob/48bc156f28a9eb567251da8910d36c929d1c9499/docs/frames/clocks.csv">Table 1.</a></strong> Wind +0.4, seed 211. Contacts and turns refer to the forward run. Only the alternating case reached its horizon with pairs still enabled. The blank is a missing reverse interval.</caption>
+<thead><tr><th>Bonds</th><th>ε</th><th>Δ</th><th>Contacts</th><th>Turns</th><th><i>D</i></th></tr></thead>
+<tbody>
+<tr><td>Alternate</td><td>0.0002</td><td>1/64</td><td>32,618</td><td>2.00130</td><td>0.20007</td></tr>
+<tr><td>Aligned</td><td>0.0002</td><td>1/64</td><td>25,366</td><td>1.55811</td><td>0.19022</td></tr>
+<tr><td>Aligned</td><td>0.0002</td><td>1/128</td><td>25,366</td><td>0.77881</td><td aria-label="unreadable"></td></tr>
+<tr><td>Aligned</td><td>0.00002</td><td>1/64</td><td>272,086</td><td>16.72550</td><td>0.19909</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="sheet" id="size" aria-labelledby="h3">
+<h2 id="h3">3 &nbsp; A spare universe for comparison</h2>
+<p class="lead">Suppose the clock is still going. Can its owner tell even how much world there is? We double the population, make the extra half reachable and compare the light.</p>
+<div class="cols">
+<div>
+<h3>Dispensing with the ring</h3>
+<p>We change the law. Twenty-four grains start with no positions, bonds or rotation. A laboratory lottery proposes pairs. They spend a finite supply on bonds, opposite angular impulses and future flashes. Exhausted grains can still meet familiar partners. A turn can produce a flash. Contact mixes optical amplitudes.</p>
+<p>Partners have an order in memory. Their laboratory numbers never enter the update. We supply selection and recognition. Light travels along the resulting bonds.</p>
+<h3>Proposition 2. A connected double</h3>
+<p>Duplicate each grain. For each pair, choose once whether copies meet straight across or crossed. Repeat that matching for every opportunity of this pair. This is a 2-lift [<a href="#r5">5</a>]. Give each copy the same initial state and require the same emission policy.</p>
+</div>
+<div>
+<p><i>Claim.</i> After every paired opportunity, each copy has the optical history of its original.</p>
+<p><i>Proof.</i> Start with identical empty lists. Each endpoint sees exactly one counterpart of its proposed partner in the corresponding position of its list, or a stranger in both worlds. Acceptance, bond multiplicity, spin, absorption and emission therefore agree. The updated lists correspond again. Induction completes the construction. □</p>
+<p>In eight crossed trials all 48 grains belonged to one component. All <strong>17,562</strong> comparisons of emission and reception records matched exactly, counting both copies. In trial 1 the greatest graph distance from grain 15 rose from four bonds to five.</p>
+<p>The symmetry matters [<a href="#r6">6</a>]. Let the grain add a probe after its first interval. If only one copy also probes, its red reading differs by interval four. Let both copies act and the equality returns. Nothing here estimates the odds of two independent worlds looking alike.</p>
+</div>
+</div>
+<figure class="figure">
+<img src="silence.svg" alt="Red absorption in trial 2 on a logarithmic scale. The pause and permanent stop have one trace through flash 51. Only the pause is above the threshold at flash 52.">
+<figcaption><strong><a href="https://github.com/mila411/aether-architecture/blob/48bc156f28a9eb567251da8910d36c929d1c9499/docs/origin/silence.csv">Figure 2.</a></strong> Two different faults, one prefix of the standby's record. Red absorption is on a logarithmic scale. At flash 50 the standby and the resumed primary have both written. The first distinguishing evidence arrives two intervals later.</figcaption>
+</figure>
+<div class="cols">
+<div>
+<h3>The practical inconvenience</h3>
+<p>In another pair of runs, primary B writes and emits red on each turn. Standby A counts its own flashes. Once armed by light, A writes on the third consecutive interval below 0.001 and keeps writing until red recovers. Suspend B's work and emission after A's flash 24. Keep its contacts. In one copy resume after flash 48.</p>
+</div>
+<div>
+<p>A begins writing at 38 in both runs of Figure 2. No deterministic decision based on the common record can distinguish them through 51.</p>
+<p>In six of eight pauses both wrote in one A interval. In five, a pair of writes had no contact chain ordering them [<a href="#r7">7</a>]. Here the failure detector [<a href="#r8">8</a>] has a clock. What it lacks is the right light soon enough.</p>
+</div>
+</div>
+</section>
+
+<section class="sheet" id="reading" aria-labelledby="h4">
+<h2 id="h4">4 &nbsp; The price of looking</h2>
+<p class="lead">It is tempting to ask the standby to collect more evidence. In the next medium the evidence also drives the motion. When reading consumes light, the next division can disappear.</p>
+<div class="cols">
+<div>
+<h3>A body with no membership list</h3>
+<p>Replace individual grains by activity ρ and radiant energy <i>E</i> on a circle of internal phase θ. Both start at 1 + 0.02 cos θ. A body is a peak of activity. We can count peaks without deciding who survives a merger.</p>
+<p>Each field travels in two streams, at most one cell per step. Take cosine, sine and second sine moments <i>X</i>, <i>Y</i>, <i>V</i> of light relative to the local phase. Delay samples one step per cell along the shorter arc. A signal crosses half the circle in 0.5 or 0.0625 time units on the main grids.</p>
+<p>We adapt a two-harmonic interaction [<a href="#r9">9</a>]. Local strain <i>q</i> and the drift <i>v</i> biasing both fields obey</p>
+<div class="equation">d²<i>q</i>/d<i>t</i>² + 0.1 d<i>q</i>/d<i>t</i> + <i>q</i> = <i>X</i>² + <i>Y</i>²,<br><i>v</i> = 2<i>Y</i> − 16<i>Q</i>²<i>V</i> + <i>w</i>.</div>
+<p><i>Q</i> is midpoint strain. The writer <i>w</i> gives each half an outward then inward stroke (+), the reverse (−), or neither (0), centred at 7.5 and 8.5. These make nine preparations. We copy the whole state at 8.75, including signals in flight.</p>
+<h3>The shutter</h3>
+<p>At each exposed cell a shutter takes a fraction</p>
+<div class="equation"><i>b</i> = <i>f</i> min(1, max(0, 2(ρ − 2.5)))</div>
+<p>of both optical streams into a local deposit. Total light plus deposits is conserved. Activity and strain survive the exposure intact. Missing light changes their subsequent evolution. Oscillator work is a separate input. The mechanical budget is open.</p>
+</div>
+<div>
+<h3>A read can cause a reunion</h3>
+<p>Count connected intervals strictly above 2.5. A single has one interval and just one maximum on the entire circle. A pair has two intervals and two above-threshold maxima. A return requires a pair, a single and then a pair again. Apply the test separately to activity and to light.</p>
+<p>Sample every 0.05 through time 64. At the slower speed none of the nine returns unaided. A single exposure at <i>f</i> = ¼ makes all nine return. At the faster speed all nine return unaided. Eight half-exposures at quarter-unit intervals prevent every return in this window. Discarding the receipt after the same extraction leaves the trajectory unchanged in 27 controls.</p>
+<h3>Ten readings for the same price</h3>
+<p>Take the faster case with A initially pushed outward and B inward. Shutters on open half-circles take five readings each or eight on one side and two on the other. Start at 8.75 with <i>f</i> = ½ and repeat every 0.25. Calibrate the last fraction on a separate copy to take two thirds of the initial light in total. Replay from the original state with the settings fixed.</p>
+<p>Both schedules reach a single. Only the even split returns to a structural pair (Table 2). No post-exposure sample in either run resolves a pair in light. The laboratory can see a difference the optical instrument cannot report.</p>
+<p>Equal count and cost leave position and timing free to differ. We chose this comparison after inspecting 81 schedules. The coarsest mesh gives a later return.</p>
+</div>
+</div>
+<table>
+<caption><strong><a href="https://github.com/mila411/aether-architecture/blob/48bc156f28a9eb567251da8910d36c929d1c9499/docs/backaction/equal.csv">Table 2.</a></strong> First single and subsequent pair in activity, checked every step through 64. The light never resolved a pair after the first exposure.</caption>
+<thead><tr><th>Cells</th><th>Steps/unit</th><th>5 + 5 single</th><th>Pair</th><th>8 + 2 single</th><th>Pair</th></tr></thead>
+<tbody>
+<tr><td>160</td><td>1,280</td><td>10.4523</td><td>14.6906</td><td>10.3203</td><td>None</td></tr>
+<tr><td>240</td><td>1,920</td><td>10.4568</td><td>11.8109</td><td>10.3240</td><td>None</td></tr>
+<tr><td>240</td><td>3,840</td><td>10.4563</td><td>11.8146</td><td>10.3237</td><td>None</td></tr>
+<tr><td>480</td><td>3,840</td><td>10.4641</td><td>11.7638</td><td>10.3271</td><td>None</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="sheet" id="return" aria-labelledby="h5">
+<h2 id="h5">5 &nbsp; The instrument spends its takings</h2>
+<p class="lead">So far we have decided when to look. Can the light itself arrange the next observation? We give an absorber two internal motions and a distant receiver an unwound clock.</p>
+<div class="cols">
+<div>
+<h3>Where the light went</h3>
+<p>Take the suggestion that motion can give energy back to the medium [<a href="#r10">10</a>] and the elementary mechanics of beats [<a href="#r11">11</a>]. In a fresh experiment, give body A two modes <i>m</i><sub>i</sub> = (<i>q</i><sub>i</sub>, <i>v</i><sub>i</sub>). Their squared lengths count energy. Prepare two balanced incoming packets of energy ½ on different axes. Each sets a resting mode to</p>
+<div class="equation"><i>q</i> = √[(1 − exp(−12)) / 2], &nbsp; <i>v</i> = 0.</div>
+<p>The residual energy becomes heat. The modes rotate clockwise at 4 and 4.25 turns per unit. At 240 steps per unit, initial flight distances ¼ and ⅜ deliver the packets at steps 61 and 91. The first mode has made half a turn when the second starts.</p>
+</div>
+<div>
+<h3>One outlet for two motions</h3>
+<p>At each midpoint test the common velocity. With step size <i>h</i> the radiated energy is</p>
+<div class="equation"><i>P</i> = (<i>v</i><sub>1</sub> + <i>v</i><sub>2</sub>)² / 2,<br><i>Q</i> = (1 − exp(−64<i>h</i>)) max(<i>P</i> − 0.54, 0).</div>
+<p>Reduce the squared common velocity by <i>Q</i>, retaining its sign and the difference velocity. No date of release enters the update.</p>
+<p>A unit of energy on one axis gives <i>P</i> ≤ ½. We chose the yield to keep such a body dark. For equal frequencies the two half-payments stay in opposition. Remove the cross term <i>v</i><sub>1</sub><i>v</i><sub>2</sub> and neither frequency can rescue the sum. With both frequencies and a common outlet the result changes.</p>
+</div>
+</div>
+<figure class="figure">
+<img src="beat.svg" alt="The first two impacts partly cancel. The common velocity then builds up in a beat. The first radiated energy appears at step 351, followed by larger bursts.">
+<figcaption><strong><a href="https://github.com/mila411/aether-architecture/blob/48bc156f28a9eb567251da8910d36c929d1c9499/docs/recall/course.csv">Figure 3.</a></strong> After the last input, 259 whole steps pass without incident or outgoing light. The first emission occurs at step 351. Lines above join midpoint samples. Stems below show individual withdrawals from motion. By step 2,400 the body has returned 0.453852 of the original unit.</figcaption>
+</figure>
+<div class="cols">
+<div>
+<h3>The arrival pays for a clock</h3>
+<p>A sends light into the moving medium. Each source unit adds 0.05 in whole-medium units. Body B continuously absorbs a share of the passing light into a damped spring. At 10<sup>−6</sup> in whole-medium units the clock starts. The starting payment buys no data. Each velocity reversal seals a bin of subsequent absorption. Only eight sealed bins constitute a record.</p>
+<p>With the sharp yield B first absorbs at step 430, starts at 822 and finishes at 1,788. The laboratory knows all three numbers. The reader receives eight amounts and no dates.</p>
+</div>
+<div>
+<h3>Can B wake up too early?</h3>
+<p>Smooth the outlet over a width of 0.01 and lower the starting cost to 10<sup>−12</sup>. A weak leak now passes whenever <i>P</i> is positive. B starts at step 304. This is 47 steps before A first exceeds the old yield.</p>
+<p>The first payment now leaves A at 61 and reaches B at 140. The leak winds the clock. Even the length of the dark interval depended on the edge we fitted to the instrument. By contrast, refining the original sharp law from 240 to 1,920 steps per unit changes the total output only from 0.453852 to 0.453865.</p>
+</div>
+</div>
+</section>
+
+<section class="sheet" id="limits" aria-labelledby="h6">
+<h2 id="h6">6 &nbsp; What the clock can certify</h2>
+<div class="cols">
+<div>
+<h3>A very well informed mistake</h3>
+<p>Encode each of §4’s nine preparations in the directional imbalance of a fixed-energy packet. Try nine cases with a later drive and 81 ordered pairs in darkness. Give a second process a dictionary and B's eight deposits to eight decimal places.</p>
+<p>All 90 entries are distinct and still match after 180 extra dark steps. Run B's clock 1% faster and none matches. Force the nearest by summed absolute error and the reader gives 88 wrong answers.</p>
+<h3>Even perfect readings can agree</h3>
+<p>Opposite inputs of equal energy can start a mode at +π/4 or −π/4. Give the positive input a 1/16 unit head start. At four turns per unit its clockwise quarter turn makes the states identical before a common second impact. With no damping and a sharp outlet, neither has emitted and the heat is equal. All later readings coincide.</p>
+</div>
+<div>
+<h3>Who made the aether?</h3>
+<p>Moving only a 16 × 16 mesh at speed 0.4 gave <i>D</i> = 0.13979 for wavelength 1.6 and step 1/64. Moving only the medium gave 0.11100. At 64 × 64 we obtained 0.00796 and 0.19398 respectively. We nearly discovered the mesh.</p>
+<p>The ring assumes neighbours. The double assumes paired encounters. Neither supplies a probability of failure in service. The absorber restores a grid and a numerical tick. We gave it the ability to shine. Its motion determines when.</p>
+<p>Our service could ask for another heartbeat. We made that request depend on a clock, the clock on light and the light on what an earlier request left behind. A missing answer can mean too little evidence, an exhausted clock or a different future.</p>
+<p><em>In the stopped ring the operation needed to ask again has itself disappeared.</em></p>
+</div>
+</div>
+<h3 id="replay">Reproduce one wrong answer</h3>
+<p class="compact">Use <a href="https://github.com/mila411/aether-architecture/tree/48bc156f28a9eb567251da8910d36c929d1c9499">github.com/mila411/aether-architecture</a> at revision <code>48bc156</code> with stable Rust 1.89 or compatible. The workspace uses only the standard library and forbids unsafe code. Each pipe carries eight deposits.</p>
+<pre>cargo build --release --offline --locked -p aether-sea -j 1
+s=target/release/sea
+"$s" recall past +- -+       | "$s" recall read 8
+"$s" recall past +- -+ clock | "$s" recall read 8 near</pre>
+<p class="compact">The answer changes from <code>+-</code> then <code>-+</code> to <code>-0</code> then <code>+-</code>. Omit <code>near</code> on the last line and the reader abstains. The <a href="https://github.com/mila411/aether-architecture/tree/48bc156f28a9eb567251da8910d36c929d1c9499/docs/notes">research notes</a> give laws, tables and controls. All quantities are dimensionless. OpenAI Codex assisted with implementation, analysis and writing.</p>
+<h3 id="refs">References</h3>
+<div class="cols">
+<div>
+<ol class="refs">
+<li id="r1">C. Huygens. <a href="https://www.gutenberg.org/files/14725/14725-h/14725-h.htm"><i>Treatise on Light</i></a>, ch. I, 1690.</li>
+<li id="r2">G. G. Stokes. <a href="https://en.wikisource.org/wiki/On_the_Constitution_of_the_Luminiferous_%C3%86ther">On the Constitution of the Luminiferous Æther</a>, 1846.</li>
+<li id="r3">J. C. Maxwell. <a href="https://en.wikisource.org/wiki/A_Dynamical_Theory_of_the_Electromagnetic_Field/Part_VI">A Dynamical Theory of the Electromagnetic Field</a>, part VI, 1865.</li>
+<li id="r4">W. Thomson. <a href="https://doi.org/10.1017/S0370164600045430">On Vortex Atoms</a>, communicated 1867.</li>
+<li id="r5">Y. Bilu and N. Linial. <a href="https://arxiv.org/abs/math/0312022">Constructing expander graphs by 2-lifts and discrepancy vs. spectral gap</a>. arXiv:math/0312022.</li>
+<li id="r6">A. Casteigts, Y. Métivier and J. M. Robson. <a href="https://arxiv.org/abs/2101.01409">Revisiting the Role of Coverings in Anonymous Networks</a>. arXiv:2101.01409.</li>
+</ol>
+</div>
+<div>
+<ol class="refs" start="7">
+<li id="r7">L. Lamport. <a href="https://lamport.azurewebsites.net/pubs/time-clocks.pdf">Time, Clocks, and the Ordering of Events in a Distributed System</a>. <i>CACM</i> 21(7), 1978.</li>
+<li id="r8">T. D. Chandra and S. Toueg. <a href="https://ecommons.cornell.edu/entities/publication/7948ff49-7263-49f8-a29b-d062e7cbb240">Unreliable Failure Detectors for Reliable Distributed Systems</a>. Cornell TR95-1535, 1995.</li>
+<li id="r9">V. Vlasov, M. Komarov and A. Pikovsky. <a href="https://arxiv.org/abs/1411.3204">Synchronization transitions in ensembles of noisy oscillators with bi-harmonic coupling</a>. arXiv:1411.3204.</li>
+<li id="r10">G. G. Stokes. <a href="https://upload.wikimedia.org/wikipedia/commons/b/bc/On_the_Change_of_Refrangibility_of_Light_%28IA_jstor-108550%29.pdf#page=90">On the Change of Refrangibility of Light</a>, §232, 1852.</li>
+<li id="r11">Lord Rayleigh. <a href="https://upload.wikimedia.org/wikipedia/commons/2/27/John_William_Strutt%2C_3rd_Baron_Rayleigh_The_theory_of_sound_%281877%29.pdf#page=39"><i>The Theory of Sound</i></a>, vol. I, §30, 1877.</li>
+</ol>
+</div>
+</div>
+</section>
+</article>
+</main>
+</body>
+</html>

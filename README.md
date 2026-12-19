@@ -6,7 +6,9 @@ In one of our worlds, all 32 grains wait for the neighbour on their right. The l
 
 [![The moving ring at launch, after 25,088 encounters and after 25,366. Ready pairs fall from ten to four to zero.](docs/frames/waiting.svg)](docs/notes/ETHER_FRAMES.md#clocks)
 
-**[Read the paper (PDF)](docs/paper/aether-architecture.pdf)** · [Open the experiment book](research/README.md) · [Follow the research in order](docs/notes/README.md) · [See what remains open](ROADMAP.md)
+**[The Luminiferous Aether as a Runtime Dependency](docs/paper/sigbovik/aether-runtime-dependency.pdf)** · Six-page draft for SIGBOVIK · [HTML](docs/paper/sigbovik/index.html) · [Check the measurements](docs/paper/sigbovik/README.md)
+
+[Full report (PDF)](docs/paper/aether-architecture.pdf) · [Experiment book](research/README.md) · [Stage notes](docs/notes/README.md) · [Open questions](ROADMAP.md)
 
 We build a succession of digital worlds in Rust. Each takes a demand once made of the light-bearing aether seriously. Make it rigid enough to transmit a wave. Let matter move through it. Give it a rest frame, then give an inhabitant only light with which to find that frame. The moments when these demands come into conflict are the subject of the work.
 
