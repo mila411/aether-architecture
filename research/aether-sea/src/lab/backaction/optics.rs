@@ -1,6 +1,7 @@
 //! The reader gets one three-band deposit and no feature derived from
 //! the rest of a world. Its templates are the A deposits alone. A mirror
 //! received by B must generalize without an input identifying the port.
+pub(super) mod feedback;
 use super::*;
 use std::io::{self, Read};
 

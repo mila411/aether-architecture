@@ -257,13 +257,16 @@ impl Run {
         }
     }
 
+    pub fn tick(&mut self, drive: &[f64]) -> Result {
+        let balance = self.sea.step(drive)?;
+        self.audit.work += balance.work;
+        self.audit.heat += balance.heat;
+        self.audit.limited += balance.limited;
+        self.audit.check(self.sea.budget())
+    }
     pub fn next(&mut self, drive: &[f64]) -> Result {
         for _ in 0..self.sea.law().rate / 20 {
-            let balance = self.sea.step(drive)?;
-            self.audit.work += balance.work;
-            self.audit.heat += balance.heat;
-            self.audit.limited += balance.limited;
-            self.audit.check(self.sea.budget())?;
+            self.tick(drive)?;
         }
         self.frame += 1;
         Ok(())

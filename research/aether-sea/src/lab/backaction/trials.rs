@@ -357,3 +357,52 @@ pub(super) fn long() -> Result {
     }
     Ok(())
 }
+
+// Repeat the opposed history without the 0.05 diagnostic stride. Except
+// for the scheduled exposures the dense observations never open a shutter.
+pub(super) fn dense() -> Result {
+    println!("law,n,rate,code,dose,action,start,end,steps,stored,a_one,a_two,a_solo,a_multi,a_singles,a_dim,e_one,e_two,e_singles,e_dim,limited,err_activity,err_light,err_spring");
+    for name in ["wave", "fast"] {
+        let l = law(name)?;
+        for n in [160, 240, 480] {
+            let rate = n * l.rate / l.cells;
+            let start = Prep::new(Law {
+                cells: n,
+                rate,
+                radius: n / 2,
+                ..l
+            })
+            .start("+-")?;
+            for action in [PASS, QUARTER, TRAIN, BRIGHT] {
+                let mut r = start.clone();
+                let mut detector = Detector::default();
+                let mut a = Events::new(r.forms().0);
+                let mut e = Events::new(r.forms().1);
+                let begin = READ * rate / 20;
+                for tick in begin..=64 * rate {
+                    if tick != begin {
+                        r.tick(&[])?;
+                    }
+                    if tick.is_multiple_of(rate / 20) {
+                        r.frame = tick / (rate / 20);
+                        detector.act(&mut r, action)?;
+                    }
+                    let (physical, visible) = r.forms();
+                    // Here the stored indices are ticks rather than frames.
+                    a.add(tick, physical);
+                    e.add(tick, visible);
+                }
+                let at = |k: Option<usize>| {
+                    k.map(|i| format!("{:.10}", i as f64 / rate as f64))
+                        .unwrap_or_default()
+                };
+                let u = r.audit;
+                println!("{name},{n},{rate},+-,{},{},8.75,64,{},{:.12},{},{},{},{},{},{},{},{},{},{},{},{:.5e},{:.5e},{:.5e}",
+                    action.fraction,action.protocol.name(),64*rate+1-begin,r.sea.budget().stored,
+                    at(a.fused),at(a.divided),at(a.solo),at(a.multi),a.singles,a.dim,at(e.fused),at(e.divided),
+                    e.singles,e.dim,u.limited,u.activity_error,u.light_error,u.strain_error);
+            }
+        }
+    }
+    Ok(())
+}

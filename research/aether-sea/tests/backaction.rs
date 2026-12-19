@@ -243,3 +243,41 @@ fn malformed_grids_checkpoints_and_payments_are_rejected() -> Result {
     assert!(Medium::restore(law(), bad).is_err());
     Ok(())
 }
+
+// With no radiant excitation the bias vanishes. The signed direction
+// correlation at distance k in time is (1-relax)^k. Before any wrap,
+// the measured second moment can be checked without another grid solver.
+#[test]
+fn neutral_motion_has_the_calibrated_finite_time_variance() -> Result {
+    let law = Law {
+        cells: 120,
+        rate: 240,
+        radius: 60,
+        ..Law::default()
+    };
+    let mut sea = Medium::new(law, |x| Cell {
+        activity: if x == 0. { [60.; 2] } else { [0.; 2] },
+        ..Cell::default()
+    })?;
+    let h = law.dt();
+    let dx = law.dx();
+    let lambda = law.speed * h / dx;
+    let tau = (law.diffusion - law.speed * dx * 0.5) / (h * law.speed * law.speed);
+    let persistence = tau / (1. + tau);
+    for t in 1..60 {
+        sea.step(&[])?;
+        let mut actual = 0.;
+        for (i, c) in sea.cells().iter().enumerate() {
+            let x = i.min(law.cells - i) as f64 * dx;
+            actual += x * x * c.density() / law.cells as f64;
+        }
+        let pairs = (1..t)
+            .map(|k| (t - k) as f64 * persistence.powi(k))
+            .sum::<f64>();
+        close(
+            actual,
+            dx * dx * (lambda * t as f64 + 2. * lambda * lambda * pairs),
+        );
+    }
+    Ok(())
+}

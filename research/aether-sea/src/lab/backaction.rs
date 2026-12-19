@@ -6,6 +6,7 @@ use aether_sea::{
 };
 use std::f64::consts::{PI, TAU};
 
+mod blackout;
 mod contact;
 mod detector;
 mod field;
@@ -77,8 +78,10 @@ pub fn run(args: &[String]) -> Check {
         }
         ["matrix"] => trials::matrix()?,
         ["controls"] => trials::controls()?,
+        ["dense"] => trials::dense()?,
         ["long"] => trials::long()?,
         ["legacy"] => legacy::run()?,
+        ["blackout"] => blackout::run()?,
         ["cone"] => contact::cone()?,
         ["effects"] => contact::effects()?,
         ["measure", code, port, dose] => {
@@ -88,6 +91,7 @@ pub fn run(args: &[String]) -> Check {
             optics::read(rest.first().copied().unwrap_or("5").parse()?)?
         }
         ["receipts"] => optics::receipts_table()?,
+        ["feedback"] => optics::feedback::feedback()?,
         ["trials"] => optics::trials()?,
         _ => return Err("unknown backaction command or arguments, see sea help".into()),
     }

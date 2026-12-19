@@ -12,9 +12,12 @@ const HELP: &str = "sea  |  an optical medium with moving phase boundaries
       DOSE      a local fraction in [0,1]
       ACTION    once, blind, train, bright, ask or reply
   sea backaction matrix|controls|long    forks, changes of law and extended runs
+  sea backaction dense                   inspect every solver step through 64
   sea backaction legacy                  charge the original fusion cell solver
   sea backaction cone|effects            causal front and conditional contrasts
   sea backaction receipts|trials         surviving records and recognition tests
+  sea backaction blackout                admit fresh light after total extraction
+  sea backaction feedback                repeat until the other input is resolved
   sea backaction measure LR a|b DOSE     actual deposits of one eye, wave law
   sea backaction read [DIGITS]           infer own and opposite past from stdin
 
