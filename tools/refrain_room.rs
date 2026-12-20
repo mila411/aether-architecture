@@ -54,6 +54,12 @@ fn main() {
             24,
             |_| true,
         ),
+        select(
+            "budget",
+            "generation first second selected fresh reverse first_wrong missed extra record",
+            44,
+            |_| true,
+        ),
         select("words", "bench example word wanted seen", 2560, |_| true),
         select(
             "lineage",
