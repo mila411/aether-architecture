@@ -15,6 +15,8 @@ pub struct Source {
     pub fuel: f64,
     pub gain: f64,
     pub saturation: f64,
+    /// Scale for suppression of the gain at small strain. Zero switches it off.
+    pub barrier: f64,
     /// Launch one endpoint once. No subsequent forcing term.
     pub kick: f64,
 }
@@ -34,6 +36,7 @@ impl Default for Source {
             fuel: 64.,
             gain: 0.1,
             saturation: 0.02,
+            barrier: 0.,
             kick: 0.01,
         }
     }
@@ -45,6 +48,7 @@ pub struct Emitter {
     fuel: f64,
     gain: f64,
     saturation: f64,
+    barrier: f64,
 }
 
 #[derive(Default, Clone, Copy, Debug, PartialEq)]
@@ -62,6 +66,7 @@ impl Emitter {
         if !(0.0..=1e6).contains(&s.fuel)
             || !(0.0..=1.).contains(&s.gain)
             || !(1e-12..=1e3).contains(&s.saturation)
+            || !(0.0..=1e3).contains(&s.barrier)
             || s.kick.abs() > 100.
             || !s.kick.is_finite()
         {
@@ -76,6 +81,7 @@ impl Emitter {
             fuel: s.fuel,
             gain: s.gain,
             saturation: s.saturation,
+            barrier: s.barrier,
         })
     }
     pub fn stock(&self) -> Stock {
@@ -94,7 +100,12 @@ impl Emitter {
             return Err("invalid incident field");
         }
         let e2 = self.line.strain()[0].powi(2);
-        let available = self.fuel.min(self.gain * e2 / (1. + e2 / self.saturation));
+        let raw = self.gain * e2 / (1. + e2 / self.saturation);
+        let available = self.fuel.min(if self.barrier == 0. {
+            raw
+        } else {
+            raw * (e2 / (e2 + self.barrier))
+        });
         let work = self.line.strengthen(0, available)?;
         self.fuel -= work;
         let out = self.line.step(Light {
