@@ -16,10 +16,16 @@ The project succeeds when a property of the medium has a consequence we can repr
 
 [Undertone](docs/undertone/README.md) lets heat diffuse and replaces the spectrum with local interactions. The 96-site line fails the delay test for every measured gap. A new, illuminated 12-site line can invert the brightness of a predecessor. Three lines in a ring develop a much slower variation. [A one-contact change in a lamp](docs/undertone/perturb.csv) can also start it.
 
-### Next construction · Which parts did the laboratory write for us?
+### Construction 03 · Who supplies the lamp?
 
-1. **Remove the common lamp phase.** The [two-arm test](docs/undertone/phase.csv) lost its distinction at 28 of 30 relative phases at field transmission 1/4. Make the light sources out of the same dissipating material. Account for how they start, how they pay for light, and what could keep them in step. Ask whether any optical history remains distinguishable before naming a new machine.
-2. **Make the reference earn its timing.** Remove the matched paths and external cutover. Let the same light reach old and cold material continuously. Look for any transferable interval before choosing what the next apparatus should do. Keep the original equal-brightness pair as a control.
+[Ember](docs/ember/README.md) closes a path from a passive line to two initially still sources. It exposes two different senses of continuation. The [slow clock stops](docs/ember/joint_triples.csv). A later pulse can still [read some old positions](docs/ember/dial.csv). A third body can spend its own work to mark the separation of the pair. A prior interruption can cost it that opportunity.
+
+Make the same medium carry evidence between [two service processes](docs/ember/SERVICES.md). A live primary behind a shutter and a dead primary leave bit-identical records. In a different comparison, a temporary interruption of one tap can [change a later claim](docs/ember/second.csv) after tens of thousands of identical inputs. When the optical return is present the same intervention [also changes the inputs](docs/ember/late.csv).
+
+### Next construction · Who paid for the first observation?
+
+1. **Remove the initial stores.** Keep a ledger for work accumulated from absorbed light or a material gradient. Include the cost of preparing and restoring that gradient. Begin with a uniformly still equilibrium and a single finite disturbance as distinct controls. Test whether a second observation can be paid for after the first and whether a process can still recognize the second loss.
+2. **Make the reference earn its timing.** An acquired rhythm can still [preserve or invert an old sign](docs/ember/tap_delay.csv) according to the length of a tap. Remove the matched paths and external cutover. Let the same light reach old and cold material continuously. Look for any transferable interval before choosing what the next apparatus should do. Keep the original equal-brightness pair as a control.
 3. **Account for replacement.** [Equal-cost partitions](docs/refrain/budget.csv) now isolate the split at fixed material and illumination. Every one fails during continuous use. Next, let the material supply and pay for its own receiver and repeated preparation. Keep separate tests on fresh copies to distinguish a failing detector from an exhausted medium.
 
 These questions have their own [construction records](docs/notes/README.md#independent-constructions). The following observer programme retains its original questions and order.
@@ -46,6 +52,8 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | A reader can work without a date. | [Opposite inputs](docs/recall/twins.csv) can leave equal motion. With a clock just 1% faster, forcing a choice yields [88 wrong answers in 90](docs/recall/scores.csv). |
 | A thermal spectrum can retain and pass on an optical response. | [Refrain](docs/refrain/transfer.csv) needs supplied bands and a reference. After the second transfer no common threshold realizes all four initial operations. |
 | A heated line can carry a distinction through optical inversion. | [One illuminated line](docs/undertone/lineage.csv) collapses 23 positive gaps to the same brightness class. [The ring](docs/undertone/turns.csv) also responds to a change in the present. |
+| Two sources can settle into a common rhythm without being given a waveform. | [Exchanging light](docs/ember/controls.csv) slowed both. Stronger coupling can lose the lock. We still supply local rates, active material and flight paths. |
+| Loss of a relation can light a third body. | [Nearly simultaneous losses](docs/ember/charges.csv) can go unrecorded. A [prior disturbance](docs/ember/second.csv) can spend the available work. A dark observer may have no source left to wake it. |
 
 ## What changed with paid observation?
 

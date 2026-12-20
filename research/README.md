@@ -6,7 +6,22 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the four research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the five research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 03 · After the lamps
+
+[Ember](../docs/notes/ETHER_EMBER.md) starts with one site in motion. Every source starts still and has to use its own work. Follow the [difference beam](aether-ember/src/circuit.rs) into a three-line ring that feeds the first source. The sum reaches a dormant receiver. It can record the end of the pair. An earlier observation may consume that opportunity.
+
+```sh
+cargo build --offline --release --locked -j 1 -p aether-ember
+s=target/release/ember
+"$s" circuit
+"$s" circuit cut
+"$s" closed
+"$s" late
+```
+
+Compare the last two commands with `services` and `second` to disconnect the optical return. [Two processes](../docs/ember/SERVICES.md) decide who will accept the same ticket. Follow [all 33 tables](../docs/ember/README.md) or change the sensitivity of the [first-light experiment](../docs/ember/index.html#start).
 
 ## Construction 02 · A pause, a reflection and a slow turn
 
