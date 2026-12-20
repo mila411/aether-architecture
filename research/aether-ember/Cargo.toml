@@ -11,3 +11,7 @@ aether-undertone = { path = "../aether-undertone" }
 
 [lints]
 workspace = true
+
+[[bin]]
+name = "ember"
+path = "src/main.rs"
