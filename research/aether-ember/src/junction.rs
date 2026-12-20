@@ -97,10 +97,18 @@ impl Pair {
     pub fn expose(
         &mut self,
         end: u64,
+        shutter: impl FnMut(Contact) -> [f64; 2],
+    ) -> Result<Beams, &'static str> {
+        self.exposure(self.now, end, shutter)
+    }
+    /// Light that arrived before this receiver was born also has a cost.
+    pub fn exposure(
+        &mut self,
+        start: u64,
+        end: u64,
         mut shutter: impl FnMut(Contact) -> [f64; 2],
     ) -> Result<Beams, &'static str> {
-        let start = self.now;
-        if end <= start {
+        if start < self.now || end <= start {
             return Err("empty exposure");
         }
         while self.paths.next_end() <= end {

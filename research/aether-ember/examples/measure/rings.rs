@@ -58,21 +58,7 @@ fn add(sum: &mut [f64; 3], q: [f64; 3]) {
 }
 
 pub(super) fn prepare(gap: usize) -> Chain {
-    let mut m = Chain::cold(specimen()).unwrap();
-    if gap != 0 {
-        let mut net = 0.;
-        for k in 0..EXPOSURE {
-            let x = if k == 0 || k == gap {
-                FIELD * std::f64::consts::FRAC_1_SQRT_2
-            } else {
-                0.
-            };
-            let out = reflect(&mut m, x).unwrap();
-            net += x * x - out.light.left.powi(2) - out.cooled;
-        }
-        assert!((net - m.stock().total()).abs() < 1e-12);
-    }
-    m
+    aether_ember::device::history(gap).unwrap()
 }
 
 #[derive(Default)]

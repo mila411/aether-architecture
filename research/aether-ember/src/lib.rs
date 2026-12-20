@@ -3,6 +3,8 @@
 //! local exposure. Contact order and observation live outside its law.
 use aether_undertone::{Chain, Light, Material, Stock};
 
+pub mod bench;
+pub mod device;
 pub mod duet;
 pub mod junction;
 pub mod transport;
