@@ -5,7 +5,7 @@ mod compare_tables;
 use std::fs;
 use std::process::ExitCode;
 
-const FILES: [(&str, usize); 12] = [
+const FILES: [(&str, usize); 13] = [
     ("scan", 648),
     ("words", 2560),
     ("controls", 188),
@@ -18,6 +18,7 @@ const FILES: [(&str, usize); 12] = [
     ("arrivals", 1316),
     ("ledger", 1568),
     ("intervals", 856),
+    ("budget", 44),
 ];
 
 fn compare(table: &str, key: &str, a: &str, b: &str) -> Result<f64, &'static str> {
@@ -28,6 +29,7 @@ fn compare(table: &str, key: &str, a: &str, b: &str) -> Result<f64, &'static str
         "dark"
             | "bright"
             | "threshold"
+            | "distance"
             | "short_gap"
             | "motion"
             | "heat"
@@ -282,4 +284,62 @@ fn recompute_transfer_energy_including_the_last_flight() {
             assert_eq!(f[17], "141");
         }
     }
+}
+
+#[test]
+fn unbroken_answers_are_charged_and_timed_without_a_controller() {
+    let text = fs::read_to_string("docs/refrain/budget.csv").unwrap();
+    let mut counts = [0; 2];
+    let mut best = [0; 2];
+    for row in text.lines().skip(1) {
+        let v: Vec<_> = row.split(',').collect();
+        let index = |i: usize| v[i].parse::<usize>().unwrap();
+        let number = |i: usize| v[i].parse::<f64>().unwrap();
+        let n = index(0);
+        assert!(matches!(n, 0 | 32));
+        assert_eq!(index(1) + index(2) + 1, 13);
+        assert_eq!(index(3), 64 * n);
+        assert_eq!(index(9), 16);
+        assert!((number(8) + number(9) - number(10) - number(11) - number(12)).abs() < 2e-12);
+        let rev = v[7] == "true";
+        let mut word = if rev { 241_u8 } else { 58_u8 };
+        let mut expected = String::from("0000000000000");
+        for _ in 0..256 {
+            expected.push_str(&format!("{word:08b}"));
+            word = if rev {
+                word.wrapping_sub(73)
+            } else {
+                word.wrapping_add(73)
+            };
+        }
+        expected.push_str(&"0".repeat(51));
+        assert_eq!(v[17].len(), 2112);
+        let (mut missed, mut extra, mut first) = (0, 0, None);
+        for (k, (a, b)) in v[17].bytes().zip(expected.bytes()).enumerate() {
+            if a != b {
+                first.get_or_insert(k);
+                match a {
+                    b'0' => missed += 1,
+                    b'1' => extra += 1,
+                    _ => panic!("invalid light"),
+                }
+            }
+        }
+        assert_eq!(
+            (first, missed, extra),
+            (Some(index(14)), index(15), index(16))
+        );
+        if v[5] == "true" {
+            assert_eq!(index(1), if n == 0 { 8 } else { 6 });
+            best[n / 32] += 1;
+            if n == 32 {
+                assert_eq!(index(14), if rev { 182 } else { 178 });
+            }
+        }
+        if index(6) == 256 {
+            counts[n / 32] += 1;
+        }
+    }
+    assert_eq!(counts, [22, 6]);
+    assert_eq!(best, [2, 2]);
 }
