@@ -2,6 +2,7 @@
 //! The measurement layer may see times and ledgers. No classification
 //! is an argument to the physics.
 mod barrier;
+mod birth;
 mod device;
 mod dial;
 mod pairs;
@@ -26,10 +27,11 @@ fn main() {
         "widths" => device::widths(),
         "light" => device::light(),
         "charges" => device::charges(),
+        "birth" => birth::run(),
         "solo" => solo::run(),
         _ => {
             eprintln!(
-                "choose charges, device, widths, light, barrier, dial, joined, tuning, rings, controls, ports, trajectory, schedules, pairs, solo"
+                "choose birth, charges, device, widths, light, barrier, dial, joined, tuning, rings, controls, ports, trajectory, schedules, pairs, solo"
             );
             std::process::exit(1);
         }

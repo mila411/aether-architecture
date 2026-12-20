@@ -33,6 +33,7 @@ pub struct Detection {
     pub field: f64,
 }
 
+#[derive(Default)]
 pub struct Record {
     pub free: [Vec<Detection>; 2],
     pub source_energy: f64,
