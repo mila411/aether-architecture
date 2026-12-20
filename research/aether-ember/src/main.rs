@@ -15,11 +15,13 @@ fn run(args: &[String]) -> Result<(), String> {
     match name.as_str() {
         "circuit" if args.len() <= 2 => circuit(args.get(1).map_or("base", String::as_str))?,
         "worker" => service::worker(&args[1..])?,
-        "services" if args.len() == 1 => service::run(true, false)?,
-        "second" if args.len() == 1 => service::second(true)?,
-        "replay" if args.len() == 1 => service::second(false)?,
-        "local" if args.len() == 1 => service::run(false, false)?,
-        "evidence" if args.len() == 1 => service::run(false, true)?,
+        "services" | "closed" if args.len() == 1 => service::run(true, false, name == "closed")?,
+        "second" | "late" if args.len() == 1 => service::second(true, name == "late")?,
+        "replay" | "late_local" if args.len() == 1 => service::second(false, name == "late_local")?,
+        "local" | "closed_local" if args.len() == 1 => {
+            service::run(false, false, name == "closed_local")?
+        }
+        "evidence" if args.len() == 1 => service::run(false, true, false)?,
         "duet" if args.len() == 1 => {
             println!("path,frequency_a,frequency_b,min_turns,max_turns,excursion,residual");
             for (label, t) in [("apart", 0.), ("contact", 0.5)] {
@@ -90,7 +92,7 @@ fn run(args: &[String]) -> Result<(), String> {
 }
 fn main() {
     if let Err(message) = run(&std::env::args().skip(1).collect::<Vec<_>>()) {
-        eprintln!("{message}\nember circuit [base|cut|rest|weak] | duet | run [SCENE] | trace [SCENE] | services | local | evidence | second | replay\nScenes include {}",SCENES.join(", "));
+        eprintln!("{message}\nember circuit [base|cut|rest|weak] | duet | run [SCENE] | trace [SCENE] | services | local | evidence | second | replay | closed | late | closed_local | late_local\nScenes include {}",SCENES.join(", "));
         std::process::exit(1);
     }
 }

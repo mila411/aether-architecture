@@ -3,9 +3,9 @@
 mod worker;
 use aether_ember::{
     bench::Shutter,
-    device::matched,
+    device::{disturbed_ring, matched, SPLIT},
     junction::Plate,
-    transport::{Network, UNIT},
+    transport::{Guide, Network, UNIT},
 };
 use worker::Station;
 
@@ -31,12 +31,13 @@ const CASES: &[&str] = &[
 ];
 
 pub fn worker(args: &[String]) -> Result<()> {
-    if args.len() != 2 {
+    if args.len() != 3 {
         return Err("invalid worker options".into());
     }
     worker::serve(
         args[0].parse().map_err(|_| "unknown site")?,
         args[1].parse().map_err(|_| "invalid work")?,
+        args[2].parse().map_err(|_| "invalid initial state")?,
     )
 }
 
@@ -86,11 +87,18 @@ fn shutter(name: &str, at: u64) -> Shutter {
     }
 }
 
-fn simulate(name: &str, native: bool) -> Result<Record> {
+fn simulate(name: &str, native: bool, closed: bool) -> Result<Record> {
     let d = matched(64.);
-    let mut a = Station::launch(0, if name == "spent_a" { 2.5 } else { 64. }, native)?;
-    let mut b = Station::launch(1, if name == "spent_b" { 1.5 } else { 64. }, native)?;
-    let initial = a.stock + b.stock;
+    let mut a = Station::launch(0, if name == "spent_a" { 2.5 } else { 64. }, native, closed)?;
+    let mut b = Station::launch(1, if name == "spent_b" { 1.5 } else { 64. }, native, closed)?;
+    let mut feedback = if closed {
+        Some((disturbed_ring(0.25)?, Guide::default()))
+    } else {
+        None
+    };
+    let field_stock =
+        |pair: &(aether_undertone::apparatus::Ring, Guide)| pair.0.stored() + pair.1.stored();
+    let initial = a.stock + b.stock + feedback.as_ref().map_or(0., field_stock);
     let mut net = Network::new(d.paces, d.flight, false)?;
     let mut plate = Plate::new([UNIT; 2])?;
     let mut record = Record::default();
@@ -127,6 +135,15 @@ fn simulate(name: &str, native: bool) -> Result<Record> {
                 let x = c.receipt.light;
                 exports += c.receipt.escaped;
                 let y = if c.site == 0 {
+                    let x = if let Some((_, path)) = &mut feedback {
+                        let z = path.take(c.start, c.end)?;
+                        let h = 1. / 32_f64;
+                        let r = (1. - h * h).sqrt();
+                        exports += z.escaped + (h * x - r * z.light).powi(2);
+                        r * x + h * z.light
+                    } else {
+                        x
+                    };
                     if dead || name == "pause" && impaired {
                         exports += x * x;
                         return Ok(0.);
@@ -134,7 +151,19 @@ fn simulate(name: &str, native: bool) -> Result<Record> {
                     a.step(x, 0.)?
                 } else {
                     let j = plate.take(c.start, c.end)?;
-                    exports += j.bright * j.bright + j.escaped;
+                    if let Some((ring, path)) = &mut feedback {
+                        let mut p = [0.; 3];
+                        let y = j.bright * SPLIT / 3_f64.sqrt();
+                        let bath = ring.step(&[y; 3], &mut p)?;
+                        exports += j.escaped
+                            + bath
+                            + (1. - SPLIT * SPLIT) * j.bright.powi(2)
+                            + p[1].powi(2)
+                            + p[2].powi(2);
+                        path.launch(c.end + 12 * UNIT, c.next + 12 * UNIT, p[0])?;
+                    } else {
+                        exports += j.bright * j.bright + j.escaped;
+                    }
                     let r = b.step(x, j.dark)?;
                     record.readings.push(Evidence {
                         at: c.end,
@@ -177,7 +206,12 @@ fn simulate(name: &str, native: bool) -> Result<Record> {
             seen: record.readings.len(),
         });
     }
-    let rest = a.stock + b.stock + net.stored() + plate.stored() + record.removed;
+    let rest = a.stock
+        + b.stock
+        + net.stored()
+        + plate.stored()
+        + record.removed
+        + feedback.as_ref().map_or(0., field_stock);
     record.error = (initial - exports - rest).abs();
     if record.error > 1e-8 {
         return Err("unbalanced service trial".into());
@@ -234,11 +268,11 @@ fn sampled(name: &str, r: &Record) {
     }
 }
 
-pub fn run(native: bool, trace: bool) -> Result<()> {
+pub fn run(native: bool, trace: bool, closed: bool) -> Result<()> {
     let mut rows = vec![];
     for name in CASES {
-        let observed = simulate(name, native)?;
-        if native && observed != simulate(name, false)? {
+        let observed = simulate(name, native, closed)?;
+        if native && observed != simulate(name, false, closed)? {
             return Err(format!("process replay diverged in {name}"));
         }
         rows.push(observed);
@@ -258,10 +292,11 @@ pub fn run(native: bool, trace: bool) -> Result<()> {
 }
 
 /// A matched input suffix after two different histories.
-pub fn second(native: bool) -> Result<()> {
-    let a = simulate("fresh", native)?;
-    let b = simulate("prior", native)?;
-    if native && (a != simulate("fresh", false)? || b != simulate("prior", false)?) {
+pub fn second(native: bool, closed: bool) -> Result<()> {
+    let a = simulate("fresh", native, closed)?;
+    let b = simulate("prior", native, closed)?;
+    if native && (a != simulate("fresh", false, closed)? || b != simulate("prior", false, closed)?)
+    {
         return Err("late death replay diverged".into());
     }
     if a.readings.len() != b.readings.len() {
@@ -269,15 +304,31 @@ pub fn second(native: bool) -> Result<()> {
     }
     let mut last = 0;
     let mut same = 0;
-    println!("case,time,contacts,incident_differences,last_dark_difference,equal_suffix,reserve,load,primary,backup_turn,backup_glow,turn_spends,glow_spends,error");
+    let mut differences = 0;
+    let mut peak = 0_f64;
+    let mut first = 0;
+
+    println!("case,time,contacts,incident_differences,last_dark_difference,equal_suffix,reserve,load,primary,backup_turn,backup_glow,turn_spends,glow_spends,error,first_difference,max_difference,interval_max");
     let mut index = 0;
     for (x, y) in a.offers.iter().zip(&b.offers) {
         assert_eq!((x.seen, x.at), (y.seen, y.at));
+        let mut interval_max = 0_f64;
         for i in index..x.seen {
             let l = &a.readings[i];
             let r = &b.readings[i];
-            if l.at != r.at || l.incident != r.incident || l.reply[0..2] != r.reply[0..2] {
+            if l.at != r.at
+                || (!closed && (l.incident != r.incident || l.reply[0..2] != r.reply[0..2]))
+            {
                 return Err("different primary or standby emitter".into());
+            }
+            if l.incident != r.incident {
+                if first == 0 {
+                    first = l.at;
+                }
+                differences += 1;
+                let delta = (f64::from_bits(l.incident) - f64::from_bits(r.incident)).abs();
+                peak = peak.max(delta);
+                interval_max = interval_max.max(delta);
             }
             if l.plate != r.plate {
                 last = l.at;
@@ -294,7 +345,7 @@ pub fn second(native: bool) -> Result<()> {
             let m = u8::from(p) + u8::from(u);
             let g = u8::from(p) + u8::from(v);
             println!(
-                "{n},{},{index},0,{last},{same},{:.12e},{:.12e},{p},{u},{v},{m},{g},{:.5e}",
+                "{n},{},{index},{differences},{last},{same},{:.12e},{:.12e},{p},{u},{v},{m},{g},{:.5e},{first},{peak:.12e},{interval_max:.12e}",
                 q.at,
                 f64::from_bits(e.reply[8]),
                 f64::from_bits(e.reply[2]),

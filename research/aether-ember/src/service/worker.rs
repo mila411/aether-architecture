@@ -94,8 +94,11 @@ const YES: u64 = 1;
 const AGAIN: u64 = 2;
 
 impl Node {
-    fn new(site: usize, fuel: f64) -> Fallible<Self> {
-        let s = *matched(fuel).sources.get(site).ok_or("unknown site")?;
+    fn new(site: usize, fuel: f64, still: bool) -> Fallible<Self> {
+        let mut s = *matched(fuel).sources.get(site).ok_or("unknown site")?;
+        if still {
+            s.kick = 0.;
+        }
         Ok(Self {
             body: Emitter::new(s)?,
             witness: if site == 1 {
@@ -169,8 +172,8 @@ fn receive<const N: usize>(r: &mut impl Read) -> Fallible<[u64; N]> {
     }))
 }
 
-pub(super) fn serve(site: usize, fuel: f64) -> Fallible<()> {
-    let mut node = Node::new(site, fuel)?;
+pub(super) fn serve(site: usize, fuel: f64, still: bool) -> Fallible<()> {
+    let mut node = Node::new(site, fuel, still)?;
     let mut src = io::stdin().lock();
     let mut dst = io::BufWriter::new(io::stdout().lock());
     loop {
@@ -203,7 +206,7 @@ pub(super) struct Station {
     pub stock: f64,
 }
 impl Station {
-    pub fn launch(site: usize, fuel: f64, native: bool) -> Fallible<Self> {
+    pub fn launch(site: usize, fuel: f64, native: bool, still: bool) -> Fallible<Self> {
         let mut s = Self {
             local: None,
             remote: None,
@@ -211,7 +214,12 @@ impl Station {
         };
         if native {
             let mut child = Command::new(std::env::current_exe().map_err(|e| e.to_string())?)
-                .args(["worker", &site.to_string(), &fuel.to_string()])
+                .args([
+                    "worker",
+                    &site.to_string(),
+                    &fuel.to_string(),
+                    &still.to_string(),
+                ])
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
                 .spawn()
@@ -222,7 +230,7 @@ impl Station {
                 child,
             });
         } else {
-            s.local = Some(Node::new(site, fuel)?);
+            s.local = Some(Node::new(site, fuel, still)?);
         }
         s.ask([READY, 0, 0])?;
         Ok(s)
