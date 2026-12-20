@@ -1,0 +1,13 @@
+[package]
+name = "aether-ember"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Finite active material, asynchronous optical contact and the last light of a service"
+
+[dependencies]
+aether-undertone = { path = "../aether-undertone" }
+
+[lints]
+workspace = true

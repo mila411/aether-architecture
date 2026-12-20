@@ -222,6 +222,20 @@ impl Chain {
         })
     }
 
+    /// Optional local work on a moving link. Return the energy accepted.
+    /// The caller must debit its source. Ordinary steps never call this.
+    pub fn strengthen(&mut self, link: usize, work: f64) -> Result<f64, &'static str> {
+        let e = self.strain.get_mut(link).ok_or("missing link")?;
+        if !(0.0..=1e6).contains(&work) {
+            return Err("invalid link work");
+        }
+        if *e == 0. || work == 0. {
+            return Ok(0.);
+        }
+        *e = (*e * *e + work).sqrt().copysign(*e);
+        Ok(work)
+    }
+
     fn couple(&mut self) {
         for (i, r) in self.angles.iter_mut().enumerate() {
             let mean = 0.5 * (self.heat[i] + self.heat[i + 1]);
