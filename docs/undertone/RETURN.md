@@ -81,3 +81,7 @@ Keep three lines, delay 12, transmission 1/4. Follow 4096 windows of eight lamp 
 ## One more test of the medium
 
 A site holding one heat could still give the appearance of independent spectral histories. In a closed 12-site line, extract the first two cold spatial patterns by the same external procedure as in `modes.csv`. Supply equal energy as either pattern. Let it dissipate, stop residual motion, freeze the resulting heat and apply the other cold pattern. Compare its projected velocity with the same probe on a cold control. Try zero transport and no thermal feedback. No pattern, projection or frozen heat will enter the working optical circuit.
+
+## Challenge the apparent memory
+
+At 240-contact resolution all 23 non-2 histories yielded the same sequence of change times against [2,2]. Only [2,2,2] stayed balanced. Do not infer that light was compared, or that a measured slow period was programmed. Try all-equal starts with just one pulse amplitude slightly perturbed in the original exposure. Then try a one-contact perturbation of just one lamp at the moment of closure, with the past held exactly equal. Use positive fractional changes from 1e−12 to 1e−2 and a zero control. Check the two different symmetric preparations. Keep the same contact count, apparatus, observer and recurrence criterion. Compare late repeated changes with a brief difference. A physical trigger unrelated to the intended histories would be an ambiguity in this use of the ring.
