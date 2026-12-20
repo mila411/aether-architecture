@@ -6,7 +6,20 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the three research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the four research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 02 · A pause, a reflection and a slow turn
+
+[Undertone](../docs/notes/ETHER_UNDERTONE.md) replaces the supplied spectrum with local motion in a thermal line. The delay vanishes. Transfer the distinction between a bright and a dim reflection to a fresh line, or connect three illuminated lines and read the unused light at each junction.
+
+```sh
+cargo build --offline --release --locked -j 1 -p aether-undertone
+s=target/release/undertone
+"$s" flash 1 | "$s" send | "$s" via 1 | "$s" receive 2
+"$s" flash 2 | "$s" series 32 | tail -1
+```
+
+The measured fractions are about 0.0431 and 0.7807. Compare the 24 original gaps and all 256 challenges in the [reproduction guide](../docs/undertone/README.md). [Change the guide](../docs/undertone/index.html#guide) or [try an equal past with a stray pulse](../docs/undertone/index.html#trigger).
 
 ## Construction 01 · Can a pause travel in two pieces?
 

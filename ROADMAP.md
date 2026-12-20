@@ -12,9 +12,13 @@ The project succeeds when a property of the medium has a consequence we can repr
 
 [Refrain](docs/refrain/README.md) uses phase, cancellation, dissipation and the effect of heat on later coupling. After 32 handoffs, a delay of thirteen fails in one piece and survives in two at twice the cost. [The evidence](docs/notes/ETHER_REFRAIN.md) includes an unsuccessful first material, the limits of a shared eye and a temporary agreement of four different histories.
 
+### Construction 02 · What remains of the pause?
+
+[Undertone](docs/undertone/README.md) lets heat diffuse and replaces the spectrum with local interactions. The 96-site line fails the delay test for every measured gap. A new, illuminated 12-site line can invert the brightness of a predecessor. Three lines in a ring develop a much slower variation. [A one-contact change in a lamp](docs/undertone/perturb.csv) can also start it.
+
 ### Next construction · Which parts did the laboratory write for us?
 
-1. **Remove the thermal compartments.** Couple neighbouring bands, then replace them with a medium whose modes have to form locally. Hold total heat fixed. Compare the response to a signed probe, the original four decisions and a source too weak to cross the eye. Loss of the pattern is a valid stopping point.
+1. **Remove the common lamp phase.** The [two-arm test](docs/undertone/phase.csv) lost its distinction at 28 of 30 relative phases at field transmission 1/4. Make the light sources out of the same dissipating material. Account for how they start, how they pay for light, and what could keep them in step. Ask whether any optical history remains distinguishable before naming a new machine.
 2. **Make the reference earn its timing.** Remove the matched paths and external cutover. Let the same light reach old and cold material continuously. Look for any transferable interval before choosing what the next apparatus should do. Keep the original equal-brightness pair as a control.
 3. **Account for replacement.** [Equal-cost partitions](docs/refrain/budget.csv) now isolate the split at fixed material and illumination. Every one fails during continuous use. Next, let the material supply and pay for its own receiver and repeated preparation. Keep separate tests on fresh copies to distinguish a failing detector from an exhausted medium.
 
@@ -41,6 +45,7 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | A charged pilot can start without a burst. | [Weak leakage](docs/recall/leak.csv) can complete a record without any crossing. One sensitivity comparison changes with the mesh. |
 | A reader can work without a date. | [Opposite inputs](docs/recall/twins.csv) can leave equal motion. With a clock just 1% faster, forcing a choice yields [88 wrong answers in 90](docs/recall/scores.csv). |
 | A thermal spectrum can retain and pass on an optical response. | [Refrain](docs/refrain/transfer.csv) needs supplied bands and a reference. After the second transfer no common threshold realizes all four initial operations. |
+| A heated line can carry a distinction through optical inversion. | [One illuminated line](docs/undertone/lineage.csv) collapses 23 positive gaps to the same brightness class. [The ring](docs/undertone/turns.csv) also responds to a change in the present. |
 
 ## What changed with paid observation?
 
