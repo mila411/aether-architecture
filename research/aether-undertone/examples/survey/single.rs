@@ -10,10 +10,19 @@ fn reflect(m: &mut Chain, x: f64, net: &mut f64) -> f64 {
 }
 
 pub fn seed(gap: usize) -> Chain {
+    adjusted(gap, 0.)
+}
+pub fn adjusted(gap: usize, epsilon: f64) -> Chain {
     let mut m = Chain::cold(specimen()).unwrap();
     let mut balance = 0.;
     for k in 0..EXPOSURE {
-        let x = if k == 0 || k == gap { B * FIELD } else { 0. };
+        let x = if k == 0 {
+            B * FIELD * (1. + epsilon)
+        } else if k == gap {
+            B * FIELD
+        } else {
+            0.
+        };
         let y = reflect(&mut m, x, &mut balance);
         balance += x * x - y * y;
     }

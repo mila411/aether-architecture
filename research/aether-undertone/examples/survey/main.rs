@@ -315,6 +315,8 @@ fn main() {
         [a] if a == "orbit" => orbit::run(a),
         [a] if a == "turns" => orbit::run(a),
         [a] if a == "starts" => orbit::run(a),
+        [a] if a == "perturb" => orbit::perturb(),
+        [a] if a == "cross" => modes::cross(),
         [a] if a == "fixed" => bands::fixed(),
         [a] if a == "ablate" => local::ablate(),
         [a] if a == "local" || a == "local_tasks" => {
@@ -348,7 +350,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "choose orbit, turns, starts, lineage, ring, single, controls, bridge, phase, drift, budget, serial, partition, parallel, guide, optical, calibration, candidates, tuning, fixed, bands, tasks, local, local_tasks, ablate, return, longer, distances, modes, profiles or traces"
+                "choose cross, perturb, orbit, turns, starts, lineage, ring, single, controls, bridge, phase, drift, budget, serial, partition, parallel, guide, optical, calibration, candidates, tuning, fixed, bands, tasks, local, local_tasks, ablate, return, longer, distances, modes, profiles or traces"
             );
             std::process::exit(1);
         }

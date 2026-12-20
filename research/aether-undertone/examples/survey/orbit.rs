@@ -51,7 +51,9 @@ fn leader(p: [f64; 3], scale: f64) -> Option<usize> {
 }
 
 fn run_case(kind: &str, name: &str, gap: usize) {
-    let (mut rig, start) = prepare(name, gap);
+    trace(kind, name, gap, prepare(name, gap), 0.);
+}
+fn trace(kind: &str, name: &str, gap: usize, (mut rig, start): (Ring, usize), epsilon: f64) {
     let lamp = single_lamp();
     let mut old = None;
     let mut peak_error = 0_f64;
@@ -60,21 +62,31 @@ fn run_case(kind: &str, name: &str, gap: usize) {
         let mut energy = [0.; 3];
         let (mut source, mut bath) = (0., 0.);
         let stored = rig.stored();
+        let mut extra = 0.;
         for k in t..t + WIDTH {
             let x = lamp[(start + k) % PERIOD];
             source += x * x;
             let mut ports = [0.; 3];
-            bath += rig.step(&[x; 3], &mut ports).unwrap();
+            let mut inputs = [x; 3];
+            if k == 0 && name == "lamp" {
+                inputs[0] *= 1. + epsilon;
+                extra = inputs[0] * inputs[0] - x * x;
+            }
+            bath += rig.step(&inputs, &mut ports).unwrap();
             for j in 0..3 {
                 energy[j] += ports[j] * ports[j];
             }
         }
-        let error = (stored + 3. * source - energy.iter().sum::<f64>() - bath - rig.stored()).abs();
+        let error =
+            (stored + 3. * source + extra - energy.iter().sum::<f64>() - bath - rig.stored()).abs();
         peak_error = error.max(peak_error);
         let current = leader(energy, source);
         if kind == "orbit" || current != old || i == 0 || i == WINDOWS - 1 {
             let [a, b, c] = energy;
             let label = current.map(|x| x.to_string()).unwrap_or_default();
+            if kind == "perturb" {
+                print!("{epsilon:e},{extra:.14e},");
+            }
             println!(
                 "{name},{gap},{},{a:.14e},{b:.14e},{c:.14e},{source:.14e},{label},{peak_error:.5e}",
                 t + WIDTH
@@ -113,5 +125,29 @@ pub fn run(kind: &str) {
             }
         }
         _ => unreachable!(),
+    }
+}
+
+pub fn perturb() {
+    println!("epsilon,extra_in_window,case,gap,end,p0,p1,p2,incident_per_line,leader,worst_error");
+    for gap in [1, 2] {
+        for name in ["exposure", "lamp"] {
+            for epsilon in [0., 1e-12, 1e-10, 1e-8, 1e-6, 1e-4, 1e-2] {
+                let lines = (0..3)
+                    .map(|i| {
+                        let delta = if name == "exposure" && i == 0 {
+                            epsilon
+                        } else {
+                            0.
+                        };
+                        let mut m = single::adjusted(gap, delta);
+                        single::alone(&mut m, 0);
+                        m
+                    })
+                    .collect();
+                let rig = Ring::close(lines, 12, 0.25).unwrap();
+                trace("perturb", name, gap, (rig, SPAN), epsilon);
+            }
+        }
     }
 }
