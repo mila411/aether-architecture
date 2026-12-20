@@ -2,6 +2,24 @@
 
 The project succeeds when a property of the medium has a consequence we can reproduce. A readable signal, an ambiguous one and the loss of the ability to take another sample all count. The [experiment book](research/README.md) starts with the latest results. The [stage index](docs/notes/README.md) starts at the beginning.
 
+## Two questions to keep open together
+
+**What breaks when a familiar system has to live in this medium?** Keep the clock, observer and communication studies below running on their own terms. Losing a reading can still be the most revealing outcome.
+
+**What can be built because the medium behaves this way?** Begin each construction with a measured property and a blank design. Specify an operation, a cost and a condition that would defeat it. If removing a supplied assumption destroys the architecture, preserve the record and start over. There is no requirement to keep a protocol, an API, a storage model or even a field of application from one construction to the next.
+
+### Construction 01 · A response can travel as light
+
+[Refrain](docs/refrain/README.md) uses phase, cancellation, dissipation and the effect of heat on later coupling. After 32 handoffs, a delay of thirteen fails in one piece and survives in two at twice the cost. [The evidence](docs/notes/ETHER_REFRAIN.md) includes an unsuccessful first material, the limits of a shared eye and a temporary agreement of four different histories.
+
+### Next construction · Which parts did the laboratory write for us?
+
+1. **Remove the thermal compartments.** Couple neighbouring bands, then replace them with a medium whose modes have to form locally. Hold total heat fixed. Compare the response to a signed probe, the original four decisions and a source too weak to cross the eye. Loss of the pattern is a valid stopping point.
+2. **Make the reference earn its timing.** Remove the matched paths and external cutover. Let the same light reach old and cold material continuously. Look for any transferable interval before choosing what the next apparatus should do. Keep the original equal-brightness pair as a control.
+3. **Account for replacement.** [Equal-cost partitions](docs/refrain/budget.csv) now isolate the split at fixed material and illumination. Every one fails during continuous use. Next, let the material supply and pay for its own receiver and repeated preparation. Keep separate tests on fresh copies to distinguish a failing detector from an exhausted medium.
+
+These questions have their own [construction records](docs/notes/README.md#independent-constructions). The following observer programme retains its original questions and order.
+
 ## Where the evidence stops
 
 | Established in a specific model | Boundary of the result |
@@ -22,6 +40,7 @@ The project succeeds when a property of the medium has a consequence we can repr
 | One release can prompt a second and pay for a clock. | [At fixed energy](docs/recall/chain.csv) changing flight time exchanges silence and a completed reading. The path and a common update remain supplied. |
 | A charged pilot can start without a burst. | [Weak leakage](docs/recall/leak.csv) can complete a record without any crossing. One sensitivity comparison changes with the mesh. |
 | A reader can work without a date. | [Opposite inputs](docs/recall/twins.csv) can leave equal motion. With a clock just 1% faster, forcing a choice yields [88 wrong answers in 90](docs/recall/scores.csv). |
+| A thermal spectrum can retain and pass on an optical response. | [Refrain](docs/refrain/transfer.csv) needs supplied bands and a reference. After the second transfer no common threshold realizes all four initial operations. |
 
 ## What changed with paid observation?
 

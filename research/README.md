@@ -6,7 +6,21 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the two research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the three research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 01 · Can a pause travel in two pieces?
+
+[Refrain](../docs/notes/ETHER_REFRAIN.md) starts an independent line of experiments. Build an apparatus that works by exploiting the properties that disrupted earlier instruments. The first one writes a response into the heat of two populations of modes. A cold medium receives that response through light alone. In the [offline room](../docs/refrain/index.html), change the signs during transfer, compare all eight-bit beams and watch the answers change over 32 generations.
+
+```sh
+cargo build --release --locked --offline -p aether-refrain -j 1
+s=target/release/refrain
+room=$(mktemp -d)
+"$s" expose opposed | "$s" relay 1 | "$s" pass --save "$room/child" >/dev/null
+"$s" beam 00111010 | "$s" pass --from "$room/child" --power | "$s" eye student
+```
+
+The child lights on contacts 8, 11, 12 and 13. [Try the two ways of carrying thirteen contacts](../docs/refrain/README.md#play-it-in-a-shell) · [Reproduce the measurements](../docs/refrain/README.md#reproduce-the-evidence) · [Read the law](aether-refrain/src/lib.rs)
 
 ## What starts a clock that has never turned?
 

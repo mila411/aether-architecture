@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The two library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The three library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -31,6 +31,15 @@ The two library crates and their experiments form a family of models. The rows b
 | [Local phase dynamics](research/aether-sea/src/continuity/local.rs) | Directional activity and light, local strain and rate, stationary deposits, delayed samples | Phase distance, step clock, shutters, work source and calibration | Can absorbing a record change the next division? |
 | [Afterlight](research/aether-sea/src/continuity/local/afterlight.rs) | A local displacement and velocity per absorbing site, coupled to the same optical streams | Directional capture rule, hold and release, an independent or continuous receiving sea and eight integration windows | Can returned light transmit an old distinction when local brightness is controlled? |
 | [Recall](research/aether-sea/src/continuity/local/afterlight/recall.rs) | Two absorbing modes, a common radiating velocity, a finite input guide and a spring that can start locally | Polarization, guide lengths, yield, clock law, initial light and a finite run | Can earlier motion alone release light, prompt another body and wind an eye? |
+| [Refrain](research/aether-refrain/src/lib.rs) | Two populations of rotating modes and heat in each frequency band | A spectrum, balanced ports, a contact clock, split light, guides and an external eye | Can a response travel through light when the state of the original material cannot cross? |
+
+## Build a system from a consequence
+
+A construction starts with a measured effect. Define what would count as the system working, expose what the laboratory has supplied, and try to lose that result by removing one assumption. Keep each earlier solver and its failures available. The next construction can discard the entire design.
+
+[Refrain](docs/notes/ETHER_REFRAIN.md) is the first such system. One [source](research/aether-refrain/src/source.rs) describes preparations as pairs of signed amplitudes. The [medium](research/aether-refrain/src/lib.rs) has a single contact law, including during darkness. Its [restart](research/aether-refrain/src/state.rs) contains only material constants, two quadratures and heat. The [relay](research/aether-refrain/src/relay.rs) accepts the old medium and a split flash. Only the delayed reference and the entire returned Y field enter the new medium. A separate terminal consumes energy and compares it with one threshold. The [lab](research/aether-refrain/src/lab/mod.rs) owns interventions, scoring, copies, cutoffs and the decision to transfer.
+
+This arrangement restores a common clock and fixed paths. Each sample can keep acting on further light, including the light used to read it. [Two separate processes](research/aether-refrain/tests/process.rs) exchange ordinary numerical light records. Replaying a file gives a fresh experiment and does not conserve the energy of a single continuous world across copies.
 
 ## Follow one observation through the code
 

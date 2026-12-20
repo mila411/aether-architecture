@@ -50,6 +50,12 @@ These English editions retain the questions, equations, interventions and limits
 31. [Afterlight](ETHER_AFTERLIGHT.md) makes an absorber move, follows the return of light to a late eye and tests whether the older field could tell the same story.
 32. [Recall](ETHER_RECALL.md) removes the appointments to emit and observe, then tests whether a dark return can prompt another and pay for a clock.
 
+## Independent constructions
+
+This series asks what can work by exploiting the properties exposed in the earlier experiments. Each new design can discard the last. Its numbering is independent of the chronology above.
+
+**01 · [Refrain](ETHER_REFRAIN.md)** lets a past encounter change the response to future light. Test which responses pass to cold material without a copy of the old state. Try carrying one interval in two pieces. [Instrument](../refrain/index.html) · [Data and reproduction](../refrain/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
