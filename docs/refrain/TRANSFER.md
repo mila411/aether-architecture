@@ -24,3 +24,13 @@ At the chosen split the first students gave all 4 × 1,024 complete ten-contact 
 * Repeat selected transfers in the presence of a weak background. Add a second identical X pulse one contact after the main X illumination of the parent, at one hundredth of its **amplitude**. Keep the single reference unchanged. Account for the additional incident energy. A two-contact source could distinguish samples hidden from a single flash.
 
 The measurements above motivated these checks. They were available before this follow-up was designed.
+
+## Removing the six-contact assumption
+
+The single response has just survived all 32 transfers at gap six. The three other lineages temporarily give the very same 256 delayed records at generations 8 through 15. This says nothing yet about identity of the underlying waves. Try a more modest system made from what persisted. Can a time interval travel between pieces of material and add to another interval?
+
+1. Start an identical 328-contact exposure with X = 1 at contact 0. Give Y = 1 once at each separate gap from 1 through 24. No change to duration, material, split, transfer path or source after that. Start a separate line of 32 transfers per gap. At generations 0, 1, 8, 16 and 32 compare all 256 delayed words, with the original eye at generation 0 and the fixed student eye thereafter. Record the weak-pulse peak at every generation. Compare maxima without fitting a delay. A wrong or subthreshold peak is evidence.
+2. At generations 0 and 32, put two samples from independent lines in series in all ordered pairs of 3, 6, 9 and 12. Use the existing tandem eye and include the flight contact. Test the sum of the two taught gaps plus one against all words. Also reverse the initial Y sign of one member and check the sign and amplitude of the final single-pulse field. An energy meter should not notice a global sign.
+3. Score the original signed challenge at the specified delay at each of the above single and tandem readings. Keep the signed cosine and absolute Y energy. A common decision transcript need not mean a common waveform.
+
+These intervals deliberately overlap the first echo test. The experiment checks composition and transfer under a changed example, without changing the apparatus to accommodate it.
