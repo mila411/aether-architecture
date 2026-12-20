@@ -4,6 +4,7 @@
 mod pairs;
 mod rings;
 mod solo;
+mod tune;
 
 fn main() {
     let name = std::env::args().nth(1).unwrap_or_default();
@@ -14,9 +15,10 @@ fn main() {
         "trajectory" => pairs::history(false),
         "schedules" => pairs::schedules(),
         "rings" => rings::run(),
+        "tuning" => tune::run(),
         "solo" => solo::run(),
         _ => {
-            eprintln!("choose rings, controls, ports, trajectory, schedules, pairs, solo");
+            eprintln!("choose tuning, rings, controls, ports, trajectory, schedules, pairs, solo");
             std::process::exit(1);
         }
     }

@@ -4,6 +4,7 @@
 use aether_undertone::{Chain, Light, Material, Stock};
 
 pub mod duet;
+pub mod junction;
 pub mod transport;
 pub mod trio;
 

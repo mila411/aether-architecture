@@ -16,3 +16,7 @@ These are names for the ports chosen after the near-opposition result. Either ca
 Try the mixed and equal histories with the frozen split. Fund each source with 900 units. Repeat at the original links and with no attenuation. Report at least three window widths. We want sustained turns of all three leaders **while the pair is still alive**, followed by a complete record through exhaustion. Test one weaker and one stronger cut of light. If the tuning fails, record that before trying anything else. No light can be created by taking a sample twice.
 
 Next, use the remaining port to try to wake a cold body. It may be a better witness of **losing a relation** than of losing one of its participants. Test it against real service processes with the same optical transport. Separate evidence available at a single site from that available at the junction.
+
+## Selected before joining the ring
+
+All 101 media passed the three filters in the tuning scan. The closest frequency was 0.03332534289420 at scale 1.056. Use a field fraction of 0.8201444611715 there, then test ±1% in field and the bare split. At the original scale use the bare split and the equal-power fraction 0.8261936127362. The split takes power from the bright field only. All emitted sum light and all unused difference light are exported. Both kicks still have amplitude +0.01 in the base pair. The sources differ in link and rate.
