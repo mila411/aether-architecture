@@ -10,3 +10,7 @@ The first examples came from the laboratory. Give a fresh, identical medium **no
 4. At that setting repeat a transfer from the first student into a third cold sample, preserving the paths and detector. Compare with a parent whose heat was balanced between arms. Try all binary words of length ten on a fresh first student, including the last falling edge and subsequent darkness. No new thresholds from these tests.
 
 A copied behaviour on this finite alphabet, indistinguishability of two operations and loss of a generation are all admissible. This is an optical path between two prepared pieces of material. The split, geometry, transfer duration and decision to isolate the student are laboratory provisions.
+
+## Frozen after the short split calibration
+
+The largest short-example gap in [the 36 settings](splits.csv) is `2.62436506077973e-5` at energy 32 and reference fraction 1/8. This uses the highest energy tried. Use `5.22945460734313e-5` as the shared student threshold. Test the old threshold too. The ten-bit set contains all 256 earlier beams with two trailing zeros, and 768 further waveforms. Retain all 1,024 records in the denominator.
