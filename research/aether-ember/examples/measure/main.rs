@@ -25,10 +25,11 @@ fn main() {
         "device" => device::cases(),
         "widths" => device::widths(),
         "light" => device::light(),
+        "charges" => device::charges(),
         "solo" => solo::run(),
         _ => {
             eprintln!(
-                "choose device, widths, light, barrier, dial, joined, tuning, rings, controls, ports, trajectory, schedules, pairs, solo"
+                "choose charges, device, widths, light, barrier, dial, joined, tuning, rings, controls, ports, trajectory, schedules, pairs, solo"
             );
             std::process::exit(1);
         }

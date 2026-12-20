@@ -9,7 +9,7 @@ const DELAYS: [usize; 5] = [2048, 4096, 8192, 16384, 32768];
 const WIDTH: usize = 240;
 const MIN_QUESTION: f64 = 3e-8;
 
-fn rates() -> [f64; 2] {
+pub(super) fn rates() -> [f64; 2] {
     let mut p = Pair::new(law(1.056, 900.), [UNIT; 2]).unwrap();
     for _ in 0..SPAN / 2 {
         p.receive().unwrap();

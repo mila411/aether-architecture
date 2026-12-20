@@ -74,3 +74,45 @@ pub fn light() {
         }).unwrap();
     }
 }
+
+pub fn charges() {
+    let [a, b] = super::dial::rates();
+    println!("reference,offset,charge_a,charge_b,spent_a,spent_b,gap,woke,last,peak,after_input,after_glow,after_work,turns,frequency,error");
+    for base in [24, 64, 128] {
+        for code in -16..=16 {
+            let shift = f64::from(code) / 32.;
+            let mut t = Trial::default();
+            let work = base as f64;
+            let input = [work * a / b + shift, work];
+            for (s, f) in t.pair.sources.iter_mut().zip(input) {
+                s.fuel = f;
+            }
+            let mut old = 0.;
+            let mut times = vec![];
+            let limit = (base * 1375 + 61000) * UNIT;
+            let result = t
+                .run(limit, |s| {
+                    let x = s.reading.glow.field;
+                    if old <= 0.
+                        && x > 0.
+                        && s.active == 0.
+                        && s.reserve > 0.
+                        && s.reading.glow.load >= 0.01
+                    {
+                        times.push((s.at / UNIT) as f64 - 1. - old / (x - old));
+                    }
+                    old = x;
+                })
+                .unwrap();
+            let [l, r] = result.spent;
+            assert!(result.error < 1e-7 && l > 0 && r > 0);
+            let gap = l.abs_diff(r);
+            let freq = if times.len() >= 100 {
+                (times.len() - 1) as f64 / (times.last().unwrap() - times[0])
+            } else {
+                0.
+            };
+            println!("{base},{shift},{:.12e},{work},{l},{r},{gap},{},{},{:.12e},{:.12e},{:.12e},{:.12e},{},{freq:.12e},{:.5e}",input[0],result.first,result.last,result.peak,result.after_input,result.after_glow,result.after_work,times.len(),result.error);
+        }
+    }
+}
