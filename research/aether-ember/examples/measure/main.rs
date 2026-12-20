@@ -6,6 +6,7 @@ mod birth;
 mod circuit;
 mod device;
 mod dial;
+mod donor;
 mod pairs;
 mod rings;
 mod solo;
@@ -32,10 +33,11 @@ fn main() {
         "circuit" => circuit::run(false),
         "feedback" => circuit::run(true),
         "onset" => circuit::onset(),
+        "donor" => donor::run(),
         "solo" => solo::run(),
         _ => {
             eprintln!(
-                "choose onset, circuit, feedback, birth, charges, device, widths, light, barrier, dial, joined, tuning, rings, controls, ports, trajectory, schedules, pairs, solo"
+                "choose donor, onset, circuit, feedback, birth, charges, device, widths, light, barrier, dial, joined, tuning, rings, controls, ports, trajectory, schedules, pairs, solo"
             );
             std::process::exit(1);
         }

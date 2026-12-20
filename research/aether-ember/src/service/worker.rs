@@ -277,3 +277,25 @@ impl Station {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Turns;
+    #[test]
+    fn a_clock_that_dies_cannot_count_absence() {
+        let mut t = Turns::default();
+        for _ in 0..5 {
+            assert!(!t.read(0., -1.));
+            assert!(!t.read(0., 1.));
+        }
+        assert!(!t.read(0.1, -1.));
+        for _ in 0..4096 {
+            assert!(!t.read(0., 0.));
+        }
+        for n in 1..=3 {
+            assert!(!t.read(0., -0.1));
+            assert_eq!(t.read(0., 0.1), n == 3);
+        }
+        assert!(!t.read(0.1, 0.));
+    }
+}

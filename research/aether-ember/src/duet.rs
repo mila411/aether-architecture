@@ -109,9 +109,10 @@ impl Phase {
         self.max - self.min
     }
     pub fn visible(&self) -> bool {
-        self.cycles.iter().all(|&n| n >= 100)
+        // N positive crossings bracket N - 1 complete turns.
+        self.cycles.iter().all(|&n| n >= 101)
             && self.power.iter().all(|&w| w > 1e-7)
-            && self.bracketed >= 99
+            && self.bracketed >= 100
     }
 }
 
