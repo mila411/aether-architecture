@@ -3,7 +3,7 @@
 use super::{source, transfer, Eye, Light, Medium, Setup, Trial, LEVEL, SAMPLES};
 use aether_refrain::Tandem;
 
-fn initial(gap: usize, inverted: bool) -> Medium {
+pub(super) fn initial(gap: usize, inverted: bool) -> Medium {
     let mut m = Medium::new(Setup::selected().material).unwrap();
     for u in source::interval(gap, inverted).unwrap() {
         m.step(u).unwrap();

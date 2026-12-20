@@ -123,6 +123,35 @@ fn an_interval_can_survive_in_two_pieces_at_the_same_sensitivity() {
         let simple = r.run(&["pass", "--from", &format!("c{n}"), "--power"], &beam);
         let series = r.run(&["tandem", &format!("a{n}"), &format!("b{n}")], &beam);
         assert_eq!(r.run(&["eye", "tandem"], &series), expected);
+        if n == "32" {
+            for (args, first) in [(&["train"][..], 178), (&["train", "reverse"][..], 182)] {
+                let train = r.run(args, "");
+                let answers = r.run(&["tandem", "a32", "b32"], &train);
+                let record = r.run(&["eye", "tandem"], &answers);
+                let want = std::iter::repeat_n(b'0', 13).chain(train.lines().map(|s| {
+                    if s.split_ascii_whitespace()
+                        .next()
+                        .unwrap()
+                        .parse::<f64>()
+                        .unwrap()
+                        == 0.
+                    {
+                        b'0'
+                    } else {
+                        b'1'
+                    }
+                }));
+                assert_eq!(record.trim_end().len(), 2112);
+                assert_eq!(
+                    record
+                        .trim_end()
+                        .bytes()
+                        .zip(want)
+                        .position(|(x, y)| x != y),
+                    Some(first)
+                );
+            }
+        }
         assert_eq!(
             r.run(&["eye", "tandem"], &simple),
             if n == "0" {

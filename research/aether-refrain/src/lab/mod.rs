@@ -2,6 +2,7 @@
 //! accessible to a material step.
 use crate::source::{self, Example, Setup, EXAMPLES, GAP, LEVEL, SAMPLES};
 use aether_refrain::{Eye, Light, Material, Medium};
+mod budget;
 mod checks;
 mod intervals;
 mod phase;
@@ -251,6 +252,7 @@ pub fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
         [a] if a == "arrivals" => phase::run(true),
         [a] if a == "ledger" => checks::ledger(),
         [a] if a == "intervals" => intervals::run(),
+        [a] if a == "budget" => budget::run(),
         _ => return Err("unknown experiment".into()),
     }
     Ok(())

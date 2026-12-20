@@ -135,3 +135,21 @@ pub fn interval(gap: usize, invert: bool) -> Result<impl Iterator<Item = Light>,
         length - gap - 2,
     ))
 }
+
+/// An unbroken train with a single tail. The odd stride visits every
+/// eight-bit word once. Neither the material nor the eye sees the grouping.
+pub fn train(reverse: bool) -> Vec<Light> {
+    let mut stream = Vec::with_capacity(256 * 8 + SAMPLES);
+    for i in 0..256 {
+        let j = if reverse { 255 - i } else { i };
+        let word = (73 * j + 58) % 256;
+        for bit in (0..8).rev() {
+            stream.push(Light {
+                x: if word & (1 << bit) == 0 { 0. } else { LEVEL },
+                y: 0.,
+            });
+        }
+    }
+    stream.extend([Light::DARK; SAMPLES]);
+    stream
+}

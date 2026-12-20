@@ -14,13 +14,14 @@ type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const USAGE: &str = "refrain expose single|opposed|aligned|faint   emit an optical example
 refrain interval GAP [invert]                emit two flashes in a fixed exposure
 refrain beam BITS                            emit a binary beam and darkness
+refrain train [reverse]                      emit all 256 words without gaps
 refrain pass [--from FILE] [--save NEW] [--power]
         Read two signed amplitudes per line. Write both exits or only Y energy.
 refrain tandem FIRST SECOND [--field]        connect Y to X, report final Y energy or signed field
 refrain handoff FROM ENERGY REFERENCE_SHARE  emit both incident fields for a cold sample
 refrain relay HOPS                           pass an exposure on as light, once or more
 refrain eye [tandem|student]                 convert energies into a flash record
-refrain lab scan|words|controls|echoes|wear|splits|transfer|lineage|phase|arrivals|ledger|intervals
+refrain lab scan|words|controls|echoes|wear|splits|transfer|lineage|phase|arrivals|ledger|intervals|budget
 
 A pass starts cold unless given a checkpoint. --save never replaces a file.
 Light and energy cross standard input and output. Each line advances time by one contact.";
@@ -138,6 +139,16 @@ fn dispatch(args: &[String]) -> Result<()> {
             };
             for u in source::interval(gap.parse()?, invert)? {
                 writeln!(out, "{:e} {:e}", u.x, u.y)?;
+            }
+        }
+        ("train", opts) => {
+            let reverse = match opts {
+                [] => false,
+                [flag] if flag == "reverse" => true,
+                _ => return Err(USAGE.into()),
+            };
+            for u in source::train(reverse) {
+                writeln!(out, "{:e} 0", u.x)?;
             }
         }
         ("beam", [word]) => {
