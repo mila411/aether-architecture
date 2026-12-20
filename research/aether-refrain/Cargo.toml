@@ -1,0 +1,14 @@
+[package]
+name = "aether-refrain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Can a pulse pair leave a rule for light that has never visited?"
+
+[[bin]]
+name = "refrain"
+path = "src/main.rs"
+
+[lints]
+workspace = true

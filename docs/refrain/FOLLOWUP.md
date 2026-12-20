@@ -1,0 +1,19 @@
+# Refrain · What to try after the first echoes
+
+The pilot used 96 bands per arm, loss 0.1, cooling 1/4096, susceptibility gain 3 and full exchange. After X at 0 and Y at 6 a weak X pulse returned at Y with a signed amplitude ratio near 0.1825. Reversing Y reversed the sign. There was also a smaller return at 18. Adding another Y pulse of opposite sign at 7 made the two ends of a ten-contact beam stand out. The two main taps had unequal magnitudes. The extension below was specified after that pilot, before looking at results for binary words.
+
+## Can light leave different operations in the same apparatus?
+
+Use four optical preparations. Always spend two units. Use a single second flash for a delayed copy. Split it into two flashes for three more preparations. Opposite signs might detect changes. Like signs might respond to either of two consecutive samples. Give more of the same two units to the first X flash and less to the Y pair. A weak cross response might then need both input samples to light the same eye.
+
+* Set X at 0 and Y at 6 and possibly 7. Hold the last sample index of the example at 7 even when it is dark, then wait 320 empty contacts. Use the same 96 bands, cooling and input level 1/8 throughout. After the example the material meets only light, with no local controller.
+* Compare the initial guess (loss 0.1, response 3, exchange 1, equal Y magnitudes, X share 0.94 for the weaker response) with a bounded search. Try losses 0.08, 0.10, 0.14, responses 0.5, 1, 2, 3, 6 and 12, exchange 0.5, 0.75 and 1, second-to-first Y magnitude ratios 1, 1.15 and 1.30 and X shares 0.85, 0.90, 0.94, 0.97 for the weak example. All others give half to X. All examples share the same material and all paired Y flashes use the same ratio.
+* Calibrate on `0 1 11 101 1111 1101 10101 100001`, padded by darkness to 64 samples. A beam is bright at 1, dark at 0. Check every sample including the return to darkness. Over the four tasks maximize the gap between the lowest desired Y energy and the highest undesired one. Set a common threshold at the midpoint. Break exact ties in enumeration order. Keep the failed settings.
+* Freeze the geometry, material, examples and threshold before the eight-contact test. Require the whole 64-sample record to agree. A partial match is a failed word. Compare both total count and exact positions against the desired interpretation, including blanks and responses after the last input. No alignment search or recognition dictionary.
+* Follow up with two independently exposed media in series. Connect Y to the next X one contact later. In a linear approximation, a sum followed by a difference cancels the middle tap. Test whether the remaining endpoints really stand two contacts apart. Give this dimmer receiver its own threshold using the same short calibration set. Do not adjust the materials for the cascade. Preserve a null result if it fails.
+
+## Frozen settings before the eight-contact test
+
+438 of 648 settings permit a common energy threshold on the short examples. The original guess at row 351 has a negative margin. Row 204 gives the largest positive margin (0.0000822762636747259). Freeze 96 bands, loss 0.08, cooling 1/4096, gain 12, exchange 0.75, Y ratio 1.30 and weak-example X share 0.97. Use Y energy at least `8.03182696315822e-5`. Compare the original guess separately using its own midpoint `4.50484409737899e-5`. The selected setting touches four ends of the tested ranges. This is a finite search.
+
+The sum then difference calibration gives a maximum unwanted energy of `6.271320270003161e-7` and minimum wanted energy of `3.465557924189745e-6`. Freeze `2.04634497559503e-6` for the second receiver, including a check with the plates swapped. The first plate has no intervening detector. Its Y field enters the other X intact after one contact. The lab expects transitions at offsets 13 and 15 from the corresponding input samples.

@@ -10,13 +10,21 @@ In one of our worlds, all 32 grains wait for the neighbour on their right. The l
 
 [Full report (PDF)](docs/paper/aether-architecture.pdf) · [Experiment book](research/README.md) · [Stage notes](docs/notes/README.md) · [Open questions](ROADMAP.md)
 
-We build a succession of digital worlds in Rust. Each takes a demand once made of the light-bearing aether seriously. Make it rigid enough to transmit a wave. Let matter move through it. Give it a rest frame, then give an inhabitant only light with which to find that frame. The moments when these demands come into conflict are the subject of the work.
+We build a succession of digital worlds in Rust. Each takes a demand once made of the light-bearing aether seriously. Make it rigid enough to transmit a wave. Let matter move through it. Give it a rest frame, then give an inhabitant only light with which to find that frame. One line of experiments follows these demands until something breaks. A second builds instruments around the properties that survive.
 
-The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplies the setting. A delivery system that fails can be a successful experiment.
+The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
+
+## Can light teach another piece of aether how to answer?
+
+**[Refrain · Construction 01](docs/refrain/README.md)** &nbsp;·&nbsp; [Open the room](docs/refrain/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_REFRAIN.md) &nbsp;·&nbsp; [Rust](research/aether-refrain/src/lib.rs)
+
+Let two flashes heat different bands of a medium. Long after the motion has faded, the heat changes how that medium answers unfamiliar light. A single flash and a reference can pass the response on to a cold sample. Two such messages agree in brightness at every measured contact to roundoff. One teaches the next sample to react to a change. The other teaches it to react if either of two moments is bright.
+
+We tried carrying thirteen contacts of delay through 32 replacements of the material. One long interval gave a correct result on **1 of 256** eight-bit beams, the empty one. Two shorter intervals, joined by a contact of flight after the journey, carried **256 of 256** at the same sensitivity. The pair costs twice the material and transfer light. These tests reopen each apparatus for every beam. In [one unbroken train](docs/refrain/index.html#live) even the pair misses light at contact 178. [Run both routes](docs/refrain/README.md#play-it-in-a-shell).
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The nine rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The ten rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -29,6 +37,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [The price of looking](docs/backaction/README.md) | Let the shutters absorb light | Ten readings remove two thirds of the light. With five each the motion divides again. With eight and two it stays together through time 64. |
 | [Afterlight](docs/afterlight/README.md) | Equalize the energy at every emitting site | Nine pasts give nine readings. Erasing the internal phase leaves one. |
 | [Recall](docs/recall/README.md) | Remove the appointments to emit and to observe | Two old impacts keep a body dark for 259 empty steps. Its light can then wake another body. |
+| [Refrain](docs/refrain/README.md) | Change the signs of a signal at fixed brightness | The next medium acquires a different response to new light. |
 
 ## Who decides when to shine?
 
@@ -83,6 +92,7 @@ In the last two pipes [the same two old impacts](docs/recall/README.md) reach a 
 Use current stable Rust on macOS or Linux. The root workspace has **no third-party crates** and forbids unsafe code. No broker, account, remote service or GPU is needed for these commands.
 
 ```sh
+cargo test --offline --locked -p aether-refrain -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-sea --test recall --test recall_cli -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-sea --test afterlight --test afterlight_cli -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-sea --test backaction -j 1
@@ -94,6 +104,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | --- | --- |
 | [`research/aether-optics`](research/aether-optics/) | Waves, material laws, thermal history, moving bodies and the first internal instruments |
 | [`research/aether-sea`](research/aether-sea/) | Rotating media, local processes, clock conflicts, contact worlds and motion without grains |
+| [`research/aether-refrain`](research/aether-refrain/) | Independent construction with a thermal spectrum, two optical ports and a relay |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |
