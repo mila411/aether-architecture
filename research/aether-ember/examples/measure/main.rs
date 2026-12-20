@@ -16,9 +16,12 @@ fn main() {
         "schedules" => pairs::schedules(),
         "rings" => rings::run(),
         "tuning" => tune::run(),
+        "joined" => rings::joined(),
         "solo" => solo::run(),
         _ => {
-            eprintln!("choose tuning, rings, controls, ports, trajectory, schedules, pairs, solo");
+            eprintln!(
+                "choose joined, tuning, rings, controls, ports, trajectory, schedules, pairs, solo"
+            );
             std::process::exit(1);
         }
     }

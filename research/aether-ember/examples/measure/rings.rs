@@ -22,9 +22,9 @@ struct Tables {
     tail: Out,
 }
 impl Tables {
-    fn new(root: &Path) -> Self {
+    fn new(root: &Path, prefix: &str) -> Self {
         let table = |name: &str, head: &str| {
-            let f = File::create_new(root.join(format!("{name}.csv"))).unwrap();
+            let f = File::create_new(root.join(format!("{prefix}{name}.csv"))).unwrap();
             let mut w = BufWriter::new(f);
             writeln!(w, "{head}").unwrap();
             w
@@ -193,17 +193,81 @@ fn probe(ring: &Ring) -> [f64; 2] {
     [effect, difference]
 }
 
-fn run_case(out: &mut Tables, name: &str, gaps: [usize; 3], mut sources: Option<Trio>) {
+use aether_ember::junction::Pair;
+trait Supply {
+    fn output(&mut self) -> [f64; 3];
+    fn spent(&self) -> [u64; 3];
+    fn mobile(&self) -> f64;
+    fn heat(&self) -> f64;
+    fn stored(&self) -> f64;
+    fn exports(&self) -> f64;
+    fn count(&self) -> usize;
+}
+impl Supply for Trio {
+    fn output(&mut self) -> [f64; 3] {
+        self.receive().unwrap()
+    }
+    fn spent(&self) -> [u64; 3] {
+        self.spent.map(Option::unwrap_or_default)
+    }
+    fn mobile(&self) -> f64 {
+        self.mobile()
+    }
+    fn heat(&self) -> f64 {
+        self.heat()
+    }
+    fn stored(&self) -> f64 {
+        self.stored()
+    }
+    fn exports(&self) -> f64 {
+        self.exported
+    }
+    fn count(&self) -> usize {
+        3
+    }
+}
+struct Split {
+    pair: Pair,
+    split: f64,
+    unused: f64,
+}
+impl Supply for Split {
+    fn output(&mut self) -> [f64; 3] {
+        let b = self.pair.receive().unwrap();
+        self.unused += b.dark * b.dark + (1. - self.split * self.split) * b.bright * b.bright;
+        [b.bright * self.split / 3_f64.sqrt(); 3]
+    }
+    fn spent(&self) -> [u64; 3] {
+        let [a, b] = self.pair.spent.map(Option::unwrap_or_default);
+        [a, b, 0]
+    }
+    fn mobile(&self) -> f64 {
+        self.pair.mobile()
+    }
+    fn heat(&self) -> f64 {
+        self.pair.heat()
+    }
+    fn stored(&self) -> f64 {
+        self.pair.stored()
+    }
+    fn exports(&self) -> f64 {
+        self.pair.exported + self.unused
+    }
+    fn count(&self) -> usize {
+        2
+    }
+}
+fn run_case<S: Supply>(out: &mut Tables, name: &str, gaps: [usize; 3], mut sources: Option<S>) {
     let mut lines = gaps.map(prepare);
     let initial = lines.iter().map(|m| m.stock().total()).sum::<f64>()
-        + sources.as_ref().map_or(0., Trio::stored);
+        + sources.as_ref().map_or(0., Supply::stored);
     let mut spent = [0; 3];
     let control = sources.is_none().then(single_lamp);
     let mut incoming = 0.;
     let mut exported = 0.;
-    let receive = |k: usize, sources: &mut Option<Trio>, incoming: &mut f64| {
+    let receive = |k: usize, sources: &mut Option<S>, incoming: &mut f64| {
         if let Some(s) = sources {
-            s.receive().unwrap()
+            s.output()
         } else if k <= CONTROL {
             let x = control.as_ref().unwrap()[(k - 1) % PERIOD];
             *incoming += 3. * x * x;
@@ -247,7 +311,7 @@ fn run_case(out: &mut Tables, name: &str, gaps: [usize; 3], mut sources: Option<
         end = k;
         if last == 0 {
             if let Some(s) = &sources {
-                spent = s.spent.map(|e| e.unwrap_or_default());
+                spent = s.spent();
             } else if k == CONTROL {
                 spent = [k as u64 * UNIT; 3];
             }
@@ -267,7 +331,10 @@ fn run_case(out: &mut Tables, name: &str, gaps: [usize; 3], mut sources: Option<
                 }
                 stage = "waning";
             }
-            if spent.iter().all(|&t| t > 0) {
+            if spent[..sources.as_ref().map_or(3, Supply::count)]
+                .iter()
+                .all(|&t| t > 0)
+            {
                 if k != first {
                     for w in &mut windows {
                         w.finish(name, stage, k, &mut out.stays);
@@ -279,7 +346,7 @@ fn run_case(out: &mut Tables, name: &str, gaps: [usize; 3], mut sources: Option<
         }
         if last > 0 {
             let a = k - last;
-            let src = sources.as_ref().map_or(0., Trio::mobile);
+            let src = sources.as_ref().map_or(0., Supply::mobile);
             let mobile = rig.mobile();
             let still = src + mobile;
             assert!(still <= discharged * (1. + 1e-12) + 1e-300);
@@ -288,12 +355,12 @@ fn run_case(out: &mut Tables, name: &str, gaps: [usize; 3], mut sources: Option<
                 below = k;
             }
             if a == 0 || a.is_power_of_two() || a % 128 == 0 && a < 2048 {
-                let heat = sources.as_ref().map_or(0., Trio::heat);
+                let heat = sources.as_ref().map_or(0., Supply::heat);
                 let warmth = rig.stored() - mobile;
                 let [effect, cold] = probe(&rig);
                 let error = (initial + incoming
                     - exported
-                    - sources.as_ref().map_or(0., |s| s.exported)
+                    - sources.as_ref().map_or(0., Supply::exports)
                     - still
                     - heat
                     - warmth)
@@ -308,8 +375,8 @@ fn run_case(out: &mut Tables, name: &str, gaps: [usize; 3], mut sources: Option<
     for w in &mut windows {
         w.finish(name, stage, end, &mut out.stays);
     }
-    let stored = rig.stored() + sources.as_ref().map_or(0., Trio::stored);
-    exported += sources.as_ref().map_or(0., |s| s.exported);
+    let stored = rig.stored() + sources.as_ref().map_or(0., Supply::stored);
+    exported += sources.as_ref().map_or(0., Supply::exports);
     let error = (initial + incoming - exported - stored).abs();
     assert!(error < 1e-8 * (1. + initial + incoming));
     let [i, j, h] = spent;
@@ -320,11 +387,11 @@ pub fn run() {
     let root = std::env::args()
         .nth(2)
         .expect("give an empty results directory");
-    let mut out = Tables::new(Path::new(&root));
+    let mut out = Tables::new(Path::new(&root), "");
     let mixed = [1, 2, 2];
     let equal = [2; 3];
-    run_case(&mut out, "old", mixed, None);
-    run_case(&mut out, "old_equal", equal, None);
+    run_case(&mut out, "old", mixed, None::<Trio>);
+    run_case(&mut out, "old_equal", equal, None::<Trio>);
     for (name, histories, work, same, t) in [
         ("mixed", mixed, 128., false, 0.5),
         ("equal", equal, 128., false, 0.5),
@@ -340,6 +407,32 @@ pub fn run() {
             histories,
             Some(Trio::new(work, same, t).unwrap()),
         );
+    }
+    out.finish();
+}
+
+pub fn joined() {
+    let root = std::env::args()
+        .nth(2)
+        .expect("give an empty results directory");
+    let mut out = Tables::new(Path::new(&root), "joint_");
+    let mix = [1, 2, 2];
+    let split = 0.8201444611715;
+    for (name, histories, scale, t) in [
+        ("matched", mix, 1.056, split),
+        ("symmetric", [2; 3], 1.056, split),
+        ("bare", mix, 1.056, 1.),
+        ("original", mix, 1., 1.),
+        ("power", mix, 1., 0.8261936127362),
+        ("less", mix, 1.056, 0.99 * split),
+        ("more", mix, 1.056, 1.01 * split),
+    ] {
+        let supply = Split {
+            pair: Pair::new(super::tune::law(scale, 900.), [UNIT; 2]).unwrap(),
+            split: t,
+            unused: 0.,
+        };
+        run_case(&mut out, name, histories, Some(supply));
     }
     out.finish();
 }
