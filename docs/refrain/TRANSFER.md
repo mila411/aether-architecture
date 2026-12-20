@@ -14,3 +14,13 @@ A copied behaviour on this finite alphabet, indistinguishability of two operatio
 ## Frozen after the short split calibration
 
 The largest short-example gap in [the 36 settings](splits.csv) is `2.62436506077973e-5` at energy 32 and reference fraction 1/8. This uses the highest energy tried. Use `5.22945460734313e-5` as the shared student threshold. Test the old threshold too. The ten-bit set contains all 256 earlier beams with two trailing zeros, and 768 further waveforms. Retain all 1,024 records in the denominator.
+
+## Follow-up prompted by the transfer
+
+At the chosen split the first students gave all 4 × 1,024 complete ten-contact answers with the shared student eye. On a second transfer the aligned sample fell to 141 of 256. The first opposed and aligned parents both delivered `0.820592276973307` units to the child at the printed precision. Were their lights equally bright *at every contact*? Would an intensity-only transcript lose the distinction the material needs?
+
+* Repeat each of 32 successive transfers with exactly the same split flash and a new cold sample. Only light travels forward. The laboratory may take a separate copy after every transfer to score the initial four interpretations on all 256 words with the same student eye. No probe light from this audit reaches the next generation. Include a single weak flash at each generation and record Y amplitudes at offsets 6 and 7, the peak offset and the full Y energy. Keep every generation even after a failure. Check whether any common positive threshold could still work. Report this as a diagnostic, never as a replacement detector.
+* For the first transfer compare all 329 incoming Y amplitudes of the aligned and opposed runs, before the student interacts. Reverse the sign of **every other** Y arrival, timed relative to the reference. This keeps both incident powers unchanged at each contact. Score each result against both possible tasks. Also rectify all Y amplitudes as a laboratory control. Repeat the parity test with full detuning using the same material on both sides. A symmetric frequency band could explain a degeneracy. These interventions can know arrival order and have no place in the normal relay.
+* Repeat selected transfers in the presence of a weak background. Add a second identical X pulse one contact after the main X illumination of the parent, at one hundredth of its **amplitude**. Keep the single reference unchanged. Account for the additional incident energy. A two-contact source could distinguish samples hidden from a single flash.
+
+The measurements above motivated these checks. They were available before this follow-up was designed.
