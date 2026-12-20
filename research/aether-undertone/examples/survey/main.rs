@@ -9,11 +9,12 @@ mod local;
 mod modes;
 mod optical;
 mod return_path;
+mod single;
 mod tuning;
 
 const LEVEL: f64 = 0.125;
 const WIDTH: usize = 64;
-const EXPOSURE: usize = 328;
+use aether_undertone::apparatus::EXPOSURE;
 const FLIGHT: usize = EXPOSURE + 1;
 const COMMON: f64 = 2.04634497559503e-6;
 
@@ -307,6 +308,7 @@ fn main() {
         [a] if a == "drift" => guide::independent(false),
         [a] if a == "controls" => controls::run(false),
         [a] if a == "bridge" => controls::run(true),
+        [a] if a == "single" => single::grid(),
         [a] if a == "fixed" => bands::fixed(),
         [a] if a == "ablate" => local::ablate(),
         [a] if a == "local" || a == "local_tasks" => {
@@ -340,7 +342,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "choose controls, bridge, phase, drift, budget, serial, partition, parallel, guide, optical, calibration, candidates, tuning, fixed, bands, tasks, local, local_tasks, ablate, return, longer, distances, modes, profiles or traces"
+                "choose single, controls, bridge, phase, drift, budget, serial, partition, parallel, guide, optical, calibration, candidates, tuning, fixed, bands, tasks, local, local_tasks, ablate, return, longer, distances, modes, profiles or traces"
             );
             std::process::exit(1);
         }

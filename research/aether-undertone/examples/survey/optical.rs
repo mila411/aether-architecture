@@ -7,12 +7,10 @@ use super::{
 };
 use aether_undertone::{Material, Pair as Lines};
 
-pub const END: usize = 65536;
-pub const PERIOD: usize = 30;
-pub const PEAK: f64 = 3. / 128.;
+pub use aether_undertone::apparatus::{PEAK, PERIOD, SPAN as END};
 
 pub fn law() -> Material {
-    tuning::material(0.25)
+    aether_undertone::apparatus::specimen()
 }
 
 pub fn inspect(m: &mut Lines, tape: &[f64], end: usize) -> (Window, Window, f64) {

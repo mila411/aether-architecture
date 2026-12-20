@@ -7,7 +7,7 @@ use super::{
 };
 use aether_undertone::{Cascade, Pair as Lines};
 
-pub const FIELD: f64 = 15. / 8.;
+pub use aether_undertone::apparatus::FIELD;
 
 pub fn lamp(start: usize) -> Vec<f64> {
     let mut tape = tuning::wave(PERIOD, PEAK, 0.);
