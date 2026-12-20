@@ -292,6 +292,8 @@ fn main() {
         [a] if a == "longer" => return_path::longer(),
         [a] if a == "distances" => distances::run(),
         [a] if a == "tuning" => tuning::grid(),
+        [a] if a == "calibration" => tuning::calibration(),
+        [a] if a == "candidates" => tuning::candidates(),
         [a] if a == "fixed" => bands::fixed(),
         [a] if a == "ablate" => local::ablate(),
         [a] if a == "local" || a == "local_tasks" => {
@@ -325,7 +327,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "choose tuning, fixed, bands, tasks, local, local_tasks, ablate, return, longer, distances, modes, profiles or traces"
+                "choose calibration, candidates, tuning, fixed, bands, tasks, local, local_tasks, ablate, return, longer, distances, modes, profiles or traces"
             );
             std::process::exit(1);
         }

@@ -69,3 +69,80 @@ pub fn grid() {
         }
     }
 }
+
+pub fn material(face: f64) -> Material {
+    Material {
+        sites: 12,
+        loss: 1. / 64.,
+        left: face,
+        ..Default::default()
+    }
+}
+
+pub fn contrast(w: &Window) -> String {
+    w.contrast()
+        .map(|v| format!("{v:.14e}"))
+        .unwrap_or_default()
+}
+
+pub fn candidates() {
+    println!("face,period,peak,end,left,right,contrast,heat_a,heat_b,error");
+    for (face, period, n) in [(1. / 16., 26, 2.), (0.25, 29, 3.), (1. / 16., 27, 3.)] {
+        let peak = n / 128.;
+        let mut m = Stage::new(Pair::new(material(face)), 1, [1., 1., 0.])
+            .sample
+            .0;
+        let tape = wave(period, peak, 0.);
+        for k in 1..=64 {
+            let end = k * 2048;
+            let w = Window::observe(&mut m, &tape, end - 2048, end);
+            let [a, b] = m.arms().each_ref().map(|c| c.stock().heat);
+            println!(
+                "{face},{period},{peak},{end},{:.14e},{:.14e},{},{a:.14e},{b:.14e},{:.5e}",
+                w.left,
+                w.right,
+                contrast(&w),
+                w.error
+            );
+        }
+    }
+}
+
+pub fn calibration() {
+    use aether_undertone::Chain;
+    println!("face,period,peak,previous,contrast,left,right,incident,heat_a,heat_b,error");
+    for face in [0.0625, 0.25, 0.75] {
+        let law = material(face);
+        let seed = Lines::from_arms(
+            [
+                Chain::cold(law).unwrap(),
+                Chain::prepare(law, &[0.; 12], &[0.; 11], &[0.05; 12]).unwrap(),
+            ],
+            0.,
+        )
+        .unwrap();
+        for period in 24..=32 {
+            for n in 1..=9 {
+                let peak = n as f64 / 128.;
+                let tape = wave(period, peak, 0.);
+                let mut m = seed.clone();
+                let end = 65536;
+                let mut last = Window::default();
+                let mut error = 0_f64;
+                let mut prev = 0.;
+                let mut t = 0;
+                for length in [320, 256, 64, 0] {
+                    let stop = end - length * period;
+                    last = Window::observe(&mut m, &tape, t, stop);
+                    if length == 256 {
+                        prev = last.contrast().unwrap();
+                    }
+                    error = error.max(last.error);
+                    t = stop;
+                }
+                let [a, b] = m.arms().each_ref().map(|c| c.stock().heat);
+                println!("{face},{period},{peak},{prev:.14e},{:.14e},{:.14e},{:.14e},{:.14e},{a:.14e},{b:.14e},{error:.5e}",last.contrast().unwrap(),last.left,last.right,last.incident);
+            }
+        }
+    }
+}
