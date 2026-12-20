@@ -2,8 +2,10 @@
 //! A common source, dark control, paid transfer and scorer for quite
 //! different media. The sample receives only the two fields at this step.
 mod bands;
+mod distances;
 mod local;
 mod modes;
+mod return_path;
 
 const LEVEL: f64 = 0.125;
 const WIDTH: usize = 64;
@@ -285,6 +287,9 @@ fn main() {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     match args.as_slice() {
         [a] if matches!(a.as_str(), "modes" | "profiles" | "traces") => modes::run(a),
+        [a] if a == "return" => return_path::first(),
+        [a] if a == "longer" => return_path::longer(),
+        [a] if a == "distances" => distances::run(),
         [a] if a == "fixed" => bands::fixed(),
         [a] if a == "ablate" => local::ablate(),
         [a] if a == "local" || a == "local_tasks" => {
@@ -318,7 +323,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "choose fixed, bands, tasks, local, local_tasks, ablate, modes, profiles or traces"
+                "choose fixed, bands, tasks, local, local_tasks, ablate, return, longer, distances, modes, profiles or traces"
             );
             std::process::exit(1);
         }
