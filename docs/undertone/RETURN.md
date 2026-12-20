@@ -1,0 +1,17 @@
+# Build from the remainder
+
+## What was known
+
+On the 96-site chain, diffusion 1/8, the largest prompt return arrived at contact one for every original gap. No gap gave all 256 delayed words. A pulse at the first child put the largest field at two, independent of the teaching gap. Yet the fields at those peaks retained different signs and magnitudes. Illuminating a prepared pair need not reproduce its timing to reveal its past.
+
+## Count distinctions before designing a device
+
+For each transfer from 0 through 32, present a single amplitude 1/8 or 1/64 and collect 64 samples. Compare the 24 positive-Y histories, plus a reference with no Y flash. Count how many of the 24 can be distinguished from **all** other histories and the reference. Use the maximum absolute difference over the whole record and require more than twice a bounded error per sample. Try absolute errors of 1e−5, 1e−7, 1e−9 and 1e−11. Compare plain Y energy with the difference of the two terminal energies after a balanced mixing of X and Y. That difference is 2XY. These are mutually exclusive instruments, each on its own copy. Keep the detector, preparation and geometry fixed. Count a pair of coincident transcripts as unresolved. The computation of distances uses all records externally. It is no decoding scheme inside the world.
+
+## A lamp and a return path
+
+Build two parallel lines of the new material. Illuminate one port X with a constant field. Connect a fraction of Y back to the other input one contact later. Let the part that escapes meet the returning X at a balanced junction. No decisions, detector readings, schedules or labels feed back. The incident lamp pays for any persistent contrast. The **question** is whether a sign left by past light can steer where later, unmodulated illumination ends up.
+
+Use `Y_in(next) = r · Y_out` and `Y_escape = √(1−r²) · Y_out`. Prepare the lines in the dark with the earlier gap-one exposure, mirroring its second pulse in a separate run. The sign of the escaping imbalance is not specified. Score the integrated contrast `(E_left−E_right)/(E_left+E_right)` over the last 512 of 8192 contacts. Preserve dim totals too. Include a symmetric preparation, a disconnected return and both reflection signs. Prefer the largest absolute late contrast on a symmetric pair of opposite histories, subject to the symmetric control remaining dark in difference. No label is needed for the device to run.
+
+Start with 96 sites, unchanged thermal law and exchange, lamp amplitudes 1/256, 1/128, 1/64, 1/32, 1/16, 1/8, 1/4 and 1/2. Test r = 0, ±0.5, ±0.8, ±0.95 and ±0.995. Charge every surviving field in flight. A vanishing transient is admissible. If this fails, use the failure to design the next path and label the follow-up. If a contrast survives, challenge it on longer runs, both orders, weaker or older imprints, and independent perturbations. Any survival under continuous illumination needs a control with the lamp removed.
