@@ -57,7 +57,7 @@ fn add(sum: &mut [f64; 3], q: [f64; 3]) {
     }
 }
 
-fn prepare(gap: usize) -> Chain {
+pub(super) fn prepare(gap: usize) -> Chain {
     let mut m = Chain::cold(specimen()).unwrap();
     if gap != 0 {
         let mut net = 0.;

@@ -76,6 +76,10 @@ impl Pair {
     pub fn heat(&self) -> f64 {
         self.sources.iter().map(|m| m.stock().heat).sum()
     }
+    /// Audit only. Optical recipients cannot inspect the stores.
+    pub fn reserves(&self) -> [f64; 2] {
+        self.sources.each_ref().map(Emitter::fuel)
+    }
     pub fn fuel(&self) -> f64 {
         self.sources.iter().map(Emitter::fuel).sum()
     }

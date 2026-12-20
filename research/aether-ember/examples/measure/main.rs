@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 //! The measurement layer may see times and ledgers. No classification
 //! is an argument to the physics.
+mod dial;
 mod pairs;
 mod rings;
 mod solo;
@@ -17,10 +18,11 @@ fn main() {
         "rings" => rings::run(),
         "tuning" => tune::run(),
         "joined" => rings::joined(),
+        "dial" => dial::run(),
         "solo" => solo::run(),
         _ => {
             eprintln!(
-                "choose joined, tuning, rings, controls, ports, trajectory, schedules, pairs, solo"
+                "choose dial, joined, tuning, rings, controls, ports, trajectory, schedules, pairs, solo"
             );
             std::process::exit(1);
         }
