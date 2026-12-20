@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The four library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The five library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -33,6 +33,7 @@ The four library crates and their experiments form a family of models. The rows 
 | [Recall](research/aether-sea/src/continuity/local/afterlight/recall.rs) | Two absorbing modes, a common radiating velocity, a finite input guide and a spring that can start locally | Polarization, guide lengths, yield, clock law, initial light and a finite run | Can earlier motion alone release light, prompt another body and wind an eye? |
 | [Refrain](research/aether-refrain/src/lib.rs) | Two populations of rotating modes and heat in each frequency band | A spectrum, balanced ports, a contact clock, split light, guides and an external eye | Can a response travel through light when the state of the original material cannot cross? |
 | [Undertone](research/aether-undertone/src/lib.rs) | Site velocity and heat, link strain and any light in flight | A finite line, contact order, external lamps, paths, release times for the relay and observation windows | Which history can start a motion that a small lamp error can also start? |
+| [Ember](research/aether-ember/src/circuit.rs) | Finite work on active links, motion, heat, fields in flight and a collecting load | Initial stores, local cadence, one moving endpoint, a split and return paths | Can we know that a light has gone out after spending the opportunity to notice? |
 
 ## Build a system from a consequence
 
@@ -45,6 +46,10 @@ This arrangement restores a common clock and fixed paths. Each sample can keep a
 [Undertone](docs/notes/ETHER_UNDERTONE.md) starts again with [a chain](research/aether-undertone/src/lib.rs). It derives the angles of local rotations from the current heat. The optional [pair](research/aether-undertone/src/pair.rs) and [one-way paths](research/aether-undertone/src/cascade.rs) reproduce the two-arm comparison. The last [apparatus](research/aether-undertone/src/apparatus.rs) uses one thermal line per specimen. A delayed field meets the local lamp at a passive junction. All unused light is accounted for. A ring consumes the old layer of every guide before advancing any path. It can be read only through the exposed junction ports in the optical experiment.
 
 The [CLI](research/aether-undertone/src/main.rs) supplies exposure, phase and guide settings. Its wire format carries a single signed amplitude per contact. The [survey](research/aether-undertone/examples/survey/main.rs) owns the spectra measured after a kick, copies, parameter choices and scores. Only the survey needs Refrain, through a local development dependency. The [counterfactual flux](research/aether-refrain/src/diffusion.rs) requires an explicit call outside Refrain's ordinary contact law.
+
+[Ember](docs/notes/ETHER_EMBER.md) keeps Undertone's passive step. A separate call to [apply work](research/aether-undertone/src/lib.rs) can strengthen existing strain. Each [emitter](research/aether-ember/src/lib.rs) has to pay this cost. The [transport](research/aether-ember/src/transport.rs) integrates signed fields on independent calendars. The [plate](research/aether-ember/src/junction.rs) uses both free faces once. The [complete circuit](research/aether-ember/src/circuit.rs) feeds one of three passive exits back to its first source. The other beam from the plate illuminates a dormant body. The optical load can remember an interruption until the body spends its reserve.
+
+In the [process comparison](research/aether-ember/src/service/mod.rs) the apparatus delivers light and separate ticket offers. The [worker](research/aether-ember/src/service/worker.rs) uses one of two local decisions to admit a claim. No parent clock or crash notification is available to those decisions. A different history at the tap can spend the standby's next observation. Closing the path from the plate back to the source makes that same intervention change later communication. These are real child processes, with simulated physical event times.
 
 ## Follow one observation through the code
 

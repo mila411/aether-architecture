@@ -58,6 +58,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **02 · [Undertone](ETHER_UNDERTONE.md)** lets heat cross the frequency bands and then removes the list of frequencies. Follow a lost delay into a chain of optical inversions. Close the path and find a slow signal with two possible causes. [Instrument](../undertone/index.html) · [Data and reproduction](../undertone/README.md)
 
+**03 · [Ember](ETHER_EMBER.md)** starts two still sources from a single moving site. Watch a shared rhythm disappear, then ask one more flash which outlet led. A third light can mark a loss and spend the chance to mark another. Give two processes the same ticket. [Instrument](../ember/index.html) · [Data and reproduction](../ember/README.md) · [Process failures](../ember/SERVICES.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

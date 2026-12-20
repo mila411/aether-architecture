@@ -14,6 +14,22 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Who lights the first lamp?
+
+**[Ember · Construction 03](docs/ember/README.md)** &nbsp;·&nbsp; [Open the room](docs/ember/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_EMBER.md) &nbsp;·&nbsp; [Rust](research/aether-ember/src/circuit.rs)
+
+Give one site a velocity. Leave two emitters and a witness still, each with a finite store of work. Light from the ring reaches A first. B can only receive it through A. At one sensitivity, **B becomes visible first**.
+
+The two lights settle close to half a turn apart. Put the witness where they nearly cancel. It can start to shine when one source dies, and spend its own work long after both disappear. An early interruption can use up that chance. [Give the light a job](docs/ember/index.html#failure). A standby process sees exactly the same 8,136 readings after a death and behind a shutter. The same ticket is spent once in one experiment and twice in the other.
+
+```sh
+cargo build --offline --locked --release -p aether-ember -j 1
+s=target/release/ember
+"$s" circuit
+"$s" circuit cut
+"$s" closed
+```
+
 ## Can a pause survive the loss of its frequency?
 
 **[Undertone · Construction 02](docs/undertone/README.md)** &nbsp;·&nbsp; [Open the room](docs/undertone/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_UNDERTONE.md) &nbsp;·&nbsp; [Rust](research/aether-undertone/src/lib.rs)
@@ -39,7 +55,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The eleven rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The twelve rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -54,6 +70,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Recall](docs/recall/README.md) | Remove the appointments to emit and to observe | Two old impacts keep a body dark for 259 empty steps. Its light can then wake another body. |
 | [Refrain](docs/refrain/README.md) | Change the signs of a signal at fixed brightness | The next medium acquires a different response to new light. |
 | [Undertone](docs/undertone/README.md) | Remove private heat and the frequency list | A lost delay, an inverted reflection and a slow motion in three lines. |
+| [Ember](docs/ember/README.md) | Remove the prescribed lamp and phase | A late source can appear first. A witness can use up its next alarm. |
 
 ## Who decides when to shine?
 
@@ -108,7 +125,7 @@ In the last two pipes [the same two old impacts](docs/recall/README.md) reach a 
 Use current stable Rust on macOS or Linux. The root workspace has **no third-party crates** and forbids unsafe code. No broker, account, remote service or GPU is needed for these commands.
 
 ```sh
-cargo test --offline --locked -p aether-refrain -p aether-undertone -j 1 -- --test-threads=1
+cargo test --offline --locked -p aether-refrain -p aether-undertone -p aether-ember -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-sea --test recall --test recall_cli -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-sea --test afterlight --test afterlight_cli -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-sea --test backaction -j 1
@@ -122,6 +139,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-sea`](research/aether-sea/) | Rotating media, local processes, clock conflicts, contact worlds and motion without grains |
 | [`research/aether-refrain`](research/aether-refrain/) | Independent construction with a thermal spectrum, two optical ports and a relay |
 | [`research/aether-undertone`](research/aether-undertone/) | Local strains, shared heat, optically coupled lines and a ring with no scheduled releases |
+| [`research/aether-ember`](research/aether-ember/) | Finite emitters, a ring that lights its own sources, a luminous record and competing process claims |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |
