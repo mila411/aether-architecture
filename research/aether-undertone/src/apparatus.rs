@@ -169,3 +169,72 @@ impl Ring {
         Ok(cooled)
     }
 }
+
+use super::{Chain, Exit, Light};
+
+/// One open face. There is no second illumination at the far end.
+pub fn reflect(m: &mut Chain, x: f64) -> Result<Exit, &'static str> {
+    if m.material().right != 0. {
+        return Err("open far face");
+    }
+    m.step(Light { left: x, right: 0. })
+}
+
+/// Run a free interval under the external lamp. Neither observation
+/// nor phase is written back into the material.
+pub fn illuminate(m: &mut Chain, start: usize) -> Result<(Reading, f64), &'static str> {
+    let tape = single_lamp();
+    let mut r = Reading::default();
+    let mut net = m.stock().total();
+    for k in 0..SPAN {
+        let x = tape[(start % PERIOD + k) % PERIOD];
+        let out = reflect(m, x)?;
+        let y = out.light.left;
+        net -= out.cooled;
+        net += x * x - y * y;
+        r.collect(k, x, y);
+    }
+    Ok((r, (net - m.stock().total()).abs()))
+}
+
+/// Launch the next sample from a cold start. Only the parent's light
+/// reaches the new line. All phases are provided by the apparatus.
+pub struct Transfer {
+    pub child: Chain,
+    pub reading: Reading,
+    pub delivered: f64,
+    pub error: f64,
+}
+
+pub fn transmit(
+    mut parent: Chain,
+    delay: usize,
+    gain: f64,
+    start: usize,
+) -> Result<Transfer, &'static str> {
+    let tape = single_lamp();
+    let mut guide = Guide::new(delay, gain)?;
+    let mut child = Chain::cold(specimen())?;
+    let mut net = parent.stock().total();
+    let mut delivered = 0.;
+    for k in 0..SPAN {
+        let lamp = tape[(start % PERIOD + k) % PERIOD];
+        let out = reflect(&mut parent, lamp)?;
+        net -= out.cooled;
+        let local = if gain == 1. { 0. } else { lamp };
+        let j = guide.couple(out.light.left, local)?;
+        let exit = reflect(&mut child, j.input)?;
+        net -= exit.cooled;
+        let z = exit.light.left;
+        delivered += j.input * j.input;
+        net += lamp * lamp + local * local - j.rejected * j.rejected - z * z;
+    }
+    let err = (net - parent.stock().total() - child.stock().total() - guide.energy()).abs();
+    let (reading, other) = illuminate(&mut child, start % PERIOD + SPAN)?;
+    Ok(Transfer {
+        child,
+        reading,
+        delivered,
+        error: err.max(other),
+    })
+}

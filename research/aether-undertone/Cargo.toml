@@ -6,6 +6,10 @@ license.workspace = true
 publish = false
 description = "Can a local medium carry an interval after its frequencies lose their private heat?"
 
+[[bin]]
+name = "undertone"
+path = "src/main.rs"
+
 [dev-dependencies]
 aether-refrain = { path = "../aether-refrain" }
 
