@@ -3,6 +3,9 @@
 //! Every link couples its two neighbours. No site has a prescribed tone.
 //! Frequencies and contact numbers appear only in external experiments.
 
+mod pair;
+pub use pair::Pair;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Order {
     LeftFirst,
