@@ -1,0 +1,13 @@
+[package]
+name = "aether-undertone"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Can a local medium carry an interval after its frequencies lose their private heat?"
+
+[dev-dependencies]
+aether-refrain = { path = "../aether-refrain" }
+
+[lints]
+workspace = true

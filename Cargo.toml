@@ -1,5 +1,5 @@
 [workspace]
-members = ["research/aether-sea", "research/aether-optics", "research/aether-refrain"]
+members = ["research/aether-sea", "research/aether-optics", "research/aether-refrain", "research/aether-undertone"]
 exclude = ["prototype"]
 resolver = "2"
 
