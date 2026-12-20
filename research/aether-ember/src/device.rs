@@ -110,6 +110,23 @@ pub struct Reading {
 }
 
 impl Ember {
+    /// The entire apparatus starts with one moving endpoint, no history
+    /// of scheduled flashes and no charge in the receiving load.
+    pub fn disturbed(speed: f64, body: Source) -> Result<Self, &'static str> {
+        if !(-1.0..=1.).contains(&speed) {
+            return Err("invalid initial motion");
+        }
+        let law = specimen();
+        let blank = Chain::cold(law)?;
+        let mut v = blank.velocity().to_vec();
+        v[0] = speed;
+        let line = Chain::prepare(law, &v, blank.strain(), blank.heat())?;
+        let ring = Ring::close(vec![line, blank.clone(), blank], 12, 0.25)?;
+        Ok(Self {
+            ring,
+            witness: Witness::new(body)?,
+        })
+    }
     pub fn new([a, b, c]: [usize; 3], body: Source) -> Result<Self, &'static str> {
         let ring = Ring::close(vec![history(a)?, history(b)?, history(c)?], 12, 0.25)?;
         Ok(Self {

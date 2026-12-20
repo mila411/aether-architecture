@@ -3,6 +3,7 @@
 mod service;
 use aether_ember::{
     bench::{Trial, SCENES},
+    circuit::{Circuit, Inspection},
     duet::Duet,
     transport::UNIT,
 };
@@ -12,6 +13,7 @@ fn run(args: &[String]) -> Result<(), String> {
         return Err("choose an experiment".into());
     };
     match name.as_str() {
+        "circuit" if args.len() <= 2 => circuit(args.get(1).map_or("base", String::as_str))?,
         "worker" => service::worker(&args[1..])?,
         "services" if args.len() == 1 => service::run(true, false)?,
         "second" if args.len() == 1 => service::second(true)?,
@@ -88,7 +90,107 @@ fn run(args: &[String]) -> Result<(), String> {
 }
 fn main() {
     if let Err(message) = run(&std::env::args().skip(1).collect::<Vec<_>>()) {
-        eprintln!("{message}\nember duet | run [SCENE] | trace [SCENE] | services | local | evidence | second | replay\nScenes include {}",SCENES.join(", "));
+        eprintln!("{message}\nember circuit [base|cut|rest|weak] | duet | run [SCENE] | trace [SCENE] | services | local | evidence | second | replay\nScenes include {}",SCENES.join(", "));
         std::process::exit(1);
     }
+}
+
+fn circuit(name: &str) -> Result<(), String> {
+    let mut c = Circuit::default();
+    match name {
+        "base" | "cut" => {}
+        "rest" => c.speed = 0.,
+        "weak" => c.speed *= 1e-4,
+        _ => return Err("unknown circuit".into()),
+    }
+    let mut rig = c.build()?;
+    let mut audit = Inspection::default();
+    let mut arrival = [0; 2];
+    let mut first = 0;
+    let mut last = 0;
+    let (mut power, mut paid, mut accepted) = (0., 0., 0.);
+    for k in 1..=180224 {
+        let read = rig.step(
+            |c| {
+                if name == "cut" && (4096 * UNIT..6144 * UNIT).contains(&c.end) {
+                    0.
+                } else {
+                    1.
+                }
+            },
+            |i, x, v| {
+                if arrival[i] == 0 && v != 0. {
+                    arrival[i] = x.at;
+                }
+                audit.observe(i, x);
+            },
+        )?;
+        let g = read.reading.glow;
+        if g.load >= aether_ember::device::LIT {
+            if first == 0 {
+                first = k;
+            }
+            last = k;
+        }
+        if rig
+            .spent
+            .iter()
+            .all(|&t| t > 0 && t + 1024 * UNIT < read.at)
+        {
+            accepted += read.beams.dark.powi(2);
+            power += g.field.powi(2);
+            paid += g.work;
+        }
+    }
+    let time = |u| {
+        if u == 0 {
+            "none".to_string()
+        } else {
+            format!("{:.4}", u as f64 / UNIT as f64)
+        }
+    };
+    println!("Ember / {name} / 180224 nominal contacts");
+    println!(
+        "Initial endpoint speed {:.6}. Both emitters and the witness start still.",
+        c.speed
+    );
+    println!(
+        "First incident light      A {}    B {}",
+        time(arrival[0]),
+        time(arrival[1])
+    );
+    println!(
+        "Visible far port          A {}    B {}",
+        time(audit.first[0]),
+        time(audit.first[1])
+    );
+    let p = audit.ports.phase(16384 * UNIT, 32768 * UNIT);
+    if p.visible() {
+        println!(
+            "Relative phase spans {:.9} turn in the early test window.",
+            p.excursion()
+        );
+    }
+    println!(
+        "Last source debit         A {}    B {}",
+        time(rig.spent[0]),
+        time(rig.spent[1])
+    );
+    if first != 0 {
+        println!("Witness first lit at {first}, last lit at {last}.");
+    } else {
+        println!("The witness never lit.");
+    }
+    if rig.spent.iter().all(|&t| t != 0) {
+        println!("Later than both depletions + 1024 contacts");
+        println!("Received {accepted:.8e}    spent {paid:.8e}    radiated {power:.8e}");
+    }
+    println!(
+        "Initial {:.9e}    exported {:.9e}    stored {:.9e}    residual {:.3e}",
+        rig.initial,
+        rig.exports,
+        rig.stored(),
+        rig.error()
+    );
+    Ok(())
 }

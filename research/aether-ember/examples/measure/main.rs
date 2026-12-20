@@ -3,6 +3,7 @@
 //! is an argument to the physics.
 mod barrier;
 mod birth;
+mod circuit;
 mod device;
 mod dial;
 mod pairs;
@@ -28,10 +29,13 @@ fn main() {
         "light" => device::light(),
         "charges" => device::charges(),
         "birth" => birth::run(),
+        "circuit" => circuit::run(false),
+        "feedback" => circuit::run(true),
+        "onset" => circuit::onset(),
         "solo" => solo::run(),
         _ => {
             eprintln!(
-                "choose birth, charges, device, widths, light, barrier, dial, joined, tuning, rings, controls, ports, trajectory, schedules, pairs, solo"
+                "choose onset, circuit, feedback, birth, charges, device, widths, light, barrier, dial, joined, tuning, rings, controls, ports, trajectory, schedules, pairs, solo"
             );
             std::process::exit(1);
         }
