@@ -2,6 +2,7 @@
 //! A common source, dark control, paid transfer and scorer for quite
 //! different media. The sample receives only the two fields at this step.
 mod bands;
+mod controls;
 mod distances;
 mod guide;
 mod local;
@@ -301,6 +302,11 @@ fn main() {
         [a] if a == "serial" => guide::onward(a),
         [a] if a == "partition" => guide::onward(a),
         [a] if a == "parallel" => guide::onward(a),
+        [a] if a == "budget" => guide::budget(),
+        [a] if a == "phase" => guide::independent(true),
+        [a] if a == "drift" => guide::independent(false),
+        [a] if a == "controls" => controls::run(false),
+        [a] if a == "bridge" => controls::run(true),
         [a] if a == "fixed" => bands::fixed(),
         [a] if a == "ablate" => local::ablate(),
         [a] if a == "local" || a == "local_tasks" => {
@@ -334,7 +340,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "choose serial, partition, parallel, guide, optical, calibration, candidates, tuning, fixed, bands, tasks, local, local_tasks, ablate, return, longer, distances, modes, profiles or traces"
+                "choose controls, bridge, phase, drift, budget, serial, partition, parallel, guide, optical, calibration, candidates, tuning, fixed, bands, tasks, local, local_tasks, ablate, return, longer, distances, modes, profiles or traces"
             );
             std::process::exit(1);
         }

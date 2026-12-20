@@ -16,7 +16,9 @@ pub fn law() -> Material {
 }
 
 pub fn inspect(m: &mut Lines, tape: &[f64], end: usize) -> (Window, Window, f64) {
-    let p = tape.len();
+    windows(m, tape, end, tape.len())
+}
+pub fn windows(m: &mut Lines, tape: &[f64], end: usize, p: usize) -> (Window, Window, f64) {
     let start = end - 320 * p;
     let next = end - 256 * p;
     let last = end - 64 * p;
