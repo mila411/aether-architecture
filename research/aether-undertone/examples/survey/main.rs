@@ -3,6 +3,7 @@
 //! different media. The sample receives only the two fields at this step.
 mod bands;
 mod distances;
+mod guide;
 mod local;
 mod modes;
 mod optical;
@@ -296,6 +297,7 @@ fn main() {
         [a] if a == "calibration" => tuning::calibration(),
         [a] if a == "candidates" => tuning::candidates(),
         [a] if a == "optical" => optical::run(),
+        [a] if a == "guide" => guide::grid(),
         [a] if a == "fixed" => bands::fixed(),
         [a] if a == "ablate" => local::ablate(),
         [a] if a == "local" || a == "local_tasks" => {
@@ -329,7 +331,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "choose optical, calibration, candidates, tuning, fixed, bands, tasks, local, local_tasks, ablate, return, longer, distances, modes, profiles or traces"
+                "choose guide, optical, calibration, candidates, tuning, fixed, bands, tasks, local, local_tasks, ablate, return, longer, distances, modes, profiles or traces"
             );
             std::process::exit(1);
         }

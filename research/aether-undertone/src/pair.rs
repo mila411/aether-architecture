@@ -4,6 +4,17 @@ use super::{Chain, Exit, Light, Material, Stock};
 use std::f64::consts::FRAC_1_SQRT_2 as B;
 
 impl Light {
+    pub(crate) fn validate_split(self) -> Result<Self, &'static str> {
+        let split = self.mix();
+        if !(0.0..=1e6).contains(&self.energy())
+            || split.left.abs() > 1000.
+            || split.right.abs() > 1000.
+        {
+            return Err("invalid incident energy");
+        }
+        Ok(split)
+    }
+
     /// Balanced junction. Its own inverse apart from roundoff.
     pub fn mix(self) -> Self {
         Self {
@@ -48,13 +59,7 @@ impl Pair {
     /// Inputs are X and Y. Outputs are the two *direct* reflected
     /// fields. Call mix() on the light to obtain X and Y again.
     pub fn reflect(&mut self, input: Light) -> Result<Exit, &'static str> {
-        let split = input.mix();
-        if !(0.0..=1e6).contains(&input.energy())
-            || split.left.abs() > 1000.
-            || split.right.abs() > 1000.
-        {
-            return Err("invalid incident energy");
-        }
+        let split = input.validate_split()?;
         let [a, b] = &mut self.arms;
         let l = a.step(Light {
             left: split.left,

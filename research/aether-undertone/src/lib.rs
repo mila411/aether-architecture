@@ -3,7 +3,9 @@
 //! Every link couples its two neighbours. No site has a prescribed tone.
 //! Frequencies and contact numbers appear only in external experiments.
 
+mod cascade;
 mod pair;
+pub use cascade::{Cascade, Flow};
 pub use pair::Pair;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
