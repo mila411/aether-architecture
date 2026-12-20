@@ -39,15 +39,15 @@ pub struct Passage {
     pub error: f64,
 }
 
-pub fn pass(m: Lines, count: usize, gain: f64, delay: usize, length: usize) -> Passage {
+pub fn pass(m: Lines, count: usize, gain: f64, delay: usize, start_at: usize) -> Passage {
     let mut pairs = vec![m];
     pairs.extend((1..count).map(|_| Pair::new(optical::law()).0));
     let mut rig = Cascade::connect(pairs, gain, delay).unwrap();
     let start = rig.stored();
     let (mut lamps, mut arrived, mut escaped, mut cooled) = (0., 0., 0., 0.);
-    let tape = lamp(END);
+    let tape = lamp(start_at);
     let mut fields = vec![0.; count];
-    for k in 0..length {
+    for k in 0..END {
         fields.fill(tape[k % PERIOD]);
         let f = rig.step(&fields).unwrap();
         lamps += f.incident;
@@ -83,6 +83,63 @@ pub fn grid() {
                 let [a, b] = child.arms().each_ref().map(|c| c.stock().heat);
                 println!("{gap},{gain},{delay},{:.14e},{:.14e},{:.14e},{:.14e},{:.14e},{:.14e},{:.14e},{},{},{:.14e},{:.14e},{a:.14e},{b:.14e},{:.5e}",
                     p.start,p.lamps,p.arrived,p.escaped,p.cooled,p.flight,p.stored,contrast(&prev),contrast(&last),last.left,last.right,p.error.max(error));
+            }
+        }
+    }
+}
+
+fn report(m: &mut Lines, label: &str, start: usize, prior: f64) {
+    let (prev, last, error) = optical::inspect(m, &lamp(start), END);
+    let [a, b] = m.arms().each_ref().map(|c| c.stock().heat);
+    println!(
+        "{label},{},{},{:.14e},{:.14e},{:.14e},{a:.14e},{b:.14e},{:.5e}",
+        contrast(&prev),
+        contrast(&last),
+        last.left,
+        last.right,
+        last.incident,
+        prior.max(error)
+    );
+}
+
+pub fn onward(kind: &str) {
+    println!("gap,transmission,delay,stage,start,previous,contrast,left,right,incident,heat_a,heat_b,error");
+    let count = if kind == "partition" { 2 } else { 9 };
+    let gaps = if kind == "partition" { 0..=24 } else { 1..=2 };
+    for gap in gaps {
+        let seed = parent(gap);
+        for delay in [13, 28] {
+            if kind == "serial" {
+                let mut current = seed.clone();
+                let mut start = END;
+                for i in 1..=32 {
+                    let mut p = pass(current, 2, 0.25, delay, start);
+                    current = p.specimens.pop().unwrap();
+                    start += END;
+                    report(
+                        &mut current,
+                        &format!("{gap},0.25,{delay},{i},{start}"),
+                        start,
+                        p.error,
+                    );
+                    start += END;
+                }
+                continue;
+            }
+            for gain in [0., 0.25, 0.5, 1.] {
+                if kind == "partition" && gain != 0.25 {
+                    continue;
+                }
+                let mut p = pass(seed.clone(), count, gain, delay, END);
+                let start = END * 2;
+                for (i, m) in p.specimens.iter_mut().enumerate() {
+                    report(
+                        m,
+                        &format!("{gap},{gain},{delay},{i},{start}"),
+                        start,
+                        p.error,
+                    );
+                }
             }
         }
     }

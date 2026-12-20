@@ -298,6 +298,9 @@ fn main() {
         [a] if a == "candidates" => tuning::candidates(),
         [a] if a == "optical" => optical::run(),
         [a] if a == "guide" => guide::grid(),
+        [a] if a == "serial" => guide::onward(a),
+        [a] if a == "partition" => guide::onward(a),
+        [a] if a == "parallel" => guide::onward(a),
         [a] if a == "fixed" => bands::fixed(),
         [a] if a == "ablate" => local::ablate(),
         [a] if a == "local" || a == "local_tasks" => {
@@ -331,7 +334,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "choose guide, optical, calibration, candidates, tuning, fixed, bands, tasks, local, local_tasks, ablate, return, longer, distances, modes, profiles or traces"
+                "choose serial, partition, parallel, guide, optical, calibration, candidates, tuning, fixed, bands, tasks, local, local_tasks, ablate, return, longer, distances, modes, profiles or traces"
             );
             std::process::exit(1);
         }
