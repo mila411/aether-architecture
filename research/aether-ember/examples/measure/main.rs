@@ -7,6 +7,7 @@ mod circuit;
 mod device;
 mod dial;
 mod donor;
+mod legacy;
 mod pairs;
 mod rings;
 mod solo;
@@ -34,10 +35,12 @@ fn main() {
         "feedback" => circuit::run(true),
         "onset" => circuit::onset(),
         "donor" => donor::run(),
+        "handoff" => legacy::run(false),
+        "tap_delay" => legacy::run(true),
         "solo" => solo::run(),
         _ => {
             eprintln!(
-                "choose donor, onset, circuit, feedback, birth, charges, device, widths, light, barrier, dial, joined, tuning, rings, controls, ports, trajectory, schedules, pairs, solo"
+                "choose handoff, tap_delay, donor, onset, circuit, feedback, birth, charges, device, widths, light, barrier, dial, joined, tuning, rings, controls, ports, trajectory, schedules, pairs, solo"
             );
             std::process::exit(1);
         }

@@ -15,6 +15,7 @@ const FILES: &[(&str, usize)] = &[
     ("donor", 640),
     ("evidence", 5068),
     ("feedback", 2816),
+    ("handoff", 24),
     ("joint_orbits", 36736),
     ("joint_stays", 63),
     ("joint_tail", 196),
@@ -31,6 +32,7 @@ const FILES: &[(&str, usize)] = &[
     ("solo", 704),
     ("stays", 69),
     ("tail", 252),
+    ("tap_delay", 120),
     ("trajectory", 512),
     ("triples", 9),
     ("tuning", 101),
@@ -52,7 +54,7 @@ fn compare(table: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str
         return Err("nonfinite reading");
     }
     let err = (a - b).abs();
-    let bound = if matches!(key, "error" | "balance") {
+    let bound = if matches!(key, "error" | "balance" | "source_error") {
         if !(0.0..=1e-7).contains(&a) || !(0.0..=1e-7).contains(&b) {
             return Err("ledger failed");
         }
@@ -227,6 +229,45 @@ fn orbits(root: &Path, prefix: &str) {
     }
 }
 
+fn handoff(root: &Path) {
+    for file in ["handoff", "tap_delay"] {
+        let table = read(root, file);
+        let trials = rows(&table);
+        for r in &trials {
+            for (label, start, end, limit) in [
+                ("parent_class", "parent_early", "parent_late", 0.8),
+                ("child_class", "child_early", "child_late", 0.8),
+                ("original_parent", "parent_early", "parent_late", 0.5),
+                ("original_child", "child_early", "child_late", 0.5),
+            ] {
+                let (low, high) = if r["arms"] == "1" {
+                    (0.2, 0.6)
+                } else {
+                    (-limit, limit)
+                };
+                let c = if n(r, start) < low && n(r, end) < low {
+                    "-1"
+                } else if n(r, start) > high && n(r, end) > high {
+                    "1"
+                } else {
+                    "0"
+                };
+                assert_eq!(c, r[label]);
+            }
+        }
+        if file == "tap_delay" {
+            let mut successes = [0; 2];
+            for pair in trials.chunks_exact(2) {
+                let a = pair[0]["arms"].parse::<usize>().unwrap() - 1;
+                if pair[0]["original_child"] == "1" && pair[1]["original_child"] == "-1" {
+                    successes[a] += 1;
+                }
+            }
+            assert_eq!(successes, [13, 12]);
+        }
+    }
+}
+
 fn dial(root: &Path) {
     let data = read(root, "dial");
     let t = rows(&data);
@@ -369,6 +410,7 @@ fn main() -> ExitCode {
         orbits(p, "");
         orbits(p, "joint_");
         dial(p);
+        handoff(p);
         work(p);
         services(p);
         println!("Independent tests passed for phase, preparation, energy, leading outlets, probe decoding and service effects.");
