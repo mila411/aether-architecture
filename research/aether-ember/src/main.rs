@@ -14,6 +14,8 @@ fn run(args: &[String]) -> Result<(), String> {
     match name.as_str() {
         "worker" => service::worker(&args[1..])?,
         "services" if args.len() == 1 => service::run(true, false)?,
+        "second" if args.len() == 1 => service::second(true)?,
+        "replay" if args.len() == 1 => service::second(false)?,
         "local" if args.len() == 1 => service::run(false, false)?,
         "evidence" if args.len() == 1 => service::run(false, true)?,
         "duet" if args.len() == 1 => {
@@ -86,7 +88,7 @@ fn run(args: &[String]) -> Result<(), String> {
 }
 fn main() {
     if let Err(message) = run(&std::env::args().skip(1).collect::<Vec<_>>()) {
-        eprintln!("{message}\nember duet | run [SCENE] | trace [SCENE] | services | local | evidence\nScenes include {}",SCENES.join(", "));
+        eprintln!("{message}\nember duet | run [SCENE] | trace [SCENE] | services | local | evidence | second | replay\nScenes include {}",SCENES.join(", "));
         std::process::exit(1);
     }
 }

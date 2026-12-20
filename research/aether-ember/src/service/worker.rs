@@ -55,9 +55,10 @@ pub(super) struct Reply {
     pub stored: f64,
     pub flags: u64,
     pub quiet: u64,
+    pub reserve: f64,
 }
 impl Reply {
-    pub fn bits(self) -> [u64; 8] {
+    pub fn bits(self) -> [u64; 9] {
         [
             self.exchange.to_bits(),
             self.free.to_bits(),
@@ -67,9 +68,10 @@ impl Reply {
             self.stored.to_bits(),
             self.flags,
             self.quiet,
+            self.reserve.to_bits(),
         ]
     }
-    fn from_bits(b: [u64; 8]) -> Self {
+    fn from_bits(b: [u64; 9]) -> Self {
         Self {
             exchange: f64::from_bits(b[0]),
             free: f64::from_bits(b[1]),
@@ -79,6 +81,7 @@ impl Reply {
             stored: f64::from_bits(b[5]),
             flags: b[6],
             quiet: b[7],
+            reserve: f64::from_bits(b[8]),
         }
     }
 }
@@ -123,6 +126,7 @@ impl Node {
                 if let Some(w) = &mut self.witness {
                     let z = w.step(f64::from_bits(b))?;
                     res.glow = z.field;
+                    res.reserve = w.fuel();
                     res.load = z.load;
                     res.exported += z.exported;
                     self.gates = [self.turns.read(incident, y.free), z.load >= LIT];
@@ -148,7 +152,7 @@ impl Node {
 }
 
 fn send(w: &mut impl Write, frame: &[u64]) -> Fallible<()> {
-    let mut bytes = [0; 64];
+    let mut bytes = [0; 72];
     for (v, dst) in frame.iter().zip(bytes.chunks_exact_mut(8)) {
         dst.copy_from_slice(&v.to_le_bytes());
     }
@@ -157,7 +161,7 @@ fn send(w: &mut impl Write, frame: &[u64]) -> Fallible<()> {
         .map_err(|e| e.to_string())
 }
 fn receive<const N: usize>(r: &mut impl Read) -> Fallible<[u64; N]> {
-    let mut bytes = [0; 64];
+    let mut bytes = [0; 72];
     r.read_exact(&mut bytes[..N * 8])
         .map_err(|e| e.to_string())?;
     Ok(std::array::from_fn(|i| {

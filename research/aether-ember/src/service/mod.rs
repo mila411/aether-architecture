@@ -45,7 +45,7 @@ struct Evidence {
     at: u64,
     incident: u64,
     plate: u64,
-    reply: [u64; 8],
+    reply: [u64; 9],
 }
 
 #[derive(PartialEq, Debug)]
@@ -79,7 +79,7 @@ fn shutter(name: &str, at: u64) -> Shutter {
         "repair" => Shutter::Outgoing,
         "exchange" => Shutter::Exchange,
         "forward" => Shutter::Forward,
-        "tap" => Shutter::Tap,
+        "tap" | "prior" => Shutter::Tap,
         "both_taps" => Shutter::BothTaps,
         "all" => Shutter::All,
         _ => Shutter::None,
@@ -97,10 +97,23 @@ fn simulate(name: &str, native: bool) -> Result<Record> {
     let mut dead = false;
     let mut app = true;
     let mut exports = 0.;
-    for (time, key) in TICKETS {
+    let late = matches!(name, "prior" | "fresh");
+    let longer = [
+        (2048, 71),
+        (5632, 37),
+        (8192, 13),
+        (69984, 97),
+        (70064, 29),
+        (71024, 41),
+        (73728, 7),
+    ];
+    let tickets: &[(u64, u64)] = if late { &longer } else { &TICKETS };
+    for &(time, key) in tickets {
         while net.next_end() <= time * UNIT {
             let at = net.next_end();
-            if !dead && (name == "unborn" || name == "death" && at >= STOP) {
+            if !dead
+                && (name == "unborn" || name == "death" && at >= STOP || late && at >= 70000 * UNIT)
+            {
                 record.removed = a.stock;
                 a.finish(true)?;
                 dead = true;
@@ -209,7 +222,7 @@ fn sampled(name: &str, r: &Record) {
         {
             continue;
         }
-        let [_, y, load, glow, _, _, flags, quiet] = x.reply;
+        let [_, y, load, glow, _, _, flags, quiet, _] = x.reply;
         println!(
             "{name},{},{:016x},{:016x},{y:016x},{glow:016x},{load:016x},{quiet},{},{}",
             x.at,
@@ -239,6 +252,54 @@ pub fn run(native: bool, trace: bool) -> Result<()> {
         println!("case,time,ticket,primary,backup_turn,backup_glow,turn_spends,glow_spends,contacts,death_prefix,healthy_prefix,at,quiet,load,first_turn,first_lit,last_peer,removed,error");
         for (name, r) in CASES.iter().zip(&rows) {
             report(name, r, &rows[0], &rows[1]);
+        }
+    }
+    Ok(())
+}
+
+/// A matched input suffix after two different histories.
+pub fn second(native: bool) -> Result<()> {
+    let a = simulate("fresh", native)?;
+    let b = simulate("prior", native)?;
+    if native && (a != simulate("fresh", false)? || b != simulate("prior", false)?) {
+        return Err("late death replay diverged".into());
+    }
+    if a.readings.len() != b.readings.len() {
+        return Err("different exposure counts".into());
+    }
+    let mut last = 0;
+    let mut same = 0;
+    println!("case,time,contacts,incident_differences,last_dark_difference,equal_suffix,reserve,load,primary,backup_turn,backup_glow,turn_spends,glow_spends,error");
+    let mut index = 0;
+    for (x, y) in a.offers.iter().zip(&b.offers) {
+        assert_eq!((x.seen, x.at), (y.seen, y.at));
+        for i in index..x.seen {
+            let l = &a.readings[i];
+            let r = &b.readings[i];
+            if l.at != r.at || l.incident != r.incident || l.reply[0..2] != r.reply[0..2] {
+                return Err("different primary or standby emitter".into());
+            }
+            if l.plate != r.plate {
+                last = l.at;
+                same = 0;
+            } else {
+                same += 1;
+            }
+        }
+        index = x.seen;
+        for (n, r, q) in [("fresh", &a, x), ("prior", &b, y)] {
+            let e = &r.readings[index - 1];
+            let [u, v] = q.backup;
+            let p = q.primary[0];
+            let m = u8::from(p) + u8::from(u);
+            let g = u8::from(p) + u8::from(v);
+            println!(
+                "{n},{},{index},0,{last},{same},{:.12e},{:.12e},{p},{u},{v},{m},{g},{:.5e}",
+                q.at,
+                f64::from_bits(e.reply[8]),
+                f64::from_bits(e.reply[2]),
+                r.error
+            );
         }
     }
     Ok(())
