@@ -2,6 +2,8 @@
 //! A common source, dark control, paid transfer and scorer for quite
 //! different media. The sample receives only the two fields at this step.
 mod bands;
+mod local;
+mod modes;
 
 const LEVEL: f64 = 0.125;
 const WIDTH: usize = 64;
@@ -282,7 +284,26 @@ fn header(tasks: bool) {
 fn main() {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     match args.as_slice() {
+        [a] if matches!(a.as_str(), "modes" | "profiles" | "traces") => modes::run(a),
         [a] if a == "fixed" => bands::fixed(),
+        [a] if a == "ablate" => local::ablate(),
+        [a] if a == "local" || a == "local_tasks" => {
+            let tasks = a == "local_tasks";
+            header(tasks);
+            for diffusion in [0., 0.125, 0.25] {
+                let cold = || {
+                    local::Pair::new(aether_undertone::Material {
+                        diffusion,
+                        ..Default::default()
+                    })
+                };
+                if tasks {
+                    four(&diffusion.to_string(), cold);
+                } else {
+                    survey(&diffusion.to_string(), cold);
+                }
+            }
+        }
         [a] if a == "bands" || a == "tasks" => {
             let tasks = a == "tasks";
             header(tasks);
@@ -296,7 +317,9 @@ fn main() {
             }
         }
         _ => {
-            eprintln!("choose fixed, bands or tasks");
+            eprintln!(
+                "choose fixed, bands, tasks, local, local_tasks, ablate, modes, profiles or traces"
+            );
             std::process::exit(1);
         }
     }
