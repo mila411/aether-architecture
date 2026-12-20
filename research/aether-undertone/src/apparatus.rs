@@ -60,12 +60,20 @@ impl Guide {
         if ![emitted, local].into_iter().all(|x| x.abs() <= 500.) {
             return Err("invalid guide input");
         }
-        let old = std::mem::replace(&mut self.path[self.cursor], emitted);
-        self.cursor = (self.cursor + 1) % self.path.len();
-        Ok(Junction {
+        let j = self.arrival(local);
+        self.launch(emitted);
+        Ok(j)
+    }
+    fn arrival(&self, local: f64) -> Junction {
+        let old = self.path[self.cursor];
+        Junction {
             input: self.t * old + self.r * local,
             rejected: self.r * old - self.t * local,
-        })
+        }
+    }
+    fn launch(&mut self, emitted: f64) {
+        self.path[self.cursor] = emitted;
+        self.cursor = (self.cursor + 1) % self.path.len();
     }
 
     pub fn energy(&self) -> f64 {
@@ -98,5 +106,66 @@ impl Reading {
     pub fn fractions(&self) -> Option<[f64; 2]> {
         (self.earlier_in > 0. && self.last_in > 0.)
             .then(|| [self.earlier / self.earlier_in, self.last / self.last_in])
+    }
+}
+
+/// A directed ring. Guide i ends at line i. Every rejected field is
+/// available once. There is no internal monitor on any transmitted field.
+#[derive(Clone, Debug)]
+pub struct Ring {
+    lines: Vec<super::Chain>,
+    guides: Vec<Guide>,
+}
+impl Ring {
+    pub fn close(
+        lines: Vec<super::Chain>,
+        delay: usize,
+        transmission: f64,
+    ) -> Result<Self, &'static str> {
+        if !(1..=256).contains(&lines.len()) || lines.iter().any(|m| m.material().right != 0.) {
+            return Err("need 1..256 lines with closed far faces");
+        }
+        let guides = vec![Guide::new(delay, transmission)?; lines.len()];
+        Ok(Self { lines, guides })
+    }
+    pub fn stored(&self) -> f64 {
+        self.lines.iter().map(|x| x.stock().total()).sum::<f64>()
+            + self.guides.iter().map(Guide::energy).sum::<f64>()
+    }
+
+    /// Each line gets the previous line's old field after the guide delay.
+    /// Write the external optical ports and return heat lost to the bath.
+    pub fn step(&mut self, lamps: &[f64], escaped: &mut [f64]) -> Result<f64, &'static str> {
+        let n = self.lines.len();
+        if lamps.len() != n
+            || escaped.len() != n
+            || self
+                .guides
+                .iter()
+                .zip(lamps)
+                .any(|(g, &x)| !(x.abs() <= 500. && g.arrival(x).input.abs() <= 1000.))
+        {
+            return Err("need one bounded lamp and one outlet per line");
+        }
+        let mut cooled = 0.;
+        for (i, (m, g)) in self.lines.iter_mut().zip(&self.guides).enumerate() {
+            let j = g.arrival(lamps[i]);
+            let out = m.step(super::Light {
+                left: j.input,
+                right: 0.,
+            })?;
+            cooled += out.cooled;
+            escaped[i] = out.light.left;
+        }
+        // All inputs have been consumed. Advance every path synchronously,
+        // including the single line coupled to itself.
+        let mut field = escaped[n - 1];
+        for i in 0..n {
+            let g = &mut self.guides[i];
+            let j = g.arrival(lamps[i]);
+            g.launch(field);
+            field = std::mem::replace(&mut escaped[i], j.rejected);
+        }
+        Ok(cooled)
     }
 }

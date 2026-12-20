@@ -69,3 +69,72 @@ pub fn grid() {
         }
     }
 }
+
+pub fn lineage() {
+    println!("gap,stage,previous,fraction,incident,reflected,delivered,heat,error");
+    for gap in 0..=24 {
+        let mut m = seed(gap);
+        let (mut r, mut err) = alone(&mut m, 0);
+        let mut delivered = 0.;
+        let limit = if matches!(gap, 1 | 2) { 32 } else { 1 };
+        for i in 0..=limit {
+            if i > 0 {
+                (m, r, delivered, err) = copy(m, 12, 0.25, SPAN * (2 * i - 1));
+            }
+            let [a, b] = r.fractions().unwrap();
+            println!(
+                "{gap},{i},{a:.14e},{b:.14e},{:.14e},{:.14e},{delivered:.14e},{:.14e},{err:.5e}",
+                r.last_in,
+                r.last,
+                m.stock().heat
+            );
+        }
+    }
+}
+
+pub fn ring() {
+    println!("initial,lines,transmission,end,port,emerged,incident_per_line,stored,cooled,error");
+    let lamp = single_lamp();
+    for name in ["cold", "one", "two", "equal"] {
+        let mut m = seed(if name == "two" { 2 } else { 1 });
+        alone(&mut m, 0);
+        for n in 1..=4 {
+            for t in [0., 0.25, 0.5, 0.75] {
+                let lines = (0..n)
+                    .map(|i| {
+                        if name == "equal" || (i == 0 && name != "cold") {
+                            m.clone()
+                        } else {
+                            Chain::cold(specimen()).unwrap()
+                        }
+                    })
+                    .collect();
+                let mut rig = Ring::close(lines, 12, t).unwrap();
+                let mut inputs = vec![0.; n];
+                let mut escaped = vec![0.; n];
+                for j in 0..64 {
+                    let mut ports = vec![0.; n];
+                    let (mut incident, mut bath) = (0., 0.);
+                    let before = rig.stored();
+                    let end = (j + 1) * 2 * WINDOW;
+                    for k in end - 2 * WINDOW..end {
+                        let x = lamp[(SPAN + k) % PERIOD];
+                        inputs.fill(x);
+                        incident += x * x;
+                        bath += rig.step(&inputs, &mut escaped).unwrap();
+                        for (e, y) in ports.iter_mut().zip(&escaped) {
+                            *e += y * y;
+                        }
+                    }
+                    let stored = rig.stored();
+                    let error =
+                        (before + incident * n as f64 - ports.iter().sum::<f64>() - bath - stored)
+                            .abs();
+                    for (i, p) in ports.into_iter().enumerate() {
+                        println!("{name},{n},{t},{end},{i},{p:.14e},{incident:.14e},{stored:.14e},{bath:.14e},{error:.5e}");
+                    }
+                }
+            }
+        }
+    }
+}

@@ -309,6 +309,8 @@ fn main() {
         [a] if a == "controls" => controls::run(false),
         [a] if a == "bridge" => controls::run(true),
         [a] if a == "single" => single::grid(),
+        [a] if a == "lineage" => single::lineage(),
+        [a] if a == "ring" => single::ring(),
         [a] if a == "fixed" => bands::fixed(),
         [a] if a == "ablate" => local::ablate(),
         [a] if a == "local" || a == "local_tasks" => {
@@ -342,7 +344,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "choose single, controls, bridge, phase, drift, budget, serial, partition, parallel, guide, optical, calibration, candidates, tuning, fixed, bands, tasks, local, local_tasks, ablate, return, longer, distances, modes, profiles or traces"
+                "choose lineage, ring, single, controls, bridge, phase, drift, budget, serial, partition, parallel, guide, optical, calibration, candidates, tuning, fixed, bands, tasks, local, local_tasks, ablate, return, longer, distances, modes, profiles or traces"
             );
             std::process::exit(1);
         }
