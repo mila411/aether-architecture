@@ -19,3 +19,9 @@ Compare the entire surviving optical record and both decisions bit for bit at ea
 ## A later death
 
 One early shutter spent the witness's chance to report natural death in the complete device. Test the consequence across processes. Compare two new pairs. In one, close only A's tap to the plate during [4096, 6144). Leave every exchange exposure intact. Restore the tap, keep the whole device running, then kill A at 70,000 in **both** experiments. Offer fresh tickets before, during and after restoration and at 70,064, 71,024 and 73,728. Check every bit of the incoming exchange and locate the last difference in the dark beam. Report the standby's remaining witness work and the two decisions. Matching inputs over a late interval need not imply matching decisions when earlier observations spent a physical resource.
+
+## Feed the light of the reader back
+
+Repeat both process series inside the return circuit from [the closed experiment](CIRCUIT.md). Both child sources now start at rest. The only moving site is in passive line zero. At the standby's exposure rate (width 1031 and offset 353) send the plate difference through the original splitter, close the passive ring and return its zeroth port to A with h = 1/32 and delay 12. This receiver cadence differs slightly from the 1024 of the separate instrument. The workers, gate rules, work offers and disturbance times are unchanged. No worker can read the feedback state.
+
+A tap was harmless to the exchange in the first experiment. The same tap now supplies light to the ring that supplies A. Compare incident **fields** as well as decisions between the two histories. Record both the number of different inputs and their absolute differences. A differing bit alone does not imply a changed decision. Death and a shutter that hides every emission by A still deserve their own test.
