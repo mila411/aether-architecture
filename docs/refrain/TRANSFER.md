@@ -34,3 +34,13 @@ The single response has just survived all 32 transfers at gap six. The three oth
 3. Score the original signed challenge at the specified delay at each of the above single and tandem readings. Keep the signed cosine and absolute Y energy. A common decision transcript need not mean a common waveform.
 
 These intervals deliberately overlap the first echo test. The experiment checks composition and transfer under a changed example, without changing the apparatus to accommodate it.
+
+## Last control · Equal expenditure and one continuing beam
+
+The interval survey is complete. It includes 3 + 1 + 9, 6 + 1 + 6 and 9 + 1 + 3. Only the middle partition still gives all 256 responses at 32 transfers. A second sample plainly costs more than one. How much depends on where the pause is divided, at fixed expenditure? And how much is available without reopening the machine for each question?
+
+* Compare all ordered positive integer partitions `a + 1 + b = 13`. Use the same two pieces, one flight contact, four preparation units, 32 units per handoff per piece, probe amplitude and fixed tandem eye. Measure before transfer and after 32 per piece. Include the other eight partitions even where none of their individual gaps appeared in the earlier pair trial. Rank partitions within each age by the smallest distance to the **fixed** decision threshold on the original eight short beams. Resolve exact ties in ascending order of a. A negative distance means a failed calibration. This is an exploratory ranking after seeing three of the pairs.
+* For each partition, measure the complete 256 words as separate trials. Then, on a single untouched pair, send all 256 words **without any gap, restart or sample boundary**. Order the eight-bit big-endian words by `(73i + 58) mod 256` for `i = 0…255`, starting at `00111010`. Repeat in reverse word order on another pair. The two beams cost the same 16 units. Append 64 empty contacts once at the very end. Give the eye no timing or grouping information. Require the first 13 contacts and the entire late tail to stay dark where appropriate.
+* Count the first wrong contact from zero and every missing or extra flash. Include the timing of the first failure even if the sample later recovers. Compare both orders. Measure both final stocks including flight, all escapes and cooling. Do not choose another eye or a new winner from the continuous results.
+
+This checks the cost of splitting and continuing the operation. The direct thirteen-contact comparison still has half the preparation and transfer budget. No comparison here optimizes over all possible apparatuses.
