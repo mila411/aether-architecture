@@ -56,6 +56,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **01 · [Refrain](ETHER_REFRAIN.md)** lets a past encounter change the response to future light. Test which responses pass to cold material without a copy of the old state. Try carrying one interval in two pieces. [Instrument](../refrain/index.html) · [Data and reproduction](../refrain/README.md)
 
+**02 · [Undertone](ETHER_UNDERTONE.md)** lets heat cross the frequency bands and then removes the list of frequencies. Follow a lost delay into a chain of optical inversions. Close the path and find a slow signal with two possible causes. [Instrument](../undertone/index.html) · [Data and reproduction](../undertone/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

@@ -13,3 +13,10 @@ version = "0.1.0"
 [[package]]
 name = "aether-sea"
 version = "0.1.0"
+
+[[package]]
+name = "aether-undertone"
+version = "0.1.0"
+dependencies = [
+ "aether-refrain",
+]

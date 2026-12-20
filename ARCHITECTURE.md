@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The three library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The four library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -32,6 +32,7 @@ The three library crates and their experiments form a family of models. The rows
 | [Afterlight](research/aether-sea/src/continuity/local/afterlight.rs) | A local displacement and velocity per absorbing site, coupled to the same optical streams | Directional capture rule, hold and release, an independent or continuous receiving sea and eight integration windows | Can returned light transmit an old distinction when local brightness is controlled? |
 | [Recall](research/aether-sea/src/continuity/local/afterlight/recall.rs) | Two absorbing modes, a common radiating velocity, a finite input guide and a spring that can start locally | Polarization, guide lengths, yield, clock law, initial light and a finite run | Can earlier motion alone release light, prompt another body and wind an eye? |
 | [Refrain](research/aether-refrain/src/lib.rs) | Two populations of rotating modes and heat in each frequency band | A spectrum, balanced ports, a contact clock, split light, guides and an external eye | Can a response travel through light when the state of the original material cannot cross? |
+| [Undertone](research/aether-undertone/src/lib.rs) | Site velocity and heat, link strain and any light in flight | A finite line, contact order, external lamps, paths, release times for the relay and observation windows | Which history can start a motion that a small lamp error can also start? |
 
 ## Build a system from a consequence
 
@@ -40,6 +41,10 @@ A construction starts with a measured effect. Define what would count as the sys
 [Refrain](docs/notes/ETHER_REFRAIN.md) is the first such system. One [source](research/aether-refrain/src/source.rs) describes preparations as pairs of signed amplitudes. The [medium](research/aether-refrain/src/lib.rs) has a single contact law, including during darkness. Its [restart](research/aether-refrain/src/state.rs) contains only material constants, two quadratures and heat. The [relay](research/aether-refrain/src/relay.rs) accepts the old medium and a split flash. Only the delayed reference and the entire returned Y field enter the new medium. A separate terminal consumes energy and compares it with one threshold. The [lab](research/aether-refrain/src/lab/mod.rs) owns interventions, scoring, copies, cutoffs and the decision to transfer.
 
 This arrangement restores a common clock and fixed paths. Each sample can keep acting on further light, including the light used to read it. [Two separate processes](research/aether-refrain/tests/process.rs) exchange ordinary numerical light records. Replaying a file gives a fresh experiment and does not conserve the energy of a single continuous world across copies.
+
+[Undertone](docs/notes/ETHER_UNDERTONE.md) starts again with [a chain](research/aether-undertone/src/lib.rs). It derives the angles of local rotations from the current heat. The optional [pair](research/aether-undertone/src/pair.rs) and [one-way paths](research/aether-undertone/src/cascade.rs) reproduce the two-arm comparison. The last [apparatus](research/aether-undertone/src/apparatus.rs) uses one thermal line per specimen. A delayed field meets the local lamp at a passive junction. All unused light is accounted for. A ring consumes the old layer of every guide before advancing any path. It can be read only through the exposed junction ports in the optical experiment.
+
+The [CLI](research/aether-undertone/src/main.rs) supplies exposure, phase and guide settings. Its wire format carries a single signed amplitude per contact. The [survey](research/aether-undertone/examples/survey/main.rs) owns the spectra measured after a kick, copies, parameter choices and scores. Only the survey needs Refrain, through a local development dependency. The [counterfactual flux](research/aether-refrain/src/diffusion.rs) requires an explicit call outside Refrain's ordinary contact law.
 
 ## Follow one observation through the code
 
