@@ -133,6 +133,14 @@ impl Ring {
             + self.guides.iter().map(Guide::energy).sum::<f64>()
     }
 
+    /// Upper bound on all future outgoing energy without further input.
+    /// The passive material can change its link angles with heat but
+    /// cannot convert heat into mechanical motion.
+    pub fn mobile(&self) -> f64 {
+        self.lines.iter().map(|x| x.stock().motion).sum::<f64>()
+            + self.guides.iter().map(Guide::energy).sum::<f64>()
+    }
+
     /// Each line gets the previous line's old field after the guide delay.
     /// Write the external optical ports and return heat lost to the bath.
     pub fn step(&mut self, lamps: &[f64], escaped: &mut [f64]) -> Result<f64, &'static str> {

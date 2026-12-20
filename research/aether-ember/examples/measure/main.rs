@@ -2,6 +2,7 @@
 //! The measurement layer may see times and ledgers. No classification
 //! is an argument to the physics.
 mod pairs;
+mod rings;
 mod solo;
 
 fn main() {
@@ -12,9 +13,10 @@ fn main() {
         "ports" => pairs::history(true),
         "trajectory" => pairs::history(false),
         "schedules" => pairs::schedules(),
+        "rings" => rings::run(),
         "solo" => solo::run(),
         _ => {
-            eprintln!("choose controls, ports, trajectory, schedules, pairs, solo");
+            eprintln!("choose rings, controls, ports, trajectory, schedules, pairs, solo");
             std::process::exit(1);
         }
     }

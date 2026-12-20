@@ -5,6 +5,7 @@ use aether_undertone::{Chain, Light, Material, Stock};
 
 pub mod duet;
 pub mod transport;
+pub mod trio;
 
 #[derive(Debug, Clone, Copy)]
 pub struct Source {
