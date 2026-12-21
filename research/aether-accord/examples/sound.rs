@@ -17,6 +17,8 @@ mod fork;
 mod loaded;
 #[path = "sound/mark.rs"]
 mod mark;
+#[path = "sound/origin.rs"]
+mod origin;
 #[path = "sound/separate.rs"]
 mod separate;
 #[path = "sound/trials.rs"]
@@ -44,6 +46,7 @@ fn main() {
         Some("returns") => trials::returns(),
         Some("traffic") => trials::traffic(),
         Some("repair") => loaded::repair(),
+        Some("boundary") => origin::boundary(),
         _ => {
             eprintln!("select a table name from docs/accord/README.md");
             std::process::exit(2)
