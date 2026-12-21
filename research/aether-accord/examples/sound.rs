@@ -17,6 +17,8 @@ mod fork;
 mod mark;
 #[path = "sound/separate.rs"]
 mod separate;
+#[path = "sound/trials.rs"]
+mod trials;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("trace") => match_paths::trace(),
@@ -36,6 +38,8 @@ fn main() {
         Some("reversal") => mark::reversal(),
         Some("occupation") => mark::occupation(),
         Some("antipodes") => mark::antipodes(),
+        Some("failures") => trials::failures(),
+        Some("returns") => trials::returns(),
         _ => {
             eprintln!("select a table name from docs/accord/README.md");
             std::process::exit(2)
