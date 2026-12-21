@@ -34,9 +34,15 @@ Follow [one optical end](docs/kindling/HALFWAY.md) into a second light. Some lat
 
 [Pay for the predecessor’s history](docs/wake/index.html#past). A second worker can inherit the correct three results and lose between 4 and 72 fresh answers relative to darkness on the flat, alternating and notched paths. A [fourth effect with no outgoing light](docs/wake/index.html#crash) leaves the entire successor transcript unchanged. Without an application ledger, starting the [next job](docs/wake/JOINT.md) can take away a chance to identify the earlier front.
 
-### Next construction · Who told the observer when the past ended?
+### Construction 06 · Who told the observer when the past ended?
 
-1. **Remove the announced instant of receipt.** Wake's late observer gets a fresh 16-contact window at exactly the right time. Start a receiver inside an unbroken train without a reset, shared clock or prearranged gap. Include an absent second front, repeated uneven fronts, receiver motion in darkness and two histories with the same last light. Keep false starts, missed starts and the price of waiting.
+[Vigil](docs/vigil/README.md) starts at rest with its aperture open. Wake’s [old early crossing](docs/vigil/wake.csv) also occurs when the second front is omitted. The new instrument releases differences of circular pressure. Under equal-phase unit inputs at spacings 35–38, [a checked enclosure](docs/notes/ETHER_VIGIL.md#an-interval-we-could-check) gives one oriented excursion per axis change. A [five-front history](docs/vigil/edges.csv) defeats a wider range that passed 1,024 letters. A continuously leaking [spring](docs/vigil/index.html#flow) exposes different losses. The time of a reply and the end of a past remain distinct.
+
+[Hide the outside paths](docs/vigil/index.html#aperture). An independently emitting peer and a dead one can leave identical records. Turn the apparatus around and [couple both bodies](docs/vigil/index.html#exchange). In 283 of 1,568 settings B radiates only in the presence of its own past and A's light together. In 39 the return changes an arm choice at A. Local phase, a pressure threshold, contact order and a matched reference are still supplied.
+
+### Next construction · Who keeps the paths equal?
+
+1. **Let the comparison age.** Put the home and reference fields in material that the light itself can alter. Start with unequal delays and no instruction to calibrate. Measure when subtraction improves, how it is paid for and when a changed path is indistinguishable from a new source. Retain [the exact substitution](docs/vigil/pairs.csv) as a control.
 2. **Put the meter back into the material.** The observer still combines equal optical paths and measures against an external floor. Build a local absorber that must obtain its own direction reference and pay for integration. Compare it with an unequal lead, [Ember's phase reference](docs/ember/tap_delay.csv) and [Refrain's equal-cost partitions](docs/refrain/budget.csv). If the symmetry test fails, start again from what the absorber can actually retain.
 3. **Bring the two constructions into contact.** Wake dispenses with heat. Whether an isolated thermal patch can give usable correlated motion without a work account remains open. Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
 4. **Let a claim change what can be remembered.** Remove the shared offer calendar and let old results alter the times of later jobs. Compare a [hidden but living worker](docs/kindling/services.csv) with one that spent its last light on a commit. Require a full account of what actually entered the recipient. Retain the failure even if a useful service cannot be recovered.
@@ -71,6 +77,8 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | Independent jobs can change hands while both workers shine. | At [every selected switch](docs/kindling/crossings.csv) a new ledger reused an old slot. In the [return path](docs/kindling/load.csv), doing a job can cost another material its next operation. |
 | An isolated motion can reveal the order of two lights. | The [one-bit reading](docs/wake/ordering.csv) assumes two known alternatives and a supplied start. A second uneven arrival can imitate the first order. |
 | An application can inherit every transmitted result. | A [later commit](docs/wake/processes.csv) can occupy the next slot without changing one pixel. A valid record can have the wrong value. |
+| A continuously listening body can mark a change without an end signal. | [Relative phase](docs/vigil/phase_scan.csv) exchanges the answers. Equal phase and an interval of admissible spacings still matter. |
+| Two identical bodies can change each other’s later light. | [A missing return](docs/vigil/index.html#aperture) can drive the same load as cancellation by another body. The aperture cannot assign a unique source in both worlds. |
 
 ## What changed with paid observation?
 

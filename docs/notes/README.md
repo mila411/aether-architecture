@@ -64,6 +64,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **05 · [Wake](ETHER_WAKE.md)** retains only two components of motion at each site. Count the failures of an optical symmetry test, then ask how much of the next worker's future it costs to keep a past visible. [Instrument](../wake/index.html) · [Data and reproduction](../wake/README.md) · [One trajectory](../wake/JOINT.md)
 
+**06 · [Vigil](ETHER_VIGIL.md)** removes the instruction to begin listening. Let the body spend its own light on a reference. Compare two exact optical records and give another observer the same instrument. [Instrument](../vigil/index.html) · [Data and reproduction](../vigil/README.md) · [Two-body protocol](../vigil/DUET.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

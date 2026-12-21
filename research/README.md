@@ -6,7 +6,22 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the seven research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the eight research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 06 · Whose light was it?
+
+[Vigil](../docs/notes/ETHER_VIGIL.md) keeps the aperture open. Two local motions can pay for a reply before anyone can certify the end of a history. Give the same body its own returning light and an independent beam. A sample of its own outgoing light can cancel the return when the paths match. [Change the path](../docs/vigil/index.html#aperture) and the disappearance of a beam can operate the load.
+
+```sh
+cargo build --release --locked --offline -p aether-vigil -j 1
+s=target/release/vigil
+"$s" listen 16
+"$s" flow pause
+"$s" return replacement 4
+"$s" return eclipse 25
+```
+
+[Compare real processes](../docs/vigil/README.md#compare-two-processes) or [move either body yourself](../docs/vigil/README.md#make-the-next-encounter). The [enclosure](../tools/vigil_bounds.rs) tests one restricted operation on a stream without input brackets. The [two-body runs](../docs/vigil/duet.csv) compare a live path with the removal of the earlier motion, the incoming light and the return. There is no failure deadline.
 
 ## Construction 05 · How much future does a past consume?
 
