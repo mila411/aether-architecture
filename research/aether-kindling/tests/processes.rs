@@ -47,3 +47,29 @@ fn the_same_three_workers_move_the_job_and_lose_the_old_ledger() {
         assert_eq!(&read[&(name, 1024)][21..=22], ["1024", "1024"]);
     }
 }
+
+#[test]
+fn unused_light_can_pay_for_a_later_application_or_only_make_a_flash() {
+    let data = command("load");
+    assert_eq!(data, command("load_local"));
+    let mut take = BTreeMap::new();
+    for line in data.lines().skip(1) {
+        let v: Vec<_> = line.split(',').collect();
+        if v[3] != "0.005" {
+            continue;
+        }
+        let row = take
+            .entry((v[0], v[1], v[5], v[7]))
+            .or_insert((0usize, 0f64));
+        row.0 += v[8].parse::<usize>().unwrap();
+        row.1 += v[10].parse::<f64>().unwrap();
+        assert!(v[17].parse::<f64>().unwrap() < 1e-9);
+    }
+    let bright = take[&("comb", "true", "idle", "2")];
+    assert_eq!(bright.0, 0);
+    assert!(bright.1 > 0.0006);
+    assert_eq!(take[&("comb", "false", "idle", "2")].1, 0.);
+    assert_eq!(take[&("comb", "true", "fresh", "2")].1, 0.);
+    assert_eq!(take[&("forward", "true", "fresh", "1")].0, 0);
+    assert_eq!(take[&("forward", "true", "idle", "1")].0, 4);
+}

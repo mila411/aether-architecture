@@ -59,7 +59,9 @@ impl Route {
         }
     }
     pub fn split(self, outgoing: &Sky) -> Sky {
-        let send = 1. - TAP;
+        self.after(outgoing, 1. - TAP)
+    }
+    fn after(self, outgoing: &Sky, send: f64) -> Sky {
         match self {
             Self::Forward | Self::Back => {
                 let from = if self == Self::Forward { LINES - 1 } else { 1 };
@@ -115,6 +117,11 @@ impl Guides {
     }
     pub fn incident(&self) -> Sky {
         self.packets[self.next]
+    }
+    /// A worker has already debited the full tap and returned any unused light.
+    pub fn advance_paid(&mut self, fields: &Sky) {
+        self.packets[self.next] = self.route.after(fields, 1.);
+        self.next = (self.next + 1) % self.packets.len();
     }
     pub fn advance(&mut self, fields: &Sky) {
         self.packets[self.next] = self.route.split(fields);

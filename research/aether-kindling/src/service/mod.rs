@@ -1,6 +1,7 @@
 //! The laboratory chooses interventions. It never tells another worker a
 //! peer's name, status, clock or eligibility.
 mod native;
+pub mod returned;
 mod worker;
 use aether_kindling::{optics::*, *};
 pub use native::serve;
@@ -207,7 +208,7 @@ impl Site {
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Evidence {
     input: [u64; N],
-    received: [u64; N + 5],
+    received: [u64; N + 6],
     offered: Option<u32>,
     reply: Reply,
 }

@@ -28,11 +28,23 @@ fn get<const M: usize>(r: &mut impl Read) -> io::Result<[u64; M]> {
 pub fn serve() -> io::Result<()> {
     let mut r = io::stdin().lock();
     let mut w = BufWriter::new(io::stdout().lock());
-    let mut worker = Worker::new(match get::<1>(&mut r)?[0] {
-        0 => Law::default(),
-        1 => relay(),
+    let mut worker = match get::<1>(&mut r)?[0] {
+        0 => Worker::new(Law::default()),
+        1 => Worker::new(relay()),
+        2 => {
+            let [f, p, b] = get(&mut r)?;
+            let c = Coupling {
+                fraction: f64::from_bits(f),
+                price: f64::from_bits(p),
+                recycle: b == 1,
+            };
+            if !c.valid() || b > 1 {
+                return Err(invalid());
+            }
+            Worker::coupled(c)
+        }
         _ => return Err(invalid()),
-    });
+    };
     loop {
         let [op] = get(&mut r)?;
         match op {
@@ -69,6 +81,9 @@ pub struct Pipe {
 
 impl Pipe {
     pub fn spawn(first: bool) -> io::Result<Self> {
+        Self::configured(first, None)
+    }
+    pub fn configured(first: bool, c: Option<Coupling>) -> io::Result<Self> {
         let mut child = Command::new(std::env::current_exe()?)
             .arg("--material")
             .stdin(Stdio::piped())
@@ -82,7 +97,19 @@ impl Pipe {
             rx,
             reaped: false,
         };
-        put(&mut p.tx, [u64::from(!first)])?;
+        if let Some(c) = c {
+            put(
+                &mut p.tx,
+                [
+                    2,
+                    c.fraction.to_bits(),
+                    c.price.to_bits(),
+                    u64::from(c.recycle),
+                ],
+            )?;
+        } else {
+            put(&mut p.tx, [u64::from(!first)])?;
+        }
         Ok(p)
     }
     pub fn expose(&mut self, a: &Field) -> io::Result<View> {

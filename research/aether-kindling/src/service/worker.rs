@@ -6,7 +6,23 @@ use std::collections::BTreeMap;
 pub const PRICE: f64 = FLOOR;
 pub const RETAIN: f64 = 0.75;
 
+/// The original detector ends in a sink. The extra apparatus keeps a
+/// physical account at each tap and can return each unused quarter.
+#[derive(Clone, Copy)]
+pub struct Coupling {
+    pub fraction: f64,
+    pub price: f64,
+    pub recycle: bool,
+}
+impl Coupling {
+    pub fn valid(self) -> bool {
+        (0.0..=1.).contains(&self.fraction) && (1e-12..=1.).contains(&self.price)
+    }
+}
+
 pub struct Worker {
+    taps: Field,
+    coupling: Option<Coupling>,
     medium: Sheet,
     charge: f64,
     heat_lost: f64,
@@ -15,7 +31,10 @@ pub struct Worker {
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct View {
+    /// Untapped field in the original run. With a coupling this is the
+    /// equivalent downstream field, including any returned power.
     pub field: Field,
+    pub emitted: f64,
     pub heat: f64,
     pub work: f64,
     pub motion: f64,
@@ -27,8 +46,8 @@ impl View {
     pub fn total(&self) -> f64 {
         self.heat + self.work + self.motion + self.charge
     }
-    pub fn words(self) -> [u64; N + 5] {
-        let mut frame = [0; N + 5];
+    pub fn words(self) -> [u64; N + 6] {
+        let mut frame = [0; N + 6];
         frame[..N].copy_from_slice(&self.field.map(f64::to_bits));
         frame[N..].copy_from_slice(
             &[
@@ -37,12 +56,13 @@ impl View {
                 self.motion,
                 self.charge,
                 self.heat_lost,
+                self.emitted,
             ]
             .map(f64::to_bits),
         );
         frame
     }
-    pub fn parse(words: [u64; N + 5]) -> Self {
+    pub fn parse(words: [u64; N + 6]) -> Self {
         let a = words.map(f64::from_bits);
         View {
             field: a[..N].try_into().unwrap(),
@@ -51,6 +71,7 @@ impl View {
             motion: a[N + 2],
             charge: a[N + 3],
             heat_lost: a[N + 4],
+            emitted: a[N + 5],
         }
     }
 }
@@ -74,18 +95,49 @@ pub struct Reply {
 impl Worker {
     pub fn new(law: Law) -> Self {
         Self {
+            taps: [0.; N],
+            coupling: None,
             medium: Sheet::new(law, [AMBIENT; N]).unwrap(),
             charge: 0.,
             heat_lost: 0.,
             ledger: BTreeMap::new(),
         }
     }
+    pub fn coupled(c: Coupling) -> Self {
+        assert!(c.valid());
+        Self {
+            coupling: Some(c),
+            ..Self::new(aether_kindling::optics::relay())
+        }
+    }
     pub fn expose(&mut self, input: &Field) -> View {
         let r = self.medium.step(input);
-        self.heat_lost += (1. - RETAIN) * self.charge;
-        self.charge = RETAIN * self.charge + TAP * energy(&r.field);
+        let emitted = energy(&r.field);
+        let mut field = r.field;
+        if let Some(c) = self.coupling {
+            for (x, b) in field.iter_mut().zip(&mut self.taps) {
+                let power = *x * *x;
+                let unused = (1. - RETAIN) * *b;
+                *b = RETAIN * *b + c.fraction * power;
+                let mut sent = (1. - c.fraction) * power;
+                if c.recycle {
+                    sent += unused;
+                } else {
+                    self.heat_lost += unused;
+                }
+                *x = sent.sqrt();
+            }
+            // Rotation of a preparation must not change a debit by a ULP.
+            let mut sorted = self.taps;
+            sorted.sort_unstable_by(f64::total_cmp);
+            self.charge = sorted.iter().sum();
+        } else {
+            self.heat_lost += (1. - RETAIN) * self.charge;
+            self.charge = RETAIN * self.charge + TAP * emitted;
+        }
         View {
-            field: r.field,
+            field,
+            emitted,
             heat: self.medium.heat(),
             work: self.medium.stored(),
             motion: self.medium.motion(),
@@ -100,13 +152,20 @@ impl Worker {
                 ..old
             };
         }
-        if self.charge < PRICE {
+        let price = self.coupling.map_or(PRICE, |c| c.price);
+        if self.charge < price {
             return Reply {
                 state: Status::Empty,
                 ..Reply::default()
             };
         }
-        self.charge -= PRICE;
+        if self.coupling.is_some() {
+            let keep = (self.charge - price) / self.charge;
+            for b in &mut self.taps {
+                *b *= keep;
+            }
+        }
+        self.charge -= price;
         let reply = Reply {
             state: Status::Insert,
             ordinal: self.ledger.len() as u32 + 1,
