@@ -1,7 +1,7 @@
 use std::{collections::BTreeMap, process::Command};
 
 fn command(arg: &str) -> String {
-    let r = Command::new(env!("CARGO_BIN_EXE_aether-kindling"))
+    let r = Command::new(env!("CARGO_BIN_EXE_kindling"))
         .arg(arg)
         .output()
         .unwrap();
