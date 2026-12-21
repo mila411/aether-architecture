@@ -147,6 +147,7 @@ fn inheritance(n: usize) {
 fn ordering(gap: usize) {
     let (_, gate) = guide::reference();
     println!("Gap {gap}   only motion survives after the second receipt");
+    println!("Separate copies for passive observation and immediate work");
     println!("order          earlier flash   first later    within 16     fresh / 128");
     for order in [Order::Early, Order::Late, Order::Even, Order::Uneven] {
         let (w, p) = transmit(order, gap, Setup::default());
@@ -160,6 +161,21 @@ fn ordering(gap: usize) {
             first.is_some_and(|k| k <= 16),
             service(w, Law::default())
         );
+    }
+    println!("\nOne line doing both  /  first later flash and grants out of 128");
+    println!("wait     uneven first       uneven last");
+    let pair = [Order::Early, Order::Late].map(|o| transmit(o, gap, Setup::default()).0);
+    for delay in 0..=16 {
+        print!("{delay:>4} ");
+        for w in pair {
+            let r = joint(w, delay, gate);
+            print!(
+                "   {:>4}   {:>3}       ",
+                time((r.first != 0).then_some(r.first)),
+                r.grants
+            );
+        }
+        println!();
     }
 }
 fn main() -> io::Result<()> {

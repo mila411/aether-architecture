@@ -141,6 +141,48 @@ pub fn transmit(order: Order, gap: usize, config: Setup) -> (Line, Earlier) {
     )
 }
 
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Witness {
+    pub first: usize,
+    pub peak16: f64,
+    pub grants: usize,
+    pub through128: usize,
+    pub bonds: f64,
+    pub attempts: f64,
+    pub left: f64,
+    pub error: f64,
+}
+
+/// Sell common motion on the same trajectory that the observer watches.
+/// No saved flash time or permission is fed back into the material.
+pub fn joint(mut line: Line, delay: usize, gate: f64) -> Witness {
+    assert!(delay <= 16 && gate > 0.);
+    let initial = line.energy();
+    let mut w = Witness::default();
+    for t in 1..=FUTURE + delay {
+        let out = line.step(Law::default()).energy();
+        w.bonds += out;
+        if t <= 16 {
+            w.peak16 = w.peak16.max(out);
+        }
+        if w.first == 0 && out >= gate {
+            w.first = t;
+        }
+        if t > delay {
+            let (signal, spent) = plate(&mut line, JOB_TAP);
+            w.attempts += spent;
+            if signal >= JOB_PRICE {
+                w.grants += 1;
+                w.through128 += usize::from(t <= FUTURE);
+            }
+        }
+        w.left = line.energy();
+        w.error = w.error.max((initial - w.left - w.bonds - w.attempts).abs());
+    }
+    assert!(w.error < 1e-9);
+    w
+}
+
 pub fn service(mut motion: Line, law: Law) -> usize {
     let mut accepted = 0;
     for _ in 0..FUTURE {

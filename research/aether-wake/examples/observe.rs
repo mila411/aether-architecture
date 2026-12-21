@@ -45,6 +45,7 @@ fn main() {
         Some("jitter") => transfer::jitter(),
         Some("residue") => residue::residue(),
         Some("norms") => residue::norms(),
+        Some("joint") => residue::joint(),
         _ => {
             eprintln!("choose a table in docs/wake/README.md");
             std::process::exit(2)

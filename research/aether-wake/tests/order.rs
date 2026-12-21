@@ -9,6 +9,19 @@ fn next(mut ring: Line, law: Law) -> Option<usize> {
 }
 
 #[test]
+fn an_offer_can_hide_a_memory_on_the_same_trajectory() {
+    let (_, gate) = guide::reference();
+    let (w, _) = transmit(Order::Early, 16, Setup::default());
+    let expected = [(0, 22, 68), (7, 16, 32), (16, 15, 36)];
+    for (delay, first, grants) in expected {
+        let r = joint(w, delay, gate);
+        assert_eq!((r.first, r.grants, r.through128), (first, grants, grants));
+        assert_eq!(r.peak16 >= gate, first <= 16);
+        assert!((r.attempts + r.bonds + r.left - w.energy()).abs() < 1e-10);
+    }
+}
+
+#[test]
 fn the_second_receipt_leaves_no_packet_to_read() {
     let setup = Setup::default();
     let mut grants = vec![];

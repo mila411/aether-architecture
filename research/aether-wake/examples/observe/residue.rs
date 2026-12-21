@@ -55,6 +55,40 @@ pub fn residue() {
     assert_eq!(count, 2520);
 }
 
+pub fn joint() {
+    let (_, gate) = reference();
+    println!("case,gap,order,delay,prior_first,motion,first,by16,peak16,grants,through128,bonds,attempts,left,error");
+    for gap in 1..=48 {
+        let inputs = [Order::Early, Order::Late, Order::Even, Order::Uneven]
+            .map(|o| (o, transmit(o, gap, Setup::default())));
+        let target = inputs[..2]
+            .iter()
+            .map(|(_, (w, _))| w.energy())
+            .fold(f64::MAX, f64::min);
+        let amplitude = (target / N as f64).sqrt();
+        for (o, (w, h)) in inputs {
+            for (name, line) in [
+                ("raw", w),
+                (
+                    "angles",
+                    Ring(w.0.map(|z| z * (amplitude / z.power().sqrt()))),
+                ),
+            ] {
+                if name == "angles" && matches!(o, Order::Even | Order::Uneven) {
+                    continue;
+                }
+                for delay in 0..=16 {
+                    let r = aether_wake::history::order::joint(line, delay, gate);
+                    if delay == 0 {
+                        assert_eq!(r.grants, service(line, Law::default()));
+                    }
+                    println!("{name},{gap},{},{delay},{},{:.12e},{},{},{:.12e},{},{},{:.12e},{:.12e},{:.12e},{:.4e}",o.name(),h.first,line.energy(),r.first,(1..=16).contains(&r.first),r.peak16,r.grants,r.through128,r.bonds,r.attempts,r.left,r.error);
+                }
+            }
+        }
+    }
+}
+
 pub fn norms() {
     let (_, gate) = reference();
     let setup = Setup::default();
