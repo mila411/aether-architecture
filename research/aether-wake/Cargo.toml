@@ -6,5 +6,9 @@ license.workspace = true
 publish = false
 description = "Correlated motion, light and the cost of inheriting a past"
 
+[[bin]]
+name = "wake"
+path = "src/main.rs"
+
 [lints]
 workspace = true
