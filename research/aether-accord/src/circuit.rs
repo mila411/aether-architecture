@@ -21,10 +21,11 @@ pub enum Wiring {
     Local,
     Cut,
     One,
+    Equal,
 }
 
 impl Wiring {
-    pub const ALL: [Self; 5] = [
+    pub const INITIAL: [Self; 5] = [
         Self::Cross,
         Self::Reverse,
         Self::Local,
@@ -38,6 +39,7 @@ impl Wiring {
             Self::Local => "local",
             Self::Cut => "cut",
             Self::One => "one",
+            Self::Equal => "equal",
         }
     }
     /// Returned fields, and power absorbed at the break.
@@ -49,6 +51,9 @@ impl Wiring {
                 ([b, a], 0.)
             }
             Self::Local => (light, 0.),
+            // Split each tap equally between the two actuators in
+            // noninterfering modes. Only energy reaches the momentum law.
+            Self::Equal => ([H * (0.5 * power(light)).sqrt(); 2], 0.),
             Self::Cut => ([DARK; 2], power(light)),
             Self::One => {
                 let [a, b] = hybrid(light);
@@ -159,7 +164,7 @@ mod tests {
 
     #[test]
     fn account_for_every_exit_and_exchange_under_arm_swap() {
-        for wiring in Wiring::ALL {
+        for wiring in Wiring::INITIAL.into_iter().chain([Wiring::Equal]) {
             let mut a = Circuit::new(wiring, 7);
             let mut b = a.clone();
             for i in 0..900 {

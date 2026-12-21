@@ -9,6 +9,8 @@ mod match_paths;
 mod challenge;
 #[path = "sound/finite.rs"]
 mod finite;
+#[path = "sound/fork.rs"]
+mod fork;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("trace") => match_paths::trace(),
@@ -18,6 +20,8 @@ fn main() {
         Some("aliases") => challenge::aliases(),
         Some("shocks") => challenge::shocks(),
         Some("reservoir") => finite::reservoir(),
+        Some("balance") => fork::balance(),
+        Some("readback") => fork::readback(),
         _ => {
             eprintln!("select a table name from docs/accord/README.md");
             std::process::exit(2)

@@ -36,7 +36,7 @@ pub fn trace() {
 
 pub fn blocks() {
     println!("wire,past1,past2,drive,block,q1,q2,d1,d2,p_gap,k_gap,u,v,plus,minus,fraction,moving,retained,error");
-    for w in Wiring::ALL {
+    for w in Wiring::INITIAL {
         for lengths in [[48, 16], [16, 48], [48, 48]] {
             for name in ["tone", "change", "phase", "loss", "late", "crossed", "dark"] {
                 let (mut c, mut audit) = prepared(w, 2, lengths);
