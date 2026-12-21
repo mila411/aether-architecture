@@ -1,4 +1,6 @@
 #![forbid(unsafe_code)]
+#[path = "watch/ball.rs"]
+mod ball;
 #[path = "watch/long.rs"]
 mod long;
 #[path = "watch/physics.rs"]
@@ -21,6 +23,8 @@ fn main() {
         Some("background") => stream::background(),
         Some("jitter") => long::jitter(),
         Some("strings") => long::strings(),
+        Some("cover") => ball::cover(),
+        Some("edges") => ball::edges(),
         _ => {
             eprintln!("choose a table from docs/vigil/README.md");
             std::process::exit(2)
