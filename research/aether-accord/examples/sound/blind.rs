@@ -64,6 +64,7 @@ enum Layout {
     Replace,
     Keep,
     Invert,
+    Paired,
 }
 impl Layout {
     fn name(self) -> &'static str {
@@ -71,6 +72,7 @@ impl Layout {
             Self::Replace => "replace",
             Self::Keep => "keep",
             Self::Invert => "invert",
+            Self::Paired => "paired",
         }
     }
     // m, r, peer's term at launch (a diagnostic, not another output), waste
@@ -84,6 +86,16 @@ impl Layout {
             };
             waste += 0.75 * beam.energy() + dump.energy() + u.energy();
             (-beam * 0.5, r * 0.5, peer, waste)
+        } else if matches!(self, Self::Paired) {
+            // Same real mouth as Invert. Reorder the passive optics so
+            // that the intact echo meets the clean peer arm first.
+            let (o, d1) = (-x).mix(u, 0.5);
+            let (p, d2) = (-v).mix(DARK, 0.5);
+            let (m, d3) = o.mix(p, 0.5);
+            let (a, d4) = r.mix(DARK, 0.5);
+            let (reference, d5) = a.mix(DARK, 0.5);
+            let dump = d1.energy() + d2.energy() + d3.energy() + d4.energy() + d5.energy();
+            (m, reference, (u + -v) * 0.5, dump)
         } else {
             let (p, d1) = u.mix(-v, 0.5);
             let oriented = if matches!(self, Self::Invert) { -x } else { x };
@@ -271,7 +283,7 @@ const NOMINAL: Trial = Trial {
 
 pub fn twins() {
     println!("layout,probe,contact,q_d,q_n,mouth_d,mouth_n,ref_d,ref_n,peer_sent,dx,dy,dz,dw,nx,ny,nz,nw,sx,sy,sz,sw,tx,ty,tz,tw,load_d,load_n,action_d,action_n,arm_d,arm_n,motion_equal,diff_gap,sum_gap");
-    for layout in [Layout::Replace, Layout::Keep] {
+    for layout in [Layout::Replace, Layout::Keep, Layout::Paired] {
         for probe in [0., 4.] {
             run(
                 Trial {
@@ -287,7 +299,12 @@ pub fn twins() {
 
 pub fn aperture() {
     println!("layout,control,dose,peer_scale,probe,count,first_difference,first_strain,unequal,bit_changes,body_changes,action_changes,sum_changes,equal_power,strain_changes,d_actions,n_actions,n_reports,difference_energy,total_energy,largest,sum_gap,power_gap,other,other_late,input_d,input_n,error");
-    for layout in [Layout::Replace, Layout::Keep, Layout::Invert] {
+    for layout in [
+        Layout::Replace,
+        Layout::Keep,
+        Layout::Invert,
+        Layout::Paired,
+    ] {
         for control in ["both", "smooth", "absent", "old_only"] {
             for dose in [0., 4., 8., 12., 16.] {
                 for peer_scale in [1., 1. + 1. / 65536., 0.875] {
