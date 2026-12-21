@@ -12,3 +12,7 @@ aether-shoal = { path = "../aether-shoal" }
 
 [lints]
 workspace = true
+
+[[bin]]
+name = "spindrift"
+path = "src/main.rs"
