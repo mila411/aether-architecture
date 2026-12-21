@@ -26,6 +26,7 @@ struct Frame {
     delta: f64,
     waste: f64,
     drift: f64,
+    removed: f64,
 }
 struct Lab {
     initial: State,
@@ -34,6 +35,7 @@ struct Lab {
     jobs: usize,
     deposited: u64,
     error: f64,
+    quench: bool,
 }
 impl Lab {
     fn new(s: &Sheet) -> Self {
@@ -44,6 +46,7 @@ impl Lab {
             jobs: 0,
             deposited: 0,
             error: 0.,
+            quench: false,
         }
     }
     fn tick(
@@ -57,27 +60,27 @@ impl Lab {
             start: s.state(),
             ..Frame::default()
         };
-        s.step(
-            &front,
-            |i, e| {
-                f.input += front(i).0.ray.energy();
-                f.light += e.light.power();
-                f.reflection += e.reflected.energy();
-                f.absorbed += e.dump;
-                f.work += e.work;
-                f.immediate += e.recoil;
-                f.peak = f.peak.max(e.offer);
-                f.paid += usize::from(e.paid());
-                f.active += usize::from(e.active);
-                watch(i, e)
-            },
-            |i, k| {
-                f.landed += k.amount;
-                f.delta += k.gain();
-                f.waste += k.heat;
-                read(i, k)
-            },
-        );
+        s.illuminate(&front, |i, e| {
+            f.input += front(i).0.ray.energy();
+            f.light += e.light.power();
+            f.reflection += e.reflected.energy();
+            f.absorbed += e.dump;
+            f.work += e.work;
+            f.immediate += e.recoil;
+            f.peak = f.peak.max(e.offer);
+            f.paid += usize::from(e.paid());
+            f.active += usize::from(e.active);
+            watch(i, e)
+        });
+        if self.quench {
+            f.removed = drain(s);
+        }
+        s.transport(|i, k| {
+            f.landed += k.amount;
+            f.delta += k.gain();
+            f.waste += k.heat;
+            read(i, k)
+        });
         f.end = s.state();
         self.jobs += f.paid;
         self.input += f.input;
@@ -113,6 +116,8 @@ fn drain(s: &mut Sheet) -> f64 {
 
 #[path = "soundings/first.rs"]
 mod first;
+#[path = "soundings/focus.rs"]
+mod focus;
 #[path = "soundings/recurrence.rs"]
 mod recurrence;
 fn main() {
@@ -121,6 +126,7 @@ fn main() {
         Some("witness") => first::witness(),
         Some("returns") => recurrence::returns(),
         Some("delayed") => recurrence::delayed(),
+        Some("focus") => focus::focus(),
         _ => {
             eprintln!("choose a record from docs/spindrift");
             std::process::exit(2)

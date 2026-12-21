@@ -86,9 +86,14 @@ impl Site {
             Capture::Matched(s) => ((1. - s * s).sqrt() * v, k + s * s * v * v),
             Capture::Pass => unreachable!("passing matter cannot settle"),
         };
-        let dv = 0.5 * (next - v);
-        self.motion.right += dv;
-        self.motion.left += dv;
+        // Reconstruct from the retained strain. Adding (next - v)/2 to
+        // each old component can erase next when the old speed is large.
+        // A pure heat sink leaves even the smallest moving tail untouched.
+        if next != v {
+            let strain = before.right - before.left;
+            self.motion.right = 0.5 * (next + strain);
+            self.motion.left = 0.5 * (next - strain);
+        }
         self.heat += waste;
         self.loose += amount;
         Impact {
@@ -210,9 +215,14 @@ impl Sheet {
         &mut self,
         front: impl FnMut(usize) -> (Beam, bool),
         read: impl FnMut(usize, Event),
-        mut land: impl FnMut(usize, Impact),
+        land: impl FnMut(usize, Impact),
     ) {
         self.illuminate(front, read);
+        self.transport(land);
+    }
+
+    /// Complete the closed-ring step after local illumination.
+    pub fn transport(&mut self, mut land: impl FnMut(usize, Impact)) {
         self.waves(self.wave_edges().loop_back());
         let mut deposit = vec![0; self.sites.len()];
         for _ in 0..self.law.hops {
