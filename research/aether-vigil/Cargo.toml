@@ -1,0 +1,13 @@
+[package]
+name = "aether-vigil"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "A continuously coupled witness with no appointment for the past"
+
+[dependencies]
+aether-wake = { path = "../aether-wake" }
+
+[lints]
+workspace = true

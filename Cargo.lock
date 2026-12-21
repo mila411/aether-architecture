@@ -33,5 +33,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-vigil"
+version = "0.1.0"
+dependencies = [
+ "aether-wake",
+]
+
+[[package]]
 name = "aether-wake"
 version = "0.1.0"
