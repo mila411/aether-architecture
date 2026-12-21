@@ -14,6 +14,22 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Can work come home?
+
+**[Spindrift · Construction 11](docs/spindrift/README.md)** &nbsp;·&nbsp; [Open the observatory](https://mila411.github.io/aether-architecture/spindrift/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_SPINDRIFT.md)
+
+Give the world one dose of matter. Flash once. It pays for work at site 0, then 16, then 0 again. [Return the last dose as heat and loose matter](docs/spindrift/index.html#flight) and the third job disappears. In another world [32 jobs leave the same entire state as zero](docs/spindrift/index.html#receipt).
+
+[Toggle eight supplies](docs/spindrift/index.html#distance). For four layers the new launches measure which pairs began a given distance apart. At the fifth meeting the pairs still arrive. No one pays.
+
+```sh
+cargo build --release --locked --offline -p aether-spindrift -j 1 --bin spindrift
+target/release/spindrift demo
+target/release/spindrift record 0000010010100001011 | target/release/spindrift recover
+```
+
+The last command gives the reader only collision counts and final piles. [It returns two possible pasts](docs/spindrift/README.md#ask-what-could-have-happened). [Check all 16 tables](docs/spindrift/README.md#reproduce-all-16-tables) or [replay the three workers](docs/spindrift/PROCESS.md).
+
 ## Who saw the first flash?
 
 **[Foam · Construction 10](docs/foam/README.md)** &nbsp;·&nbsp; [Open the observatory](https://mila411.github.io/aether-architecture/foam/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_FOAM.md)
@@ -170,7 +186,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The nineteen rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The twenty rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -193,6 +209,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Vane](docs/vane/README.md) | Let the junction acquire a direction | Mirror the entire history or reverse only its second half. Only the latter can change the common reading. |
 | [Shoal](docs/shoal/README.md) | Remove every permanent opening | A new passage forms where none existed. Prevent every earlier opening and the same comparison can survive. |
 | [Foam](docs/foam/README.md) | Remove the lasting receiver | One flash can buy two jobs. Two earlier payments and two stronger unpaid flashes can leave exactly the same future in a surviving strip. |
+| [Spindrift](docs/spindrift/README.md) | Keep the product in the world | A returned dose can pay at home. Final piles and timed arrivals together recover a supply shape until two records coincide at nineteen places. |
 
 ## Who decides when to shine?
 
@@ -249,6 +266,7 @@ Use current stable Rust on macOS or Linux. The root workspace has **no third-par
 ```sh
 cargo test --offline --locked -p aether-shoal -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-foam -j 1 -- --test-threads=1
+cargo test --offline --locked -p aether-spindrift -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -276,6 +294,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-vane`](research/aether-vane/) | Three moving mouths, a comparison of orders, a listening body and an unreliable allocator |
 | [`research/aether-shoal`](research/aether-shoal/) | A moving sheet, emerging apertures, a pulse counter and a late worker |
 | [`research/aether-foam`](research/aether-foam/) | Transient receivers, two travelling motions, recoil and kinetic exports over physical seams |
+| [`research/aether-spindrift`](research/aether-spindrift/) | Loose and flying material, capture into motion and heat, physical separation measurements and their inverse |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

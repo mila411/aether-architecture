@@ -1,0 +1,18 @@
+[package]
+name = "aether-spindrift"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Matter returns to the sheet that paid for its flight"
+
+[dependencies]
+aether-foam = { path = "../aether-foam" }
+aether-shoal = { path = "../aether-shoal" }
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "spindrift"
+path = "src/main.rs"

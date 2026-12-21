@@ -47,6 +47,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-spindrift"
+version = "0.1.0"
+dependencies = [
+ "aether-foam",
+ "aether-shoal",
+]
+
+[[package]]
 name = "aether-undertone"
 version = "0.1.0"
 dependencies = [

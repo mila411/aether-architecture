@@ -6,7 +6,20 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twelve research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirteen research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 11 · The product comes home
+
+[Spindrift](../docs/notes/ETHER_SPINDRIFT.md) seals the exit for spent matter. Half of each of two jobs can meet at a site with no initial supply. It pays. At the original site a returning dose can also trigger the same work again. A history of 32 jobs and a history of zero can agree even in retained heat.
+
+```sh
+cargo build --release --locked --offline -p aether-spindrift -j 1 --bin spindrift --example soundings
+target/release/spindrift demo
+target/release/spindrift count 11011000 lean
+target/release/spindrift record 0000010010100001011 | target/release/spindrift recover
+```
+
+[Enter the room](../docs/spindrift/index.html) · [First protocol](../docs/spindrift/PROTOCOL.md) · [Second prediction](../docs/spindrift/SEPARATION.md) · [Four paid layers](../docs/spindrift/CONE.md) · [All 16 tables](../docs/spindrift/README.md) · [Three processes](../docs/spindrift/PROCESS.md)
 
 ## Construction 10 · After the witness
 
