@@ -78,3 +78,23 @@ fn pause_and_exit_share_a_nonempty_history() {
     assert_eq!(matched, 58);
     assert!(resumed.from_b > killed.from_b);
 }
+#[test]
+fn compare_the_actual_optical_records_including_signs_and_each_effect() {
+    let dump = |name: &str, pace: &str| {
+        let p = Command::new(env!("CARGO_BIN_EXE_vigil"))
+            .env_clear()
+            .args(["transcript", name, "4", pace])
+            .output()
+            .unwrap();
+        assert!(p.status.success());
+        let s = String::from_utf8(p.stdout).unwrap();
+        assert_eq!(s.lines().count(), LENGTH);
+        assert!(s
+            .lines()
+            .all(|l| l.split_whitespace().count() == A_WIDTH + 2));
+        s
+    };
+    let x = dump("dead", "stagger");
+    assert!(x == dump("replacement", "stagger"));
+    assert!(x != dump("replacement", "irregular"));
+}

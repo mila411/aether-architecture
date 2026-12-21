@@ -206,3 +206,33 @@ pub fn processes(native: bool) -> io::Result<()> {
     }
     Ok(())
 }
+/// Export the actual A boundary in text so a reader can compare worlds
+/// directly with cmp. No peer, clock, path name or inline-model data.
+pub fn transcript(name: &str, gap: usize, pace: &'static str) -> io::Result<()> {
+    let (_, base) = Trial::cases()
+        .into_iter()
+        .find(|x| x.0 == name)
+        .ok_or_else(super::usage)?;
+    let lag = if pace == "stagger" { DELAY + 5 } else { DELAY };
+    let (r, flags) = execute(
+        Trial {
+            pace,
+            gap,
+            lag,
+            ..base
+        },
+        true,
+    )?;
+    let mut stdout = io::BufWriter::new(io::stdout().lock());
+    for (frame, flag) in r.local.chunks_exact(32 * (1 + A_WIDTH)).zip(flags) {
+        write!(stdout, "{flag}")?;
+        for group in frame.chunks_exact(32) {
+            write!(stdout, " ")?;
+            for byte in group {
+                write!(stdout, "{byte:02x}")?;
+            }
+        }
+        writeln!(stdout)?;
+    }
+    stdout.flush()
+}

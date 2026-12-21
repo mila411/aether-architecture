@@ -3,11 +3,15 @@ mod process;
 use aether_vigil::{circulation::*, lab::*, returning::*, *};
 use std::io;
 
-const HELP:&str="Vigil  /  Who told the observer to begin?
+const HELP: &str = "Vigil  /  Who told the observer to begin?
 
-  vigil duet                   One line per local contact on stdin\n                               a H 2  |  b V 8  |  a .  |  b 1 0 0 1\n  vigil listen [1..96]         Follow the two arms after H then V
+  vigil duet                   One line per local contact on stdin
+                               a H 2  |  b V 8  |  a .  |  b 1 0 0 1
+  vigil listen [1..96]         Follow the two arms after H then V
   vigil flow [pace]            Feed the body from a moving spring
   vigil return [case] [gap]    Inspect the single aperture
+  vigil transcript case gap [pace]
+                               Print every signed field and effect at A
   vigil processes              Execute the two real processes
   vigil local                  Same table with the inline kernels
 
@@ -82,6 +86,15 @@ fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let n = args.len();
     match args.first().map(String::as_str) {
+        Some("transcript") if (3..=4).contains(&n) => {
+            let wanted = args.get(3).map_or("even", String::as_str);
+            let pace = PACES
+                .into_iter()
+                .chain(["stagger"])
+                .find(|v| *v == wanted)
+                .ok_or_else(usage)?;
+            return process::transcript(&args[1], gap(args.get(2))?, pace);
+        }
         Some("duet") if n == 1 => return open(),
         Some("--eye" | "--lamp") if n == 1 => return process::actor(args[0] == "--eye"),
         Some("processes" | "local") if n == 1 => return process::processes(args[0] == "processes"),

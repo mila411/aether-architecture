@@ -272,6 +272,8 @@ fn main() {
         states = next;
     }
     assert_eq!((check.tested, check.edges), (9362, 37448));
-    println!("35..38   {} tests   {} transitions including startup   radius <= {:.9e} < {R}   excluded-arm margin >= {:.8e}",
- check.tested,check.edges,check.max_radius,check.margin);
+    assert!(check.max_radius < dn(0.000780));
+    assert!(check.margin > up(0.0000145));
+    println!("35..38   {} tests   {} transitions including startup   radius < 0.000780   excluded-arm margin > 0.0000145",
+        check.tested, check.edges);
 }
