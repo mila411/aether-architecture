@@ -51,9 +51,9 @@ printf '%s\n' '16 4 1 48 -4 1' . . . . . . . . | target/release/foam emit line 6
 
 Disconnect one lamp by changing its 1 to 0. Then compare the same preparation at `one` and `two`. Both lamps must still flash. The price changes. [The predicted operation](OPERATION.md) describes the scope of this comparison.
 
-## Reproduce all 14 tables
+## Reproduce all 15 tables
 
-[Recorded source](https://github.com/mila411/aether-architecture/tree/23368df48eec687c8863cec8f2fc1cbb2d800ec8/research/aether-foam) · [Trial driver](../../research/aether-foam/examples/breakers.rs) · [Comparison tool](../../tools/check_foam.rs) · [Room projection](../../tools/foam_room.rs)
+[Recorded source](https://github.com/mila411/aether-architecture/tree/421ac275fb732189c93e13f58debae8905f1c05e/research/aether-foam) · [Trial driver](../../research/aether-foam/examples/breakers.rs) · [Comparison tool](../../tools/check_foam.rs) · [Room projection](../../tools/foam_room.rs)
 
 The archive was recorded with rustc 1.89.0 on aarch64-apple-darwin. Run the build above, then use an empty scratch directory. The final table launches local child processes over anonymous pipes. The `local` control applies the same interventions to in-process strips.
 
@@ -61,7 +61,7 @@ The archive was recorded with rustc 1.89.0 on aarch64-apple-darwin. Run the buil
 set -eu
 out="$(mktemp -d)"
 for name in pulses ring histories timing meeting margins \
-    engines gain inquiry shoal atlas lattice fragments
+    engines gain inquiry shoal atlas lattice fragments background
 do
     target/release/examples/breakers "$name" > "$out/$name.csv"
 done
@@ -74,7 +74,7 @@ rustc --edition 2021 -D warnings tools/foam_room.rs -o "$out/room"
 "$out/room" --check
 ```
 
-The checker first requires byte equality of 31,576 data rows, then tests selected physical relations without importing Foam. These include the optical conversion and interior transport in the spatial records, the energy account, extinction, all fragment masks, both prices, query interventions and late workers. `"$out/check" --relations "$out"` omits byte comparison for diagnosis. It still tests the recorded outcomes, including exact equality flags in the pair experiment. It cannot certify a reproduction. Some identities are sensitive to floating-point arithmetic. The page embeds selected columns. The room tool without `--check` writes a rebuilt page to standard output. Redirect it to a new file first.
+The checker first requires byte equality of 31,816 data rows, then tests selected physical relations without importing Foam. These include the optical conversion and interior transport in the spatial records, the energy account, extinction, all fragment masks, both prices, query interventions and late workers. `"$out/check" --relations "$out"` omits byte comparison for diagnosis. It still tests the recorded outcomes, including exact equality flags in the pair experiment. It cannot certify a reproduction. Some identities are sensitive to floating-point arithmetic. The page embeds selected columns. The room tool without `--check` writes a rebuilt page to standard output. Redirect it to a new file first.
 
 ## Read the measurements
 
@@ -85,6 +85,7 @@ All tables are headered, dimensionless CSV. The first encounter is `t=0`. The in
 | [pulses](pulses.csv) | Seven schedules through 40. `site` is the instrumented location. `new` counts sites radiating for the first time. `earlier` refers to that location. `effects` counts all jobs at the step. `first,last` are meaningful only if `active` is positive. |
 | [histories](histories.csv) | Test encounter with totals through 16 more steps. `previous` counts earlier illuminated steps, `receptions` the radiating ones at the lamp, `starts` groups uninterrupted illumination across the sheet. `other` counts all jobs outside the exact test event, including earlier jobs. A negative `removed` is a mechanical donation. See [schedules and fits](../../research/aether-foam/examples/breakers/arrival.rs). |
 | [timing](timing.csv) | Five stride and spreading combinations. Test site is 160 + stride × t + offset. `other` includes off-target work through 16 subsequent steps. |
+| [background](background.csv) | From 0 through 24, include or omit each lamp independently. `size` is the initial Euclidean norm of the travelling pair at every site for `drift,common,opposed` or the continuous illumination amplitude away from the two lamp events for `leak`. `dark_input,inactive,quietest,weakest` are total incident energy, zero-receiver steps, minimum active sites and minimum emitted energy over steps 1–7. `prior` concerns the test site. |
 | [fragments](fragments.csv) | Bit 0 selects +4 and bit 8 selects +12 at 4. A clear bit deletes or reverses that site's right component. `before,after` are total mechanical energies at the cut. `kept` counts set bits. `heat` and the balance start after the cut. The test is at 8 and the run ends at 24. |
 | [ring](ring.csv) | Per-contact ledger to 80. `idle` never pays. `lost` dumps all surplus. `return` feeds the excess back. `open` runs a line. `at` marks the maximum if positive. The measured site is the antipode or +16. |
 | [engines](engines.csv) | Through 96 with 23 circumferences, four spreading values, two prices and three launch conditions. `idle` disconnects only the launch. `dump` changes restitution only at launch. Subsequent loads use `continued`. `formed,gap` describe first radiation after 0. `first,site,later,peak` exclude the launch. `bound` dates the sufficient post-step energy bound. Missing dates are −1. |

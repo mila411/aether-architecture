@@ -60,6 +60,7 @@ fn main() {
         table("atlas","case t x amplitude right left active even odd offer paid",19677,|_|true),
         table("fragments","case mask kept removed right offer odd paid",1024,|_|true),
         table("histories","case starts receptions input gap right even odd reflected offer paid",42,|_|true),
+        table("background","case size gap inactive quietest weakest prior right left odd offer paid count",240,|r|r[2]=="1"&&r[3]=="1"),
         table("inquiry","world case query offer paid reply later count",1610,|_|true),
         table("lattice","case distance lag left right extra peak at site",1008,|_|true),
         table("processes","world case join stop query t alive sources lit moving source jobs hit previous gap source_total total offer same_receiver",2375,|r|r[4]=="0"||r[4]=="4"),

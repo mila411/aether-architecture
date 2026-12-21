@@ -18,6 +18,7 @@ const FILES: &[(&str, usize)] = &[
     ("atlas", 19677),
     ("lattice", 1008),
     ("fragments", 1024),
+    ("background", 240),
     ("processes", 2375),
 ];
 
@@ -315,6 +316,33 @@ fn histories(root: &Path) {
         assert_eq!(i(r, "paid"), usize::from(pay));
         assert_eq!(i(r, "other"), 0);
     }
+    let s = load(root, "background");
+    let mut count = 0;
+    let mut act = 0;
+    for r in table(&s) {
+        close(sum(&r, "initial input"), sum(&r, "spent energy"));
+        assert_eq!(i(&r, "count"), i(&r, "other") + i(&r, "paid"));
+        if i(&r, "first") == 1 && i(&r, "test") == 1 {
+            if n(&r, "size") == 0. {
+                assert_eq!(i(&r, "inactive"), 7);
+                assert_eq!(i(&r, "gap"), 7);
+            } else {
+                count += 1;
+                act += i(&r, "paid");
+                assert_eq!(i(&r, "inactive"), 0);
+                assert!(n(&r, "weakest") > 0.);
+                assert_eq!(i(&r, "prior"), usize::from(r["case"] != "drift"));
+                if r["case"] != "leak" {
+                    assert_eq!(n(&r, "dark_input"), 0.);
+                }
+                if n(&r, "size") == 2f64.powi(-40) {
+                    close(n(&r, "offer"), n(b, "offer"));
+                    assert_eq!(i(&r, "count"), 1)
+                }
+            }
+        }
+    }
+    assert_eq!((count, act), (56, 54));
     let s = load(root, "timing");
     for r in table(&s) {
         if i(&r, "stride") == 2 && n(&r, "spread") == 0.125 && n(&r, "offset") == 0. {

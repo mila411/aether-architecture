@@ -12,7 +12,7 @@ The second receiver did something the first could not. It expelled a mass. It wo
 
 We retained two travelling mechanical amplitudes per site and discarded the transmission aperture. A flash imparts pressure and exits. An overlap of the two motions can radiate. That brief conversion is what we call a receiver. Its even output measures a common motion and its odd output a difference, both weighted by overlap. One half of the radiation leaves. A load on the other half can use the available energy to eject a unit mass. Only mechanical motion continues to the next encounter. There is no particle or process whose survival defines the survival of this receiver.
 
-This leaves considerable structure in place. A material law is available at every site even during darkness. The laboratory supplies two directions, a grid, a step, sources, a load and a threshold. [Field and ledger](../foam/FIELD.md) separates the historical motivation from those inventions. The [first protocol](../foam/PROTOCOL.md) preceded the runs. We wrote a second [prediction about two payments](../foam/OPERATION.md) after inspecting a single ring, and a [worker protocol](../foam/PROCESS.md) after the probe sweep. The fitted histories, fragment masks and grid study are exploratory. The results below are deterministic calculations in this material.
+This leaves considerable structure in place. A material law is available at every site even during darkness. The laboratory supplies two directions, a grid, a step, sources, a load and a threshold. [Field and ledger](../foam/FIELD.md) separates the historical motivation from those inventions. The [first protocol](../foam/PROTOCOL.md) preceded the runs. We wrote a second [prediction about two payments](../foam/OPERATION.md) after inspecting a single ring, and a [worker protocol](../foam/PROCESS.md) after the probe sweep. The fitted histories, fragment masks, grid study and final background controls are exploratory. The results below are deterministic calculations in this material.
 
 ## Seven contacts with no receiver
 
@@ -33,6 +33,14 @@ Put a flash of amplitude 4 at the origin of a 321-site open line. The two compon
 The first removal is a weak control. The old site is already empty. The second removes 0.021956 units of actual motion. What matters arrives **at** the encounter. The [timing sweep](../foam/timing.csv) moves the flash with the centre of the packet. It pays at separations 1 through 13. Only 3 through 13 meet our two-step extinction rule. At 13 and 14 the offers are 0.015710 and 0.014577. With no spreading the centre still pays at 32. At stride one the release can still happen, but the supports need never part. An effect alone cannot establish that every witness disappeared.
 
 An off-centre flash presents another problem. Move it to +20 at 8. The immediate offer misses by three orders of magnitude. **A mass leaves +18 at 9**, in the dark. A laboratory looking only at the lamp would report a failed experiment. The [spatial record](../foam/atlas.csv) preserves the extra action.
+
+### Was there really nobody there?
+
+The baseline starts at exact rest. In a late [background control](../foam/background.csv) keep the same two flashes and add an initial uniform right-moving motion, two like or opposed components of equal magnitude, or a continuing optical leak. In the first three preparations no external light enters during the interval.
+
+Across all **56 nonzero backgrounds**, no step from 1 to 7 has zero radiating support. Yet the mass at the test site still leaves in **54** cases. With a rightward bias of 2⁻⁴⁰ there are at least three radiating sites throughout, though the test site itself has never radiated. With a leak of amplitude 2⁻⁴⁰ all 321 sites radiate throughout that interval. The test's printed even and odd outputs still equal the cold-start record. A first visit to a site, global extinction and a job bought there are three different facts.
+
+There is no noise floor in the definition. A very small residue changes a statement about existence discontinuously. It need hardly change the local output. [Compare the same flashes](../foam/index.html#histories) by choosing *Add a light leak*.
 
 ## Partition the past
 
