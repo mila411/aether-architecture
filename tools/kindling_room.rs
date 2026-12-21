@@ -8,7 +8,13 @@ fn table(name: &str, columns: &str, count: usize, keep: impl Fn(&[&str]) -> bool
     let keys = lines.next().unwrap().split(',').collect::<Vec<_>>();
     let select = columns
         .split_whitespace()
-        .map(|k| keys.iter().position(|&x| x == k).unwrap())
+        .map(|k| {
+            if k == "row_number" {
+                usize::MAX
+            } else {
+                keys.iter().position(|&x| x == k).unwrap()
+            }
+        })
         .collect::<Vec<_>>();
     let mut output = vec![format!("[\"{}\"]", columns.replace(' ', "\",\""))];
     let mut n = 0;
@@ -22,6 +28,9 @@ fn table(name: &str, columns: &str, count: usize, keep: impl Fn(&[&str]) -> bool
         let values = select
             .iter()
             .map(|&i| {
+                if i == usize::MAX {
+                    return n.to_string();
+                }
                 let x = row[i];
                 assert!(
                     !x.is_empty()
@@ -55,6 +64,8 @@ fn main() {
     let all = |_: &[&str]| true;
     let wave = |r: &[&str]| matches!(r[0], "relay" | "first" | "balanced" | "loss");
     let data = [
+        table("crossings","setting at key state tap0 tap1 tap2 charge0 charge1 charge2 ordinal0 ordinal1 ordinal2 duplicate",2048, |r|r[7].parse::<usize>().unwrap()<=24),
+        table("halfway","row_number fork first2 peak dark_peak flat_peak",720,|r|r[11].contains('1') && !r[19].is_empty() && !r[19].contains('1')),
         table(
             "profile",
             "case contact bond temperature work tap",
