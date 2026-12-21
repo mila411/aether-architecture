@@ -1,0 +1,10 @@
+[package]
+name = "aether-kindling"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Light from local thermal contrasts in a medium born with no stored work"
+
+[lints]
+workspace = true
