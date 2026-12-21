@@ -15,7 +15,7 @@ fn on(t: usize, a: f64) -> Hit {
     }
 }
 
-fn cut(s: &mut Water, name: &str) {
+pub(super) fn cut(s: &mut Water, name: &str) {
     let zero = Motion::default();
     match name {
         "erase" => s.field.fill(zero),
@@ -65,6 +65,11 @@ fn trial(name: &str, first: &[Hit], last: Hit, material: Material) -> Sample {
     let mut s = Water::new(N, material, Boundary::Open);
     let mut a = Record::new(N);
     let mut m = Sample::default();
+    if name == "seed" {
+        // No earlier lamp. One independently prepared travelling component.
+        s.field[C].right = 1.6 * 0.5_f64.sqrt();
+        a.removed -= s.energy();
+    }
     let mut lit = false;
     let mut connected = false;
     for t in 0..=last.time + 16 {
@@ -72,6 +77,10 @@ fn trial(name: &str, first: &[Hit], last: Hit, material: Material) -> Sample {
             let old = s.energy();
             cut(&mut s, name);
             a.removed += old - s.energy();
+        }
+        if (name == "clear_early" && t < last.time) || (name == "clear_now" && t == last.time) {
+            a.removed += s.field[last.site].energy();
+            s.field[last.site] = Motion::default();
         }
         s.material.conversion = if t == 0 && name.starts_with("mute") {
             0.
@@ -196,6 +205,9 @@ pub fn histories() {
         },
     );
     report("cold", &[], finish);
+    report("seed", &[], finish);
+    report("clear_early", &[p], finish);
+    report("clear_now", &[p], finish);
     report("empty", &[p], on(8, 0.));
     report(
         "mirror",

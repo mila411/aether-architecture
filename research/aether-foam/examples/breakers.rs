@@ -100,6 +100,8 @@ mod initial;
 mod meeting;
 #[path = "breakers/recoil.rs"]
 mod recoil;
+#[path = "breakers/shore.rs"]
+mod shore;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("pulses") => initial::pulses(),
@@ -111,6 +113,8 @@ fn main() {
         Some("engines") => recoil::engines(),
         Some("gain") => recoil::gain(),
         Some("inquiry") => recoil::inquiry(),
+        Some("shoal") => shore::shoal(),
+        Some("atlas") => shore::atlas(),
         _ => {
             eprintln!("give a table stem from docs/foam");
             std::process::exit(2)
