@@ -13,6 +13,8 @@ mod challenge;
 mod finite;
 #[path = "sound/fork.rs"]
 mod fork;
+#[path = "sound/loaded.rs"]
+mod loaded;
 #[path = "sound/mark.rs"]
 mod mark;
 #[path = "sound/separate.rs"]
@@ -41,6 +43,7 @@ fn main() {
         Some("failures") => trials::failures(),
         Some("returns") => trials::returns(),
         Some("traffic") => trials::traffic(),
+        Some("repair") => loaded::repair(),
         _ => {
             eprintln!("select a table name from docs/accord/README.md");
             std::process::exit(2)
