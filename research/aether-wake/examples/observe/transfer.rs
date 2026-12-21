@@ -67,6 +67,53 @@ pub fn relay(trace: bool) {
 pub fn cascade() {
     relay(false)
 }
+/// The gate at 40 is a retrospective fit to the ideal receiver. The
+/// 160-contact gate is the one used in the original cascade.
+pub fn jitter() {
+    println!("turn,pattern,class,count,by40,by160,first,last,incident_max,peak_min,peak_max,error");
+    let (pristine, gate) = reference();
+    let fields: Vec<_> = std::iter::once((0, [ZERO; WINDOW]))
+        .chain(balanced().map(|m| {
+            let (a, b) = opposite::<N>(m as u32);
+            let (_, f, _, _) = observe(signs(m), tapped(), false);
+            (if a || b { 1 } else { 2 }, f)
+        }))
+        .collect();
+    for h in [0., 1e-12, 1e-10, 1e-8, 1e-7, 1e-6, -1e-6, 1e-4] {
+        for (pattern, period) in [("one", N), ("two", 2), ("all", 1)] {
+            let mut w = pristine;
+            for v in w.0.iter_mut().step_by(period) {
+                *v = v.turn(h);
+            }
+            assert!((w.energy() - pristine.energy()).abs() < 1e-12);
+            for (s, label) in ["dark", "protected", "open"].into_iter().enumerate() {
+                let (mut n, mut fast, mut hit, mut first, mut last) = (0, 0, 0, 0, 0);
+                let (mut dose, mut floor, mut peak, mut err) = (0f64, f64::MAX, 0f64, 0f64);
+                for (_, f) in fields.iter().filter(|(k, _)| *k == s) {
+                    let out = listen(f, w, Law::default(), Inlet::Matched);
+                    n += 1;
+                    let p = out.iter().map(|r| r.emitted).fold(0., f64::max);
+                    for v in out {
+                        err = err.max(v.residual);
+                    }
+                    dose = dose.max(power(f));
+                    floor = floor.min(p);
+                    peak = peak.max(p);
+                    if let Some(t) = out.iter().position(|v| v.emitted >= gate).map(|i| i + 1) {
+                        hit += 1;
+                        fast += usize::from(t <= 40);
+                        if first == 0 || t < first {
+                            first = t;
+                        }
+                        last = last.max(t);
+                    }
+                }
+                println!("{h:.5e},{pattern},{label},{n},{fast},{hit},{first},{last},{dose:.12e},{floor:.12e},{peak:.12e},{err:.5e}");
+            }
+        }
+    }
+}
+
 pub fn guide() {
     relay(true)
 }

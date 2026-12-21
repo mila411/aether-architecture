@@ -19,6 +19,17 @@ fn loading_one_point_alone_looks_like_a_signal() {
 }
 
 #[test]
+fn matched_dark_apertures_cannot_rule_out_receiver_motion() {
+    let (mut w, gate) = reference();
+    let before = w.energy();
+    w.0[0] = w.0[0].turn(1e-6);
+    assert!((w.energy() - before).abs() < 1e-12);
+    let r = listen(&[ZERO; WINDOW], w, Law::default(), Inlet::Matched);
+    assert!(r.iter().all(|v| v.received == 0.));
+    assert!(r[..40].iter().any(|v| v.emitted >= gate));
+}
+
+#[test]
 fn only_arrived_fields_can_distinguish_the_worlds() {
     let (w, gate) = reference();
     let (_, l, _, _) = observe(signs(95), tapped(), false);

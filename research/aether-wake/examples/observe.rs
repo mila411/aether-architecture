@@ -40,6 +40,7 @@ fn main() {
         Some("suffix") => challenge::suffix(),
         Some("plates") => plates::plates(),
         Some("twins") => plates::twins(),
+        Some("jitter") => transfer::jitter(),
         _ => {
             eprintln!("choose a table in docs/wake/README.md");
             std::process::exit(2)
