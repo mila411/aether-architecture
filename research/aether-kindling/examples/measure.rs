@@ -2,6 +2,8 @@
 use aether_kindling::{optics::*, *};
 #[path = "measure/heat.rs"]
 mod heat;
+#[path = "measure/loss.rs"]
+mod loss;
 #[path = "measure/series.rs"]
 mod series;
 
@@ -18,6 +20,10 @@ fn main() {
         "change" => series::change(),
         "profile" => series::profile(),
         "scale" => series::scale(),
+        "breaks" => loss::breaks(),
+        "unequal" => loss::unequal(),
+        "balance" => loss::balance(),
+        "cutoffs" => loss::cutoffs(),
         _ => {
             eprintln!("Choose a table listed in docs/kindling/README.md");
             std::process::exit(2)

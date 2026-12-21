@@ -106,6 +106,10 @@ impl Guides {
             next: 0,
         }
     }
+    /// An intervention changes only future launches. Keep every earlier packet.
+    pub fn redirect(&mut self, route: Route) {
+        self.route = route;
+    }
     pub fn contents(&self) -> f64 {
         self.packets.iter().map(sum).sum()
     }
