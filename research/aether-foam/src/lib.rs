@@ -197,3 +197,37 @@ impl Ledger {
         self.reflected + self.emitted + self.work + self.dump + self.heat + self.escape
     }
 }
+
+/// Velocity of a unit mass discharged by the load. Independent of the
+/// optical trace at the other exit. Its kinetic energy is the work term.
+#[derive(Default, Clone, Copy, Debug, PartialEq)]
+pub struct Ejection {
+    pub x: f64,
+    pub y: f64,
+}
+impl Ejection {
+    pub fn energy(self) -> f64 {
+        0.5 * (self.x * self.x + self.y * self.y)
+    }
+}
+impl Material {
+    /// The part of the load-facing field which actually powered the load.
+    /// A disconnected or underpowered site cannot eject a mass.
+    pub fn eject(self, y: Event) -> Option<Ejection> {
+        if !y.paid() {
+            return None;
+        }
+        let k = (2. * y.work / y.offer).sqrt();
+        Some(Ejection {
+            x: match self.pickup {
+                Pickup::Odd => 0.,
+                Pickup::Both => k * y.light.even,
+            },
+            y: k * y.light.odd,
+        })
+    }
+    /// Upper bound on any one offer before another injection of light.
+    pub fn ceiling(self, motion: f64) -> f64 {
+        0.5 * self.conversion * motion
+    }
+}

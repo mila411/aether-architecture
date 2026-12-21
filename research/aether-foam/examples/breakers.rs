@@ -96,12 +96,16 @@ impl Record {
 mod arrival;
 #[path = "breakers/initial.rs"]
 mod initial;
+#[path = "breakers/meeting.rs"]
+mod meeting;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("pulses") => initial::pulses(),
         Some("ring") => initial::ring(),
         Some("histories") => arrival::histories(),
         Some("timing") => arrival::timing(),
+        Some("meeting") => meeting::meeting(),
+        Some("margins") => meeting::margins(),
         _ => {
             eprintln!("give a table stem from docs/foam");
             std::process::exit(2)

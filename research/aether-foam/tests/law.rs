@@ -47,6 +47,15 @@ fn both_optical_exits_and_the_paid_load_balance() {
                                     (y.light.power() - y.work - y.recoil - y.dump).abs() < 1e-12
                                 );
                                 assert!(y.recoil >= 0. && (y.recoil == 0. || y.paid()));
+                                assert_eq!(law.eject(y).is_some(), y.paid());
+                                let mass = law.eject(y).unwrap_or_default();
+                                assert!((mass.energy() - y.work).abs() < 1e-13);
+                                if law.pickup == Pickup::Odd {
+                                    assert_eq!(mass.x, 0.);
+                                }
+                                if x == Beam::OFF {
+                                    assert!(y.offer <= law.ceiling(before) + 1e-13);
+                                }
                                 assert!(!y.paid() || connected);
                             }
                         }
