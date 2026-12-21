@@ -65,7 +65,17 @@ impl Sheet {
     pub fn energy(&self) -> f64 {
         self.field.iter().map(|m| m.energy()).sum()
     }
-    pub fn tick(&mut self, mut light: impl FnMut(usize) -> Beam) -> Ledger {
+    pub fn tick(&mut self, light: impl FnMut(usize) -> Beam) -> Ledger {
+        let mut bill = self.contact(light, |_, _| {});
+        bill.add(self.advance());
+        bill
+    }
+    /// A tap records light that has already left. It cannot alter the field.
+    pub fn contact(
+        &mut self,
+        mut light: impl FnMut(usize) -> Beam,
+        mut tap: impl FnMut(usize, Exit),
+    ) -> Ledger {
         let mut bill = Ledger::default();
         for (i, m) in self.field.iter_mut().enumerate() {
             let x = light(i);
@@ -74,8 +84,14 @@ impl Sheet {
                 let y = self.air.expose(m, x);
                 bill.returned += y.reflected.energy();
                 bill.transmitted += y.through.energy();
+                tap(i, y);
             }
         }
+        bill
+    }
+    /// One transport and diffusion step after all local contacts.
+    pub fn advance(&mut self) -> Ledger {
+        let mut bill = Ledger::default();
         let n = self.field.len();
         let old = &self.field;
         let zero = Motion::default();

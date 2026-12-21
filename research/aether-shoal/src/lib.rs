@@ -2,6 +2,7 @@
 //! Only motion survives a contact. The sheet never stores an aperture.
 pub use aether_vane::{phase, Ray, DARK, H, V};
 pub mod bench;
+pub mod light;
 pub mod sheet;
 pub use sheet::{Boundary, Ledger, Sheet};
 

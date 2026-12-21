@@ -9,5 +9,9 @@ description = "Optical openings formed by dispersed motion"
 [dependencies]
 aether-vane = { path = "../aether-vane" }
 
+[[bin]]
+name = "shoal"
+path = "src/main.rs"
+
 [lints]
 workspace = true

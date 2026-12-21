@@ -102,6 +102,8 @@ impl Plan {
     }
 }
 
+#[path = "shallows/reader.rs"]
+mod reader;
 #[path = "shallows/rebirth.rs"]
 mod rebirth;
 #[path = "shallows/shore.rs"]
@@ -114,6 +116,10 @@ fn main() {
         Some("cuts") => shore::cuts(),
         Some("returns") => shore::returns(),
         Some("bound") => shore::bound(),
+        Some("loaded") => reader::loaded(),
+        Some("challenge") => reader::challenge(),
+        Some("pilot") => reader::pilot(),
+        Some("impostors") => reader::impostors(),
         _ => {
             eprintln!("give a table stem from docs/shoal");
             std::process::exit(2)
