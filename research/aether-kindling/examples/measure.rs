@@ -1,5 +1,7 @@
 #![forbid(unsafe_code)]
 use aether_kindling::{optics::*, *};
+#[path = "measure/field.rs"]
+mod field;
 #[path = "measure/heat.rs"]
 mod heat;
 #[path = "measure/loss.rs"]
@@ -27,6 +29,7 @@ fn main() {
         "balance" => loss::balance(),
         "cutoffs" => loss::cutoffs(),
         "cadence" => work::cadence(),
+        "field" => field::measure(),
         _ => {
             eprintln!("Choose a table listed in docs/kindling/README.md");
             std::process::exit(2)
