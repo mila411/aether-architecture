@@ -46,10 +46,16 @@ Follow [one optical end](docs/kindling/HALFWAY.md) into a second light. Some lat
 
 The [native receiver](docs/accord/processes.csv) can act without a peer's light. A [side return](docs/accord/repair.csv) can itself cause the fault. A third path [writes the return](docs/accord/index.html#write) of a relation that used to pass quietly. Opposite resting gaps survive behind the same writer record. The experiment still has an oriented hybrid, a stable splitter and a choice of which arm to illuminate.
 
-### Next construction · Who gave the junction a direction?
+### Construction 08 · Who gave the junction a direction?
 
-1. **Let the junction move.** Remove the fixed quarter turn and the guarantee of two identical half-power splits. Let the fields pay to establish a handedness. Start from exchanged preparations and test whether a register can read its own [opposite displacements](docs/accord/orientation.csv) without a supplied first arm. Keep the [unequal input guides](docs/accord/transit.csv) and [Vigil's exact substitution](docs/vigil/pairs.csv) as controls.
-2. **Put the meter back into the material.** The writer still measures against an external floor. Build a local absorber that must obtain its own direction reference and pay for integration. Compare it with an unequal lead, [Ember's phase reference](docs/ember/tap_delay.csv) and [Refrain's equal-cost partitions](docs/refrain/budget.csv). If the symmetry test fails, start again from what the absorber can actually retain.
+[Vane](docs/vane/README.md) removes the calibrated split, quarter turn and chosen direction of feedback. [Mirror everything](docs/vane/index.html#orders) and a common observer receives the same history. Reverse only one pair and the same dose can send the next light to a different outlet. The [first common answer](docs/vane/RETURN.md) can agree while two interiors are already moving towards different answers.
+
+A [second body](docs/vane/index.html#bond) can receive the comparison and change it. A [retry that buys no action](docs/vane/PROCESS.md) can still prevent a later action. The original [unequal leads](docs/accord/transit.csv) and [exact substitution](docs/vigil/pairs.csv) remain useful controls. A mouth that keeps its place now supplies a persistent identity.
+
+### Next construction · What keeps an opening the same opening?
+
+1. **Let contacts dissolve and re-form.** Vane gives every section a permanent place. Let an opening disappear while its previous displacement and its light disperse locally. Reconnect using only material interactions. Can the same dose still distinguish two orders? Compare losing the connection, exchanging intact sections and moving only their trapped light. Keep a full mirror as the negative control.
+2. **Charge the comparison itself.** A free position in Vane stores a difference without potential energy. Limit [the response](docs/vane/saturation.csv), then let the position relax and give the waste heat somewhere to go. Can the second body act without the laboratory naming two episodes, summing outlets or supplying an inquiry? Compare [overlapping reads](docs/vane/wear.csv) and [an older light reference](docs/ember/tap_delay.csv).
 3. **Bring the two constructions into contact.** Wake dispenses with heat. Whether an isolated thermal patch can give usable correlated motion without a work account remains open. Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
 4. **Let a claim change what can be remembered.** Remove the shared offer calendar and let old results alter the times of later jobs. Compare a [hidden but living worker](docs/kindling/services.csv) with one that spent its last light on a commit. Require a full account of what actually entered the recipient. Retain the failure even if a useful service cannot be recovered.
 
@@ -86,6 +92,7 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | A continuously listening body can mark a change without an end signal. | [Relative phase](docs/vigil/phase_scan.csv) exchanges the answers. Equal phase and an interval of admissible spacings still matter. |
 | Two identical bodies can change each other’s later light. | [A missing return](docs/vigil/index.html#aperture) can drive the same load as cancellation by another body. The aperture cannot assign a unique source in both worlds. |
 | Two moving paths can recover a shared response. | [Unequal transit](docs/accord/transit.csv) can hide in a tone. Returning light from the combined inlet [can create a fault](docs/accord/repair.csv). A hidden orientation can require a [read that changes it](docs/accord/orientation.csv). |
+| A body can compare two orders using unlabelled light. | [Exchanging both orders](docs/vane/alone.csv) is invisible at the common mouth. Removing the neighbours' asymmetry can [reverse the observed contrast](docs/vane/orders.csv). |
 
 ## What changed with paid observation?
 

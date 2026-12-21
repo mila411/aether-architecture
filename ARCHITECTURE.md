@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The nine library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The ten library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -38,6 +38,7 @@ The nine library crates and their experiments form a family of models. The rows 
 | [Wake](research/aether-wake/src/lib.rs) | Two real components of motion per site | Alternating passes, local rotation, open ports, phase references, a record format and prices for applications | Which past can the motion still reveal while it is paying for its next job? |
 | [Vigil](research/aether-vigil/src/lib.rs) | Four signed components per site, plus real fields on any attached guides | Local opportunities to move, two axes, analyser, yields and path geometry | What can a continuously coupled observer learn about when and from whom a light came? |
 | [Accord](research/aether-accord/src/lib.rs) | Two free displacements, momenta, circulating fields and light in flight | Ordered work exchanges, a hybrid junction, thresholds and port orientation | Can both paths change and still provide a comparison? |
+| [Vane](research/aether-vane/src/lib.rs) | Three displacements, momenta and held fields per body, plus light on undirected leads | Mouths, local response, topology, supply and schedule | Can a body compare histories without a designated first side? |
 
 ## Build a system from a consequence
 
@@ -70,6 +71,8 @@ In [Duet](research/aether-vigil/src/duet.rs) a routed beam goes to another ident
 [Accord](docs/notes/ETHER_ACCORD.md) replaces the trusted sample with the same moving [section](research/aether-accord/src/lib.rs) as the return. The signal rotates momentum into optical amplitude or back again. A circulating field carries a tail across encounters. Displacement changes its coupling and rotates the light that leaves. A [quadrature hybrid](research/aether-accord/src/circuit.rs) converts phase into unequal side illumination. The two sections receive the delayed light. Only the bench measures whether they match.
 
 [One apparatus](research/aether-accord/src/register.rs) spends surplus difference light on a third path. [Another](research/aether-accord/src/service.rs) puts the moving reference inside Vigil. [A third](research/aether-accord/src/junction.rs) separates both local schedules from the meeting of the light. The paths, ports and opportunities to move remain supplied. The effect of a disturbance depends on which parts of that apparatus the observer can read.
+
+[Vane](docs/notes/ETHER_VANE.md) keeps Accord's moving section at every exit. At the next encounter all three displacements set the weights of a single scattering equation. The same incident field can return, travel to either neighbour or drive all three sections. There is no fixed hybrid or difference port. The [bond](research/aether-vane/src/bond.rs) lets a second body alter a comparison from the first encounter. In a [triangle](research/aether-vane/src/triangle.rs) all six directed fields advance over three bidirectional leads. Exchange the sides and their complete histories together and the common mouth remains blind to the exchange. Holding one history fixed exposes [a different operation](docs/vane/RETURN.md).
 
 ## Follow one observation through the code
 
@@ -131,6 +134,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 
 - In [Vigil](docs/vigil/README.md#compare-two-processes) the [pipe](research/aether-vigil/src/process.rs) carries one field per contact. Children are running before the first light. A has no view of B’s pipe, death or withheld contacts. A [comparison](docs/vigil/processes.csv) includes the signed state and the load action. The host also checks every reply against a separate in-memory execution.
 - In [Accord](docs/accord/README.md#what-the-receiver-does) the same wire format carries one input field to a receiver whose comparison sample can now move. The [bench](research/aether-accord/src/bench.rs) verifies every returned frame. An absorber crossing writes one action byte. The [in-loop repair trial](docs/accord/CIRCUIT.md) is a separate single-process experiment.
+- In [Vane](docs/vane/PROCESS.md) each [process](research/aether-vane/src/worker.rs) accepts three incident rays. The parent labels A as a source and scores the other two bodies. A matched absorbing cut can conceal one paid effect. The parent's job labels, diagnostics and process status stay outside the child contact rule.
 
 ## Transport
 

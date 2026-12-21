@@ -1,0 +1,20 @@
+# Vane · Before the first run
+
+Construction 08 takes the two opposite resting positions in [Accord](../accord/orientation.csv) seriously. Give up its calibrated split, its quarter turn, the sign of its difference exit and the wire that chooses where a tap comes back. Can the instrument acquire a distinction of its own, and use it?
+
+## What is supplied
+
+Try three identical mouths on a body. At each encounter set their wave weights proportional to exp(g q), where q is that mouth's optical displacement. Project the incident waves onto this one material direction, double the projection and subtract the incident waves. Every exit, including the reflection, crosses a moving [Section](../../research/aether-accord/src/lib.rs). It takes momentum, turns light by its current displacement and keeps part of the motion. No port or pair has an assigned phase lag. This is a trial material law. Use g = 1 first, then keep zero and negative response as controls. No correction from the desired routing.
+
+Test a single body and three such bodies in a triangle with a free port at each vertex. Each link supports both directions with finite flight. The triangle, the incidence of the links, the constitutive law, contact steps and the supply of light are laboratory provisions. Leave the free port of the observed vertex open throughout. Its local motion and outgoing field are the record. The experimenter can inspect the other mouths and the energy balance. Never feed the inspection back into a contact.
+
+## Questions fixed before the results
+
+1. Can a single light at one port select one of the two other mouths? Test identical rest first. Exchange the mouths, including all their incident light. Even an eventual split after a long exact tie needs an audit of summation order. Try one extra weak exposure, then identical common light. Record the scale, sign, persistence and optical cost of any selection. Reverse the encounter order or the perturbation. A choice supplied by an unequal lead is a control.
+2. Reproduce the two [old histories](../../research/aether-accord/examples/sound/mark.rs) with 128 initial contacts, a turn of 1e-8 cycles on the next contact, dwell 512 and 1,024 dark contacts. Keep both the old stored fields and a separately accounted darkened pair. Can a common inquiry tell them apart? Preserve a null result under simultaneous reversal of the apparatus and its past. Test a junction changed by its own earlier light and reverse each history independently. State where a laboratory transplant is used.
+3. Try to compare two exposures in one continuously changing triangle without a transplant, a gate at the read time or a prescribed first arm. Give the four ordered pairs the same input energy. Compare the observer's actual motion under each joint reversal and under a single reversal. Separate a record formed while writing from what a later return can still do. Include a control for residual light and repeated use. Do not infer that a useful contrast is stable, unique or available without illumination.
+4. Try to use the same effect to allocate a single action between independent processes. Count omissions and double actions as well as unique actions. Test the same preparation under reflection, with the light still travelling during a change of service. Keep process scheduling, thresholds for the application and identities of test jobs out of the scattering law.
+
+A prediction follows from exchange symmetry alone. For a deterministic exchange-equivariant device at exact rest, identical inputs cannot select one of two interchangeable mouths. A common observer cannot distinguish two worlds related by exchanging the entire apparatus while preserving its input. A product of two differences may survive. Whether the material can actually produce, retain and use both differences is the experiment.
+
+This is a design record. Subsequent parameter choices, extensions, tests of robustness and examples selected from sweeps are exploratory. They belong in the results.

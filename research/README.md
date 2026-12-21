@@ -6,7 +6,20 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the nine research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the ten research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 08 · Which side remembers?
+
+[Vane](../docs/notes/ETHER_VANE.md) lets each exit change the next scattering of light. A junction can compare the order of two pairs of flashes. It cannot label a simultaneous mirror of itself and its past. [An equal first return](../docs/vane/index.html#read) can conceal two different futures. [An unsuccessful retry](../docs/vane/PROCESS.md) can remove the next opportunity for work.
+
+```sh
+cargo build --release --locked --offline -p aether-vane -j 1 --bin vane --example testbed
+target/release/vane demo
+target/release/examples/testbed orbit
+target/release/vane processes
+```
+
+[Enter the room](../docs/vane/index.html) · [Initial protocol](../docs/vane/PROTOCOL.md) · [Test the operation](../docs/vane/OPERATION.md) · [17 tables and independent checks](../docs/vane/README.md) · [Repeated reading](../docs/vane/RETURN.md)
 
 ## Construction 07 · Both paths move
 

@@ -1,0 +1,17 @@
+[package]
+name = "aether-vane"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Local scattering at three deformable mouths"
+
+[dependencies]
+aether-accord = { path = "../aether-accord" }
+
+[[bin]]
+name = "vane"
+path = "src/main.rs"
+
+[lints]
+workspace = true
