@@ -14,6 +14,22 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Who saw the first flash?
+
+**[Foam · Construction 10](docs/foam/README.md)** &nbsp;·&nbsp; [Open the observatory](https://mila411.github.io/aether-architecture/foam/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_FOAM.md)
+
+For **seven steps** the sheet has no receiver anywhere. The next flash creates one sixteen sites away. It ejects a mass. [Give the sheet a history without a first flash](docs/foam/index.html#histories) and it can do exactly the same thing.
+
+[Take the remains apart](docs/foam/index.html#remnants). Keep only the centre of nine moving sites and nothing leaves. Keep everything except the centre and nothing leaves. Keep the centre and one immediate neighbour and a mass leaves. [Let two jobs meet](docs/foam/index.html#survivor) and a third can happen after both original workers have exited.
+
+```sh
+cargo build --release --locked --offline -p aether-foam -j 1 --bin foam
+target/release/foam demo
+printf '%s\n' '8 4 1' . . . . . . . . | target/release/foam emit ring 32 one
+```
+
+The last command sends one flash. Two masses leave. [Send your own light](docs/foam/README.md#send-your-own-light) · [The law](docs/foam/FIELD.md) · [Why a receipt can start another job](docs/foam/index.html#recoil) · [Reproduce all 15 tables](docs/foam/README.md#reproduce-all-15-tables)
+
 ## What crossed the sheet when all the openings were gone?
 
 **[Shoal · Construction 09](docs/shoal/README.md)** &nbsp;·&nbsp; [Explore the ring](https://mila411.github.io/aether-architecture/shoal/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_SHOAL.md)
@@ -154,7 +170,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The eighteen rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The nineteen rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -176,6 +192,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Accord](docs/accord/README.md) | Let both paths change under illumination | An optical return can align the paths or make an otherwise quiet receiver operate 740 times. |
 | [Vane](docs/vane/README.md) | Let the junction acquire a direction | Mirror the entire history or reverse only its second half. Only the latter can change the common reading. |
 | [Shoal](docs/shoal/README.md) | Remove every permanent opening | A new passage forms where none existed. Prevent every earlier opening and the same comparison can survive. |
+| [Foam](docs/foam/README.md) | Remove the lasting receiver | One flash can buy two jobs. Two earlier payments and two stronger unpaid flashes can leave exactly the same future in a surviving strip. |
 
 ## Who decides when to shine?
 
@@ -231,6 +248,7 @@ Use current stable Rust on macOS or Linux. The root workspace has **no third-par
 
 ```sh
 cargo test --offline --locked -p aether-shoal -j 1 -- --test-threads=1
+cargo test --offline --locked -p aether-foam -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -257,6 +275,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-accord`](research/aether-accord/) | Changing optical paths, active interrogation and a light-driven register |
 | [`research/aether-vane`](research/aether-vane/) | Three moving mouths, a comparison of orders, a listening body and an unreliable allocator |
 | [`research/aether-shoal`](research/aether-shoal/) | A moving sheet, emerging apertures, a pulse counter and a late worker |
+| [`research/aether-foam`](research/aether-foam/) | Transient receivers, two travelling motions, recoil and kinetic exports over physical seams |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

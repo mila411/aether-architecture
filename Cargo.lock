@@ -17,6 +17,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-foam"
+version = "0.1.0"
+dependencies = [
+ "aether-shoal",
+]
+
+[[package]]
 name = "aether-kindling"
 version = "0.1.0"
 

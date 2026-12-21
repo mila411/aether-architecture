@@ -6,7 +6,20 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the eleven research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twelve research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 10 · After the witness
+
+[Foam](../docs/notes/ETHER_FOAM.md) leaves only two travelling motions between arrivals. Seven contacts have no receiver anywhere. The next receiver can act on those motions. Determine whether its light is second or third, then see what happens if a completed job returns some energy to the sheet.
+
+```sh
+cargo build --release --locked --offline -p aether-foam -j 1 --bin foam --example breakers
+target/release/foam demo
+target/release/examples/breakers histories
+target/release/foam processes
+```
+
+[Enter the room](../docs/foam/index.html) · [Before the first trial](../docs/foam/PROTOCOL.md) · [Local law](../docs/foam/FIELD.md) · [Two actions](../docs/foam/OPERATION.md) · [Late workers](../docs/foam/PROCESS.md) · [Reproduce all 15 tables](../docs/foam/README.md#reproduce-all-15-tables)
 
 ## Construction 09 · After the aperture
 

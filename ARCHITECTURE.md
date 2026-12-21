@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The eleven library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The twelve library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -40,6 +40,7 @@ The eleven library crates and their experiments form a family of models. The row
 | [Accord](research/aether-accord/src/lib.rs) | Two free displacements, momenta, circulating fields and light in flight | Ordered work exchanges, a hybrid junction, thresholds and port orientation | Can both paths change and still provide a comparison? |
 | [Vane](research/aether-vane/src/lib.rs) | Three displacements, momenta and held fields per body, plus light on undirected leads | Mouths, local response, topology, supply and schedule | Can a body compare histories without a designated first side? |
 | [Shoal](research/aether-shoal/src/lib.rs) | Two signed travelling amplitudes per sample | Sheet, neighbours, optical faces, yield, incident light and clock | Can a comparison appear somewhere that had no opening or even no material when writing began? |
+| [Foam](research/aether-foam/src/lib.rs) | Only two signed travelling amplitudes per site | Pressure, conversion at overlap, spreading, faces, ejection cost, grid and step | Can a new receiver act on an earlier encounter or certify a completed one? |
 
 ## Build a system from a consequence
 
@@ -76,6 +77,8 @@ In [Duet](research/aether-vigil/src/duet.rs) a routed beam goes to another ident
 [Vane](docs/notes/ETHER_VANE.md) keeps Accord's moving section at every exit. At the next encounter all three displacements set the weights of a single scattering equation. The same incident field can return, travel to either neighbour or drive all three sections. There is no fixed hybrid or difference port. The [bond](research/aether-vane/src/bond.rs) lets a second body alter a comparison from the first encounter. In a [triangle](research/aether-vane/src/triangle.rs) all six directed fields advance over three bidirectional leads. Exchange the sides and their complete histories together and the common mouth remains blind to the exchange. Holding one history fixed exposes [a different operation](docs/vane/RETURN.md).
 
 [Shoal](docs/notes/ETHER_SHOAL.md) removes the permanent mouths. The [contact](research/aether-shoal/src/lib.rs) computes a transmission coefficient from the sum of two local mechanical amplitudes. Blocked light pays a velocity kick. The [sheet](research/aether-shoal/src/sheet.rs) then streams and averages the two components. Only those signed amplitudes survive. [Aperture tracks](research/aether-shoal/src/bench.rs) never enter the next contact. In the [continuous experiment](research/aether-shoal/src/light.rs) a single external detector counts pulses, including those it helped create. [No earlier opening is necessary](docs/shoal/sealed.csv) for the later comparison in darkness.
+
+[Foam](docs/notes/ETHER_FOAM.md) removes that external pulse counter from the action. A site can radiate only when [two mechanical components overlap](docs/foam/FIELD.md) after pressure. One optical half exits. A local load on the other can eject a mass and return some surplus to the continuing motion. [The sheet](research/aether-foam/src/water.rs) retains neither an ejection record nor an optical queue. A local action can be triggered by the consequence of another action. [A stronger unpaid preparation](docs/foam/index.html#survivor) can also supply that consequence.
 
 ## Follow one observation through the code
 
@@ -139,6 +142,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - In [Accord](docs/accord/README.md#what-the-receiver-does) the same wire format carries one input field to a receiver whose comparison sample can now move. The [bench](research/aether-accord/src/bench.rs) verifies every returned frame. An absorber crossing writes one action byte. The [in-loop repair trial](docs/accord/CIRCUIT.md) is a separate single-process experiment.
 - In [Vane](docs/vane/PROCESS.md) each [process](research/aether-vane/src/worker.rs) accepts three incident rays. The parent labels A as a source and scores the other two bodies. A matched absorbing cut can conceal one paid effect. The parent's job labels, diagnostics and process status stay outside the child contact rule.
 - In [Shoal](docs/shoal/PROCESS.md) each [strip](research/aether-shoal/src/strip.rs) receives its own illumination and actuator connection. The [parent](research/aether-shoal/src/process.rs) relays two incoming mechanical values at each connected edge. A blank strip can join before those values first arrive. The receivers can disagree on how many effects to buy from exactly the same total transmission when their boundary moves one sample.
+- In [Foam](docs/foam/PROCESS.md) each [worker](research/aether-foam/src/native.rs) takes up to three travelling values from each neighbour. [The parent](research/aether-foam/src/process.rs) compares the pipe replies with independent in-process strips. Missing regions absorb outgoing motion. The new worker can receive enough in one shared step to eject a mass after the source exits. The integration barrier and the audit remain outside the local law.
 
 ## Transport
 
