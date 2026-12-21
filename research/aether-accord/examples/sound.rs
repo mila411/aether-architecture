@@ -5,6 +5,8 @@ use aether_accord::{circuit::*, *};
 #[path = "sound/match_paths.rs"]
 mod match_paths;
 
+#[path = "sound/blind.rs"]
+mod blind;
 #[path = "sound/challenge.rs"]
 mod challenge;
 #[path = "sound/finite.rs"]
@@ -25,6 +27,8 @@ fn main() {
         Some("balance") => fork::balance(),
         Some("readback") => fork::readback(),
         Some("cadence") => separate::cadence(),
+        Some("twins") => blind::twins(),
+        Some("aperture") => blind::aperture(),
         _ => {
             eprintln!("select a table name from docs/accord/README.md");
             std::process::exit(2)
