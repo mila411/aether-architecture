@@ -113,10 +113,14 @@ fn drain(s: &mut Sheet) -> f64 {
 
 #[path = "soundings/first.rs"]
 mod first;
+#[path = "soundings/recurrence.rs"]
+mod recurrence;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("flights") => first::flights(),
         Some("witness") => first::witness(),
+        Some("returns") => recurrence::returns(),
+        Some("delayed") => recurrence::delayed(),
         _ => {
             eprintln!("choose a record from docs/spindrift");
             std::process::exit(2)
