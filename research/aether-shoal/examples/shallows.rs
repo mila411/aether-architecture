@@ -102,6 +102,10 @@ impl Plan {
     }
 }
 
+#[path = "shallows/hidden.rs"]
+mod hidden;
+#[path = "shallows/orders.rs"]
+mod orders;
 #[path = "shallows/reader.rs"]
 mod reader;
 #[path = "shallows/rebirth.rs"]
@@ -120,6 +124,12 @@ fn main() {
         Some("challenge") => reader::challenge(),
         Some("pilot") => reader::pilot(),
         Some("impostors") => reader::impostors(),
+        Some("interiors") => orders::interiors(),
+        Some("serial") => orders::serial(),
+        Some("second") => orders::second(),
+        Some("crossing") => hidden::crossing(),
+        Some("reflection") => hidden::reflection(),
+        Some("bridge") => hidden::bridge(),
         _ => {
             eprintln!("give a table stem from docs/shoal");
             std::process::exit(2)
