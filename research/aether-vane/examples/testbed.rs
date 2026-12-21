@@ -48,6 +48,8 @@ mod alone;
 mod choice;
 #[path = "testbed/encounters.rs"]
 mod encounters;
+#[path = "testbed/limits.rs"]
+mod limits;
 #[path = "testbed/load.rs"]
 mod load;
 #[path = "testbed/orbit.rs"]
@@ -74,6 +76,8 @@ fn main() {
         Some("paired") => load::paired(),
         Some("allocation") => allocation::allocation(),
         Some("margin") => allocation::margin(),
+        Some("saturation") => limits::saturation(),
+        Some("darkness") => limits::darkness(),
         _ => {
             eprintln!("supply a table stem from docs/vane");
             std::process::exit(2)
