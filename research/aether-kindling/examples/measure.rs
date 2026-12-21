@@ -6,6 +6,8 @@ mod heat;
 mod loss;
 #[path = "measure/series.rs"]
 mod series;
+#[path = "measure/work.rs"]
+mod work;
 
 fn main() {
     match std::env::args().nth(1).as_deref().unwrap_or("") {
@@ -24,6 +26,7 @@ fn main() {
         "unequal" => loss::unequal(),
         "balance" => loss::balance(),
         "cutoffs" => loss::cutoffs(),
+        "cadence" => work::cadence(),
         _ => {
             eprintln!("Choose a table listed in docs/kindling/README.md");
             std::process::exit(2)
