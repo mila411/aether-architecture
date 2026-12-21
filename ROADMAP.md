@@ -22,11 +22,17 @@ The project succeeds when a property of the medium has a consequence we can repr
 
 Make the same medium carry evidence between [two service processes](docs/ember/SERVICES.md). A live primary behind a shutter and a dead primary leave bit-identical records. In a different comparison, a temporary interruption of one tap can [change a later claim](docs/ember/second.csv) after tens of thousands of identical inputs. When the optical return is present the same intervention [also changes the inputs](docs/ember/late.csv).
 
-### Next construction · Who paid for the first observation?
+### Construction 04 · Where did the first lamp keep its work?
 
-1. **Remove the initial stores.** Keep a ledger for work accumulated from absorbed light or a material gradient. Include the cost of preparing and restoring that gradient. Begin with a uniformly still equilibrium and a single finite disturbance as distinct controls. Test whether a second observation can be paid for after the first and whether a process can still recognize the second loss.
-2. **Make the reference earn its timing.** An acquired rhythm can still [preserve or invert an old sign](docs/ember/tap_delay.csv) according to the length of a tap. Remove the matched paths and external cutover. Let the same light reach old and cold material continuously. Look for any transferable interval before choosing what the next apparatus should do. Keep the original equal-brightness pair as a control.
-3. **Account for replacement.** [Equal-cost partitions](docs/refrain/budget.csv) now isolate the split at fixed material and illumination. Every one fails during continuous use. Next, let the material supply and pay for its own receiver and repeated preparation. Keep separate tests on fresh copies to distinguish a failing detector from an exhausted medium.
+[Kindling](docs/kindling/README.md) removes both the appointed emitter and its prepaid work. A temperature difference pays for local strain. No bond moves in a uniform equilibrium. The [first optical sum](docs/kindling/seams.csv) counts warm regions in all 924 six-hot preparations. The same reader gets none of them right when the second flash arrives after 4,096 contacts. A [meter outside the medium](docs/kindling/CALORIMETER.md) can remember the light that left.
+
+Follow [one optical end](docs/kindling/HALFWAY.md) into a second light. Some later births were already affordable before the earlier body went dark. Taking away a contribution can also reveal an imbalance. In [sixteen changes of worker](docs/kindling/index.html#crossing) the previous worker could no longer accept a job and was still emitting. Each successor inherited enough light for a request. Each wrote into a slot that already had a different history elsewhere.
+
+### Next construction · Who assembled the engine?
+
+1. **Remove the ready-made ability to store work.** Every bond now knows how to convert two temperatures into a durable balance. Try retaining only local movements and their coupling to heat. Measure the extractable work of a patch by actually loading it. Compare equilibrium, an isolated thermal patch and repeated periods of illumination with equal total input. Retain the cost of preparing or restoring a contrast. A spring that relaxes without radiating remains a result.
+2. **Put the meter back into the material.** Let a physical absorber pay for its own integration and lose what it does not retain. Remove the external pulse count and start time. Test whether a second boundary count survives in an already warm line. Include a wrong dose and a missed interval. Compare with Ember's [phase reference](docs/ember/tap_delay.csv) and Refrain's [equal-cost partitions](docs/refrain/budget.csv) before naming a successor.
+3. **Separate a new answer from a surviving history.** Keep the [two meanings of an end](docs/kindling/CROSSINGS.md). Move the offers off the common clock and let a later request depend on an earlier result. Permit only paid light from a previous worker. Test whether a fresh worker can distinguish that past from a different one, and whether keeping it leaves enough energy for the next response. Keep the [hidden but live](docs/kindling/services.csv) comparison.
 
 These questions have their own [construction records](docs/notes/README.md#independent-constructions). The following observer programme retains its original questions and order.
 
@@ -54,6 +60,8 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | A heated line can carry a distinction through optical inversion. | [One illuminated line](docs/undertone/lineage.csv) collapses 23 positive gaps to the same brightness class. [The ring](docs/undertone/turns.csv) also responds to a change in the present. |
 | Two sources can settle into a common rhythm without being given a waveform. | [Exchanging light](docs/ember/controls.csv) slowed both. Stronger coupling can lose the lock. We still supply local rates, active material and flight paths. |
 | Loss of a relation can light a third body. | [Nearly simultaneous losses](docs/ember/charges.csv) can go unrecorded. A [prior disturbance](docs/ember/second.csv) can spend the available work. A dark observer may have no source left to wake it. |
+| A temperature difference can pay for a later light. | [All 36 cells](docs/kindling/field.csv) can receive light without a selected lamp. The law still gives every bond an engine. Exact uniformity remains dark. |
+| Independent jobs can change hands while both workers shine. | At [every selected switch](docs/kindling/crossings.csv) a new ledger reused an old slot. In the [return path](docs/kindling/load.csv), doing a job can cost another material its next operation. |
 
 ## What changed with paid observation?
 
