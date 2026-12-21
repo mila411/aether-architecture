@@ -65,6 +65,9 @@ fn exercise(cfg: TrialConfig, real: bool) -> io::Result<Vec<Bin>> {
             Site::Model(Box::new(Worker::coupled(coupling)))
         });
     }
+    // The live comparison also pairs every optical word and application
+    // reply with a local worker. These copies cannot touch the guides.
+    let mut mirrors = real.then(|| std::array::from_fn::<_, 3, _>(|_| Worker::coupled(coupling)));
     let mut rows = Vec::new();
     let mut views = [View::default(); 3];
     let mut removed = 0.;
@@ -89,12 +92,12 @@ fn exercise(cfg: TrialConfig, real: bool) -> io::Result<Vec<Bin>> {
                     continue;
                 }
                 let v = workers[i].expose(&incident[i])?;
-                if real {
-                    // Verified below as integrated power as well as through
-                    // the fields seen by the next worker.
-                    if !v.total().is_finite() {
-                        return Err(io::Error::other("invalid coupled view"));
-                    }
+                if let Some(ref mut m) = mirrors {
+                    assert_eq!(
+                        m[i].expose(&incident[i]).words(),
+                        v.words(),
+                        "unequal live readings at {t} on {i}"
+                    );
                 }
                 views[i] = v;
                 rays[i] = v.field;
@@ -113,6 +116,9 @@ fn exercise(cfg: TrialConfig, real: bool) -> io::Result<Vec<Bin>> {
                     (t + 1) as u32
                 };
                 let r = retry(&mut workers[i], key)?;
+                if let Some(ref mut m) = mirrors {
+                    assert_eq!(m[i].offer(key), r, "different live decision at {t} on {i}");
+                }
                 if r.state == Status::Insert {
                     assert_eq!(r.result, (key as u64) * (key as u64 + 1) / 2);
                     row.granted[i] += 1;
