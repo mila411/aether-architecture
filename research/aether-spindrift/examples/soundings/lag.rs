@@ -1,5 +1,6 @@
 use super::*;
 use aether_spindrift::bench::Comb;
+use aether_spindrift::readout::{canonical, digits, projection, representative};
 
 #[derive(Default, Clone, Copy)]
 struct Layer {
@@ -201,20 +202,6 @@ pub fn separation() {
     }
 }
 
-fn canonical(word: &[u8]) -> Vec<u8> {
-    let n = word.len();
-    (0..n)
-        .flat_map(|offset| {
-            [1, n - 1].map(move |d| {
-                (0..n)
-                    .map(|i| word[(offset + i * d) % n])
-                    .collect::<Vec<_>>()
-            })
-        })
-        .min()
-        .unwrap()
-}
-
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 struct View {
     spectrum: Vec<u32>,
@@ -315,11 +302,6 @@ fn encode(a: &[u8]) -> u64 {
         (m << 1) + x as u64
     })
 }
-fn digits(values: impl Iterator<Item = u8>) -> String {
-    values
-        .map(|v| char::from_digit(v as u32, 32).unwrap())
-        .collect()
-}
 
 // Inspect a late record with an actual uniform flash. Only the laboratory
 // retains totals or compares spatial views modulo translation and reflection.
@@ -377,6 +359,82 @@ pub fn remains() {
                 f.end.heat,
                 z.error.max(lab.error)
             );
+        }
+    }
+}
+
+fn check_projection(n: usize, word: usize, key: &[u8]) -> f64 {
+    let (rows, s) = run(n, word, Comb::clear(4), 2 * n + 12);
+    for (k, row) in rows.iter().enumerate() {
+        let expected = if k == 0 || k > 4 + n {
+            0
+        } else {
+            key[k - 1] as u32
+        };
+        assert_eq!(row.collisions.count_ones(), expected);
+        assert_eq!(
+            row.jobs.count_ones(),
+            if k == 0 {
+                word.count_ones()
+            } else if k <= 4 {
+                expected
+            } else {
+                0
+            }
+        );
+        assert_eq!(row.elsewhere, 0);
+    }
+    let stock = s
+        .sites
+        .iter()
+        .step_by(2)
+        .map(|x| (x.loose / DOSE) as u8)
+        .collect::<Vec<_>>();
+    assert_eq!(canonical(&stock), key[4 + n..]);
+    let end = *rows.last().unwrap();
+    assert_eq!(end.flying, 0);
+    assert!(end.usable < 0.5);
+    end.error
+}
+pub fn horizon() {
+    use std::collections::BTreeMap;
+    println!("n,shapes,views,excess,first,second,simulated,error");
+    for n in 4..=22 {
+        let mut views = BTreeMap::new();
+        let (mut count, mut tested, mut error) = (0, 0, 0_f64);
+        let mut example = None;
+        for word in 0..1 << n {
+            if !representative(word, n) {
+                continue;
+            }
+            count += 1;
+            let key = projection(n, word);
+            if n <= 16 {
+                error = error.max(check_projection(n, word, &key));
+                tested += 1;
+            }
+            if let Some(&old) = views.get(&key) {
+                if example.is_none() {
+                    example = Some((old, word));
+                    if n > 16 {
+                        for b in [old, word] {
+                            error = error.max(check_projection(n, b, &key));
+                            tested += 1;
+                        }
+                    }
+                }
+            } else {
+                views.insert(key, word);
+            }
+        }
+        let (a, b) = example.unwrap_or((0, 0));
+        println!(
+            "{n},{count},{},{},{a},{b},{tested},{error}",
+            views.len(),
+            count - views.len()
+        );
+        if example.is_some() {
+            break;
         }
     }
 }

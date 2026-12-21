@@ -146,6 +146,7 @@ fn main() {
         Some("visibility") => lag::visibility(),
         Some("remains") => lag::remains(),
         Some("reread") => late::reread(),
+        Some("horizon") => lag::horizon(),
         _ => {
             eprintln!("choose a record from docs/spindrift");
             std::process::exit(2)

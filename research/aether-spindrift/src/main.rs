@@ -6,7 +6,7 @@ mod process;
 
 fn bad() -> io::Error {
     io::Error::new(io::ErrorKind::InvalidInput,
-    "use spindrift demo | local | processes | read|count BITS clear|lean|mist|bare | ring SIZE HOPS SINE|pass STOCK. Stock is a comma-separated list of sites, one dose per entry or - for none. Supply . or triples of site amplitude load per contact.")
+    "use spindrift demo | local | processes | record BITS | recover | read|count BITS clear|lean|mist|bare | ring SIZE HOPS SINE|pass STOCK. Stock is a comma-separated list of sites, one dose per entry or - for none. Supply . or triples of site amplitude load per contact.")
 }
 
 struct Scope {
@@ -192,6 +192,51 @@ fn ring(size: &str, hops: &str, mix: &str, stock: &str) -> io::Result<()> {
     }
     Ok(())
 }
+fn record(bits: &str) -> io::Result<()> {
+    if !(4..=19).contains(&bits.len()) || !bits.bytes().all(|b| matches!(b, b'0' | b'1')) {
+        return Err(bad());
+    }
+    let word = bits.bytes().map(|b| b == b'1').collect::<Vec<_>>();
+    let key = readout::record(&word);
+    let (hits, stock) = key.split_at(bits.len() + 4);
+    writeln!(
+        io::stdout().lock(),
+        "{} {}",
+        readout::digits(hits.iter().copied()),
+        readout::digits(stock.iter().copied())
+    )
+}
+
+fn recover() -> io::Result<()> {
+    let mut line = String::new();
+    io::stdin().lock().read_line(&mut line)?;
+    let fields: Vec<_> = line.split_whitespace().collect();
+    let [hits, stock] = fields.as_slice() else {
+        return Err(bad());
+    };
+    let n = stock.len() / 2;
+    if !(4..=19).contains(&n) || stock.len() != 2 * n || hits.len() != n + 4 {
+        return Err(bad());
+    }
+    let key: Vec<_> = hits
+        .chars()
+        .chain(stock.chars())
+        .map(|ch| {
+            ch.to_digit(32)
+                .filter(|&x| x <= n as u32)
+                .map(|x| x as u8)
+                .ok_or_else(bad)
+        })
+        .collect::<io::Result<_>>()?;
+    let found = readout::candidates(n, &key);
+    let mut out = io::stdout().lock();
+    writeln!(out, "compatible shapes {}", found.len())?;
+    for word in found {
+        writeln!(out, "{word:0n$b}")?;
+    }
+    Ok(())
+}
+
 fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match args
@@ -201,6 +246,8 @@ fn main() -> io::Result<()> {
         .as_slice()
     {
         ["__strip"] => native::worker(),
+        ["record", bits] => record(bits),
+        ["recover"] => recover(),
         ["local"] => process::run(false),
         ["processes"] => process::run(true),
         ["demo"] => {

@@ -149,3 +149,18 @@ fn averaging_with_no_kinetic_input_has_no_roundoff_side_effect() {
     assert_eq!(q.motion, before);
     assert_eq!(q.heat, 0.125);
 }
+
+#[test]
+fn the_first_alias_survives_a_physical_replay() {
+    use aether_spindrift::readout::*;
+    let record_of = |code: &str| record(&code.bytes().map(|v| v == b'1').collect::<Vec<_>>());
+    let a = record_of("0000010010100001011");
+    let b = record_of("0000010100100001101");
+    assert_eq!(a, b);
+    assert!(representative(9483, 19) && representative(10509, 19));
+    assert_eq!(a, projection(19, 9483));
+    assert_eq!(a, projection(19, 10509));
+    assert_eq!(candidates(8, &record_of("11011000")), vec![27]);
+    assert_eq!(candidates(8, &record_of("11100100")), vec![39]);
+    assert_eq!(record_of("00011011"), record_of("11011000"));
+}
