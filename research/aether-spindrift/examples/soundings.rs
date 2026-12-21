@@ -114,6 +114,8 @@ fn drain(s: &mut Sheet) -> f64 {
     value
 }
 
+#[path = "soundings/comb.rs"]
+mod comb;
 #[path = "soundings/first.rs"]
 mod first;
 #[path = "soundings/focus.rs"]
@@ -131,6 +133,7 @@ fn main() {
         Some("focus") => focus::focus(),
         Some("meetings") => pair::meetings(),
         Some("swaps") => pair::swaps(),
+        Some("masks") => comb::masks(),
         _ => {
             eprintln!("choose a record from docs/spindrift");
             std::process::exit(2)
