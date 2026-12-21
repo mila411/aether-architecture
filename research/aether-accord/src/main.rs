@@ -1,4 +1,6 @@
 #![forbid(unsafe_code)]
+mod process;
+use aether_accord::service::Mode;
 use aether_accord::{circuit::Circuit, Accord, Ray};
 use std::io::{self, BufRead, Write};
 
@@ -45,6 +47,12 @@ fn ports(mut read: impl FnMut([Ray; 2]) -> [Ray; 2]) -> io::Result<()> {
 
 fn main() -> io::Result<()> {
     match std::env::args().nth(1).as_deref() {
+        Some("processes") => process::processes(true),
+        Some("local") => process::processes(false),
+        Some("--lamp") => process::actor(None),
+        Some(name) if Mode::ALL.iter().any(|m| m.name() == name) => {
+            process::actor(Mode::ALL.into_iter().find(|m| m.name() == name))
+        }
         Some("ports") => {
             let mut pair = Circuit::default();
             ports(|x| {
@@ -61,7 +69,7 @@ fn main() -> io::Result<()> {
         }
         _ => Err(io::Error::new(
             io::ErrorKind::InvalidInput,
-            "accord ports | write",
+            "accord ports | write | processes | local",
         )),
     }
 }
