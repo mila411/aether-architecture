@@ -2,6 +2,8 @@
 //! A moving optical section. No reference position, identifier or clock.
 pub use aether_vigil::{optics::Guide, Pair, Ray, Witness, DARK, H, V, ZERO};
 pub mod circuit;
+pub mod register;
+pub use register::Accord;
 pub mod eye;
 pub mod junction;
 

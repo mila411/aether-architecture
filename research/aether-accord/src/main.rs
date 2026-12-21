@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-use aether_accord::{circuit::Circuit, Ray};
+use aether_accord::{circuit::Circuit, Accord, Ray};
 use std::io::{self, BufRead, Write};
 
 fn pair(line: &str) -> io::Result<[Ray; 2]> {
@@ -31,13 +31,12 @@ fn pair(line: &str) -> io::Result<[Ray; 2]> {
     ])
 }
 
-fn ports() -> io::Result<()> {
-    let mut device = Circuit::default();
+fn ports(mut read: impl FnMut([Ray; 2]) -> [Ray; 2]) -> io::Result<()> {
     let mut out = io::stdout().lock();
     for line in io::stdin().lock().lines() {
-        let r = device.contact(pair(&line?)?);
-        let [a, b, c, d] = r.plus.components();
-        let [e, f, g, h] = r.minus.components();
+        let [plus, exit] = read(pair(&line?)?);
+        let [a, b, c, d] = plus.components();
+        let [e, f, g, h] = exit.components();
         writeln!(out, "{a:e} {b:e} {c:e} {d:e} {e:e} {f:e} {g:e} {h:e}")?;
         out.flush()?;
     }
@@ -46,8 +45,24 @@ fn ports() -> io::Result<()> {
 
 fn main() -> io::Result<()> {
     match std::env::args().nth(1).as_deref() {
-        Some("ports") => ports(),
-        _ => Err(io::Error::new(io::ErrorKind::InvalidInput, "accord ports")),
+        Some("ports") => {
+            let mut pair = Circuit::default();
+            ports(|x| {
+                let r = pair.contact(x);
+                [r.plus, r.minus]
+            })
+        }
+        Some("write") => {
+            let mut register = Accord::default();
+            ports(|x| {
+                let r = register.contact(x);
+                [r.ports.plus, r.escaped]
+            })
+        }
+        _ => Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "accord ports | write",
+        )),
     }
 }
 
