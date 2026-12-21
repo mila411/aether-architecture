@@ -137,6 +137,7 @@ fn main() {
         Some("stagger") => fresh::stagger(),
         Some("virgin") => fresh::virgin(),
         Some("paths") => fresh::paths(),
+        Some("residue") => orders::residue(),
         _ => {
             eprintln!("give a table stem from docs/shoal");
             std::process::exit(2)

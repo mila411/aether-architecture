@@ -241,3 +241,98 @@ pub fn second() {
         }
     }
 }
+
+// After a long rest only the constant mode survives on the standard
+// ring. Test its predicted amplitude and its ability to alter a fresh pair.
+fn response(mut s: Sheet, b: i32) -> f64 {
+    let p = Plan {
+        left: b,
+        ..Plan::plain(s.edge == Boundary::Ring, true)
+    };
+    let mut total = 0.;
+    for t in 0..=52 {
+        if t >= 12 {
+            total += s.clone().tick(|_| Beam::new(H, false)).transmitted;
+        }
+        if t < 52 {
+            s.tick(|i| p.light(t, i));
+        }
+    }
+    total
+}
+fn contrast(s: &Sheet) -> f64 {
+    response(s.clone(), 1) - response(s.clone(), -1)
+}
+pub fn residue() {
+    println!("edge,first,t,mean,predicted,leftover,uniform_energy,stored,peak,limit,through,contrast,uniform,centered,erased,heat,escaped,error");
+    for ring in [true, false] {
+        for left in [1, -1] {
+            let p = Plan {
+                left,
+                ..Plan::plain(ring, true)
+            };
+            let mut s = p.sheet();
+            let mut a = Account::default();
+            let name = if ring { "ring" } else { "open" };
+            let horizon = if ring { 32768 } else { 512 };
+            let mut predicted = 0.;
+            let mut baseline = 0.;
+            for t in 0..=horizon {
+                if t == 8 {
+                    let n = p.length();
+                    let sum = s.field[n / 2 - 3..=n / 2 + 3]
+                        .iter()
+                        .map(|m| m.speed())
+                        .sum::<f64>();
+                    assert_eq!(View::inspect(&s).open, 0);
+                    predicted = -(16. / 17.) * p.air.pressure * sum / n as f64;
+                }
+                if t == 9 {
+                    baseline = s.energy();
+                    a = Account::default();
+                }
+                if matches!(
+                    t,
+                    9 | 12
+                        | 20
+                        | 29
+                        | 36
+                        | 63
+                        | 69
+                        | 128
+                        | 160
+                        | 256
+                        | 512
+                        | 1033
+                        | 2048
+                        | 4096
+                        | 8192
+                        | 16384
+                        | 32768
+                ) {
+                    let avg = mean(&s);
+                    let mut flat = s.clone();
+                    let mut centered = s.clone();
+                    let mut erased = s.clone();
+                    for m in &mut centered.field {
+                        m.right -= avg.right;
+                        m.left -= avg.left;
+                    }
+                    flat.field.fill(avg);
+                    erased.field.fill(Motion::default());
+                    let view = View::inspect(&s);
+                    let error = (baseline - view.energy - a.bill.spent()).abs();
+                    if ring {
+                        assert!((avg.speed() - predicted).abs() < 1e-14);
+                    }
+                    println!("{name},{left},{t},{},{predicted},{},{},{},{},{},{},{},{},{},{},{},{},{error}",
+                        avg.speed(),centered.energy(),flat.energy(),s.energy(),view.peak,bound(&s),view.total,
+                        contrast(&s),contrast(&flat),contrast(&centered),contrast(&erased),a.bill.heat,a.bill.escaped);
+                }
+                if t < horizon {
+                    a.step(&mut s, |i| p.light(t, i));
+                }
+            }
+        }
+    }
+}
