@@ -1,0 +1,17 @@
+[package]
+name = "aether-accord"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Two light paths that can change one another while in use"
+
+[dependencies]
+aether-vigil = { path = "../aether-vigil" }
+
+[[bin]]
+name = "accord"
+path = "src/main.rs"
+
+[lints]
+workspace = true
