@@ -58,7 +58,7 @@ Advance $q$ by the momentum after both collisions. Retain three quarters of that
 
 ### Why a tone is a poor ruler
 
-Hold the coefficients fixed and examine the weak-signal law before the phase turn. Its impulse response is $a$ at contact zero and $-\kappa a^{j-1}$ at every $j\ge1$. The sum is $-1$ for every permitted coupling. Even the first moment of the squared impulse response is always one. The tail's shape still changes. In particular, changing the decay of the tail need not move the first front.
+Hold the coefficients fixed and examine the weak-signal law before the phase turn. Its impulse response from $x'$ is $a$ at contact zero and $-\kappa a^{j-1}$ at every $j\ge1$. The sum is $-1$ for every permitted coupling. Even the first moment of the squared impulse response is always one. The tail's shape still changes. In particular, changing the decay of the tail need not move the first front.
 
 [Give one arm a single paid pulse](../accord/aliases.csv). Initially at rest, with the side input cut, its limiting displacement in darkness is $8\lambda E/(1+\lambda^2 E)$. Choose the dose for one turn. The two couplings are now 1/8 and 3/8. The difference fraction under a weak sustained tone is about $1.95\times10^{-30}$. A weak impulse puts **4.027%** in that exit. A second turn restores both optical coefficients. In exact arithmetic $q$ and $q+4\pi$ with the same remaining state are optically equivalent under any further common input. One turn and two turns are different ambiguities.
 
@@ -70,7 +70,7 @@ $$
 (v+i u)/\sqrt{2}\quad\hbox{and}\quad(u+i v)/\sqrt{2}
 $$
 
-back to sections one and two, respectively. Each travels two cells in the first run. In a scalar example with equal amplitudes and phase difference $\delta$, the second receives $2|u|^2\sin\delta$ more energy than the first. Near zero the slower arm can be pushed harder. This phase discriminator is built into the optics. We supplied its orientation. Neither material section sees the other position, computes a discrepancy or receives a demand to converge. Disabling one part of the circuit leaves the same local law.
+back to sections one and two, respectively. Each travels two cells in the first run. In a scalar example with equal amplitudes and phase difference $\delta=\arg u-\arg v$, the second receives $2|u|^2\sin\delta$ more energy than the first. Near zero the phase-lagging arm can be pushed harder. This phase discriminator is built into the optics. We supplied its orientation. Neither material section sees the other position, computes a discrepancy or receives a demand to converge. Disabling one part of the circuit leaves the same local law.
 
 In the [first run](../accord/trace.csv), the first path gets 48 unit fronts and the second gets 16. Then both go without incident signal for 96 contacts. The displacement difference is still 0.92397 radians. A common beam enters. Divide the energy in the difference by the combined measured energy, at zero lag with the original signs. Require a fraction below $10^{-5}$, at least 6.4 units per arm in 64 contacts and movement exceeding 0.05 radians on each. Require four passing blocks at the end.
 
@@ -84,7 +84,7 @@ The first passing block ends at 128. There is useful agreement long before the f
 
 In the [first wiring sweep](../accord/blocks.csv) the preparation also used the chosen wiring. A stricter [fork](../accord/balance.csv) starts all five alternatives from identical sections and identical light already in flight. At the last block the difference fractions are approximately 0.199 with the side beams absorbed, 0.201 when the combined returning energy is divided equally, 0.978 with the two hybrid exits interchanged and zero with the chosen orientation. An actuator that sees power alone can receive half of each tap in distinguishable modes. This removes just the phase-sensitive cross term from the energy split.
 
-In [signed challenges](../accord/probes.csv), clone everything in flight, withhold the continuing beam and compare a new impulse with its absence. Subtract the unprobed trajectory separately on each arm. At 128 contacts the worst incremental deviation among eight signed directions at two doses is below $3.1\times10^{-11}$. These probes include the response of the coupled apparatus. [Preserving the ongoing illumination and replaying the undisturbed side taps](../accord/readback.csv) still gives a worst fraction below $3\times10^{-11}$ at the same point. The paired response agrees much better than either response agrees with an independent cold arm.
+In [signed challenges](../accord/probes.csv), clone everything in flight, withhold the continuing beam and compare a new impulse with its absence. Subtract the unprobed trajectory separately on each arm. At 128 contacts the worst incremental energy fraction among eight signed directions at two doses is below $3.1\times10^{-11}$. These probes include the response of the coupled apparatus. [Preserving the ongoing illumination and replaying the undisturbed side taps](../accord/readback.csv) for four of those directions (both signs of $iH$ and $V$) at both doses gives a worst fraction below $3\times10^{-11}$ at the same point. The paired response agrees much better than the first response agrees with an independent cold arm.
 
 ### Three ways to lose that result
 
@@ -136,7 +136,7 @@ The [other order of combination](../accord/aperture.csv) gives the same algebra 
 
 A laboratory pulse gave away when to ask. Instead connect the body's own report to a separate flight into its lamp. The partner continues independently. A matched control absorbs the report and preserves the inlet attenuation. No logic chooses to probe.
 
-Of [168 connected settings](../accord/asking.csv), 72 emit a report. In all 72 the first unequal field follows the first report by exactly the local link length plus thirteen contacts. **Only 24 pairs ever differ in the load's action.** All 168 disconnected controls preserve the equality. With the turning input at scale 6, a three-cell link and a half-power coupling, the first emission is at 182, the first unequal field at 198 and the first unequal action at 380. A stopped readout could have missed the distinction twice.
+Of [168 connected settings](../accord/asking.csv), 72 emit a report. In all 72 the first unequal field at the difference port follows the first report by exactly the local link length plus thirteen contacts. **Only 24 pairs ever differ in the load's action.** All 168 disconnected controls retain identical difference-port records and action bits. With the turning input at scale 6, a three-cell link and a half-power coupling, the first emission is at 182, the first unequal field at 198 and the first unequal action at 380. A stopped readout could have missed the distinction twice.
 
 ### Move the observer boundary
 
@@ -148,7 +148,7 @@ Let the observer inspect its entire local apparatus, including its two moving se
 
 Put the material into the [old thirteen-cell loop](../../research/aether-accord/src/service.rs). Each actual report pays one quarter of its energy into the home line. In **early** the reference travels with one eighth. In **late** it travels with one quarter and loses half at the far end. The same fractions arrive at the comparator for unchanged material. In early the paths receive different impulses even in the complete absence of outside light. In late they can remain exactly matched by exchange symmetry. This is passive prevention under equal conditions. Once the paths have had other experiences, a late split does not restore them.
 
-A unit pair of prompts four contacts apart with a dead peer produces no extra actions on cold matched lengths, even with early splitting. Add an earlier side exposure of amplitude 4 on the outside. The [same receiver](../accord/failures.csv) acts twenty extra times in both geometries. Under that exposure and a live peer, two otherwise sufficient arrivals miss the threshold.
+A scale-one pair of prompts (source amplitude 4) four contacts apart with a dead peer produces no extra actions on cold matched lengths, even with early splitting. Add a side exposure of amplitude 4 on the outside at contact 1, alongside the first prompt and before the first return. The [same receiver](../accord/failures.csv) acts twenty extra times in both geometries. Under that exposure and a live peer, two otherwise sufficient arrivals miss the threshold.
 
 Now withdraw the extra exposure. Give only A repeated pairs of fronts for 1,024 encounters, then none for 256. Count contacts at which its irreversible optical load crosses $1/131072$ with neither prompt nor foreign field present. A report from A may still be coming home.
 
@@ -160,7 +160,7 @@ Now withdraw the extra exposure. Give only A repeated pairs of fronts for 1,024 
 
 The [traffic](../accord/traffic.csv) response is nonmonotone. At spacing 4 and period 16 the six increasing drive scales give 0, 0, 294, 505, 0 and 0 extras in early. The amount available for transport depends on what the lamp itself releases.
 
-In the [native run](../accord/processes.csv) at scale 8, spacing 1 and period 8, B exits after two encounters, before its first front. Of A's 1,083 actions, **827** occur without either external input, including 104 after the prompts stop. Its first extra action is at 56. At the same settings B can instead send light and stop after eighteen encounters. Leave B alive waiting for input at the same point and A's complete local record agrees. Let B resume after 37 withheld encounters and the first divergence is at 59.
+In the [native run](../accord/processes.csv) at scale 8, spacing 1 and period 8, B exits after two encounters, before its first front. Of A's 1,083 actions, **827** occur without either external input, including [104 after the prompts stop](../accord/traffic.csv). Its first extra action is at 56. At the same settings B can instead send light and stop after eighteen encounters. Leave B alive waiting for input at the same point and A's complete local record agrees. Let B resume after 37 withheld encounters and the first divergence is at 59.
 
 The 55 native runs use two children per trial. A receives 44,800 encounters and B receives 17,931 in total. The parent explicitly kills and reaps 22 of its own B children. It checks all diagnostic frames and comparison bytes against inline execution. The waiting case withholds input. No operating-system pause, clock timeout, failure oracle or external service participates. An action is energy absorbed past a threshold. Calling it a heartbeat or a failover would add a policy the medium never supplied.
 
@@ -185,7 +185,7 @@ Keep the apparatus that forgets a discrepancy. [Give the difference exit a third
 
 Give the old relation 512 contacts, change it for 512 and then put it back. Compare both transitions with continuing the corresponding previous relation. [The predeclared test](../accord/LOAD.md) demands two bright quiet intervals, at least one extra unit through the surface in each of the two 32-contact transitions and extra displacement on both occasions. There are [48 passes among 720 crossed cases](../accord/reversal.csv). Four of 720 equal-pressure controls pass too, all when both inputs turn together. A pulse at this exit cannot by itself identify a change in relative phase.
 
-[Begin with the same two beams](../accord/index.html#write). Turn one by half a cycle less $10^{-8}$ cycles. The first 32 contacts pass 13.919 units to the writer. The last 128 of the changed relation pass zero. Put the original beams back and 11.220 units pass. Both continuations pass zero in those comparison windows. The material now spends light on a relation it once accepted without expense.
+[Begin with the same two beams](../accord/index.html#write). Turn one by half a cycle less $10^{-8}$ cycles. The first 32 contacts pass 13.919 units to the writer. The last 128 of the changed relation pass zero. Put the original beams back and 11.220 units pass. Both continuations pass zero in those comparison windows. The material now spends light on a relation that once sent no surplus to the writer.
 
 ### A reversal too perfect to notice
 
@@ -197,9 +197,9 @@ The [antipode controls](../accord/antipodes.csv) distinguish initial symmetry fr
 
 Start with opposed beams from rest for 128 contacts. Disturb just one beam at the next encounter. Keep the opposed illumination for a selected duration including that encounter, then leave the material in darkness for 1,024 more. In a second world exchange the two inputs and negate both. Symmetric wiring exchanges the mechanical states. The difference field and everything that it drives are invariant. The sum changes sign.
 
-[At a dwell of 512](../accord/index.html#memory) with a $10^{-8}$-turn disturbance, the resting separations are approximately $+\pi$ and $-\pi$. The two writer positions both read 8.67221. In all [110 paired settings](../accord/orientation.csv) the signed difference, writer state and escaped light agree at every encounter. At that dwell the joint energy left in the two complete devices after darkness is below $10^{-70}$.
+[At a dwell of 512](../accord/index.html#memory) with a $10^{-8}$-turn disturbance, the resting separations are approximately $+\pi$ and $-\pi$. The two writer positions both read 8.67221. In all [110 paired settings](../accord/orientation.csv) the signed difference, writer state and the writer's escaped field agree at every encounter. At that dwell the joint optical and kinetic energy left in both devices after darkness is below $10^{-70}$.
 
-Give both arms a fresh unit pulse in independent forks. The measured combined energy at the first contact is 0.741285 in both. Illuminate only the first arm and the two readings become 0.326664 and 0.414621. This read changes the gap by about 0.03125 radians. At a dwell of 576 the brighter preparation is reversed. One cannot attach a portable orientation label to brightness by this procedure.
+Give both arms a fresh unit pulse in independent forks. The combined energy of the two measurement arms at the first contact is 0.741285 in both. Illuminate only the first arm and the two readings become 0.326664 and 0.414621. After this read and 256 dark contacts, the gap has changed by about 0.03125 radians. At a dwell of 576 the brighter preparation is reversed. One cannot attach a portable orientation label to brightness by this procedure.
 
 We lent the experiment a way to address one arm. We also lent it the quarter turn, a stable optical junction, a floor and a distinction between the two arms. The material could store an orientation that the instrument built to record its changes never saw.
 

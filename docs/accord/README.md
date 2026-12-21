@@ -185,7 +185,7 @@ two orderings share a real-arithmetic transfer law.
 
 | File | What a row measures |
 |---|---|
-| [failures](failures.csv) | A 256-contact trial. `gap` separates two input fronts. `history` is the amplitude of extra side illumination on the outer path. `flight` is the home delay. |
+| [failures](failures.csv) | A 256-contact trial. `gap` separates two input fronts. `history` is the amplitude of extra side illumination on the outer path at contact 1. `flight` is the home delay. |
 | [returns](returns.csv) | One encounter in selected short trials. `direct` is the action the prompt and the actual foreign field alone could pay for at the original attenuation. |
 | [traffic](traffic.csv) | A 64-contact block. Only A has prompts. `first_excess` is the first extra action in that block. `unsolicited` counts them. The final four blocks have no prompts. |
 | [repair](repair.csv) | A tapped receiver over 1,280 contacts. `before` and `after` evaluate the common drive in the same arithmetic order. `factored` retains a literal split before combination. `changes` compares the two action streams with and without the peer. |
