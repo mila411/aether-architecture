@@ -58,12 +58,18 @@ A [second body](docs/vane/index.html#bond) can receive the comparison and change
 
 A [blank strip](docs/shoal/index.html#blank) can inherit two incoming histories. A [single source](docs/shoal/impostors.csv) can reproduce the same pulse starts. A [change of receiver boundary](docs/shoal/PROCESS.md) can change one effect into none while preserving every motion. The material keeps a constitutive threshold and the counter can still wait outside it.
 
-### Next construction · Who remembers the first pulse while the sheet is dark?
+### Construction 10 · Who remembers the first pulse while the sheet is dark?
 
-1. **Let the receiver disperse.** Keep [Shoal's signed fields](docs/shoal/atlas.csv) and remove the external onset counter, its exact zero and its fixed end of trial. Can a second region distinguish one wide pulse from two separated ones by its own motion? Compare [an impostor](docs/shoal/impostors.csv), continuous leakage, the same energy in a different order and a blank region inserted during closure. Test whether the very threshold for passage can arise from a local interaction.
+[Foam](docs/foam/README.md) removes the lasting receiver and keeps Shoal’s two mechanical amplitudes. [The new receiver](docs/foam/index.html#arrival) distinguishes a prepared return from a cold flash. [A third encounter](docs/foam/histories.csv) can give the same answer. A weak background can remove every step of global extinction while [preserving the later action](docs/foam/background.csv). The material still has a fixed ability to convert overlap into light.
+
+[One paid effect](docs/foam/ring.csv) can buy another in darkness. [Two paid effects](docs/foam/meeting.csv) can trigger one extra action after both sources exit. [Unpaid alternatives](docs/foam/processes.csv) can leave the same evidence. The cost and timing of propagation are supplied. The ejected mass leaves immediately. The origin of a passage threshold, the fate of spent matter and the removal of the shared offer calendar remain open.
+
+### Next construction · Where does the work go?
+
+1. **Keep the product in the world.** [Foam’s load](docs/foam/FIELD.md) ejects a unit mass and gives the laboratory its final velocity. Let the product move through the same medium, interact and possibly dissolve. Can a completed action persist after its original receiver and its recoil both disappear? Compare escape, absorption and return. Account for the mass source, momentum and any work needed to reset the apparatus.
 2. **Charge the comparison itself.** A free position in Vane stores a difference without potential energy. Limit [the response](docs/vane/saturation.csv), then let the position relax and give the waste heat somewhere to go. Can the second body act without the laboratory naming two episodes, summing outlets or supplying an inquiry? Compare [overlapping reads](docs/vane/wear.csv) and [an older light reference](docs/ember/tap_delay.csv).
 3. **Bring the two constructions into contact.** Wake dispenses with heat. Whether an isolated thermal patch can give usable correlated motion without a work account remains open. Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
-4. **Let a claim change what can be remembered.** Let a [paid effect](docs/shoal/processes.csv) send some of its energy back into the sheet. Can an acknowledgement reach a new aperture without sustaining the old one? Remove the shared offer calendar and let old results alter the times of later jobs. Compare a [hidden but living worker](docs/kindling/services.csv) with one that spent its last light on a commit. Require a full account of what actually entered the recipient. Retain the failure even if a useful service cannot be recovered.
+4. **Remove the common meeting step.** The [crossed spacing and delay trial](docs/foam/lattice.csv) exposes a preference for integer intersections. Preserve arrival energy and transport distance as far as possible while changing step size, update order and the treatment of crossings between samples. Test whether any [work after exit](docs/foam/index.html#survivor) survives those changes. Preserve failures to distinguish a [hidden worker](docs/kindling/services.csv) from a vanished one.
 
 These questions have their own [construction records](docs/notes/README.md#independent-constructions). The following observer programme retains its original questions and order.
 
@@ -100,6 +106,7 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | Two moving paths can recover a shared response. | [Unequal transit](docs/accord/transit.csv) can hide in a tone. Returning light from the combined inlet [can create a fault](docs/accord/repair.csv). A hidden orientation can require a [read that changes it](docs/accord/orientation.csv). |
 | A body can compare two orders using unlabelled light. | [Exchanging both orders](docs/vane/alone.csv) is invisible at the common mouth. Removing the neighbours' asymmetry can [reverse the observed contrast](docs/vane/orders.csv). |
 | A new opening inherits an old comparison. | [It can form with no predecessor](docs/shoal/sealed.csv). Even [the same pulse starts](docs/shoal/impostors.csv) can come from a single writing patch. |
+| A job at a fresh receiver tells it which arrival this was. | [Two and three flashes](docs/foam/histories.csv) can leave identical local evidence. [No earlier job](docs/foam/index.html#survivor) is required for the same subsequent ejection. |
 
 ## What changed with paid observation?
 

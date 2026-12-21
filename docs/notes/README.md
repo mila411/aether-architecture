@@ -72,6 +72,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **09 · [Shoal](ETHER_SHOAL.md)** removes the enduring opening. Two travelling motions can meet where nothing moved during writing. A fresh receiver can recover a comparison yet fail to learn who acted. [Observatory](../shoal/index.html) · [Data and reproduction](../shoal/README.md) · [Field law](../shoal/FIELD.md) · [Paid effects](../shoal/PROCESS.md)
 
+**10 · [Foam](ETHER_FOAM.md)** removes the receiver that counted arrivals. A newly formed receiver can act on a dispersed past without knowing whether the light is second or third. Recoil can pay for another action after both earlier workers disappear. [Observatory](../foam/index.html) · [Data and reproduction](../foam/README.md) · [Field law](../foam/FIELD.md) · [Two jobs](../foam/OPERATION.md) · [Workers](../foam/PROCESS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
