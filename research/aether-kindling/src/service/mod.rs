@@ -1,5 +1,6 @@
 //! The laboratory chooses interventions. It never tells another worker a
 //! peer's name, status, clock or eligibility.
+pub mod crossings;
 mod native;
 pub mod returned;
 mod worker;
@@ -26,7 +27,7 @@ struct Trial {
     name: &'static str,
     initial: Sky,
     route: Route,
-    first: bool,
+    law: Law,
     fault: Fault,
     repeat: bool,
 }
@@ -37,7 +38,7 @@ fn trials() -> Vec<Trial> {
         name: "relay",
         initial: flash(),
         route: Route::Forward,
-        first: false,
+        law: relay(),
         fault: None,
         repeat: false,
     };
@@ -57,7 +58,7 @@ fn trials() -> Vec<Trial> {
         base,
         Trial {
             name: "first",
-            first: true,
+            law: Law::default(),
             ..base
         },
         Trial {
@@ -171,15 +172,11 @@ enum Site {
     Gone,
 }
 impl Site {
-    fn new(live: bool, first: bool) -> io::Result<Self> {
+    fn new(live: bool, law: Law) -> io::Result<Self> {
         Ok(if live {
-            Self::Process(Pipe::spawn(first)?)
+            Self::Process(Pipe::spawn(law)?)
         } else {
-            Self::Model(Box::new(Worker::new(if first {
-                Law::default()
-            } else {
-                relay()
-            })))
+            Self::Model(Box::new(Worker::new(law)))
         })
     }
     fn expose(&mut self, input: &Field) -> io::Result<View> {
@@ -283,9 +280,9 @@ fn retry(site: &mut Site, key: u32) -> io::Result<Reply> {
     Ok(r)
 }
 
-fn run(trial: Trial, native: bool) -> io::Result<Run> {
+fn run(trial: Trial, native: bool, duration: usize) -> io::Result<Run> {
     let mut sites: Vec<_> = (0..3)
-        .map(|_| Site::new(native, trial.first))
+        .map(|_| Site::new(native, trial.law))
         .collect::<io::Result<_>>()?;
     let mut guides = Guides::new(trial.route, FLIGHT, trial.initial);
     let mut extra = VecDeque::new();
@@ -296,7 +293,7 @@ fn run(trial: Trial, native: bool) -> io::Result<Run> {
     let mut removed = 0.;
     let mut dumped = 0.;
     let initial = AMBIENT * (3 * N) as f64 + sum(&trial.initial);
-    for t in 0..DURATION {
+    for t in 0..duration {
         if matches!(trial.fault,Fault::Kill(k) if k==t) {
             removed += views[0].total();
             old += views[0].heat_lost;
@@ -409,9 +406,9 @@ fn mark(s: Status) -> char {
 pub fn audit(native: bool) -> io::Result<()> {
     let mut records = BTreeMap::new();
     for trial in trials() {
-        let control = run(trial, false)?;
+        let control = run(trial, false, DURATION)?;
         if native {
-            let observed = run(trial, true)?;
+            let observed = run(trial, true, DURATION)?;
             if observed != control {
                 return Err(io::Error::other(format!(
                     "worker and replay disagree in {}",

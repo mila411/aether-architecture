@@ -73,3 +73,27 @@ fn unused_light_can_pay_for_a_later_application_or_only_make_a_flash() {
     assert_eq!(take[&("forward", "true", "fresh", "1")].0, 0);
     assert_eq!(take[&("forward", "true", "idle", "1")].0, 4);
 }
+
+#[test]
+fn a_clean_transition_can_leave_the_sender_lit_and_the_ledger_broken() {
+    let data = command("crossings");
+    assert_eq!(data, command("crossings_local"));
+    let mut orders = BTreeMap::new();
+    for line in data.lines().skip(1) {
+        let v: Vec<_> = line.split(',').collect();
+        assert_eq!(v.len(), 26);
+        assert!(v[25].parse::<f64>().unwrap() < 1e-9);
+        orders.insert((v[0], v[7]), v);
+    }
+    assert_eq!(orders.len(), 16 * 128);
+    let donor = &orders[&("316", "8")];
+    let successor = &orders[&("316", "9")];
+    assert_eq!((donor[8], donor[16]), ("010", "7"));
+    assert_eq!(
+        (successor[8], successor[17], successor[23]),
+        ("001", "1", "1")
+    );
+    assert!(successor[10].parse::<f64>().unwrap() > 1e-5);
+    assert!(successor[13].parse::<f64>().unwrap() < 1e-5);
+    assert_eq!(orders[&("316", "11")][8], "000");
+}

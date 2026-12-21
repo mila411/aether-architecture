@@ -60,7 +60,7 @@ fn exercise(cfg: TrialConfig, real: bool) -> io::Result<Vec<Bin>> {
     let mut workers = Vec::new();
     for _ in 0..3 {
         workers.push(if real {
-            Site::Process(Pipe::configured(false, Some(coupling))?)
+            Site::Process(Pipe::coupled(coupling)?)
         } else {
             Site::Model(Box::new(Worker::coupled(coupling)))
         });

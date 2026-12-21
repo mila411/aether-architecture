@@ -14,8 +14,10 @@ const HELP: &str = "Kindling  /  zero charged bonds
   kindling load                return unused light in the process experiment
   kindling local | load_local  run the corresponding in-memory model
   kindling survey              scan the gate price, fraction and request period
+  kindling crossings           replay the sixteen adjacent transitions in processes
+  kindling crossings_local     replay the same histories in memory
 
-The last five commands write CSV. Open docs/kindling/README.md for units.";
+The commands from services onward write CSV. Open docs/kindling/README.md for units.";
 
 fn invalid(arg: &str) -> io::Error {
     io::Error::new(ErrorKind::InvalidInput, arg.to_owned())
@@ -205,6 +207,8 @@ fn main() -> io::Result<()> {
             experiment(&cmd, 4096);
             Ok(())
         }
+        "crossings" => service::crossings::report(true),
+        "crossings_local" => service::crossings::report(false),
         "services" => service::audit(true),
         "load" => service::returned::report(true),
         "load_local" => service::returned::report(false),

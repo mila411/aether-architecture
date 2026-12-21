@@ -9,6 +9,7 @@ use std::{
     process::ExitCode,
 };
 const FILES: &[(&str, usize)] = &[
+    ("crossings", 2048),
     ("halfway", 720),
     ("endings", 255),
     ("turns", 792),
@@ -598,6 +599,84 @@ fn halfway(p: &Path) {
     assert_eq!(dropped, [vec![406, 407], vec![406, 407, 586]]);
 }
 
+fn crossings(p: &Path) {
+    let base = read(p, "halfway");
+    let cases = rows(&base)
+        .into_iter()
+        .enumerate()
+        .filter(|(_, r)| adjacent(r))
+        .collect::<Vec<_>>();
+    assert_eq!(cases.len(), 16);
+    let mut offers = [0; 4];
+    let mut follows = [0; 3];
+    for ((setting, b), run) in cases
+        .iter()
+        .zip(rows(&read(p, "crossings")).chunks_exact(128))
+    {
+        let mut slots = [0; 3];
+        let mut ledger = BTreeMap::new();
+        let mut gates: [Vec<f64>; 3] = std::array::from_fn(|_| Vec::new());
+        let mut first = None;
+        for (j, r) in run.iter().enumerate() {
+            assert_eq!(count(r, "setting"), *setting + 1);
+            for k in ["exchange", "gain", "pressure", "saturation", "dose"] {
+                assert_eq!(r[k], b[k]);
+            }
+            let key = j + 1;
+            assert_eq!((count(r, "at"), count(r, "key")), (32 * key, key));
+            let mut fresh = 0usize;
+            let mut conflict = 0;
+            let states = r["state"].as_bytes();
+            assert_eq!(states.len(), 3);
+            for i in 0..3 {
+                gates[i].push(n(r, &format!("tap{i}")));
+                let accepts = n(r, &format!("charge{i}")) >= 1e-5;
+                let granted = states[i] == b'1';
+                assert_eq!(accepts, granted);
+                assert_eq!(states[i], mask(b, &format!("permit{i}"))[j]);
+                let result = count(r, &format!("result{i}"));
+                let slot = count(r, &format!("ordinal{i}"));
+                if granted {
+                    if i == 2 && first.is_none() {
+                        first = Some(j);
+                    }
+                    slots[i] += 1;
+                    fresh += 1;
+                    assert_eq!((slot, result), (slots[i], key * (key + 1) / 2));
+                    conflict += usize::from(*ledger.entry(slot).or_insert(key) != key);
+                } else {
+                    assert_eq!((slot, result), (0, 0));
+                }
+            }
+            assert_eq!(
+                (
+                    count(r, "fresh"),
+                    count(r, "duplicate"),
+                    count(r, "conflict")
+                ),
+                (fresh, fresh.saturating_sub(1), conflict)
+            );
+            offers[fresh] += 1;
+            close(n(r, "paid"), slots.iter().sum::<usize>() as f64 * 1e-5);
+        }
+        let j = first.unwrap();
+        assert_eq!(
+            (run[j - 1]["state"], run[j]["state"], run[j]["conflict"]),
+            ("010", "001", "1")
+        );
+        assert!(run[..j].iter().any(|r| count(r, "duplicate") > 0));
+        let optical = gates.map(|g| periods(&g));
+        assert_eq!(
+            (optical[0].1, optical[1].1, optical[2].0),
+            (count(b, "last0"), count(b, "last1"), count(b, "first2"))
+        );
+        assert!(optical[1].0 <= j + 1 && j < optical[1].1 && optical[1].2 == 1);
+        follows[slots[2]] += 1;
+    }
+    assert_eq!(offers, [1897, 62, 89, 0]);
+    assert_eq!(follows, [0, 8, 8]);
+}
+
 fn jobs(p: &Path) {
     let data = read(p, "services");
     for run in rows(&data).chunks_exact(32) {
@@ -762,6 +841,7 @@ fn main() -> ExitCode {
         time_series(p);
         succession(p);
         halfway(p);
+        crossings(p);
         jobs(p);
         returned(p);
         println!("Independent checks passed for energy, signed waves, thermal boundaries, episodes, forks, process ledgers and returned light.");

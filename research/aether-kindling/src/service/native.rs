@@ -1,7 +1,7 @@
 //! Private same-binary pipe. Frames are fixed size and sent in little endian.
 //! The experiment owns each child and never forwards EOF to another worker.
 use super::worker::*;
-use aether_kindling::{optics::relay, Field, Law, N};
+use aether_kindling::{Field, Law, Sheet, AMBIENT, N};
 use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 
@@ -29,8 +29,18 @@ pub fn serve() -> io::Result<()> {
     let mut r = io::stdin().lock();
     let mut w = BufWriter::new(io::stdout().lock());
     let mut worker = match get::<1>(&mut r)?[0] {
-        0 => Worker::new(Law::default()),
-        1 => Worker::new(relay()),
+        0 => {
+            let [exchange, gain, pressure, saturation] = get(&mut r)?.map(f64::from_bits);
+            let law = Law {
+                exchange,
+                gain,
+                pressure,
+                saturation,
+                ..Law::default()
+            };
+            Sheet::new(law, [AMBIENT; N]).map_err(|_| invalid())?;
+            Worker::new(law)
+        }
         2 => {
             let [f, p, b] = get(&mut r)?;
             let c = Coupling {
@@ -80,10 +90,26 @@ pub struct Pipe {
 }
 
 impl Pipe {
-    pub fn spawn(first: bool) -> io::Result<Self> {
-        Self::configured(first, None)
+    // Only these four coefficients vary between the uncoupled trials.
+    // All workers in each trial receive the same material, never a row or dose.
+    pub fn spawn(law: Law) -> io::Result<Self> {
+        Self::configured([
+            0,
+            law.exchange.to_bits(),
+            law.gain.to_bits(),
+            law.pressure.to_bits(),
+            law.saturation.to_bits(),
+        ])
     }
-    pub fn configured(first: bool, c: Option<Coupling>) -> io::Result<Self> {
+    pub fn coupled(c: Coupling) -> io::Result<Self> {
+        Self::configured([
+            2,
+            c.fraction.to_bits(),
+            c.price.to_bits(),
+            u64::from(c.recycle),
+        ])
+    }
+    fn configured<const M: usize>(header: [u64; M]) -> io::Result<Self> {
         let mut child = Command::new(std::env::current_exe()?)
             .arg("--material")
             .stdin(Stdio::piped())
@@ -97,19 +123,7 @@ impl Pipe {
             rx,
             reaped: false,
         };
-        if let Some(c) = c {
-            put(
-                &mut p.tx,
-                [
-                    2,
-                    c.fraction.to_bits(),
-                    c.price.to_bits(),
-                    u64::from(c.recycle),
-                ],
-            )?;
-        } else {
-            put(&mut p.tx, [u64::from(!first)])?;
-        }
+        put(&mut p.tx, header)?;
         Ok(p)
     }
     pub fn expose(&mut self, a: &Field) -> io::Result<View> {
