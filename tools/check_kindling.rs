@@ -9,6 +9,7 @@ use std::{
     process::ExitCode,
 };
 const FILES: &[(&str, usize)] = &[
+    ("halfway", 720),
     ("endings", 255),
     ("turns", 792),
     ("waveform", 22528),
@@ -493,6 +494,110 @@ fn succession(p: &Path) {
     }
 }
 
+fn mask<'a>(r: &Row<'a>, key: &str) -> &'a [u8] {
+    let m = r[key].strip_prefix('m').unwrap().as_bytes();
+    assert!(m.len() == 128 && m.iter().all(|b| matches!(b, b'0' | b'1')));
+    m
+}
+
+/// All records have one independent offer per block. Neither the optical
+/// gate nor the endpoint times enter the test for adjacent sole workers.
+fn adjacent(r: &Row) -> bool {
+    let [a, b, c] = ["permit0", "permit1", "permit2"].map(|k| mask(r, k));
+    let Some(t) = c.iter().position(|&x| x == b'1') else {
+        return false;
+    };
+    t > 0 && a[t - 1] != b[t - 1] && !a[t..].contains(&b'1') && !b[t..].contains(&b'1')
+}
+
+fn halfway(p: &Path) {
+    let cases = read(p, "halfway");
+    let previous = read(p, "unequal");
+    let mut forks = [0; 2];
+    let mut early = [0; 2];
+    let mut quiet = [0; 2];
+    let mut grants = [0; 2];
+    let mut dropped = [vec![], vec![]];
+    let mut totals = [0; 7];
+    for (i, (r, b)) in rows(&cases).into_iter().zip(rows(&previous)).enumerate() {
+        for k in [
+            "exchange",
+            "gain",
+            "pressure",
+            "saturation",
+            "dose",
+            "last0",
+            "last1",
+            "first2",
+            "censored",
+        ] {
+            assert_eq!(r[k], b[k]);
+        }
+        let [l, m, s] = ["last0", "last1", "first2"].map(|k| count(&r, k));
+        let [a, d, c] = ["permit0", "permit1", "permit2"].map(|k| mask(&r, k));
+        assert_eq!(c.contains(&b'1'), n(&r, "peak") >= 1e-5);
+        totals[0] += usize::from(s > 0);
+        if let Some(t) = c.iter().position(|&x| x == b'1') {
+            let before = a[..t].contains(&b'1') || d[..t].contains(&b'1');
+            let after = a[t..].contains(&b'1') || d[t..].contains(&b'1');
+            let only = a[t] == b'0' && d[t] == b'0';
+            let start = (0..128)
+                .find(|&j| a[j] == b'1' || d[j] == b'1' || c[j] == b'1')
+                .unwrap();
+            let end = c.iter().rposition(|&x| x == b'1').unwrap();
+            let seamless = (start..=end)
+                .all(|j| [a[j], d[j], c[j]].iter().filter(|&&x| x == b'1').count() == 1);
+            for (v, yes) in totals[1..].iter_mut().zip([
+                true,
+                before,
+                only,
+                before && !after,
+                adjacent(&r),
+                before && !after && seamless,
+            ]) {
+                *v += usize::from(yes);
+            }
+        }
+        if l.min(m) == 0 || s <= l.min(m) {
+            assert_eq!(r["fork"], "");
+            continue;
+        }
+        let h = usize::from(s > l.max(m));
+        forks[h] += 1;
+        let fork = l.min(m) * 32 + 8;
+        assert_eq!(count(&r, "fork"), fork);
+        assert_eq!(yes(&r, "early_enough"), (s - 1) * 32 >= fork);
+        early[h] += usize::from(yes(&r, "early_enough"));
+        quiet[h] += usize::from(count(&r, "quenched_first") == 0);
+        grants[h] += usize::from(c.contains(&b'1'));
+        for (k, mode) in ["dark", "flat", "quenched"].iter().enumerate() {
+            let replay = mask(&r, &format!("{mode}_permit"));
+            assert_eq!(replay[..fork / 32], c[..fork / 32]);
+            assert_eq!(
+                replay.contains(&b'1'),
+                n(&r, &format!("{mode}_peak")) >= 1e-5
+            );
+            if k == 2 {
+                assert!(!replay.contains(&b'1'));
+                continue;
+            }
+            assert_eq!(count(&r, &format!("{mode}_first")), s);
+            if h == 1 {
+                assert_eq!(replay, c);
+            }
+            if !replay.contains(&b'1') && c.contains(&b'1') {
+                dropped[k].push(i + 1);
+            }
+        }
+    }
+    assert_eq!(totals, [395, 263, 263, 97, 96, 16, 0]);
+    assert_eq!(
+        (forks, early, quiet, grants),
+        ([64, 85], [40, 81], [63, 85], [45, 67])
+    );
+    assert_eq!(dropped, [vec![406, 407], vec![406, 407, 586]]);
+}
+
 fn jobs(p: &Path) {
     let data = read(p, "services");
     for run in rows(&data).chunks_exact(32) {
@@ -656,6 +761,7 @@ fn main() -> ExitCode {
         boundaries(p);
         time_series(p);
         succession(p);
+        halfway(p);
         jobs(p);
         returned(p);
         println!("Independent checks passed for energy, signed waves, thermal boundaries, episodes, forks, process ledgers and returned light.");

@@ -172,8 +172,17 @@ fn late([a, b, c]: [Episodes; 3]) -> bool {
     a.last < b.last && c.first > b.last && [a, b, c].iter().all(|p| p.runs == 1)
 }
 
-pub fn unequal(broader: bool) {
-    if broader {
+#[derive(Clone, Copy, PartialEq)]
+pub enum Readout {
+    Unequal,
+    Endings,
+    Halfway,
+}
+
+pub fn unequal(view: Readout) {
+    if view == Readout::Halfway {
+        println!("exchange,gain,pressure,saturation,dose,last0,last1,first2,censored,permit0,permit1,permit2,peak,fork,early_enough,dark_first,flat_first,quenched_first,dark_permit,flat_permit,quenched_permit,dark_peak,flat_peak,quenched_peak,error");
+    } else if view == Readout::Endings {
         println!("exchange,gain,pressure,saturation,dose,strict,last0,last1,first2,offset,fork,early_enough,motion,thermal,work,dark_light,dark_first,flat_first,discharged_first,discharged_light,error");
     } else {
         println!("exchange,gain,pressure,saturation,dose,early_late,first0,last0,first1,last1,first2,last2,runs0,runs1,runs2,late,censored,fork,available,tap,uncut_after,dark_after,flat_after,diffuse_loop_after,early_enough,error");
@@ -199,7 +208,12 @@ pub fn unequal(broader: bool) {
                         let [a, b, c] = original.read(END);
                         let late = late([a, b, c]);
                         let censored = [a, b, c].iter().any(Episodes::censored);
-                        if broader {
+                        if view == Readout::Halfway {
+                            print!("{exchange},{gain},{pressure},{saturation},{dose},");
+                            halfway(&original, law);
+                            continue;
+                        }
+                        if view == Readout::Endings {
                             if a.last > 0 && b.last > 0 && c.first > a.last.max(b.last) {
                                 assert!(!censored);
                                 for offset in [-32, 0, 8] {
@@ -251,6 +265,74 @@ pub fn unequal(broader: bool) {
             }
         }
     }
+}
+
+/// Price the same fresh key every WIDTH contacts. The original sink has
+/// no return path. Replaying the common prefix also preserves every debit.
+fn permits(taps: &[f64]) -> (String, f64) {
+    let mut peak = 0f64;
+    let mut out = String::from("m");
+    let mut charge = 0.;
+    for block in taps.chunks_exact(WIDTH) {
+        for x in block {
+            charge = 0.75 * charge + x;
+        }
+        peak = peak.max(charge);
+        if charge >= FLOOR {
+            charge -= FLOOR;
+            out.push('1');
+        } else {
+            out.push('0');
+        }
+    }
+    (out, peak)
+}
+
+fn halfway(original: &Observation, law: Law) {
+    let [a, b, c] = original.read(END);
+    let first_end = a.last.min(b.last);
+    let censored = [a, b, c].iter().any(Episodes::censored);
+    let [(m, _), (n, _), (o, peak)] = original.taps.each_ref().map(|v| permits(v));
+    print!(
+        "{},{},{},{censored},{m},{n},{o},{peak:.12e}",
+        a.last, b.last, c.first
+    );
+    if first_end == 0 || c.first <= first_end {
+        println!(",,,,,,,,,,,,{:.5e}", original.error);
+        return;
+    }
+    let fork = first_end * WIDTH + FLIGHT;
+    let early = (c.first - 1) * WIDTH >= fork;
+    let mut sheet = Sheet::new(law, [AMBIENT; N]).unwrap();
+    for x in &original.receipts[..fork] {
+        sheet.step(x);
+    }
+    let mut error = original.error;
+    let [dark, flat, quenched] = [0, 1, 2].map(|mode| {
+        let mut copy = sheet.clone();
+        if mode == 2 {
+            copy.quench();
+        }
+        let mut taps = original.taps[2].clone();
+        let mut supply = sheet.total();
+        for (p, x) in taps[fork..].iter_mut().zip(&original.receipts[fork..]) {
+            let incoming = if mode == 1 {
+                supply += energy(x);
+                spread(*x)
+            } else {
+                DARK
+            };
+            *p = TAP * energy(&copy.step(&incoming).field);
+        }
+        error = error.max((supply - copy.total() - taps[fork..].iter().sum::<f64>() / TAP).abs());
+        let (mask, peak) = permits(&taps);
+        (episodes(&taps, WIDTH, FLOOR).first, mask, peak)
+    });
+    assert!(error < 1e-9);
+    println!(
+        ",{fork},{early},{},{},{},{},{},{},{:.12e},{:.12e},{:.12e},{error:.5e}",
+        dark.0, flat.0, quenched.0, dark.1, flat.1, quenched.1, dark.2, flat.2, quenched.2
+    );
 }
 
 fn ending(original: &Observation, law: Law, offset: i32) {
