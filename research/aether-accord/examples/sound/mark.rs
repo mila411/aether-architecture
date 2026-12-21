@@ -274,3 +274,55 @@ pub fn antipodes() {
         }
     }
 }
+
+/// Turn one of two opposed inputs once. The worlds are related by an
+/// exchange of arms and an overall sign. Keep both old paths and the writer.
+pub fn orientation() {
+    println!("wire,turns,dwell,peak_gap,first_rest,second_rest,mark1,mark2,energy,k_gap,unequal_difference,unequal_sum,unequal_exit,changes,bright1,bright2,probe1,probe2,dq1,dq2,error");
+    for wire in [Wiring::Cross, Wiring::Equal] {
+        for t in [0., 1e-12, 1e-8, 1e-4, 0.01] {
+            for dwell in [128, 256, 512, 513, 528, 544, 576, 600, 672, 768, 1024] {
+                let mut a = Accord::new(wire, 2, 0.25);
+                let mut b = a.clone();
+                let mut book = Audit::default();
+                let (mut mismatch, mut sum, mut exit, mut changes) = (0, 0, 0, 0);
+                let mut peak = 0f64;
+                let gap = |c: &Accord| c.pair.paths[0].q - c.pair.paths[1].q;
+                for n in 1..=128 + dwell + 1024 {
+                    let x = if n == 129 {
+                        [H, phase(-H, -TAU * t)]
+                    } else if n <= 128 + dwell {
+                        [H, -H]
+                    } else {
+                        [DARK; 2]
+                    };
+                    let u = take(&mut a, &mut book, x);
+                    let v = take(&mut b, &mut book, [-x[1], -x[0]]);
+                    mismatch += (u.ports.minus != v.ports.minus) as usize;
+                    sum += (u.ports.plus != v.ports.plus) as usize;
+                    exit += (u.escaped != v.escaped) as usize;
+                    changes += (a.mark != b.mark) as usize;
+                    peak = peak.max(gap(&a).abs());
+                }
+                let (left, right) = (gap(&a), gap(&b));
+                let (ma, mb) = (a.mark.q, b.mark.q);
+                let energy = a.energy() + b.energy();
+                let k = a.pair.paths[0].coupling() - a.pair.paths[1].coupling();
+                let read = |device: &mut Accord, ray: Light, audit: &mut Audit| {
+                    let ports = take(device, audit, ray).ports;
+                    power(ports.arms)
+                };
+                let both1 = read(&mut a.clone(), [H; 2], &mut book);
+                let both2 = read(&mut b.clone(), [H; 2], &mut book);
+                let u = read(&mut a, [H, DARK], &mut book);
+                let v = read(&mut b, [H, DARK], &mut book);
+                for _ in 0..256 {
+                    take(&mut a, &mut book, [DARK; 2]);
+                    take(&mut b, &mut book, [DARK; 2]);
+                }
+                println!("{},{t},{dwell},{peak},{left},{right},{ma},{mb},{energy},{k},{mismatch},{sum},{exit},{changes},{both1},{both2},{u},{v},{},{},{}",
+                    wire.name(),gap(&a)-left,gap(&b)-right,book.peak);
+            }
+        }
+    }
+}

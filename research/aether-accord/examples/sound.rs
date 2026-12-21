@@ -47,6 +47,7 @@ fn main() {
         Some("traffic") => trials::traffic(),
         Some("repair") => loaded::repair(),
         Some("boundary") => origin::boundary(),
+        Some("orientation") => mark::orientation(),
         _ => {
             eprintln!("select a table name from docs/accord/README.md");
             std::process::exit(2)
