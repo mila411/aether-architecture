@@ -2,6 +2,7 @@
 //! physical state in either worker is a Ring. All counters are observations.
 pub mod bench;
 mod ledger;
+pub mod order;
 use crate::{guide::TRANSMIT, lab::AGE, opposite::collect, *};
 pub use ledger::*;
 

@@ -3,6 +3,8 @@
 mod jobs;
 #[path = "observe/optical.rs"]
 mod optical;
+#[path = "observe/order.rs"]
+mod order;
 #[path = "observe/physics.rs"]
 mod physics;
 #[path = "observe/stability.rs"]
@@ -28,6 +30,7 @@ fn main() {
         Some("guide") => transfer::guide(),
         Some("inherit") => jobs::inherit(),
         Some("exposure") => jobs::exposure(),
+        Some("ordering") => order::ordering(),
         _ => {
             eprintln!("choose a table in docs/wake/README.md");
             std::process::exit(2)
