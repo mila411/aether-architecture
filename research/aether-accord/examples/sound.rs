@@ -7,6 +7,8 @@ mod match_paths;
 
 #[path = "sound/challenge.rs"]
 mod challenge;
+#[path = "sound/finite.rs"]
+mod finite;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("trace") => match_paths::trace(),
@@ -15,6 +17,7 @@ fn main() {
         Some("probes") => challenge::probes(),
         Some("aliases") => challenge::aliases(),
         Some("shocks") => challenge::shocks(),
+        Some("reservoir") => finite::reservoir(),
         _ => {
             eprintln!("select a table name from docs/accord/README.md");
             std::process::exit(2)

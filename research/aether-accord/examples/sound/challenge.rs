@@ -33,6 +33,11 @@ fn probe(c: &Circuit, x: Ray) -> Response {
     r
 }
 
+pub(super) fn pulse(c: &Circuit) -> f64 {
+    let r = probe(c, V * 0.25);
+    r.minus / (r.first + r.second)
+}
+
 pub fn probes() {
     println!("wire,drive,after,shape,amplitude,q1,q2,gap,p_gap,k_gap,stored,du,dv,dminus,fraction,vs_cold,error");
     for w in [Wiring::Cross, Wiring::Cut, Wiring::Reverse] {
