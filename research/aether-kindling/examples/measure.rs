@@ -2,6 +2,8 @@
 use aether_kindling::{optics::*, *};
 #[path = "measure/heat.rs"]
 mod heat;
+#[path = "measure/series.rs"]
+mod series;
 
 fn main() {
     match std::env::args().nth(1).as_deref().unwrap_or("") {
@@ -10,6 +12,12 @@ fn main() {
         "repeat" => heat::repeat(false),
         "calibrate" => heat::repeat(true),
         "reuse" => heat::reuse(),
+        "grid" => series::grid(),
+        "paths" => series::paths(),
+        "isolate" => series::isolate(),
+        "change" => series::change(),
+        "profile" => series::profile(),
+        "scale" => series::scale(),
         _ => {
             eprintln!("Choose a table listed in docs/kindling/README.md");
             std::process::exit(2)
