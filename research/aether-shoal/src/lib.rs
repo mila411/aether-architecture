@@ -36,6 +36,8 @@ impl Motion {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Medium {
     pub yield_speed: f64,
+    /// Minimum transmitted power fraction. Zero gives an exact shutter.
+    pub leak: f64,
     pub pressure: f64,
     pub spread: f64,
     pub drift: bool,
@@ -44,6 +46,7 @@ impl Default for Medium {
     fn default() -> Self {
         Self {
             yield_speed: 0.5,
+            leak: 0.,
             pressure: 0.125,
             spread: 0.125,
             drift: true,
@@ -86,15 +89,17 @@ impl Exit {
 impl Medium {
     pub fn validate(self) {
         assert!(self.yield_speed > 0. && self.yield_speed.is_finite());
+        assert!((0.0..=1.).contains(&self.leak));
         assert!(self.pressure >= 0. && self.pressure.is_finite());
         assert!((0.0..=0.5).contains(&self.spread));
     }
     /// Amplitude that encounters the material. The unopposed part crosses.
     fn obstructed(self, v: f64) -> f64 {
+        let opaque = (1. - self.leak).sqrt();
         if v.abs() <= self.yield_speed {
-            1.
+            opaque
         } else {
-            self.yield_speed / v.abs()
+            opaque * (self.yield_speed / v.abs())
         }
     }
     /// Instantaneous transmission of energy. This is a diagnostic, never a latch.

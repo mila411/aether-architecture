@@ -104,10 +104,16 @@ impl Plan {
 
 #[path = "shallows/rebirth.rs"]
 mod rebirth;
+#[path = "shallows/shore.rs"]
+mod shore;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("pulse") => rebirth::pulse(),
         Some("births") => rebirth::births(),
+        Some("atlas") => shore::atlas(),
+        Some("cuts") => shore::cuts(),
+        Some("returns") => shore::returns(),
+        Some("bound") => shore::bound(),
         _ => {
             eprintln!("give a table stem from docs/shoal");
             std::process::exit(2)
