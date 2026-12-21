@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The seven library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The eight library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -36,6 +36,7 @@ The seven library crates and their experiments form a family of models. The rows
 | [Ember](research/aether-ember/src/circuit.rs) | Finite work on active links, motion, heat, fields in flight and a collecting load | Initial stores, local cadence, one moving endpoint, a split and return paths | Can we know that a light has gone out after spending the opportunity to notice? |
 | [Kindling](research/aether-kindling/src/lib.rs) | Temperature, strain, velocity, earned work and light in flight | Reversible-work bound, local conversion, optical geometry, heat capacity and a schedule of contacts | Does a third light need one of the others to go out? |
 | [Wake](research/aether-wake/src/lib.rs) | Two real components of motion per site | Alternating passes, local rotation, open ports, phase references, a record format and prices for applications | Which past can the motion still reveal while it is paying for its next job? |
+| [Vigil](research/aether-vigil/src/lib.rs) | Four signed components per site, plus real fields on any attached guides | Local opportunities to move, two axes, analyser, yields and path geometry | What can a continuously coupled observer learn about when and from whom a light came? |
 
 ## Build a system from a consequence
 
@@ -60,6 +61,10 @@ The [counter](research/aether-kindling/src/seams.rs) uses a first optical sum to
 [Wake](docs/notes/ETHER_WAKE.md) removes the work account and heat engine. A [contact](research/aether-wake/src/lib.rs) rotates local motions and exports a share of every pair difference. The [common aperture](research/aether-wake/src/opposite.rs) only sees a paid optical sum. The [second line](research/aether-wake/src/guide.rs) receives signed fields after a delay. Neither update has a threshold, a memory of a previous reading or a requested verdict.
 
 The [application](research/aether-wake/src/history/mod.rs) can keep a conventional [ledger](research/aether-wake/src/history/ledger.rs) and withdraw motion on every attempt. In the [one-bit experiment](research/aether-wake/src/history/order.rs) only the two components per site pass to the next stage. Light that the reader missed is unavailable. The laboratory still tells it where to begin looking.
+
+[Vigil](docs/notes/ETHER_VIGIL.md) removes the appointment. Two moving sites send light according to a circular pressure difference. The [single aperture](research/aether-vigil/src/optics.rs) divides a real report between a home path, an oriented load, a reference and unused beams. It receives only one mixed field. A retained sample costs both energy and thirteen cells. The [return bench](research/aether-vigil/src/returning.rs) owns the path geometry, interventions, audit and contact schedule. A bright residual can be paid for by an absent return.
+
+In [Duet](research/aether-vigil/src/duet.rs) a routed beam goes to another identical instrument. Each encounter advances one body. A one-mode cavity mixes its new field with whatever was waiting. A single contact, a succession of dark contacts and a suspended body can have different consequences. There is no action on end of input. A separate [interval checker](tools/vigil_bounds.rs) encloses older motion with suffix labels that exist only in the verification.
 
 ## Follow one observation through the code
 
@@ -118,6 +123,8 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - In [Kindling](docs/kindling/PROCESS.md) three identical children each advance one material line and a local ledger. [Pipes](research/aether-kindling/src/service/native.rs) carry material settings, optical fields and separate job offers. The harness steps the children, transports light and compares the observed records. A real exit, a closed guide, an application pause and the end of an optical episode have distinct meanings.
 
 - In [Wake](docs/wake/INHERITANCE.md) the auditor witnesses actual appends, then interrupts the sender. The [reader process](research/aether-wake/src/process/wire.rs) receives only a fixed train of signed optical samples, including darkness. The laboratory replays the fields under a common schedule. The application effects in this experiment are in memory.
+
+- In [Vigil](docs/vigil/README.md#compare-two-processes) the [pipe](research/aether-vigil/src/process.rs) carries one field per contact. Children are running before the first light. A has no view of B’s pipe, death or withheld contacts. A [comparison](docs/vigil/processes.csv) includes the signed state and the load action. The host also checks every reply against a separate in-memory execution.
 
 ## Transport
 
