@@ -1,0 +1,7 @@
+# Remove even the chosen bright address
+
+A flash on one cell gives no site a different constitutive law, yet still chooses where to look. Take a stronger control. Illuminate **all 36 cells** at once. Give every line 1/3 of the incident energy and exactly the same temperature histogram. Put (1 + c)/36 on six cells and (1 − c)/36 on the other six. Use contrasts 0, 0.0001, 0.1, 0.5 and 0.9. No cell is dark at preparation. There is no other input.
+
+Use the 924 possible binary masks in integer order. For trial i use mask indices (i, i + 307, i + 613) modulo 924. Use 96 indices i = floor(924 k/96), k = 0…95. This is a deterministic sample, with no stochastic interpretation. Shift the entire preparation by one line along the optical circuit and five places around the thermal ring. Require every outgoing field to shift exactly, including ties. Keep the original and selected relay laws. Observe 2,048 contacts. For a mechanical control set the spring to zero in the selected material at c = 0.9.
+
+Keep the maximum work held at once on each line, the total tap and first and last visible episode, the share emitted at bonds that **initially** had zero gradient, and the number of lines visible in each block. Report a unique first line only for a strict earliest episode. Distinguish a winner of this optical race from exclusive permission to work. The exact equilibrium and weak contrast cases are controls on whether any sustained light is affordable at the stated floor.
