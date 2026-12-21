@@ -102,6 +102,8 @@ impl Plan {
     }
 }
 
+#[path = "shallows/fresh.rs"]
+mod fresh;
 #[path = "shallows/hidden.rs"]
 mod hidden;
 #[path = "shallows/orders.rs"]
@@ -132,6 +134,9 @@ fn main() {
         Some("bridge") => hidden::bridge(),
         Some("buckets") => reader::buckets(),
         Some("sealed") => hidden::sealed(),
+        Some("stagger") => fresh::stagger(),
+        Some("virgin") => fresh::virgin(),
+        Some("paths") => fresh::paths(),
         _ => {
             eprintln!("give a table stem from docs/shoal");
             std::process::exit(2)
