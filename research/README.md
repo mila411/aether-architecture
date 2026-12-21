@@ -6,7 +6,22 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the eight research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the nine research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 07 · Both paths move
+
+[Accord](../docs/notes/ETHER_ACCORD.md) gives the returning beam and the sample the same material law. Prepare different histories. Let the two arms exchange light. In a finite pair of springs, the test response can agree after the means of maintaining a bright comparison are gone. With unequal lengths, a steady match can lose half the next pulse to the difference port.
+
+```sh
+cargo build --release --locked --offline -p aether-accord -j 1 --bin accord --example sound
+target/release/examples/sound transit
+target/release/examples/sound orientation
+target/release/accord processes
+```
+
+[Give the body the same signed record twice](../docs/accord/index.html#eye). Switch to the other exit and the two histories separate. [Put the surplus into a third path](../docs/accord/index.html#write). Exactly reversed inputs can keep the writer active. A tiny turn can let it go quiet. [Stop the other process](../docs/accord/index.html#failure). Moving a splitter can eliminate a whole series of self-induced actions.
+
+[All 25 tables](../docs/accord/README.md) · [Original protocol](../docs/accord/PROTOCOL.md) · [Check the fields without linking the solver](../tools/check_accord.rs)
 
 ## Construction 06 · Whose light was it?
 

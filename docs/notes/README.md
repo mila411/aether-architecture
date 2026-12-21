@@ -66,6 +66,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **06 · [Vigil](ETHER_VIGIL.md)** removes the instruction to begin listening. Let the body spend its own light on a reference. Compare two exact optical records and give another observer the same instrument. [Instrument](../vigil/index.html) · [Data and reproduction](../vigil/README.md) · [Two-body protocol](../vigil/DUET.md)
 
+**07 · [Accord](ETHER_ACCORD.md)** lets both light paths change with use. A later pulse can expose an apparent match. A question paid for by the observer can separate two histories. The light returned to repair a comparison can also create the fault. [Instrument](../accord/index.html) · [Data and reproduction](../accord/README.md) · [What the register writes](../accord/LOAD.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

@@ -40,10 +40,16 @@ Follow [one optical end](docs/kindling/HALFWAY.md) into a second light. Some lat
 
 [Hide the outside paths](docs/vigil/index.html#aperture). An independently emitting peer and a dead one can leave identical records. Turn the apparatus around and [couple both bodies](docs/vigil/index.html#exchange). In 283 of 1,568 settings B radiates only in the presence of its own past and A's light together. In 39 the return changes an arm choice at A. Local phase, a pressure threshold, contact order and a matched reference are still supplied.
 
-### Next construction · Who keeps the paths equal?
+### Construction 07 · Who keeps the paths equal?
 
-1. **Let the comparison age.** Put the home and reference fields in material that the light itself can alter. Start with unequal delays and no instruction to calibrate. Measure when subtraction improves, how it is paid for and when a changed path is indistinguishable from a new source. Retain [the exact substitution](docs/vigil/pairs.csv) as a control.
-2. **Put the meter back into the material.** The observer still combines equal optical paths and measures against an external floor. Build a local absorber that must obtain its own direction reference and pay for integration. Compare it with an unequal lead, [Ember's phase reference](docs/ember/tap_delay.csv) and [Refrain's equal-cost partitions](docs/refrain/budget.csv). If the symmetry test fails, start again from what the absorber can actually retain.
+[Accord](docs/accord/README.md) lets each beam displace both the world and its measuring instrument. In [a paid pair](docs/accord/index.html#springs), earlier motion can leave an improved optical response after the light is spent. Different guide lengths can agree on a steady beam and still separate the next leading fronts. A fixed independent peer can sustain an exact confusion at one exit until the observer supplies a new question.
+
+The [native receiver](docs/accord/processes.csv) can act without a peer's light. A [side return](docs/accord/repair.csv) can itself cause the fault. A third path [writes the return](docs/accord/index.html#write) of a relation that used to pass quietly. Opposite resting gaps survive behind the same writer record. The experiment still has an oriented hybrid, a stable splitter and a choice of which arm to illuminate.
+
+### Next construction · Who gave the junction a direction?
+
+1. **Let the junction move.** Remove the fixed quarter turn and the guarantee of two identical half-power splits. Let the fields pay to establish a handedness. Start from exchanged preparations and test whether a register can read its own [opposite displacements](docs/accord/orientation.csv) without a supplied first arm. Keep the [unequal input guides](docs/accord/transit.csv) and [Vigil's exact substitution](docs/vigil/pairs.csv) as controls.
+2. **Put the meter back into the material.** The writer still measures against an external floor. Build a local absorber that must obtain its own direction reference and pay for integration. Compare it with an unequal lead, [Ember's phase reference](docs/ember/tap_delay.csv) and [Refrain's equal-cost partitions](docs/refrain/budget.csv). If the symmetry test fails, start again from what the absorber can actually retain.
 3. **Bring the two constructions into contact.** Wake dispenses with heat. Whether an isolated thermal patch can give usable correlated motion without a work account remains open. Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
 4. **Let a claim change what can be remembered.** Remove the shared offer calendar and let old results alter the times of later jobs. Compare a [hidden but living worker](docs/kindling/services.csv) with one that spent its last light on a commit. Require a full account of what actually entered the recipient. Retain the failure even if a useful service cannot be recovered.
 
@@ -79,6 +85,7 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | An application can inherit every transmitted result. | A [later commit](docs/wake/processes.csv) can occupy the next slot without changing one pixel. A valid record can have the wrong value. |
 | A continuously listening body can mark a change without an end signal. | [Relative phase](docs/vigil/phase_scan.csv) exchanges the answers. Equal phase and an interval of admissible spacings still matter. |
 | Two identical bodies can change each other’s later light. | [A missing return](docs/vigil/index.html#aperture) can drive the same load as cancellation by another body. The aperture cannot assign a unique source in both worlds. |
+| Two moving paths can recover a shared response. | [Unequal transit](docs/accord/transit.csv) can hide in a tone. Returning light from the combined inlet [can create a fault](docs/accord/repair.csv). A hidden orientation can require a [read that changes it](docs/accord/orientation.csv). |
 
 ## What changed with paid observation?
 
