@@ -82,11 +82,18 @@ struct Step {
     bill: Ledger,
     effects: [bool; 3],
     outputs: [f64; 3],
+    signed: Vec<[u64; 8]>,
     edges: [Option<[[f64; 2]; 2]>; 3],
     // Auditor only. The full record is never broadcast to the workers.
     field: Vec<Motion>,
 }
-fn contact(c: Trial, workers: &mut Line, x: &[Beam], coupled: bool) -> io::Result<Step> {
+fn contact(
+    c: Trial,
+    workers: &mut Line,
+    x: &[Beam],
+    previous: &Sheet,
+    coupled: bool,
+) -> io::Result<Step> {
     let mut contacts: Beams = std::array::from_fn(|_| None);
     let mut bill = Ledger::default();
     let mut effects = [false; 3];
@@ -103,17 +110,31 @@ fn contact(c: Trial, workers: &mut Line, x: &[Beam], coupled: bool) -> io::Resul
     }
     let mut field = vec![Motion::default(); SAMPLES];
     let mut expected = Ledger::default();
+    let mut signed = Vec::new();
     for group in neighbours(workers) {
         let cells = c.bounds[group.start]..c.bounds[group.end];
         let mut reference = Sheet::new(cells.len(), Medium::default(), Boundary::Open);
-        for (k, w) in group
-            .flat_map(|i| workers[i].as_ref().unwrap().strip.field.iter())
-            .enumerate()
-        {
-            reference.field[k] = *w;
-        }
+        reference
+            .field
+            .copy_from_slice(&previous.field[cells.clone()]);
+        expected.add(reference.contact(
+            |i| x[i + cells.start],
+            |_, y| signed.push(super::strip::signed(y)),
+        ));
         expected.add(reference.advance());
         field[cells].copy_from_slice(&reference.field);
+    }
+    assert!(contacts
+        .iter()
+        .flatten()
+        .flat_map(|x| x.light.iter())
+        .eq(&signed));
+    for e in [
+        bill.input - expected.input,
+        bill.returned - expected.returned,
+        bill.transmitted - expected.transmitted,
+    ] {
+        assert!(e.abs() < 1e-11);
     }
     let mut actual = Ledger::default();
     for (i, worker) in workers.iter_mut().enumerate() {
@@ -140,6 +161,7 @@ fn contact(c: Trial, workers: &mut Line, x: &[Beam], coupled: bool) -> io::Resul
         effects,
         outputs,
         field,
+        signed,
         edges: contacts.map(|v| v.map(|c| c.outward)),
     })
 }
@@ -197,7 +219,7 @@ fn schedule(c: Trial, native: bool, paid: bool) -> io::Result<ResultRow> {
                 .all(|m| *m == Motion::default());
         }
         let coupled = (t != 1 || paid) && (c.disconnect == NEVER || t < c.disconnect);
-        let step = contact(c, &mut workers, &c.front(t), coupled)?;
+        let step = contact(c, &mut workers, &c.front(t), &full, coupled)?;
         if t == 1 {
             r.old = step.effects.into_iter().filter(|b| *b).count();
             r.old_charge = step.outputs.iter().sum::<f64>() / UNIT;
@@ -269,7 +291,16 @@ fn pair(c: Trial, native: bool) -> io::Result<()> {
         if i != 1 {
             assert_eq!(x.effects, y.effects);
         }
-        assert_eq!(x.edges, y.edges);
+        assert_eq!(x.signed, y.signed);
+        for (p, q) in x.field.iter().zip(&y.field) {
+            assert_eq!(
+                [p.right, p.left].map(f64::to_bits),
+                [q.right, q.left].map(f64::to_bits)
+            );
+        }
+        assert_eq!(x.outputs.map(f64::to_bits), y.outputs.map(f64::to_bits));
+        let bits = |e: Option<[[f64; 2]; 2]>| e.map(|v| v.map(|a| a.map(f64::to_bits)));
+        assert_eq!(x.edges.map(bits), y.edges.map(bits));
     }
     assert_eq!((a.old, b.old), (0, 1));
     report(c, &a, false, delta.0, delta.1);
@@ -280,9 +311,9 @@ pub fn run(native: bool) -> io::Result<()> {
     println!("case,second,delay,left_end,right_start,join,remove,disconnect,request,coupled,retry,birth,blackout,distance,sites,pieces,fresh,old_charge,old,left,middle,right,act_left,act_middle,act_right,omitted,duplicate,renewed,actions,consumed,exported,motion_gap,output_gap,dose,reflected,passed,heat,escaped,removed,stored,error");
     for reverse in [false, true] {
         let base = Trial::new(reverse);
-        for request in [false, true] {
+        for (lag, request) in [(0, false), (2, false), (0, true), (2, true)] {
             let c = Trial {
-                lag: if request { 2 } else { 0 },
+                lag,
                 request,
                 name: "arrival",
                 ..base
@@ -293,6 +324,11 @@ pub fn run(native: bool) -> io::Result<()> {
             let (m, y) = compare(&a, &b);
             if !request {
                 assert_eq!((m, y), (0., 0.));
+                for (x, y) in a.trace.iter().zip(&b.trace) {
+                    assert_eq!(x.signed, y.signed);
+                }
+            } else {
+                assert!(m > 0.);
             }
             report(c, &a, true, m, y);
             report(full, &b, true, m, y);

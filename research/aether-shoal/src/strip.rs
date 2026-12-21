@@ -13,16 +13,30 @@ pub struct Contact {
     pub outward: [Edge; 2],
     pub bill: Ledger,
     pub received: f64,
+    pub light: Vec<[u64; 8]>,
     pub paid: bool,
+}
+pub fn signed(y: Exit) -> [u64; 8] {
+    let [a, b, c, d] = y.through.components();
+    let [e, f, g, h] = y.reflected.components();
+    [a, b, c, d, e, f, g, h].map(f64::to_bits)
 }
 fn contact(s: &mut Sheet, input: &[Beam], connected: bool) -> Contact {
     let mut received = 0.;
-    let bill = s.contact(|i| input[i], |_, e| received += e.through.1.power());
+    let mut light = Vec::new();
+    let bill = s.contact(
+        |i| input[i],
+        |_, e| {
+            received += e.through.1.power();
+            light.push(signed(e));
+        },
+    );
     let f = &s.field;
     let n = f.len();
     Contact {
         outward: [[f[0].left, f[1].left], [f[n - 1].right, f[n - 2].right]],
         bill,
+        light,
         received,
         paid: connected && received >= UNIT,
     }
@@ -121,6 +135,7 @@ fn report(c: &Contact) -> Vec<u8> {
     ]) {
         bytes.extend(x.to_le_bytes());
     }
+    bytes.extend(c.light.iter().flatten().flat_map(|x| x.to_le_bytes()));
     bytes
 }
 fn diagnostic(l: Ledger, field: &[Motion]) -> Vec<u8> {
@@ -132,8 +147,7 @@ fn diagnostic(l: Ledger, field: &[Motion]) -> Vec<u8> {
 }
 
 /// A child knows its width, terminal connection and local beams.
-/// The rest of the input is
-/// the two incoming edge values on each connected side.
+/// It receives two incoming edge values on each connected side.
 pub fn serve(n: usize) -> io::Result<()> {
     if !(3..=321).contains(&n) {
         return Err(invalid());
