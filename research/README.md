@@ -6,7 +6,22 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the six research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the seven research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 05 · How much future does a past consume?
+
+[Wake](../docs/notes/ETHER_WAKE.md) has no work variable. Two signed components at each site can reorganize and radiate. Local differences pay the bond ports. In [an open line](../docs/wake/residue.csv), every site loses 1/128 of its remaining energy in each contact. In 160 of 2,520 preparations the bonds still give up more light than all the difference energy at a fixed fork could supply.
+
+```sh
+cargo build --release --locked --offline -p aether-wake -j 1
+s=target/release/wake
+"$s" motion
+"$s" opposite 000001011111 000001101111
+"$s" inherit 0
+"$s" order 16
+```
+
+Use [one paid optical sum](aether-wake/src/opposite.rs) to detect a missing sign symmetry. [Disturb a receiver](../docs/wake/index.html#port) and the same light can appear in darkness. Pay for a predecessor’s results in 32 fronts. Compare [two plates with matching correlations](../docs/wake/index.html#past), then [remove the application book](../docs/wake/index.html#order). A trial with actual [process interruptions](aether-wake/src/process/mod.rs) compares two histories whose last effects leave identical inputs. [Reproduce 28 tables](../docs/wake/README.md#reproduce-the-evidence).
 
 ## Construction 04 · A worker outlived its last job
 

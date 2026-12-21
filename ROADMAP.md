@@ -28,11 +28,18 @@ Make the same medium carry evidence between [two service processes](docs/ember/S
 
 Follow [one optical end](docs/kindling/HALFWAY.md) into a second light. Some later births were already affordable before the earlier body went dark. Taking away a contribution can also reveal an imbalance. In [sixteen changes of worker](docs/kindling/index.html#crossing) the previous worker could no longer accept a job and was still emitting. Each successor inherited enough light for a request. Each wrote into a slot that already had a different history elsewhere.
 
-### Next construction · Who assembled the engine?
+### Construction 05 · What did the last light cost?
 
-1. **Remove the ready-made ability to store work.** Every bond now knows how to convert two temperatures into a durable balance. Try retaining only local movements and their coupling to heat. Measure the extractable work of a patch by actually loading it. Compare equilibrium, an isolated thermal patch and repeated periods of illumination with equal total input. Retain the cost of preparing or restoring a contrast. A spring that relaxes without radiating remains a result.
-2. **Put the meter back into the material.** Let a physical absorber pay for its own integration and lose what it does not retain. Remove the external pulse count and start time. Test whether a second boundary count survives in an already warm line. Include a wrong dose and a missed interval. Compare with Ember's [phase reference](docs/ember/tap_delay.csv) and Refrain's [equal-cost partitions](docs/refrain/budget.csv) before naming a successor.
-3. **Separate a new answer from a surviving history.** Keep the [two meanings of an end](docs/kindling/CROSSINGS.md). Move the offers off the common clock and let a later request depend on an earlier result. Permit only paid light from a previous worker. Test whether a fresh worker can distinguish that past from a different one, and whether keeping it leaves enough energy for the next response. Keep the [hidden but live](docs/kindling/services.csv) comparison.
+[Wake](docs/wake/README.md) removes the work coordinate and the thermal conversion law. It keeps only motion. A fixed-time [open-port test](docs/wake/RESIDUE.md) still finds delayed bond light beyond the fixed-rotation bound. A single optical sum tests a sign symmetry on all 250,950 balanced inputs per pass order through size 20. On a [longer line](docs/wake/REACH.md) a false silence survives every future reading at the original price.
+
+[Pay for the predecessor’s history](docs/wake/index.html#past). A second worker can inherit the correct three results and lose between 4 and 72 fresh answers relative to darkness on the flat, alternating and notched paths. A [fourth effect with no outgoing light](docs/wake/index.html#crash) leaves the entire successor transcript unchanged. Without an application ledger, starting the [next job](docs/wake/JOINT.md) can take away a chance to identify the earlier front.
+
+### Next construction · Who told the observer when the past ended?
+
+1. **Remove the announced instant of receipt.** Wake's late observer gets a fresh 16-contact window at exactly the right time. Start a receiver inside an unbroken train without a reset, shared clock or prearranged gap. Include an absent second front, repeated uneven fronts, receiver motion in darkness and two histories with the same last light. Keep false starts, missed starts and the price of waiting.
+2. **Put the meter back into the material.** The observer still combines equal optical paths and measures against an external floor. Build a local absorber that must obtain its own direction reference and pay for integration. Compare it with an unequal lead, [Ember's phase reference](docs/ember/tap_delay.csv) and [Refrain's equal-cost partitions](docs/refrain/budget.csv). If the symmetry test fails, start again from what the absorber can actually retain.
+3. **Bring the two constructions into contact.** Wake dispenses with heat. Whether an isolated thermal patch can give usable correlated motion without a work account remains open. Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
+4. **Let a claim change what can be remembered.** Remove the shared offer calendar and let old results alter the times of later jobs. Compare a [hidden but living worker](docs/kindling/services.csv) with one that spent its last light on a commit. Require a full account of what actually entered the recipient. Retain the failure even if a useful service cannot be recovered.
 
 These questions have their own [construction records](docs/notes/README.md#independent-constructions). The following observer programme retains its original questions and order.
 
@@ -62,6 +69,8 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | Loss of a relation can light a third body. | [Nearly simultaneous losses](docs/ember/charges.csv) can go unrecorded. A [prior disturbance](docs/ember/second.csv) can spend the available work. A dark observer may have no source left to wake it. |
 | A temperature difference can pay for a later light. | [All 36 cells](docs/kindling/field.csv) can receive light without a selected lamp. The law still gives every bond an engine. Exact uniformity remains dark. |
 | Independent jobs can change hands while both workers shine. | At [every selected switch](docs/kindling/crossings.csv) a new ledger reused an old slot. In the [return path](docs/kindling/load.csv), doing a job can cost another material its next operation. |
+| An isolated motion can reveal the order of two lights. | The [one-bit reading](docs/wake/ordering.csv) assumes two known alternatives and a supplied start. A second uneven arrival can imitate the first order. |
+| An application can inherit every transmitted result. | A [later commit](docs/wake/processes.csv) can occupy the next slot without changing one pixel. A valid record can have the wrong value. |
 
 ## What changed with paid observation?
 

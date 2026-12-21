@@ -31,3 +31,7 @@ version = "0.1.0"
 dependencies = [
  "aether-refrain",
 ]
+
+[[package]]
+name = "aether-wake"
+version = "0.1.0"

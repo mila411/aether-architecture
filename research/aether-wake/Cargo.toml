@@ -1,0 +1,14 @@
+[package]
+name = "aether-wake"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Correlated motion, light and the cost of inheriting a past"
+
+[[bin]]
+name = "wake"
+path = "src/main.rs"
+
+[lints]
+workspace = true

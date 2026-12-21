@@ -62,6 +62,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **04 · [Kindling](ETHER_KINDLING.md)** begins with no active sites and no usable work. A thermal contrast can pay for a new light. Count warm regions in one observation. Follow an apparently seamless transfer to the first incompatible entry in a worker's ledger. [Instrument](../kindling/index.html) · [Data and reproduction](../kindling/README.md) · [The sixteen transitions](../kindling/CROSSINGS.md)
 
+**05 · [Wake](ETHER_WAKE.md)** retains only two components of motion at each site. Count the failures of an optical symmetry test, then ask how much of the next worker's future it costs to keep a past visible. [Instrument](../wake/index.html) · [Data and reproduction](../wake/README.md) · [One trajectory](../wake/JOINT.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
