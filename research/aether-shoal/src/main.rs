@@ -1,4 +1,6 @@
 #![forbid(unsafe_code)]
+mod process;
+mod strip;
 use aether_shoal::{bench::*, light::*, *};
 use std::io::{self, BufRead, Write};
 
@@ -35,7 +37,7 @@ fn demo() {
 
 fn invalid() -> io::Error {
     io::Error::new(io::ErrorKind::InvalidInput,
-    "shoal [demo|line N|ring N], 3 <= N <= 4096, one front per line 'base [site radius amplitude]...', amplitudes in [-64,64]")
+    "shoal [demo|line N|ring N|local|processes], 3 <= N <= 4096, one front per line 'base [site radius amplitude]...', amplitudes in [-64,64]")
 }
 
 fn decode(line: &str, n: usize) -> io::Result<(Beam, Vec<Patch>)> {
@@ -114,6 +116,9 @@ fn stream(edge: Boundary, n: usize) -> io::Result<()> {
 fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match args.as_slice() {
+        [arg] if arg == "processes" => process::run(true),
+        [arg] if arg == "local" => process::run(false),
+        [arg, n] if arg == "--strip" => strip::serve(n.parse().map_err(|_| invalid())?),
         [] => {
             demo();
             Ok(())
