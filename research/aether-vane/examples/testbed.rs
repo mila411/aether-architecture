@@ -40,8 +40,12 @@ fn gap(b: &Vane) -> f64 {
     b.mouths[1].q - b.mouths[2].q
 }
 
+#[path = "testbed/alone.rs"]
+mod alone;
 #[path = "testbed/choice.rs"]
 mod choice;
+#[path = "testbed/encounters.rs"]
+mod encounters;
 #[path = "testbed/past.rs"]
 mod past;
 #[path = "testbed/ring.rs"]
@@ -53,6 +57,8 @@ fn main() {
         Some("triangles") => ring::triangles(),
         Some("legacy") => past::legacy(),
         Some("drift") => past::drift(),
+        Some("orders") => encounters::orders(),
+        Some("alone") => alone::alone(),
         _ => {
             eprintln!("supply a table stem from docs/vane");
             std::process::exit(2)
