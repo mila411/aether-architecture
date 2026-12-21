@@ -172,8 +172,12 @@ fn late([a, b, c]: [Episodes; 3]) -> bool {
     a.last < b.last && c.first > b.last && [a, b, c].iter().all(|p| p.runs == 1)
 }
 
-pub fn unequal() {
-    println!("exchange,gain,pressure,saturation,dose,early_late,first0,last0,first1,last1,first2,last2,runs0,runs1,runs2,late,censored,fork,available,tap,uncut_after,dark_after,flat_after,diffuse_loop_after,early_enough,error");
+pub fn unequal(broader: bool) {
+    if broader {
+        println!("exchange,gain,pressure,saturation,dose,strict,last0,last1,first2,offset,fork,early_enough,motion,thermal,work,dark_light,dark_first,flat_first,discharged_first,discharged_light,error");
+    } else {
+        println!("exchange,gain,pressure,saturation,dose,early_late,first0,last0,first1,last1,first2,last2,runs0,runs1,runs2,late,censored,fork,available,tap,uncut_after,dark_after,flat_after,diffuse_loop_after,early_enough,error");
+    }
     for exchange in [0.0625, 0.25, 0.5] {
         for gain in [0.12, 0.18, 0.25, 0.35] {
             for pressure in [3e-4, 1e-6, 1e-10] {
@@ -195,6 +199,16 @@ pub fn unequal() {
                         let [a, b, c] = original.read(END);
                         let late = late([a, b, c]);
                         let censored = [a, b, c].iter().any(Episodes::censored);
+                        if broader {
+                            if a.last > 0 && b.last > 0 && c.first > a.last.max(b.last) {
+                                assert!(!censored);
+                                for offset in [-32, 0, 8] {
+                                    print!("{exchange},{gain},{pressure},{saturation},{dose},{late},{},{},{},",a.last,b.last,c.first);
+                                    ending(&original, law, offset);
+                                }
+                            }
+                            continue;
+                        }
                         print!("{exchange},{gain},{pressure},{saturation},{dose},{pilot},{},{},{},{},{},{},{},{},{},{late},{censored}",a.first,a.last,b.first,b.last,c.first,c.last,a.runs,b.runs,c.runs);
                         if a.last == 0
                             || a.last >= b.last
@@ -237,4 +251,35 @@ pub fn unequal() {
             }
         }
     }
+}
+
+fn ending(original: &Observation, law: Law, offset: i32) {
+    let [a, b, c] = original.read(END);
+    let fork = (a.last.min(b.last) as i32 * WIDTH as i32 + offset) as usize;
+    let mut dark = Sheet::new(law, [AMBIENT; N]).unwrap();
+    for input in &original.receipts[..fork] {
+        dark.step(input);
+    }
+    let (m, h, w) = (dark.motion(), dark.available_heat(), dark.stored());
+    let start = dark.total();
+    let mut heated = dark.clone();
+    let mut flat = dark.clone();
+    heated.quench();
+    let mut none = original.taps[2].clone();
+    let mut spread_power = none.clone();
+    let mut paid_out = none.clone();
+    for t in fork..END {
+        none[t] = TAP * energy(&dark.step(&DARK).field);
+        spread_power[t] = TAP * energy(&flat.step(&spread(original.receipts[t])).field);
+        paid_out[t] = TAP * energy(&heated.step(&DARK).field);
+    }
+    let sent = none[fork..].iter().sum::<f64>() / TAP;
+    let after = paid_out[fork..].iter().sum::<f64>() / TAP;
+    let error = (start - dark.total() - sent)
+        .abs()
+        .max((start - heated.total() - after).abs());
+    assert!(error < 1e-10 && sent <= m + h + w + 1e-10);
+    let [x, y, z] = [none, spread_power, paid_out].map(|v| episodes(&v, WIDTH, FLOOR).first);
+    let early = (c.first - 1) * WIDTH >= fork;
+    println!("{offset},{fork},{early},{m:.12e},{h:.12e},{w:.12e},{sent:.12e},{x},{y},{z},{after:.12e},{error:.5e}");
 }

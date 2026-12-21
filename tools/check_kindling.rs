@@ -9,6 +9,7 @@ use std::{
     process::ExitCode,
 };
 const FILES: &[(&str, usize)] = &[
+    ("endings", 255),
     ("turns", 792),
     ("waveform", 22528),
     ("thermal", 16),
@@ -410,6 +411,53 @@ fn succession(p: &Path) {
         }
     }
     assert_eq!(covered, 50);
+    let grid = read(p, "unequal");
+    let all = rows(&grid);
+    let eligible: Vec<_> = all
+        .iter()
+        .filter(|x| {
+            count(x, "first2") > count(x, "last0").max(count(x, "last1"))
+                && count(x, "last0").min(count(x, "last1")) > 0
+        })
+        .collect();
+    assert_eq!(eligible.len(), 85);
+    let mut earlier = 0;
+    for (cases, b) in rows(&read(p, "endings")).chunks_exact(3).zip(eligible) {
+        for (r, offset) in cases.iter().zip([-32, 0, 8]) {
+            for k in [
+                "exchange",
+                "gain",
+                "pressure",
+                "saturation",
+                "dose",
+                "last0",
+                "last1",
+                "first2",
+            ] {
+                assert_eq!(r[k], b[k]);
+            }
+            assert_eq!(r["strict"], b["late"]);
+            assert_eq!(n(r, "offset"), offset as f64);
+            let fork = n(r, "last0").min(n(r, "last1")) * 32. + offset as f64;
+            assert_eq!(fork, n(r, "fork"));
+            assert_eq!(yes(r, "early_enough"), (n(b, "first2") - 1.) * 32. >= fork);
+            assert!(
+                n(r, "dark_first") > 0.
+                    && n(r, "flat_first") == n(b, "first2")
+                    && n(r, "discharged_first") == 0.
+            );
+            let excess = n(r, "dark_light") - n(r, "motion") - n(r, "thermal");
+            assert!(excess > 0.00030 && excess <= n(r, "work") + 1e-10);
+            if n(r, "dark_first") != n(b, "first2") {
+                assert_eq!(
+                    (offset, n(r, "dark_first"), n(b, "first2")),
+                    (-32, 36., 37.)
+                );
+                earlier += 1;
+            }
+        }
+    }
+    assert_eq!(earlier, 1);
     let mut one = 0;
     for r in rows(&read(p, "breaks")) {
         assert_eq!(n(&r, "flat_tap"), 0.);

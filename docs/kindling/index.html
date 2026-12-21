@@ -203,7 +203,7 @@ footer p{font-size:.9rem}
 </div>
 <div class="shutter">
 <div><h3>One more control</h3><p id="match"></p></div>
-<div><h3>A late light can have an early cause</h3><p>In 50 of 720 unequal preparations, the last line first lit after both sources faded. All 50 could still light if we removed every new input after the earlier end and its flight time. <a href="unequal.csv">Inspect the forks</a>.</p></div>
+<div><h3>A late light can have an early cause</h3><p>In 85 of 720 preparations, line 2 first lit after both earlier lights faded. Close its inlet one block before the earlier end. All 85 still light. Discharge the stored work into heat as well and none reaches the episode criterion. <a href="endings.csv">Inspect the copies</a>.</p></div>
 </div>
 </section>
 <section id="seams" class="pair">
@@ -18599,7 +18599,7 @@ function redraw(){
  }
  svg+='<rect id="cursor" x="0" y="1" width="32" height="298" fill="#fff8dd" fill-opacity=".06" stroke="#fff5d9" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>';
  el('traces').innerHTML=svg;
- show('explain',mode==='wave'?'Signed field at the strongest bond of each line. Each row has its own vertical scale. Shading marks blocks above the energy floor.':'Tap energy on a common logarithmic scale from 10⁻¹² to 1. Each white line marks the 10⁻⁵ floor. Shorter bars below 10⁻¹² are omitted.');
+ show('explain',mode==='wave'?'Signed field at the strongest bond of each line. Each row has its own scale. Shading marks above-floor blocks. Returns count complete sign reversals and back at ±10⁻⁴ within bright episodes.':'Tap energy on a common logarithmic scale from 10⁻¹² to 1. Each white line marks the 10⁻⁵ floor. Shorter bars below 10⁻¹² are omitted.');
  show('verdict',summaries[scene]);report();
 }
 function report(){
@@ -18694,7 +18694,7 @@ function reuse(){
  show('estimate','Estimated background '+fmt(r.inferred)+'. Pulse '+r.mask+' gives '+fmt(r.tap)+' at the tap. At a floor of 10⁻¹⁰ this reader '+(r.limited?'reports '+r.limited+'.':'misses the light.'));
 }
 el('round').oninput=reuse;reuse();
-const names={relay:'Relay',first:'First material',rotated:'Shift the flash',reverse:'Reverse the path',unlit:'No initial light',tied:'Three equal flashes',early:'Exit at 128',death:'Exit at 256',late:'Exit at 320',spent:'Exit at 416',shutter:'Shutter at 256',brief:'Short shutter',delay:'Hold 64 contacts',pause:'Application paused',retry:'Repeat one key',balanced:'Balanced pair',broken:'Pair · exit at 256',hidden:'Pair · shutter',restored:'Pair · short gap',muted:'Pair · both covered',stagger:'Pair · one delayed',missed:'Pair · exit at 320',diffuse:'Even spread after exit'};
+const names={relay:'Relay',first:'First material',rotated:'Shift the flash',reverse:'Reverse the path',unlit:'No initial light',tied:'Three equal flashes',early:'Exit at 128',death:'Exit at 256',late:'Exit at 320',spent:'Exit at 416',shutter:'Shutter at 256',brief:'Short shutter',delay:'Hold 64 contacts',pause:'Application paused',retry:'Repeat one key',balanced:'Balanced pair',broken:'Pair · exit at 256',hidden:'Pair · shutter',restored:'Pair · short gap',muted:'Pair · both covered',stagger:'Pair · one delayed',missed:'Pair · exit at 320',diffuse:'Even spread · exit at 256'};
 for(const [key,name] of Object.entries(names))el('trial').add(new Option(name,key));
 function jobs(){
  const data=db.services.filter(x=>x.case===el('trial').value);
