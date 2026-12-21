@@ -9,5 +9,9 @@ description = "Reciprocal scattering at three deformable mouths"
 [dependencies]
 aether-accord = { path = "../aether-accord" }
 
+[[bin]]
+name = "vane"
+path = "src/main.rs"
+
 [lints]
 workspace = true
