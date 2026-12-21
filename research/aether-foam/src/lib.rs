@@ -2,6 +2,7 @@
 //! A receiver exists only during the overlap of two travelling motions.
 //! Only the updated Motion is ever forwarded to the next encounter.
 pub use aether_shoal::{Beam, Boundary, Motion, Ray, DARK, H, V};
+pub mod bench;
 mod water;
 pub use water::{Edges, Incoming, Water};
 
