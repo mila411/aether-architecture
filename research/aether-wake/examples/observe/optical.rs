@@ -187,3 +187,60 @@ pub fn optics() {
         }
     }
 }
+pub fn larger() {
+    println!("size,order,{COLUMNS}");
+    length::<18>();
+    length::<20>();
+}
+
+fn front<const S: usize>(base: usize, protected: bool, reverse: bool) {
+    let sizes = if protected {
+        [6; 6]
+    } else {
+        [0, 2, 8, 4, 10, 12]
+    };
+    let mut m = Ring::<S>::still();
+    let mut start = 0;
+    for (j, x) in sizes.into_iter().enumerate() {
+        let end = start + base + x;
+        m.0[start..end].fill(if j % 2 == 0 { X } else { X * (-1.) });
+        start = end;
+    }
+    assert_eq!(start, S);
+    assert!(m.common() == 0.);
+    let l = Law {
+        reverse,
+        ..tapped()
+    };
+    let mut out = 0.;
+    let mut top = 0f64;
+    let mut at = 0;
+    for t in 1..=1024 {
+        let e = m.step(l);
+        out += e.energy();
+        let p = collect(&e.leak).power() / S as f64;
+        if p > top {
+            top = p;
+            at = t;
+        }
+        if [1, 8, 16, 32, 64, 128, 256, 512, 1024].contains(&t) {
+            let energy = m.energy();
+            let err = (S as f64 - energy - out).abs();
+            assert!(err < 1e-8);
+            println!("{base},{S},{protected},{},{t},{},{top:.12e},{at},{energy:.12e},{out:.12e},{err:.4e}",usize::from(reverse),t*4<base);
+        }
+    }
+}
+pub fn horizon() {
+    println!("base,size,protected,order,t,disjoint,peak,peak_at,remaining,exported,error");
+    for protected in [false, true] {
+        for reverse in [false, true] {
+            front::<60>(4, protected, reverse);
+            front::<108>(12, protected, reverse);
+            front::<252>(36, protected, reverse);
+            front::<444>(68, protected, reverse);
+            front::<828>(132, protected, reverse);
+            front::<1596>(260, protected, reverse);
+        }
+    }
+}

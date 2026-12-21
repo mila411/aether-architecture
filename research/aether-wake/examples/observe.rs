@@ -5,6 +5,8 @@ mod optical;
 mod physics;
 #[path = "observe/stability.rs"]
 mod stability;
+#[path = "observe/transfer.rs"]
+mod transfer;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("paths") => physics::paths(false),
@@ -18,6 +20,10 @@ fn main() {
         Some("words12") => optical::words12(),
         Some("lengths") => optical::lengths(),
         Some("optics") => optical::optics(),
+        Some("larger") => optical::larger(),
+        Some("horizon") => optical::horizon(),
+        Some("cascade") => transfer::cascade(),
+        Some("guide") => transfer::guide(),
         _ => {
             eprintln!("choose a table in docs/wake/README.md");
             std::process::exit(2)
