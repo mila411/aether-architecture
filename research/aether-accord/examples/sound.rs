@@ -11,6 +11,8 @@ mod challenge;
 mod finite;
 #[path = "sound/fork.rs"]
 mod fork;
+#[path = "sound/separate.rs"]
+mod separate;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("trace") => match_paths::trace(),
@@ -22,6 +24,7 @@ fn main() {
         Some("reservoir") => finite::reservoir(),
         Some("balance") => fork::balance(),
         Some("readback") => fork::readback(),
+        Some("cadence") => separate::cadence(),
         _ => {
             eprintln!("select a table name from docs/accord/README.md");
             std::process::exit(2)

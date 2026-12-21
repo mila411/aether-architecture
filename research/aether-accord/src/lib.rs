@@ -2,6 +2,7 @@
 //! A moving optical section. No reference position, identifier or clock.
 pub use aether_vigil::{optics::Guide, Pair, Ray, Witness, DARK, H, V, ZERO};
 pub mod circuit;
+pub mod junction;
 
 pub const DIRECT: f64 = 1. / 256.;
 pub const SIDE: f64 = 1. / 64.;
