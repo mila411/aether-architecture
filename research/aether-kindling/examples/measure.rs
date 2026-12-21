@@ -8,6 +8,8 @@ mod heat;
 mod loss;
 #[path = "measure/series.rs"]
 mod series;
+#[path = "measure/wave.rs"]
+mod wave;
 #[path = "measure/work.rs"]
 mod work;
 
@@ -30,6 +32,8 @@ fn main() {
         "cutoffs" => loss::cutoffs(),
         "cadence" => work::cadence(),
         "field" => field::measure(),
+        "turns" => wave::run(false),
+        "waveform" => wave::run(true),
         _ => {
             eprintln!("Choose a table listed in docs/kindling/README.md");
             std::process::exit(2)

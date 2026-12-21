@@ -9,6 +9,8 @@ use std::{
     process::ExitCode,
 };
 const FILES: &[(&str, usize)] = &[
+    ("turns", 792),
+    ("waveform", 22528),
     ("thermal", 16),
     ("seams", 924),
     ("repeat", 27),
@@ -307,6 +309,64 @@ fn time_series(p: &Path) {
     }
     assert_eq!(distinct, 20);
 }
+
+fn wave(p: &Path) {
+    let points = read(p, "waveform");
+    let measured = read(p, "turns");
+    let turns = rows(&measured);
+    for trace in rows(&points).chunks_exact(1024) {
+        let (case, line, bond) = (trace[0]["case"], trace[0]["line"], trace[0]["bond"]);
+        let sums: Vec<f64> = trace
+            .chunks_exact(32)
+            .map(|b| b.iter().map(|r| n(r, "tap")).sum())
+            .collect();
+        let mut recognized = [false; 32];
+        for (i, x) in sums.windows(2).enumerate() {
+            if x.iter().all(|a| *a >= 1e-5) {
+                recognized[i] = true;
+                recognized[i + 1] = true;
+            }
+        }
+        let reference: Vec<_> = turns
+            .iter()
+            .filter(|r| r["case"] == case && r["line"] == line && yes(r, "selected"))
+            .collect();
+        assert_eq!(reference.len(), 3);
+        for r in reference {
+            assert!(yes(r, "maximum") && r["bond"] == bond);
+            let mut changes = Vec::new();
+            let mut current = 0;
+            let mut last = None;
+            let mut power = 0.;
+            for (i, x) in trace.iter().enumerate() {
+                assert_eq!(i + 1, count(x, "contact"));
+                assert_eq!(recognized[i / 32], yes(x, "visible"));
+                let v = n(x, "field");
+                power += v * v;
+                if !recognized[i / 32] {
+                    if last.is_some() {
+                        changes.push(current);
+                    }
+                    current = 0;
+                    last = None;
+                } else if v.abs() >= n(r, "level") {
+                    if last == Some(v < 0.) {
+                        current += 1;
+                    }
+                    last = Some(v > 0.);
+                }
+            }
+            changes.push(current);
+            close(power, n(r, "energy"));
+            close(power, n(r, "positive") + n(r, "negative"));
+            assert_eq!(count(r, "flips"), changes.iter().sum::<usize>());
+            assert_eq!(
+                count(r, "turns"),
+                changes.iter().map(|n| n / 2).sum::<usize>()
+            );
+        }
+    }
+}
 fn succession(p: &Path) {
     for file in ["grid", "scale", "change"] {
         let (mut pairs, mut strict) = (0, 0);
@@ -543,13 +603,14 @@ fn main() -> ExitCode {
     if status == ExitCode::SUCCESS {
         let root = std::env::args_os().nth(1).unwrap();
         let p = Path::new(&root);
+        wave(p);
         measure_heat(p);
         boundaries(p);
         time_series(p);
         succession(p);
         jobs(p);
         returned(p);
-        println!("Independent checks passed for energy, thermal boundaries, episodes, forks, process ledgers and returned light.");
+        println!("Independent checks passed for energy, signed waves, thermal boundaries, episodes, forks, process ledgers and returned light.");
     }
     status
 }
