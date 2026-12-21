@@ -70,11 +70,11 @@ pub fn paths() {
 }
 
 pub fn aperture() {
-    println!("case,t,b,alive,prompt,self_return,foreign,mouth,reference,load,expected,act,plus,minus,stored,field_error");
+    println!("case,t,b,alive,prompt,self_return,foreign,mouth,spare,reference,load,expected,act,plus,minus,stored,field_error");
     for (label, t) in Trial::cases() {
         let r = trial(t, &mut Local);
         for e in r.events {
-            println!("{label},{},{},{},{:.11e},{:.11e},{:.11e},{:.11e},{:.11e},{:.11e},{:.11e},{},{:.11e},{:.11e},{:.11e},{:.5e}",e.j,e.b,e.alive,e.prompt.energy(),e.returning.energy(),e.foreign.energy(),e.mouth.energy(),e.reference.energy(),e.load.energy(),(e.prompt+e.foreign).energy()/16.,e.act(),e.reported.0.power(),e.reported.1.power(),e.energy,e.error);
+            println!("{label},{},{},{},{:.11e},{:.11e},{:.11e},{:.11e},{:.11e},{:.11e},{:.11e},{:.11e},{},{:.11e},{:.11e},{:.11e},{:.5e}",e.j,e.b,e.alive,e.prompt.energy(),e.returning.energy(),e.foreign.energy(),e.mouth.energy(),e.spare.energy(),e.reference.energy(),e.load.energy(),(e.prompt+e.foreign).energy()/16.,e.act(),e.reported.0.power(),e.reported.1.power(),e.energy,e.error);
         }
     }
 }

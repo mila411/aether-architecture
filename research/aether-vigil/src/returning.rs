@@ -9,7 +9,6 @@ use crate::{
 };
 
 pub const CROSS: usize = 3;
-pub const OFFSETS: [&str; 2] = ["even", "stagger"];
 pub const LENGTH: usize = 192;
 pub const DELAY: usize = ROUTE - CROSS;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -20,6 +19,8 @@ pub enum Peer {
     Twin,
     Other,
     Relic,
+    Held,
+    Resume,
     Mirror,
 }
 #[derive(Clone, Copy, Debug)]
@@ -52,7 +53,7 @@ impl Default for Trial {
     }
 }
 impl Trial {
-    pub fn cases() -> [(&'static str, Self); 14] {
+    pub fn cases() -> [(&'static str, Self); 16] {
         let t = Self::default();
         let dead = Self {
             peer: Peer::Dead,
@@ -93,6 +94,20 @@ impl Trial {
                 "relic",
                 Self {
                     peer: Peer::Relic,
+                    ..t
+                },
+            ),
+            (
+                "held",
+                Self {
+                    peer: Peer::Held,
+                    ..t
+                },
+            ),
+            (
+                "resume",
+                Self {
+                    peer: Peer::Resume,
                     ..t
                 },
             ),
@@ -205,6 +220,7 @@ pub struct Event {
     pub foreign: Ray,
     pub returning: Ray,
     pub mouth: Ray,
+    pub spare: Ray,
     pub reference: Ray,
     pub load: Ray,
     pub reported: Ray,
@@ -295,13 +311,17 @@ pub fn trial(t: Trial, link: &mut impl Link) -> TrialLog {
     let (mut a_energy, mut b_energy) = (0., 0.);
     let mut alive = true;
     let mut k = 0;
+    let mut wake_at = 0;
     for j in 1..=t.duration {
         for _ in 0..steps(t.pace, j) {
-            if !alive || (t.peer == Peer::Paused && k >= 2) {
+            if !alive || j < wake_at || (t.peer == Peer::Paused && k >= 2) {
                 break;
             }
             k += 1;
-            let driven = matches!(t.peer, Peer::Twin | Peer::Other | Peer::Relic);
+            let driven = matches!(
+                t.peer,
+                Peer::Twin | Peer::Other | Peer::Relic | Peer::Held | Peer::Resume
+            );
             let (x, y) = if t.peer == Peer::Other {
                 (V, H)
             } else {
@@ -343,6 +363,15 @@ pub fn trial(t: Trial, link: &mut impl Link) -> TrialLog {
             r.initially_paid += light.energy();
             let spill = p.ba.enter(if t.flip { -light } else { light });
             r.meter.spent += spill.energy();
+            if k == t.lag + 8 {
+                // The host withholds deliveries after precisely the same prefix
+                // as in the killed-source trial. No wake event crosses the pipe.
+                match t.peer {
+                    Peer::Held => wake_at = usize::MAX,
+                    Peer::Resume => wake_at = j + 38,
+                    _ => {}
+                }
+            }
             if (t.peer == Peer::Dead && k == 2) || (t.peer == Peer::Relic && k == t.lag + 8) {
                 link.stop_b();
                 alive = false;
@@ -401,6 +430,7 @@ pub fn trial(t: Trial, link: &mut impl Link) -> TrialLog {
             foreign,
             returning,
             mouth,
+            spare: dump,
             reference,
             load,
             reported: body.report,

@@ -9,5 +9,9 @@ description = "A continuously coupled witness with no appointment for the past"
 [dependencies]
 aether-wake = { path = "../aether-wake" }
 
+[[bin]]
+name = "vigil"
+path = "src/main.rs"
+
 [lints]
 workspace = true
