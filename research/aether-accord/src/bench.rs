@@ -116,6 +116,12 @@ impl Record {
 }
 
 pub fn run(t: Trial, link: &mut impl Link) -> Record {
+    repeat(t, link, COUNT, COUNT)
+}
+
+/// A longer sequence of A's original prompt. B keeps its original history.
+pub fn repeat(t: Trial, link: &mut impl Link, period: usize, length: usize) -> Record {
+    assert!(period > t.gap && length >= COUNT);
     let mut a = Receiver::new(t.mode);
     let mut b = Witness::default();
     let mut outer = Section::default();
@@ -124,7 +130,7 @@ pub fn run(t: Trial, link: &mut impl Link) -> Record {
     let mut waiting = Cavity::default();
     let mut rec = Record::default();
     let (mut alive, mut k) = (true, 0);
-    for j in 1..=COUNT {
+    for j in 1..=length {
         let mut drive = 0.;
         let mut spent = 0.;
         let parked =
@@ -147,7 +153,12 @@ pub fn run(t: Trial, link: &mut impl Link) -> Record {
                 b = Witness::default();
             }
         }
-        let prompt = packet(j, 1, t.gap, H, V) * (4. * t.scale);
+        let active = length == COUNT || j <= length - COUNT;
+        let prompt = if active {
+            packet(1 + (j - 1) % period, 1, t.gap, H, V) * (4. * t.scale)
+        } else {
+            DARK
+        };
         drive += prompt.energy();
         let foreign = across.advance(waiting.drain());
         let (fresh, loss) = prompt.mix(foreign, 0.5);

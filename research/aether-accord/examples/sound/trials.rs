@@ -61,3 +61,42 @@ pub fn returns() {
         }
     }
 }
+
+pub fn traffic() {
+    println!("mode,scale,period,gap,block,until,prompt,unsolicited,first_excess,max_load,echo,report_out,inside,outside,peak_gap,error");
+    for mode in Mode::ALL {
+        for scale in [1., 2., 4., 8., 12., 16.] {
+            for period in [8, 16, 32, 64] {
+                for gap in [1, 4, 7] {
+                    let mut t = Trial::new(mode, Peer::Dead, scale);
+                    t.gap = gap;
+                    let r = repeat(t, &mut Local, period, 1024 + COUNT);
+                    for (n, chunk) in r.events.chunks(64).enumerate() {
+                        let last = chunk.last().unwrap();
+                        let mut first = String::new();
+                        let (mut extra, mut prompt) = (0, 0);
+                        let (mut high, mut echo, mut sent, mut peak) = (0f64, 0., 0., 0f64);
+                        for e in chunk {
+                            if e.prompt.energy() > 0. {
+                                prompt += 1;
+                            } else {
+                                if e.effect() {
+                                    extra += 1;
+                                    if first.is_empty() {
+                                        first = e.j.to_string();
+                                    }
+                                }
+                                high = high.max(e.load.energy());
+                            }
+                            echo += e.returned.energy();
+                            sent += e.sent.energy();
+                            peak = peak.max((e.inside - e.outside).abs());
+                        }
+                        println!("{},{scale},{period},{gap},{},{},{prompt},{extra},{first},{high},{echo},{sent},{},{},{peak},{}",
+                            mode.name(),n+1,last.j,last.inside,last.outside,r.error);
+                    }
+                }
+            }
+        }
+    }
+}

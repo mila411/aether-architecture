@@ -40,6 +40,7 @@ fn main() {
         Some("antipodes") => mark::antipodes(),
         Some("failures") => trials::failures(),
         Some("returns") => trials::returns(),
+        Some("traffic") => trials::traffic(),
         _ => {
             eprintln!("select a table name from docs/accord/README.md");
             std::process::exit(2)
