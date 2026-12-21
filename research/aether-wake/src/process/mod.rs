@@ -107,6 +107,7 @@ enum Stop {
     Unreported,
     Invalid,
     Reordered,
+    Value,
 }
 impl Stop {
     fn name(self) -> &'static str {
@@ -116,6 +117,7 @@ impl Stop {
             Self::Unreported => "unreported",
             Self::Invalid => "invalid",
             Self::Reordered => "reordered",
+            Self::Value => "value",
         }
     }
 }
@@ -168,6 +170,9 @@ fn trial(
     match case {
         Stop::Invalid => light[FLIGHT + 3] = light[FLIGHT + 2],
         Stop::Reordered => light[FLIGHT + 2..FLIGHT + 22].rotate_left(10),
+        // Reverse a complete sign pair at constant dose. It changes
+        // the least significant bit of the last stored result.
+        Stop::Value => light.swap(LENGTH - 2, LENGTH - 1),
         _ => (),
     }
     let mut b = interpret(&light);
@@ -222,7 +227,7 @@ pub fn experiments(native: bool) -> io::Result<()> {
         for k in 0..FRAME {
             trial(native, Stop::Prefix, 0, mask, k, None)?;
         }
-        for kind in [Stop::Invalid, Stop::Reordered] {
+        for kind in [Stop::Invalid, Stop::Reordered, Stop::Value] {
             trial(native, kind, 0, mask, FRAME, None)?;
         }
     }

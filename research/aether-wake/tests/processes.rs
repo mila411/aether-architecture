@@ -14,7 +14,7 @@ fn run(command: &str) -> String {
 fn interruption_does_not_retract_light_or_publish_an_unsent_commit() {
     let text = run("processes");
     assert_eq!(text, run("local"));
-    let mut counts = [0; 5];
+    let mut counts = [0; 6];
     for row in text.lines().skip(1) {
         let r: Vec<_> = row.split(',').collect();
         assert_eq!(r.len(), 23);
@@ -42,10 +42,16 @@ fn interruption_does_not_retract_light_or_publish_an_unsent_commit() {
                 assert_eq!(&r[5..8], &["b011025", "b100125", "false"]);
                 assert_eq!(&r[12..15], &["3", "0", "2"]);
             }
+            "value" => {
+                counts[5] += 1;
+                assert_eq!(&r[5..8], &["b011025", "b011024", "false"]);
+                assert_eq!(&r[12..15], &["3", "0", "1"]);
+                assert_eq!(r[20], "5");
+            }
             _ => panic!("unexpected condition"),
         }
     }
-    assert_eq!(counts, [96, 2, 64, 2, 2]);
+    assert_eq!(counts, [96, 2, 64, 2, 2, 2]);
 }
 
 #[test]
