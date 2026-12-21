@@ -29,6 +29,7 @@ fn main() {
         Some("cadence") => separate::cadence(),
         Some("twins") => blind::twins(),
         Some("aperture") => blind::aperture(),
+        Some("asking") => blind::asking(),
         _ => {
             eprintln!("select a table name from docs/accord/README.md");
             std::process::exit(2)

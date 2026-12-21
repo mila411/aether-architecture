@@ -55,6 +55,7 @@ struct Sample {
     reference: Ray,
     mouth: Ray,
     other: Ray,
+    loss: f64,
     visit: Visit,
     q: f64,
 }
@@ -129,6 +130,7 @@ impl World {
             reference,
             mouth,
             other: term,
+            loss: d1 + d2 + d3 + visit.loss(),
             visit,
             q: self.local.inside.q,
         }
@@ -324,6 +326,113 @@ pub fn aperture() {
                             layout.name(),first(r.early),first(r.q_first),r.unequal,r.bit_changes,r.body_changes,
                             r.action_changes,r.sum_changes,r.equal_power,r.strain_changes,r.d_actions,r.n_actions,r.n_reports,
                             r.delta,r.scale,r.largest,r.joint,r.intensity,r.peer,r.peer_late,d.book.input,n.book.input,d.book.peak.max(n.book.peak));
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct Loop {
+    world: World,
+    link: Guide,
+    book: Audit,
+}
+impl Loop {
+    fn new(length: usize) -> Self {
+        Self {
+            world: World::default(),
+            link: Guide::new(length),
+            book: Audit::default(),
+        }
+    }
+    fn energy(&self) -> f64 {
+        self.world.energy() + self.link.energy()
+    }
+    fn step(&mut self, x: Ray, extra: Ray, test: &Listening, other: bool) -> Visit {
+        let before = self.energy();
+        let (drive, discard) = x.mix(self.link.exit(), test.share);
+        let present = if other { x } else { DARK };
+        let (independent, unused) = present.mix(DARK, test.share);
+        let outside = if other {
+            [independent, extra]
+        } else {
+            [DARK; 2]
+        };
+        let own = [drive, if other { DARK } else { extra }];
+        let sample = self.world.step(Layout::Paired, own, outside, other);
+        let visit = sample.visit;
+        let mut waste = sample.loss + discard.energy() + unused.energy();
+        let launch = if test.connected {
+            visit.body.report
+        } else {
+            waste += visit.body.report.energy();
+            DARK
+        };
+        self.link.advance(launch);
+        self.book.book(
+            before,
+            x.energy() + extra.energy() + present.energy(),
+            self.energy(),
+            waste,
+        );
+        visit
+    }
+}
+
+struct Listening {
+    share: f64,
+    connected: bool,
+}
+
+pub fn asking() {
+    println!("shape,drive,link,share,connected,first_report,first_difference,first_action_difference,unequal,actions,arm_changes,energy_d,energy_n,gap,peak,error");
+    for shape in ["turn", "line"] {
+        for drive in [1., 2., 4., 6., 8., 12., 16.] {
+            for length in [1, 3, 13, 34] {
+                for share in [0.125, 0.5, 0.875] {
+                    for connected in [false, true] {
+                        let test = Listening { share, connected };
+                        let (mut d, mut n) = (Loop::new(length), Loop::new(length));
+                        let (mut start, mut fork, mut act) = (None, None, None);
+                        let (mut diff, mut actions, mut arms) = (0, 0, 0);
+                        let (mut ed, mut en, mut gap, mut peak) = (0., 0., 0., 0f64);
+                        for j in 1..=END {
+                            let x = match j {
+                                FRESH..=152 => H,
+                                155..=164 => {
+                                    if shape == "turn" {
+                                        V.turn(1.)
+                                    } else {
+                                        H
+                                    }
+                                }
+                                172..=179 => -H,
+                                _ => DARK,
+                            } * drive;
+                            let old = if j == 1 { H * 12. } else { DARK };
+                            let a = d.step(x, old, &test, false);
+                            let b = n.step(x, old, &test, true);
+                            if a.body.report != DARK || b.body.report != DARK {
+                                start.get_or_insert(j);
+                            }
+                            if a.difference != b.difference {
+                                diff += 1;
+                                fork.get_or_insert(j);
+                            }
+                            if a.effect() != b.effect() {
+                                actions += 1;
+                                act.get_or_insert(j);
+                            }
+                            arms += (a.body.arm() != b.body.arm()) as usize;
+                            ed += a.body.report.energy();
+                            en += b.body.report.energy();
+                            let delta = distance(a.difference, b.difference);
+                            gap += delta;
+                            peak = peak.max(delta.sqrt());
+                        }
+                        let field = |v: Option<usize>| v.map(|i| i.to_string()).unwrap_or_default();
+                        println!("{shape},{drive},{length},{share},{},{},{},{},{diff},{actions},{arms},{ed},{en},{gap},{peak},{}",connected as u8,field(start),field(fork),field(act),n.book.peak.max(d.book.peak));
                     }
                 }
             }
