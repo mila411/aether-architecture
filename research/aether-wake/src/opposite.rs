@@ -62,7 +62,7 @@ impl Detector {
         let p = ray.power();
         self.peak = self.peak.max(p);
         self.total += p;
-        if self.first == 0 && p >= cut {
+        if self.first == 0 && p > 0. && p >= cut {
             self.first = t;
         }
     }

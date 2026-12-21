@@ -1,6 +1,16 @@
 use aether_wake::{lab::*, opposite::*, *};
 
 #[test]
+fn a_dark_source_cannot_report_a_first_ray_even_at_zero_threshold() {
+    let (d, light, remaining, err) = observe(Line::still(), tapped(), false);
+    assert_eq!(
+        (d.first, d.peak, d.total, remaining, err),
+        (0, 0., 0., 0., 0.)
+    );
+    assert_eq!(light, [ZERO; WINDOW]);
+}
+
+#[test]
 fn symmetry_does_not_reduce_to_counting_boundaries() {
     let (a, b) = (0b000001011111, 0b000001101111);
     assert_eq!(boundaries(a), boundaries(b));
