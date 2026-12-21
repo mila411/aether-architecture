@@ -126,6 +126,8 @@ mod lag;
 mod pair;
 #[path = "soundings/recurrence.rs"]
 mod recurrence;
+#[path = "soundings/tracks.rs"]
+mod tracks;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("flights") => first::flights(),
@@ -138,6 +140,7 @@ fn main() {
         Some("masks") => comb::masks(),
         Some("blind") => lag::blind(),
         Some("separation") => lag::separation(),
+        Some("tracks") => tracks::tracks(),
         _ => {
             eprintln!("choose a record from docs/spindrift");
             std::process::exit(2)
