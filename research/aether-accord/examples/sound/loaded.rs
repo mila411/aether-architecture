@@ -192,6 +192,17 @@ pub fn repair() {
                                 };
                                 let quiet = exercise(s, false);
                                 let live = exercise(s, true);
+                                if pickoff == Pickoff::Before && wire == Wiring::Cut {
+                                    let after = Setting {
+                                        pickoff: Pickoff::After,
+                                        ..s
+                                    };
+                                    for (r, lit) in [(&quiet, false), (&live, true)] {
+                                        let other = exercise(after, lit);
+                                        assert_eq!(r.flags, other.flags);
+                                        assert_eq!((r.peak, r.last), (other.peak, other.last));
+                                    }
+                                }
                                 let changes = quiet
                                     .flags
                                     .iter()
