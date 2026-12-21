@@ -1,0 +1,13 @@
+[package]
+name = "aether-vane"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Reciprocal scattering at three deformable mouths"
+
+[dependencies]
+aether-accord = { path = "../aether-accord" }
+
+[lints]
+workspace = true
