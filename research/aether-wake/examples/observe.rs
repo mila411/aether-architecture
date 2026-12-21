@@ -1,4 +1,6 @@
 #![forbid(unsafe_code)]
+#[path = "observe/optical.rs"]
+mod optical;
 #[path = "observe/physics.rs"]
 mod physics;
 #[path = "observe/stability.rs"]
@@ -13,6 +15,9 @@ fn main() {
         Some("modes") => stability::modes(),
         Some("rest") => stability::rest(),
         Some("wakes") => stability::wakes(),
+        Some("words12") => optical::words12(),
+        Some("lengths") => optical::lengths(),
+        Some("optics") => optical::optics(),
         _ => {
             eprintln!("choose a table in docs/wake/README.md");
             std::process::exit(2)
