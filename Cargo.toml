@@ -5,6 +5,7 @@ members = [
     "research/aether-refrain",
     "research/aether-undertone",
     "research/aether-ember",
+    "research/aether-kindling",
 ]
 exclude = ["prototype"]
 resolver = "2"

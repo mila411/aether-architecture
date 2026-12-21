@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The five library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The six library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -34,6 +34,7 @@ The five library crates and their experiments form a family of models. The rows 
 | [Refrain](research/aether-refrain/src/lib.rs) | Two populations of rotating modes and heat in each frequency band | A spectrum, balanced ports, a contact clock, split light, guides and an external eye | Can a response travel through light when the state of the original material cannot cross? |
 | [Undertone](research/aether-undertone/src/lib.rs) | Site velocity and heat, link strain and any light in flight | A finite line, contact order, external lamps, paths, release times for the relay and observation windows | Which history can start a motion that a small lamp error can also start? |
 | [Ember](research/aether-ember/src/circuit.rs) | Finite work on active links, motion, heat, fields in flight and a collecting load | Initial stores, local cadence, one moving endpoint, a split and return paths | Can we know that a light has gone out after spending the opportunity to notice? |
+| [Kindling](research/aether-kindling/src/lib.rs) | Temperature, strain, velocity, earned work and light in flight | Reversible-work bound, local conversion, optical geometry, heat capacity and a schedule of contacts | Does a third light need one of the others to go out? |
 
 ## Build a system from a consequence
 
@@ -50,6 +51,10 @@ The [CLI](research/aether-undertone/src/main.rs) supplies exposure, phase and gu
 [Ember](docs/notes/ETHER_EMBER.md) keeps Undertone's passive step. A separate call to [apply work](research/aether-undertone/src/lib.rs) can strengthen existing strain. Each [emitter](research/aether-ember/src/lib.rs) has to pay this cost. The [transport](research/aether-ember/src/transport.rs) integrates signed fields on independent calendars. The [plate](research/aether-ember/src/junction.rs) uses both free faces once. The [complete circuit](research/aether-ember/src/circuit.rs) feeds one of three passive exits back to its first source. The other beam from the plate illuminates a dormant body. The optical load can remember an interruption until the body spends its reserve.
 
 In the [process comparison](research/aether-ember/src/service/mod.rs) the apparatus delivers light and separate ticket offers. The [worker](research/aether-ember/src/service/worker.rs) uses one of two local decisions to admit a claim. No parent clock or crash notification is available to those decisions. A different history at the tap can spend the standby's next observation. Closing the path from the plate back to the source makes that same intervention change later communication. These are real child processes, with simulated physical event times.
+
+[Kindling](docs/notes/ETHER_KINDLING.md) removes the initial stores and the active sites. A [periodic line](research/aether-kindling/src/lib.rs) absorbs each squared amplitude as heat. Every bond can recover part of the work available from two finite temperatures. The same balance pays for thermal stress and growth of existing motion. Radiation, loss, stored work and heat are separate entries. [Optical paths](research/aether-kindling/src/optics.rs) delay the light. No observer selects where to send it. Absorption discards phase on arrival.
+
+The [counter](research/aether-kindling/src/seams.rs) uses a first optical sum to estimate the number of warm regions. Its second reading exposes the cost of assuming a cold background. Keeping an external integral of lost light corrects some of that error. The [worker](research/aether-kindling/src/service/worker.rs) instead collects a finite optical balance for local requests. In the [return experiment](research/aether-kindling/src/service/returned.rs), unspent light can leave for another line. A local job can change the next body's opportunity to emit.
 
 ## Follow one observation through the code
 
@@ -105,6 +110,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - In [continuity](docs/notes/ETHER_CONTINUITY.md) and [fusion](docs/notes/ETHER_FUSION.md) the solver, restricted reader and offline replay have distinct responsibilities. A distributed deployment of the global moments is outside the claim.
 - The [local phase experiment](docs/notes/ETHER_BACKACTION.md) tests a finite domain of dependence in a synchronous solver. Only the restricted reader runs across a process boundary. The feedback circuits are part of the experiment driver. In [Afterlight](docs/afterlight/README.md) the optional reader again runs across a pipe. The transfer of a mechanical state between experimental worlds happens inside the solver process.
 - In [Recall](docs/recall/README.md) the link and optical propagation are finite and local inside one synchronous process. Only the eight deposits, or a header alone, cross into the reader. No solution to distributed clock synchronization is assumed or established.
+- In [Kindling](docs/kindling/PROCESS.md) three identical children each advance one material line and a local ledger. [Pipes](research/aether-kindling/src/service/native.rs) carry material settings, optical fields and separate job offers. The harness steps the children, transports light and compares the observed records. A real exit, a closed guide, an application pause and the end of an optical episode have distinct meanings.
 
 ## Transport
 

@@ -6,7 +6,25 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the five research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the six research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 04 · A worker outlived its last job
+
+[Kindling](../docs/notes/ETHER_KINDLING.md) starts at rest with no work balance. The temperature differences left after absorption can charge ordinary bonds. Follow [one light into darkness](../docs/kindling/index.html#fork), [count warm regions from a single optical sum](../docs/kindling/index.html#seams) and compare [sixteen handoffs](../docs/kindling/index.html#crossing) with the light still reaching each worker's collector.
+
+```sh
+cargo build --offline --release --locked -j 1 -p aether-kindling
+s=target/release/kindling
+"$s" first
+"$s" relay
+"$s" fork 416
+"$s" balanced
+"$s" loss 256
+"$s" both 256
+"$s" seams 000000111111 001001110110 101010101010
+```
+
+The second line radiates 0.09055 units after isolation at contact 416. Return its stored work to heat before isolation and the result falls to 0.00109. In a different geometry, taking away one of two balanced contributions can light the receiver. [Trace all 25 tables](../docs/kindling/README.md#reproduce-the-archive) from the [material law](aether-kindling/src/lib.rs) to [live processes](aether-kindling/src/service/crossings.rs). Each transition can give the next answer in time and still leave a contradictory history.
 
 ## Construction 03 · After the lamps
 

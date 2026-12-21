@@ -60,6 +60,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **03 · [Ember](ETHER_EMBER.md)** starts two still sources from a single moving site. Watch a shared rhythm disappear, then ask one more flash which outlet led. A third light can mark a loss and spend the chance to mark another. Give two processes the same ticket. [Instrument](../ember/index.html) · [Data and reproduction](../ember/README.md) · [Process failures](../ember/SERVICES.md)
 
+**04 · [Kindling](ETHER_KINDLING.md)** begins with no active sites and no usable work. A thermal contrast can pay for a new light. Count warm regions in one observation. Follow an apparently seamless transfer to the first incompatible entry in a worker's ledger. [Instrument](../kindling/index.html) · [Data and reproduction](../kindling/README.md) · [The sixteen transitions](../kindling/CROSSINGS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

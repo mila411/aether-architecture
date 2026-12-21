@@ -1,0 +1,9 @@
+# When only one light has gone out
+
+The earlier follow-up took the 85 settings in which the third light began after both other episodes had ended. Our original question concerned **one** death. In another 64 of the same 720 worlds the third light began after just one optical end, four with a right-censored history. Do not discard these. Keep the broad test and the original strict test intact.
+
+For every setting record the whole 128-position permission history for each line. Use the same isolated tap, initially empty, 3/4 retention, fresh offers every 32 contacts and price 10⁻⁵ as in the process experiment. A one is a paid operation in this replay. Give the collector neither the optical threshold decision nor a message about an earlier death. With a sink the histories can be recovered from the tap alone. This longer test is an in-memory workload, separate from the native process runs.
+
+If both donors had episodes and the third began after the first of their two ends, fork the third after the earlier end plus one flight. The last light launched in that final block has just arrived. Preserve the full prefix, including the collector, and mark any trial where the fork already falls inside the first bright block. Compare the observed suffix with darkness, spatially uniform input at the same total power on every contact, and darkness after discharge to heat. Test both sustained appearance and access to a paid job. The last block of light is a laboratory reading. It is never a control input to a worker.
+
+Report a third worker's first grant, whether a donor had already done work, whether a donor still handles that key, and the stricter event of gapless, unique grants from the first through the last accepted request with the third worker alone taking over after the donors stop. Include every empty offer outside this interval in the record. Neither an optical end nor a light-powered computation can certify continuity of a ledger.
