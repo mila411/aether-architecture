@@ -1,4 +1,6 @@
 #![forbid(unsafe_code)]
+#[path = "observe/challenge.rs"]
+mod challenge;
 #[path = "observe/jobs.rs"]
 mod jobs;
 #[path = "observe/optical.rs"]
@@ -31,6 +33,9 @@ fn main() {
         Some("inherit") => jobs::inherit(),
         Some("exposure") => jobs::exposure(),
         Some("ordering") => order::ordering(),
+        Some("withdrawals") => challenge::withdrawals(),
+        Some("prices") => challenge::prices(),
+        Some("suffix") => challenge::suffix(),
         _ => {
             eprintln!("choose a table in docs/wake/README.md");
             std::process::exit(2)
