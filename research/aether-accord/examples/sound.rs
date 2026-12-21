@@ -21,6 +21,8 @@ mod mark;
 mod origin;
 #[path = "sound/separate.rs"]
 mod separate;
+#[path = "sound/transit.rs"]
+mod transit;
 #[path = "sound/trials.rs"]
 mod trials;
 fn main() {
@@ -48,6 +50,7 @@ fn main() {
         Some("repair") => loaded::repair(),
         Some("boundary") => origin::boundary(),
         Some("orientation") => mark::orientation(),
+        Some("transit") => transit::transit(),
         _ => {
             eprintln!("select a table name from docs/accord/README.md");
             std::process::exit(2)
