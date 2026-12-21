@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 //! A homogeneous periodic line. Every bond starts with zero usable work.
 //! A positive temperature difference is a resource. The uniform part is not.
+pub mod optics;
+
 pub const N: usize = 12;
 pub type Field = [f64; N];
 pub const DARK: Field = [0.; N];
