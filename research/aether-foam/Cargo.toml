@@ -1,0 +1,13 @@
+[package]
+name = "aether-foam"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "A receiver that disperses between arrivals"
+
+[dependencies]
+aether-shoal = { path = "../aether-shoal" }
+
+[lints]
+workspace = true
