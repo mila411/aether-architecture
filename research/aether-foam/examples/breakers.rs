@@ -115,6 +115,8 @@ fn main() {
         Some("inquiry") => recoil::inquiry(),
         Some("shoal") => shore::shoal(),
         Some("atlas") => shore::atlas(),
+        Some("lattice") => meeting::lattice(),
+        Some("fragments") => arrival::fragments(),
         _ => {
             eprintln!("give a table stem from docs/foam");
             std::process::exit(2)

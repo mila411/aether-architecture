@@ -329,3 +329,70 @@ pub fn timing() {
         }
     }
 }
+
+/// All subsets of the nine sites supporting the right packet at t=4.
+/// The second intervention flips the omitted sites instead of deleting
+/// them, retaining the energy of every site before subsequent mixing.
+pub fn fragments() {
+    println!("case,mask,kept,before,after,removed,right,predicted,even,odd,offer,paid,other,heat,energy,balance,error");
+    let mut donor = Water::new(N, Material::default(), Boundary::Open);
+    for t in 0..4 {
+        donor.step(
+            |i| {
+                (
+                    if t == 0 && i == C {
+                        flash(4.)
+                    } else {
+                        Beam::OFF
+                    },
+                    true,
+                )
+            },
+            |_, _| {},
+        );
+    }
+    let before = donor.energy();
+    let weights = &donor.field[C + 4..=C + 12];
+    for name in ["keep", "sign"] {
+        for mask in 0_u32..512 {
+            let mut s = donor.clone();
+            let mut a = Record::new(N);
+            let mut predicted = 0.;
+            for (k, m) in s.field[C + 4..=C + 12].iter_mut().enumerate() {
+                if mask & (1 << k) == 0 {
+                    m.right *= if name == "keep" { 0. } else { -1. };
+                }
+                predicted += m.right * weights[8 - k].right / (1.6 * 0.5_f64.sqrt());
+            }
+            let after = s.energy();
+            let mut arriving = 0.;
+            let mut y = Event::default();
+            for t in 4..=24 {
+                if t == 8 {
+                    arriving = s.field[C + 16].right;
+                }
+                a.step(
+                    &mut s,
+                    |i| {
+                        (
+                            if t == 8 && i == C + 16 {
+                                flash(4.)
+                            } else {
+                                Beam::OFF
+                            },
+                            true,
+                        )
+                    },
+                    |i, x| {
+                        if t == 8 && i == C + 16 {
+                            y = x
+                        }
+                    },
+                );
+            }
+            let balance = (after + a.ledger.input - a.ledger.spent() - s.energy()).abs();
+            println!("{name},{mask},{},{before},{after},{},{arriving},{predicted},{},{},{},{},{},{},{},{balance},{}",
+            mask.count_ones(),before-after,y.light.even,y.light.odd,y.offer,bit(y.paid()),a.actions-usize::from(y.paid()),a.ledger.heat,s.energy(),a.error);
+        }
+    }
+}

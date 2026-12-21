@@ -138,3 +138,33 @@ pub fn margins() {
         }
     }
 }
+
+/// The distance and delay margins suggested a sampling effect. Cross
+/// them and remove spreading. At zero spread, intersection requires
+/// distance + 2*lag to be divisible by four at an actual contact.
+pub fn lattice() {
+    header();
+    for (name, spread) in [
+        ("sharp", 0.),
+        ("narrow", 0.0625),
+        ("standard", 0.125),
+        ("broad", 0.25),
+    ] {
+        for mask in 0..4 {
+            let p = lamps(9. / 64., mask);
+            for distance in 28..=36 {
+                for lag in 0..=6 {
+                    run(
+                        name,
+                        Setup {
+                            distance,
+                            lag,
+                            law: Material { spread, ..p.law },
+                            ..p
+                        },
+                    );
+                }
+            }
+        }
+    }
+}
