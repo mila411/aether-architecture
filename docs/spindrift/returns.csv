@@ -1,4 +1,4 @@
-n,hops,spread,amp,mass,one,two,three,second_at,third_at,second_gap,third_gap,second_offer,third_offer,second_thermal,third_thermal,second_matched,third_matched,jobs,here,last,collapses,flying,loose_source,loose_far,heat,escape,ceiling,error
+n,hops,spread,amp,mass,one,two,three,second_at,third_at,second_gap,third_gap,second_offer,third_offer,second_thermal,third_thermal,second_matched,third_matched,jobs,here,last,doses_landed,flying,loose_source,loose_far,heat,escape,ceiling,error
 8,1,0,3,4,0,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,1,1,0,1,0,0,8,1.9299557843873152,7.070044215612685,0.0000000000000000000000000000000006189044465048968,0.0000000000000017763568394002505
 8,1,0,4,4,0,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,1,1,0,1,0,0,8,5.104375000000001,10.895625000000003,0.0000000000000000000000000000000000039663223326378686,0.000000000000005329070518200751
 8,1,0,6,4,0,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,1,1,0,1,0,0,8,16.573174999999996,19.42682499999999,0.00000000000000000000000000020545360756590277,0.000000000000014210854715202004

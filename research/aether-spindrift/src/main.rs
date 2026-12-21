@@ -56,7 +56,7 @@ impl Scope {
 // It can count the work but cannot re-evaluate the supplied word.
 fn count(mut field: Sheet, drive: Comb) -> io::Result<()> {
     let mut out = io::BufWriter::new(io::stdout().lock());
-    writeln!(out, "lag,paid,received,off_phase")?;
+    writeln!(out, "lag,paid,received_parts,off_phase")?;
     let step = drive.interval();
     let (mut hits, mut extra) = (0, 0);
     for t in 0..=step * (field.sites.len() / drive.pitch + 2) {
@@ -75,10 +75,11 @@ fn count(mut field: Sheet, drive: Comb) -> io::Result<()> {
         if t % step == 0 {
             writeln!(out, "{},{paid},{hits},{extra}", t / step)?;
             extra = 0;
+            hits = 0;
         } else {
             extra += paid;
         }
-        hits = next;
+        hits += next;
     }
     out.flush()
 }

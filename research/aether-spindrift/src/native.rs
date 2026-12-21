@@ -82,6 +82,15 @@ pub fn physical(s: &Sheet, start: usize, end: usize) -> Vec<u64> {
 }
 pub fn init(s: &Sheet, start: usize, end: usize) -> Vec<u64> {
     let law = s.law();
+    // The pipe carries only the parameters varied by the native bench.
+    // Reject other optical materials instead of silently resetting them.
+    assert_eq!(
+        law.foam,
+        Material {
+            spread: law.foam.spread,
+            ..Law::default().foam
+        }
+    );
     let (kind, z) = match law.capture {
         Capture::Mix(x) => (0, x),
         Capture::Matched(x) => (1, x),

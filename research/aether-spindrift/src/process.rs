@@ -17,6 +17,7 @@ const CASES_HERE: &[&str] = &[
     "late",
     "stagger",
     "seam",
+    "skew",
     "loop",
     "lag",
 ];
@@ -34,9 +35,9 @@ fn start(name: &str) -> Sheet {
             s
         }
         "lag" => Comb::clear(12).sheet(&[true, true, false, true, true, false, false, false]),
-        "seam" => {
+        "seam" | "skew" => {
             let mut s = Sheet::new(SIZE, Law::default(), 0);
-            s.stream[RESOLUTION * MID - 1].right = 1;
+            s.stream[RESOLUTION * MID - 1].right = if name == "skew" { 2 } else { 1 };
             s.stream[RESOLUTION * MID].left = 1;
             s
         }
@@ -54,7 +55,7 @@ fn front(name: &str, i: usize, t: usize) -> (Beam, bool) {
             },
             true,
         ),
-        "seam" => (Beam::OFF, true),
+        "seam" | "skew" => (Beam::OFF, true),
         "lag" if t == 0 => Comb::clear(12).pulse(i),
         "lag" => (Beam::OFF, true),
         "newborn" => input("pair", i, t),
@@ -149,7 +150,7 @@ impl Run {
 
 pub fn run(native: bool) -> io::Result<()> {
     let mut out = io::BufWriter::new(io::stdout().lock());
-    writeln!(out,"case,split,t,n,left,right,spawn,joined,inward,spill,paid,jobs,here,offer,hit,received,middle_same,loose,flying,motion,kinetic,heat,escape,energy,error")?;
+    writeln!(out,"case,split,t,n,left,right,spawn,joined,inward,spill,paid,jobs,here,offer,hit,received,middle_same,loose,flying,momentum,motion,kinetic,heat,escape,energy,error")?;
     let mut cuts = Run {
         cuts: [0; 4],
         actors: [
@@ -161,6 +162,7 @@ pub fn run(native: bool) -> io::Result<()> {
     };
     for (split, a, b) in [("inside", 40, 56), ("edge", 48, 64), ("shared", 33, 49)] {
         let mut reference = Vec::new();
+        let mut initial_middle = Vec::new();
         for &name in CASES_HERE {
             if name == "newborn" && split != "inside" {
                 continue;
@@ -168,7 +170,8 @@ pub fn run(native: bool) -> io::Result<()> {
             let mut s = start(name);
             let n = s.sites.len();
             let mut jobs = 0;
-            let mut energy = s.state().energy();
+            let initial = s.state();
+            let mut energy = initial.energy();
             let mut escape = 0.;
             let target = if n == 32 { 0 } else { MID };
             cuts.cuts = if n == 32 {
@@ -182,6 +185,14 @@ pub fn run(native: bool) -> io::Result<()> {
             };
             for j in 0..3 {
                 let cmd = init(&s, cuts.cuts[j], cuts.cuts[j + 1]);
+                if j == 1 {
+                    if name == "pair" {
+                        initial_middle = cmd.clone()
+                    }
+                    if matches!(name, "substitute" | "warm" | "newborn") {
+                        assert_eq!(cmd, initial_middle)
+                    }
+                }
                 assert!(cuts.actors[j].ask(&cmd)?.is_empty())
             }
             let mut same = true;
@@ -222,10 +233,11 @@ pub fn run(native: bool) -> io::Result<()> {
                 let landed: u64 = impacts.iter().map(|i| i.amount).sum();
                 let error = (energy - escape - z.energy()).abs();
                 assert!(error < 1e-10 * (1. + energy));
-                assert_eq!(z.momentum, 0.);
-                writeln!(out,"{name},{split},{t},{n},{},{},{},{},{},{},{paid},{jobs},{},{},{},{landed},{},{},{},{},{},{},{escape},{energy},{error}",
+                assert_eq!(z.amount(), initial.amount());
+                assert_eq!(z.momentum, initial.momentum);
+                writeln!(out,"{name},{split},{t},{n},{},{},{},{},{},{},{paid},{jobs},{},{},{},{landed},{},{},{},{},{},{},{},{escape},{energy},{error}",
                     cuts.cuts[1],cuts.cuts[2],u8::from(fresh),u8::from(name=="newborn"&&t>=2),r.inward,r.spill,
-                    u8::from(events[target].paid()),events[target].offer,impacts[target].amount,u8::from(same),z.loose,z.flying,z.motion,z.kinetic,z.heat)?;
+                    u8::from(events[target].paid()),events[target].offer,impacts[target].amount,u8::from(same),z.loose,z.flying,z.momentum,z.motion,z.kinetic,z.heat)?;
             }
         }
     }

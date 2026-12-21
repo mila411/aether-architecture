@@ -7,7 +7,7 @@ fn offer(law: Law, mut old: Motion) -> f64 {
 }
 
 pub fn returns() {
-    println!("n,hops,spread,amp,mass,one,two,three,second_at,third_at,second_gap,third_gap,second_offer,third_offer,second_thermal,third_thermal,second_matched,third_matched,jobs,here,last,collapses,flying,loose_source,loose_far,heat,escape,ceiling,error");
+    println!("n,hops,spread,amp,mass,one,two,three,second_at,third_at,second_gap,third_gap,second_offer,third_offer,second_thermal,third_thermal,second_matched,third_matched,jobs,here,last,doses_landed,flying,loose_source,loose_far,heat,escape,ceiling,error");
     for n in [8, 12, 16, 24, 31, 32, 40, 48] {
         for hops in 1..=8 {
             for d in [
