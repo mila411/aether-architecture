@@ -14,6 +14,21 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## What crossed the sheet when all the openings were gone?
+
+**[Shoal · Construction 09](docs/shoal/README.md)** &nbsp;·&nbsp; [Explore the ring](https://mila411.github.io/aether-architecture/shoal/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_SHOAL.md)
+
+For **17 contacts** light cannot cross anywhere. Then three sites open across the ring. Erase the motion at every formerly open site and the passage still appears. Reverse the motion at alternate sites, preserving the energy at each one, and it disappears.
+
+[Start a new worker in the dark](docs/shoal/index.html#blank). Its strip was missing when the two sources flashed. It can receive their comparison. [It cannot tell whether a job was done](docs/shoal/index.html#job) if the first actuator left no acknowledgement.
+
+```sh
+cargo build --release --locked --offline -p aether-shoal -j 1 --bin shoal
+target/release/shoal demo
+```
+
+[Send your own light](docs/shoal/README.md#send-your-own-front) · [Where the motion went](docs/shoal/FIELD.md) · [One receiver](docs/shoal/OPERATION.md) · [Reproduce all 23 tables](docs/shoal/README.md#reproduce-all-23-tables)
+
 ## Does light remember which side came first?
 
 **[Vane · Construction 08](docs/vane/README.md)** &nbsp;·&nbsp; [Enter the observatory](https://mila411.github.io/aether-architecture/vane/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_VANE.md)
@@ -139,7 +154,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The seventeen rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The eighteen rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -160,6 +175,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Vigil](docs/vigil/README.md) | Remove the instruction to begin reading | A missing return can operate the load. An independent source can restore the exact silence. |
 | [Accord](docs/accord/README.md) | Let both paths change under illumination | An optical return can align the paths or make an otherwise quiet receiver operate 740 times. |
 | [Vane](docs/vane/README.md) | Let the junction acquire a direction | Mirror the entire history or reverse only its second half. Only the latter can change the common reading. |
+| [Shoal](docs/shoal/README.md) | Remove every permanent opening | A new passage forms where none existed. Prevent every earlier opening and the same comparison can survive. |
 
 ## Who decides when to shine?
 
@@ -214,6 +230,7 @@ In the last two pipes [the same two old impacts](docs/recall/README.md) reach a 
 Use current stable Rust on macOS or Linux. The root workspace has **no third-party crates** and forbids unsafe code. No broker, account, remote service or GPU is needed for these commands.
 
 ```sh
+cargo test --offline --locked -p aether-shoal -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -239,6 +256,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-vigil`](research/aether-vigil/) | Continuous observation, signed interference and a two-body optical instrument |
 | [`research/aether-accord`](research/aether-accord/) | Changing optical paths, active interrogation and a light-driven register |
 | [`research/aether-vane`](research/aether-vane/) | Three moving mouths, a comparison of orders, a listening body and an unreliable allocator |
+| [`research/aether-shoal`](research/aether-shoal/) | A moving sheet, emerging apertures, a pulse counter and a late worker |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

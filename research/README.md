@@ -6,7 +6,20 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the ten research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the eleven research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 09 · After the aperture
+
+[Shoal](../docs/notes/ETHER_SHOAL.md) keeps only motion between contacts. Close a whole sheet for 17 contacts, then measure a passage on the other side of the ring. On a line, two orders make two pulses or one. A blank strip can receive the comparison even when it first enters the experiment after the light has gone.
+
+```sh
+cargo build --release --locked --offline -p aether-shoal -j 1 --bin shoal --example shallows
+target/release/shoal demo
+target/release/examples/shallows cuts
+target/release/shoal processes
+```
+
+[Enter the room](../docs/shoal/index.html) · [Before the first trial](../docs/shoal/PROTOCOL.md) · [Field law](../docs/shoal/FIELD.md) · [Receiver](../docs/shoal/OPERATION.md) · [Late worker](../docs/shoal/PROCESS.md) · [23 tables and independent checks](../docs/shoal/README.md)
 
 ## Construction 08 · Which side remembers?
 

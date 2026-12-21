@@ -70,6 +70,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **08 · [Vane](ETHER_VANE.md)** lets light deform the junction itself. Two pairs of flashes can leave a comparison of their orders without supplying a first side. A hidden difference in the apparatus can change which way a later inquiry travels. [Instrument](../vane/index.html) · [Data and reproduction](../vane/README.md) · [The relaxed map](../vane/RETURN.md) · [Three processes](../vane/PROCESS.md)
 
+**09 · [Shoal](ETHER_SHOAL.md)** removes the enduring opening. Two travelling motions can meet where nothing moved during writing. A fresh receiver can recover a comparison yet fail to learn who acted. [Observatory](../shoal/index.html) · [Data and reproduction](../shoal/README.md) · [Field law](../shoal/FIELD.md) · [Paid effects](../shoal/PROCESS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
