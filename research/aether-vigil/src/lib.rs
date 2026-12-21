@@ -4,6 +4,7 @@
 pub mod circulation;
 pub mod lab;
 pub mod optics;
+pub mod returning;
 pub use aether_wake::{Pair, X, ZERO};
 use std::ops::{Add, Mul, Neg};
 

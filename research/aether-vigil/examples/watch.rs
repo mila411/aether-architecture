@@ -5,6 +5,8 @@ mod ball;
 mod circulation;
 #[path = "watch/long.rs"]
 mod long;
+#[path = "watch/network.rs"]
+mod network;
 #[path = "watch/physics.rs"]
 mod physics;
 #[path = "watch/starting.rs"]
@@ -29,6 +31,10 @@ fn main() {
         Some("edges") => ball::edges(),
         Some("spring") => circulation::spring(),
         Some("orbit") => circulation::orbit(),
+        Some("returns") => network::returns(),
+        Some("paths") => network::paths(),
+        Some("aperture") => network::aperture(),
+        Some("pairs") => network::pairs(),
         _ => {
             eprintln!("choose a table from docs/vigil/README.md");
             std::process::exit(2)

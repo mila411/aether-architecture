@@ -17,6 +17,12 @@ pub const PACES: [&str; 7] = [
 pub fn steps(pace: &str, j: usize) -> usize {
     match pace {
         "even" => 1,
+        // Six contacts, then 41 single contacts and five empty encounters.
+        "stagger" => match (j - 1) % 47 {
+            0 => 6,
+            42..=46 => 0,
+            _ => 1,
+        },
         "slow" => usize::from(j % 2 == 1),
         "fast" => 2,
         "bursts" => [3, 0, 0, 1, 2, 0][(j - 1) % 6],
