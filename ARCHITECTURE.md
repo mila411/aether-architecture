@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The eight library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The nine library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -37,6 +37,7 @@ The eight library crates and their experiments form a family of models. The rows
 | [Kindling](research/aether-kindling/src/lib.rs) | Temperature, strain, velocity, earned work and light in flight | Reversible-work bound, local conversion, optical geometry, heat capacity and a schedule of contacts | Does a third light need one of the others to go out? |
 | [Wake](research/aether-wake/src/lib.rs) | Two real components of motion per site | Alternating passes, local rotation, open ports, phase references, a record format and prices for applications | Which past can the motion still reveal while it is paying for its next job? |
 | [Vigil](research/aether-vigil/src/lib.rs) | Four signed components per site, plus real fields on any attached guides | Local opportunities to move, two axes, analyser, yields and path geometry | What can a continuously coupled observer learn about when and from whom a light came? |
+| [Accord](research/aether-accord/src/lib.rs) | Two free displacements, momenta, circulating fields and light in flight | Ordered work exchanges, a hybrid junction, thresholds and port orientation | Can both paths change and still provide a comparison? |
 
 ## Build a system from a consequence
 
@@ -65,6 +66,10 @@ The [application](research/aether-wake/src/history/mod.rs) can keep a convention
 [Vigil](docs/notes/ETHER_VIGIL.md) removes the appointment. Two moving sites send light according to a circular pressure difference. The [single aperture](research/aether-vigil/src/optics.rs) divides a real report between a home path, an oriented load, a reference and unused beams. It receives only one mixed field. A retained sample costs both energy and thirteen cells. The [return bench](research/aether-vigil/src/returning.rs) owns the path geometry, interventions, audit and contact schedule. A bright residual can be paid for by an absent return.
 
 In [Duet](research/aether-vigil/src/duet.rs) a routed beam goes to another identical instrument. Each encounter advances one body. A one-mode cavity mixes its new field with whatever was waiting. A single contact, a succession of dark contacts and a suspended body can have different consequences. There is no action on end of input. A separate [interval checker](tools/vigil_bounds.rs) encloses older motion with suffix labels that exist only in the verification.
+
+[Accord](docs/notes/ETHER_ACCORD.md) replaces the trusted sample with the same moving [section](research/aether-accord/src/lib.rs) as the return. The signal rotates momentum into optical amplitude or back again. A circulating field carries a tail across encounters. Displacement changes its coupling and rotates the light that leaves. A [quadrature hybrid](research/aether-accord/src/circuit.rs) converts phase into unequal side illumination. The two sections receive the delayed light. Only the bench measures whether they match.
+
+[One apparatus](research/aether-accord/src/register.rs) spends surplus difference light on a third path. [Another](research/aether-accord/src/service.rs) puts the moving reference inside Vigil. [A third](research/aether-accord/src/junction.rs) separates both local schedules from the meeting of the light. The paths, ports and opportunities to move remain supplied. The effect of a disturbance depends on which parts of that apparatus the observer can read.
 
 ## Follow one observation through the code
 
@@ -125,6 +130,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - In [Wake](docs/wake/INHERITANCE.md) the auditor witnesses actual appends, then interrupts the sender. The [reader process](research/aether-wake/src/process/wire.rs) receives only a fixed train of signed optical samples, including darkness. The laboratory replays the fields under a common schedule. The application effects in this experiment are in memory.
 
 - In [Vigil](docs/vigil/README.md#compare-two-processes) the [pipe](research/aether-vigil/src/process.rs) carries one field per contact. Children are running before the first light. A has no view of B’s pipe, death or withheld contacts. A [comparison](docs/vigil/processes.csv) includes the signed state and the load action. The host also checks every reply against a separate in-memory execution.
+- In [Accord](docs/accord/README.md#what-the-receiver-does) the same wire format carries one input field to a receiver whose comparison sample can now move. The [bench](research/aether-accord/src/bench.rs) verifies every returned frame. An absorber crossing writes one action byte. The [in-loop repair trial](docs/accord/CIRCUIT.md) is a separate single-process experiment.
 
 ## Transport
 

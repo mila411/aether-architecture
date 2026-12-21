@@ -14,6 +14,23 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## What if the reference moves?
+
+**[Accord · Construction 07](docs/accord/README.md)** &nbsp;·&nbsp; [Enter the observatory](https://mila411.github.io/aether-architecture/accord/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_ACCORD.md)
+
+Each pulse changes the path that carries it. The two paths can move together again. A thirteen-cell path and a fourteen-cell path agree on a steady beam. Send one pulse in a new polarization and **49.99% of it reaches the difference exit**.
+
+Give the observer two histories. In one its own instrument has changed. In the other a peer sends new light. [All 384 signed differences agree](docs/accord/index.html#eye). Let the observer pay for another question with its own light. The first difference can arrive before either body acts differently.
+
+A [native receiver](docs/accord/processes.csv) acts 827 times with no corresponding prompt or peer beam in one run. Move a single splitter and there are none. [Accord](docs/accord/index.html#write) uses the same changing material to write the return of a relation that used to pass quietly.
+
+```sh
+cargo build --release --locked --offline -p aether-accord -j 1
+printf '%s\n' '1 0 0 0 1 0 0 0' '1 0 0 0 -1 0 0 0' | target/release/accord write
+```
+
+[Feed the next signed fields yourself](docs/accord/README.md#run-the-apparatus) or [reproduce all 25 tables](docs/accord/README.md#reproduce-all-25-tables).
+
 ## Whose light was it?
 
 **[Vigil · Construction 06](docs/vigil/README.md)** &nbsp;·&nbsp; [Compare the two worlds](docs/vigil/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_VIGIL.md) &nbsp;·&nbsp; [Rust](research/aether-vigil/src/optics.rs)
@@ -107,7 +124,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The fifteen rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The sixteen rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -126,6 +143,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Kindling](docs/kindling/README.md) | Remove the chosen emitter and initial work | Cutting off all further light can leave a job affordable. Uniform illumination can take it away. |
 | [Wake](docs/wake/README.md) | Remove the work coordinate | The next job can cost a line the opportunity to reveal which light came first. |
 | [Vigil](docs/vigil/README.md) | Remove the instruction to begin reading | A missing return can operate the load. An independent source can restore the exact silence. |
+| [Accord](docs/accord/README.md) | Let both paths change under illumination | An optical return can align the paths or make an otherwise quiet receiver operate 740 times. |
 
 ## Who decides when to shine?
 
@@ -180,6 +198,7 @@ In the last two pipes [the same two old impacts](docs/recall/README.md) reach a 
 Use current stable Rust on macOS or Linux. The root workspace has **no third-party crates** and forbids unsafe code. No broker, account, remote service or GPU is needed for these commands.
 
 ```sh
+cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-wake -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-kindling -j 1 -- --test-threads=1
@@ -201,6 +220,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-kindling`](research/aether-kindling/) | Work from local heat differences, optical boundary counts and three identical workers |
 | [`research/aether-wake`](research/aether-wake/) | Motion with no work coordinate, optical symmetry tests and the price of inheriting a history |
 | [`research/aether-vigil`](research/aether-vigil/) | Continuous observation, signed interference and a two-body optical instrument |
+| [`research/aether-accord`](research/aether-accord/) | Changing optical paths, active interrogation and a light-driven register |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |
