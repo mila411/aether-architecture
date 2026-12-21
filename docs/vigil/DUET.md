@@ -1,0 +1,7 @@
+# Vigil · A second aperture
+
+After the single-aperture measurements, give the other body the same apparatus. Couple the two permanently and allow arbitrary interleavings of local contacts, including runs in which one side makes no progress. Neither observer receives the interleaving. In this construction a routed beam leaves its local load and crosses a passive one-mode cavity into the other apparatus. Its local reference and home path remain intact.
+
+Question for the bench: can an unannounced report from A make B radiate an old motion that neither B's own past nor A's light would release on its own? Intervene on the two inputs independently. Keep A's launch, both home paths and every subsequent contact fixed. Block a route by absorption. Include the joint removal and the removal of the return link. Compare whole traces. Measure light at B *before* mixing with external or home light. Compare the power it carried in total with what B exported. Count an actual return separately from a further reaction at A.
+
+Do not load a role, duty cycle, remembered order or target event count. Keep the same mechanical constants and threshold. Drive an initially still B with one horizontal front. Drive A with V then H, including spacings with a contrary report. Vary the two amplitudes independently, the progress of each body and the order of encounters. The score ends when the lab stops reading. A user may continue the open instrument for as many contacts as desired.
