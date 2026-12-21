@@ -40,6 +40,8 @@ fn gap(b: &Vane) -> f64 {
     b.mouths[1].q - b.mouths[2].q
 }
 
+#[path = "testbed/allocation.rs"]
+mod allocation;
 #[path = "testbed/alone.rs"]
 mod alone;
 #[path = "testbed/choice.rs"]
@@ -70,6 +72,8 @@ fn main() {
         Some("orbit") => orbit::orbit(),
         Some("basins") => orbit::basins(),
         Some("paired") => load::paired(),
+        Some("allocation") => allocation::allocation(),
+        Some("margin") => allocation::margin(),
         _ => {
             eprintln!("supply a table stem from docs/vane");
             std::process::exit(2)

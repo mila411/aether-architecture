@@ -2,6 +2,7 @@
 //! There is no argument for the mouth to which light should return.
 pub use aether_accord::{phase, Guide, Ray, Section, DARK, H, V};
 pub mod bond;
+pub mod service;
 pub mod triangle;
 pub use triangle::{Links, Triangle};
 
