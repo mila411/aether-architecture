@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 //! Two coupled motions and an always-open optical instrument.
 //! No contact ordinal, source identity, arrival test or observation window.
+pub mod lab;
 pub use aether_wake::{Pair, X, ZERO};
 use std::ops::{Add, Mul, Neg};
 
