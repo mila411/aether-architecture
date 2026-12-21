@@ -122,6 +122,8 @@ mod first;
 mod focus;
 #[path = "soundings/lag.rs"]
 mod lag;
+#[path = "soundings/late.rs"]
+mod late;
 #[path = "soundings/pair.rs"]
 mod pair;
 #[path = "soundings/recurrence.rs"]
@@ -143,6 +145,7 @@ fn main() {
         Some("tracks") => tracks::tracks(),
         Some("visibility") => lag::visibility(),
         Some("remains") => lag::remains(),
+        Some("reread") => late::reread(),
         _ => {
             eprintln!("choose a record from docs/spindrift");
             std::process::exit(2)
