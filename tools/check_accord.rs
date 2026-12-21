@@ -28,6 +28,7 @@ const FILES: &[(&str, usize)] = &[
     ("repair", 1728),
     ("boundary", 144),
     ("orientation", 110),
+    ("transit", 84),
     ("processes", 55),
 ];
 
@@ -172,6 +173,19 @@ fn motion(root: &Path) {
 }
 
 fn forks(root: &Path) {
+    for r in table(&load(root, "transit")) {
+        let a = i(&r, "first_cells") + 1;
+        let b = i(&r, "second_cells") + 1;
+        assert_eq!((i(&r, "arrival1"), i(&r, "arrival2")), (a, b));
+        if a != b {
+            assert_eq!(i(&r, "first_residual"), a.min(b));
+        }
+        close(
+            n(&r, "vminus") / (n(&r, "v1") + n(&r, "v2")),
+            n(&r, "pulse_fraction"),
+        );
+        close(n(&r, "input"), n(&r, "stored") + n(&r, "exit"));
+    }
     for name in ["probes", "readback"] {
         for r in table(&load(root, name)) {
             fraction(&r, "dminus", "du", "dv");

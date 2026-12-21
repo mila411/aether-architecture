@@ -115,7 +115,7 @@ aside{border-left:1px solid var(--edge);padding-left:26px;min-width:0}
 <main>
 <div class="hero"><div><div class="eyebrow">Observatory 15 &nbsp;·&nbsp; Accord &nbsp; / &nbsp; Construction 07</div><h1>Both paths move.</h1></div>
 <p>Every beam changes the instrument that receives it. Can two paths agree again? And if they do, whose light did the observer see?</p></div>
-<noscript>Enable JavaScript to replay these local records. The <a href="README.md">data guide</a> lists all 24 tables.</noscript>
+<noscript>Enable JavaScript to replay these local records. The <a href="README.md">data guide</a> lists all 25 tables.</noscript>
 <nav class="tabs" aria-label="Experiments">
 <a id="paths" href="#paths"><span>01</span>Two paths</a>
 <a id="springs" href="#springs"><span>02</span>Last light</a>
@@ -144,11 +144,19 @@ aside{border-left:1px solid var(--edge);padding-left:26px;min-width:0}
 <section id="bench"><h3 id="compare"></h3><p id="result"></p></section>
 </div>
 </main>
-<footer class="end"><span>Recorded in Rust · Local replay · 24 tables in the archive</span>
+<footer class="end"><span>Recorded in Rust · Local replay · 25 tables in the archive</span>
 <a href="https://github.com/mila411/aether-architecture/blob/main/docs/accord/README.md">Data guide and reproduction ↗</a><a href="../vigil/index.html">Previous room · Vigil</a></footer>
 </div>
 <script type="application/json" id="measurements">
-{"trace":[["contact","q1","q2","plus","minus"],
+{"transit":[["second_cells","arrival1","arrival2","tail_fraction","pulse_fraction"],
+[9,14,10,0,0.4993837836754583],
+[11,14,12,0,0.49972591038909236],
+[12,14,13,0,0.4998864369356699],
+[13,14,14,0,0],
+[14,14,15,0,0.49988643786688775],
+[15,14,16,0,0.49972591263184746],
+[17,14,18,0,0.4993837726437174]],
+"trace":[["contact","q1","q2","plus","minus"],
 [1,0.007812380792529411,0.007812380792529411,0.6249618541914705,0],
 [2,0.021483868370978397,0.021483868370978397,0.17265822056923175,0],
 [3,0.049311973705288024,0.049311973705288024,0.014162679585337314,0],
@@ -9676,8 +9684,18 @@ function show(){
 }
 const menu={
 
- paths:{title:"A moving match",form:()=>options("view","Plot",[["gap","Separation"],["arms","Both paths"],["light","Light at the exits"]],"gap"),prepare(){
+ paths:{title:"A moving match",form:()=>options("view","Plot",[["gap","Separation"],["arms","Both paths"],["light","Light at the exits"],["delay","Unequal transit"]],"gap"),prepare(){
   const v=raw("view"),gap=v==="gap",arms=v==="arms";
+  if(v==="delay")return {rows:data.transit,label:"Cells",x:r=>r.second_cells,unit:"A pulse in the other polarization",start:4,
+   axis:"Difference fraction · length of second guide in cells, equally spaced",ticks:[0,1,2,3,4,5,6],
+   lines:[["Steady H",r=>r.tail_fraction],["First V pulse",r=>r.pulse_fraction]],
+   jumps:[[0,"9 cells"],[2,"12 cells"],[3,"Equal lengths"],[4,"14 cells"],[6,"17 cells"]],
+   show(r){metrics(["First arrival",r.arrival1],["Second arrival",r.arrival2],["Pulse share",pct(r.pulse_fraction)]);
+    text("story",r.arrival1===r.arrival2?"The two first fronts arrive together. Both the sustained beam and the pulse share a dark difference exit.":"A sustained beam has let the two measurements agree. A pulse in a polarization the instrument has never held reaches one side first.");},
+   rule:"The first guide has 13 cells. Arrival counts include the launch encounter. The V pulse has amplitude ¼.",
+   cap:"A finite front",note:"All six unequal pairs pass the moving test on steady H. None can delay the first new V component until both fronts arrive.",
+   compare:"A different experiment",result:"This changes the length of the occupied guides as well as allowing the two sections to move. The initial gap and stored fields have their own history here.",
+   files:["transit","aliases"]};
   const other=mode=>data.balance.find(r=>r.mode===mode&&r.block===16);
   return {rows:data.trace,dial:true,label:"Contact",x:r=>r.contact,unit:"Unwrapped displacement",
     axis:gap?"Path 1 minus path 2 · radians by contact":arms?"Displacement · radians by contact":"Energy · per contact",
@@ -9774,7 +9792,7 @@ function go(){
  $("tools").innerHTML=settings.form();
  show();
 }
-$("tools").onchange=()=>{const old=state.x(state.rows[index]);show();const i=state.rows.findIndex(r=>state.x(r)===old);if(i>=0)choose(i)};
+$("tools").onchange=()=>{const prior=state.label,old=state.x(state.rows[index]);show();if(prior!==state.label)return;const i=state.rows.findIndex(r=>state.x(r)===old);if(i>=0)choose(i)};
 $("row").oninput=e=>choose(Number(e.target.value));
 $("prev").onclick=()=>choose(index-1);$("next").onclick=()=>choose(index+1);
 $("plot").onclick=evt=>choose(toIndex(evt.clientX-$("plot").getBoundingClientRect().left));

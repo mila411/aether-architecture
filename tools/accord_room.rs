@@ -57,6 +57,7 @@ fn main() {
     let (_, after) = tail.split_once("</script>").unwrap();
 
     let data = [
+        table("transit","second_cells arrival1 arrival2 tail_fraction pulse_fraction",84,|r|r[0]=="cross"&&r[3]=="tone"),
         table("trace","contact q1 q2 plus minus",1168,|r|r[0].parse::<usize>().unwrap()<=320),
         table("balance","mode block gap fraction",1600,|r|r[0]=="tone" && r[1]=="2"),
         table("twins","probe contact q_d q_n dx nx sx tx load_d load_n motion_equal",2304,|r|r[0]=="paired"),
