@@ -1,0 +1,12 @@
+# How long does an opposite take to become visible?
+
+The [first length sweep](lengths.csv) found no error on 4 through 16 sites. On four and six every balanced mask had the symmetry. Changing one optical path by a single contact turned **all** the protected twelve-site words bright. Even a small preparation error can be amplified. These finite successes suggest two stronger tests.
+
+1. Keep exactly the same settings, rate, floor and order controls on sizes 18 and 20. Retain each first exception and a measured upper or lower margin. Do not stop on the first failure.
+2. Build a counterexample without a search. At contact T the motion at a site depends only on sites within 2T places. Make six alternating-sign runs of even lengths B plus (0,2,8,4,10,12), starting with a positive run. B = 260 exceeds four times the 64-contact observation window. No two runs have equal lengths. A shift or reflection taking each positive run to a negative one is impossible. Yet the three rising fronts and three falling fronts have identical influence regions with opposite signs because every boundary is on the same sublattice. Uniform interiors cancel too. The common port should therefore be silent to a device with this horizon. Compare a true complement symmetry at the same length. Vary B and the window. Count all motion and never normalize away escaped power.
+
+## Use the ray, not the verdict
+
+Let the single paid port shine for 64 contacts. Transfer **only** its two signed components to a second line eight contacts later. Couple to a single site with power fraction 2⁻²⁰. Leave its other sites either uncoupled or coupled to empty ports. Count reflected light. The latter geometry restores identical mechanical loading even when only one beam arrives. Include uniform delivery of the same ray, a dark receiver at rest, fixed rotations and no source. Never switch on a receiver because a threshold has been crossed.
+
+Start the receiving line at the same age of 512 as in [the release comparison](RELEASE.md). Charge the entire optical preparation and the earlier radiation. A new flash must export 0.1% of the motion at that age through the bond ports in one contact. Use the same absolute reference for the cold control. Inspect 160 contacts, including the first flight. Test the full balanced set. Compare what appears at the second apparatus with the independently determined symmetry and the amount of incident light. Exposing a material to an empty port can in itself be a perturbation.
