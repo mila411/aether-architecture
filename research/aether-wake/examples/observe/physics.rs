@@ -16,7 +16,7 @@ fn controls() -> [(&'static str, Law); 7] {
             },
         ),
         ("opposite", Law { twist: -1., ..l }),
-        ("uncoupled", Law { link: 0., ..l }),
+        ("unrotated", Law { link: 0., ..l }),
         ("reverse", Law { reverse: true, ..l }),
         ("leaky", Law { leak: 0.001, ..l }),
     ]

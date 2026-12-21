@@ -11,6 +11,8 @@ mod order;
 mod physics;
 #[path = "observe/plates.rs"]
 mod plates;
+#[path = "observe/residue.rs"]
+mod residue;
 #[path = "observe/stability.rs"]
 mod stability;
 #[path = "observe/transfer.rs"]
@@ -41,6 +43,8 @@ fn main() {
         Some("plates") => plates::plates(),
         Some("twins") => plates::twins(),
         Some("jitter") => transfer::jitter(),
+        Some("residue") => residue::residue(),
+        Some("norms") => residue::norms(),
         _ => {
             eprintln!("choose a table in docs/wake/README.md");
             std::process::exit(2)
