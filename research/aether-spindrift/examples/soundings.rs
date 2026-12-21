@@ -141,6 +141,8 @@ fn main() {
         Some("blind") => lag::blind(),
         Some("separation") => lag::separation(),
         Some("tracks") => tracks::tracks(),
+        Some("visibility") => lag::visibility(),
+        Some("remains") => lag::remains(),
         _ => {
             eprintln!("choose a record from docs/spindrift");
             std::process::exit(2)
