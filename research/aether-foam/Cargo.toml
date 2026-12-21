@@ -9,5 +9,9 @@ description = "A receiver that disperses between arrivals"
 [dependencies]
 aether-shoal = { path = "../aether-shoal" }
 
+[[bin]]
+name = "foam"
+path = "src/main.rs"
+
 [lints]
 workspace = true
