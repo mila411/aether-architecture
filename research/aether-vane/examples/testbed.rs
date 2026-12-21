@@ -46,6 +46,8 @@ mod alone;
 mod choice;
 #[path = "testbed/encounters.rs"]
 mod encounters;
+#[path = "testbed/orbit.rs"]
+mod orbit;
 #[path = "testbed/past.rs"]
 mod past;
 #[path = "testbed/reader.rs"]
@@ -63,6 +65,8 @@ fn main() {
         Some("alone") => alone::alone(),
         Some("range") => reader::range(),
         Some("wear") => reader::wear(),
+        Some("orbit") => orbit::orbit(),
+        Some("basins") => orbit::basins(),
         _ => {
             eprintln!("supply a table stem from docs/vane");
             std::process::exit(2)

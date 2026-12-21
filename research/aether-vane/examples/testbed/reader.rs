@@ -210,3 +210,9 @@ pub fn wear() {
         }
     }
 }
+
+/// The orbit experiments branch from a complete, continuously exposed body.
+pub(super) fn written(order: i32) -> (Vane, Book) {
+    let r = BASE.ready(1, order);
+    (r.vane, r.book)
+}
