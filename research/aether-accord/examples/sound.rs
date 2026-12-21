@@ -35,6 +35,7 @@ fn main() {
         Some("marking") => mark::marking(),
         Some("reversal") => mark::reversal(),
         Some("occupation") => mark::occupation(),
+        Some("antipodes") => mark::antipodes(),
         _ => {
             eprintln!("select a table name from docs/accord/README.md");
             std::process::exit(2)

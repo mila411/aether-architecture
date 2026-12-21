@@ -213,3 +213,64 @@ pub fn occupation() {
         }
     }
 }
+
+pub fn antipodes() {
+    println!("history,lead,mode,turns,start_gap,start_exact,first_tenth,peak_gap,final_gap,final_fraction,tail_passed,passed,additional_mark,error");
+    for history in ["same", "different"] {
+        let (ready, audit) = prepared(
+            Wiring::Cross,
+            2,
+            [48, if history == "same" { 48 } else { 16 }],
+        );
+        for lead in [128, 256, 512, 1024] {
+            let mut start = Accord::default();
+            start.pair = ready.clone();
+            let mut base = audit;
+            hold(&mut start, &mut base, [H; 2], lead);
+            let exact = start.pair.paths[0] == start.pair.paths[1]
+                && start.pair.flights[0] == start.pair.flights[1];
+            let delta = |a: &Accord| a.pair.paths[0].q - a.pair.paths[1].q;
+            for mode in ["one", "sustained", "equal"] {
+                for t in [
+                    0., 1e-16, 1e-14, 1e-12, 1e-10, 1e-8, 1e-6, 1e-4, 1e-2, -1e-8, -1e-4,
+                ] {
+                    let mut a = start.clone();
+                    let mut book = base;
+                    if mode == "equal" {
+                        a.pair.wiring = Wiring::Equal;
+                    }
+                    let (mut first, mut peak) = (None, 0f64);
+                    let (mut total, mut admitted, mut dark, mut tail) = (0., 0., 0., 0.);
+                    for j in 1..=1024 {
+                        let second = if t == 0. || (mode == "one" && j > 1) {
+                            -H
+                        } else {
+                            phase(-H, -TAU * t)
+                        };
+                        let y = take(&mut a, &mut book, [H, second]);
+                        peak = peak.max(delta(&a).abs());
+                        if peak > 0.1 {
+                            first.get_or_insert(j);
+                        }
+                        admitted += y.admitted.energy();
+                        if j > 896 {
+                            total += power(y.ports.arms);
+                            dark += y.ports.minus.energy();
+                            tail += y.admitted.energy();
+                        }
+                    }
+                    println!(
+                        "{history},{lead},{mode},{t},{},{},{},{peak},{},{},{tail},{admitted},{},{}",
+                        delta(&start),
+                        exact as u8,
+                        first.map(|x| x.to_string()).unwrap_or_default(),
+                        delta(&a),
+                        frac(dark, total),
+                        a.mark.q - start.mark.q,
+                        book.peak
+                    );
+                }
+            }
+        }
+    }
+}
