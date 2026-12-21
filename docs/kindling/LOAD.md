@@ -1,0 +1,9 @@
+# Does the laboratory give the job its order?
+
+The first three-process run offered work to everyone every 32 contacts. At the selected material the workers accepted seven, three and one fresh request respectively. Changing only the age of the offer or the price might erase that sequence. Keep the same power traces because the first paid tap cannot return to the medium. Run offers every 1, 8, 16, 32, 64 and 128 contacts at **every** offset including the last contact of each period. Compare the initial material, selected relay, the 256-contact death and exact three-way symmetry. Try three prices. Count missing work, multiple handlers, ordered appearances of all three with and without a gap between them, and the error of treating a sparse offer stream as a continuous observer.
+
+## Return the unused tap
+
+The first gate exports every unit of unused light. Change this boundary. Let the local tap retain 3/4 on each exposure, indexed by where it collected the light. When a job is accepted it spends its price across these optical stores in proportion to their energy. Return each remaining quarter to the downstream path as a separate optical channel on the next contact. Do not reuse the energy of a completed job. As before the measurement, not the material, knows whether an application's key is new.
+
+Compare a quiet machine, fresh work, repeats and application loss in one process. An interruption of application service with the emitter still running was invisible in the original apparatus. Can **doing less work** change a neighbour's opportunities to emit? Keep the same initial light, workload calendar and material parameters within each pair. Test a range of tap fractions and prices rather than counting on a single successful threshold. Include a matched no-return copy, equal applications, a missing optical peer and the case where a reader takes everything. All work is simulated. The lab still supplies the host, an optical circuit and a workload.
