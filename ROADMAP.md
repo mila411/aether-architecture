@@ -64,12 +64,19 @@ A [blank strip](docs/shoal/index.html#blank) can inherit two incoming histories.
 
 [One paid effect](docs/foam/ring.csv) can buy another in darkness. [Two paid effects](docs/foam/meeting.csv) can trigger one extra action after both sources exit. [Unpaid alternatives](docs/foam/processes.csv) can leave the same evidence. The cost and timing of propagation are supplied. The ejected mass leaves immediately. The origin of a passage threshold, the fate of spent matter and the removal of the shared offer calendar remain open.
 
-### Next construction · Where does the work go?
+### Construction 11 · Can work come home?
 
-1. **Keep the product in the world.** [Foam’s load](docs/foam/FIELD.md) ejects a unit mass and gives the laboratory its final velocity. Let the product move through the same medium, interact and possibly dissolve. Can a completed action persist after its original receiver and its recoil both disappear? Compare escape, absorption and return. Account for the mass source, momentum and any work needed to reset the apparatus.
+[Spindrift](docs/spindrift/README.md) keeps all product mass inside the medium. One dose can pay again at the same site. [Thirty-two payments and none](docs/spindrift/index.html#receipt) can leave equal retained states. The [first hypothesis about contiguous supplies](docs/spindrift/SEPARATION.md) failed. The same trials suggested a way to measure distance through the changing partners in a collision. A [fifth collision without a fifth launch](docs/spindrift/CONE.md) limits the instrument.
+
+A second reader uses [impact times and the final piles](docs/spindrift/index.html#residue). In this preparation the first ambiguous record belongs to two nineteen-place supply shapes. The construction supplies an initial stock, a permanent binding law, a tick that pools arrivals and a laboratory that records them.
+
+### Next construction · Must a moving body persist?
+
+1. **Remove the permanent carrier.** [Spindrift](docs/spindrift/FIELD.md) lets a moving half persist until another half reaches it. Try a propagating bound structure that must continually reform from local motion. Check the [return at home](docs/spindrift/tracks.csv), [the fifth impact](docs/spindrift/blind.csv) and the distinction between a stored trace and an observer’s history. Charge for any way of recognising a body after an interval without one.
 2. **Charge the comparison itself.** A free position in Vane stores a difference without potential energy. Limit [the response](docs/vane/saturation.csv), then let the position relax and give the waste heat somewhere to go. Can the second body act without the laboratory naming two episodes, summing outlets or supplying an inquiry? Compare [overlapping reads](docs/vane/wear.csv) and [an older light reference](docs/ember/tap_delay.csv).
 3. **Bring the two constructions into contact.** Wake dispenses with heat. Whether an isolated thermal patch can give usable correlated motion without a work account remains open. Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
 4. **Remove the common meeting step.** The [crossed spacing and delay trial](docs/foam/lattice.csv) exposes a preference for integer intersections. Preserve arrival energy and transport distance as far as possible while changing step size, update order and the treatment of crossings between samples. Test whether any [work after exit](docs/foam/index.html#survivor) survives those changes. Preserve failures to distinguish a [hidden worker](docs/kindling/services.csv) from a vanished one.
+5. **Separate phase from a shared integration step.** In [the focus](docs/spindrift/index.html#focus) we gave every arrival in one step a common conversion into a mode. Replace that choice with arriving phases and varied substeps. Test the sixteen-pair threshold, the delayed suppression and the [shared record](docs/spindrift/horizon.csv).
 
 These questions have their own [construction records](docs/notes/README.md#independent-constructions). The following observer programme retains its original questions and order.
 
@@ -107,6 +114,7 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | A body can compare two orders using unlabelled light. | [Exchanging both orders](docs/vane/alone.csv) is invisible at the common mouth. Removing the neighbours' asymmetry can [reverse the observed contrast](docs/vane/orders.csv). |
 | A new opening inherits an old comparison. | [It can form with no predecessor](docs/shoal/sealed.csv). Even [the same pulse starts](docs/shoal/impostors.csv) can come from a single writing patch. |
 | A job at a fresh receiver tells it which arrival this was. | [Two and three flashes](docs/foam/histories.csv) can leave identical local evidence. [No earlier job](docs/foam/index.html#survivor) is required for the same subsequent ejection. |
+| If the product stays in the world, a later observer can count all completed work. | [Equal states](docs/spindrift/witness.csv) can follow unequal work. [Thirteen and fifteen launches](docs/spindrift/reread.csv) can leave identical piles. A continuous count of collapses requires a witness that lasts. |
 
 ## What changed with paid observation?
 

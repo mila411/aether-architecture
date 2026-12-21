@@ -74,6 +74,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **10 · [Foam](ETHER_FOAM.md)** removes the receiver that counted arrivals. A newly formed receiver can act on a dispersed past without knowing whether the light is second or third. Recoil can pay for another action after both earlier workers disappear. [Observatory](../foam/index.html) · [Data and reproduction](../foam/README.md) · [Field law](../foam/FIELD.md) · [Two jobs](../foam/OPERATION.md) · [Workers](../foam/PROCESS.md)
 
+**11 · [Spindrift](ETHER_SPINDRIFT.md)** keeps the product of work in flight. One dose can pay again at home. A collision can still measure separation after every load has stopped. [Observatory](../spindrift/index.html) · [Data and reproduction](../spindrift/README.md) · [Field law](../spindrift/FIELD.md) · [Finite range](../spindrift/CONE.md) · [Workers](../spindrift/PROCESS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
