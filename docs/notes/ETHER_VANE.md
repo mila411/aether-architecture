@@ -45,11 +45,11 @@ Use the old $p$ in both expressions. The section mixes the resulting light with 
 
 Illuminate B once with amplitude $10^{-4}$. Only A shines thereafter. In the [single body](../vane/choices.csv) at $g=1$, the opening front sends more energy to C than back to B. After four further contacts the difference $q_B-q_C$ is approximately $-8.19\times10^{-11}$. For A alone, the ratio of the next scattered powers at B and C is $\exp(2g(q_B-q_C))$. It acts on the same mouths that set it.
 
-At contact 1,194 the share going to C first exceeds 90% of the two side powers. After 4,096 common fronts and 1,024 dark contacts, the gap is about −46.48. The opening cost $10^{-8}$ units. The subsequent illumination cost 4,096. The tiny asymmetry is a seed. It does not supply the work of amplification.
+After 1,194 common fronts, C would for the first time take over 90% of the next side power from A alone, before the moving sections. After 4,096 common fronts and 1,024 dark contacts, the gap is about −46.48. The opening cost $10^{-8}$ units. The subsequent illumination cost 4,096. The tiny asymmetry is a seed. It does not supply the work of amplification.
 
 - [With equal opening flashes](../vane/index.html#lean) the two sides stay tied. At zero gain they retain a tiny displacement with equal scattering weights. At gain −1 the small gap in this run closes in floating point.
 - Let the weak flash overlap A. Reversing the sign of that flash reverses the preferred side. Give it an orthogonal polarization and it loses this first-order interference effect. Pulses of equal energy can leave different histories.
-- [In a triangle](../vane/triangles.csv), lengths 2, 2, 2 and a single illuminated exterior give no preference. With lengths 2, 3, 2 the local split first passes 90% at contact 1,686 and later retreats. A lead can supply an apparent direction.
+- [In a triangle](../vane/triangles.csv), lengths 2, 2, 2 and a single illuminated exterior give no preference. With lengths 2, 3, 2 the local weights first predict over 90% for one side after contact 1,686, then retreat. Actual arriving waves can interfere at that junction. A lead can supply an apparent direction.
 - The two smallest isolated seeds, of amplitudes $10^{-10}$ and $10^{-8}$, leave no resolved gap by contact four. We make no small-noise limit claim from those rows.
 
 A rounding error can also serve as an uninvited source. In binary64, sum $2^{-53},1,-1$ from the left and then exchange the last two terms. The first sum is zero and the second is $2^{-53}$. Sorting by magnitude alone left that tie unresolved. The junction now cancels a tied, opposite leading pair first. [The regression](../../research/aether-vane/src/lib.rs) exercises all permutations and both signs. The original measured sweeps were unchanged by this correction.
@@ -68,7 +68,7 @@ The useful question is whether one asymmetry can encounter another. Their relati
 
 First put the writer and both paths on the same body. A common light fails to label the two pasts. Now construct a bridge. Seat the writer at A's exterior. Mount the two old paths on the neighbouring bodies at their mouths facing A. The remaining two mouths at A have already met two unit flashes one contact apart and 640 more unit fronts at the common opening. Reverse the order of those first flashes, or send them together. The three leads have length two.
 
-This is a **laboratory transplant**. We count the old illumination, the new preparation, the energy discarded when mounting the pieces, and one unit of inquiry. Together they cost 1,923. The [drained control](../vane/legacy.csv) removes the remaining momentum and held light, conserving the positions. In that example the removal costs less than $3\times10^{-82}$. The old calibrated apparatus is used only to prepare the old material.
+This is a **laboratory transplant**. We count the old illumination, the new preparation, the energy discarded when mounting the pieces, and one unit of inquiry. Together they cost 1,923. The [drained control](../vane/legacy.csv) removes the remaining momentum and held light, conserving the positions. Removing this energy costs less than $3\times10^{-82}$ in either ordered bridge and about $7.36\times10^{-61}$ for simultaneous preparation. The old calibrated apparatus is used only to prepare the old material.
 
 | Preparation of the bridge | Energy out of A for the positive old gap | Energy out of A for the negative old gap |
 | --- | ---: | ---: |
@@ -116,7 +116,7 @@ There are limits to both statements. With [larger inquiries](../vane/wear.csv) t
 
 Join the common openings of two bodies with one [bidirectional lead](../../research/aether-vane/src/bond.rs). Supply the same two pairs to the near body. The far body has no separate source and no start instruction. With both responses negative and a flight of two contacts, its two exterior mouths together release 44.012 units on repetition and 66.598 on reversal during the second episode. One of its own exterior displacements advances by 0.68816 or 1.0412. It can receive a distinction without receiving a name for either side.
 
-It also sends back 3.9172 or 13.609 units. The near mouth's travel changes from 1.49086 to 1.5019 in one history and from 2.21516 to 2.5130 in the other. At the twelve [tested lengths](../vane/paired.csv) with amplitude 8 and separation 8 the far majority test succeeds twelve times with the same material. Change only the far gain to +1 and four of those twelve fail. In each case light is counted at each crossing of the lead. Crossings are internal transfers and cannot be added to the external dose.
+It also sends back 3.9172 or 13.609 units. The near mouth's travel changes from 1.49086 to 1.5019 in one history and from 2.21516 to 2.5130 in the other. At the twelve [tested lengths](../vane/paired.csv) with amplitude 8 and separation 8 the far majority test succeeds twelve times with the same material. It requires the two far exits together to release less than 64 units on repetition and more than 64 on reversal, measured against the 128 units supplied at the near end. Change only the far gain to +1 and four of those twelve fail. In each case light is counted at each crossing of the lead. Crossings are internal transfers and cannot be added to the external dose.
 
 ### The observer can disagree with its surroundings
 

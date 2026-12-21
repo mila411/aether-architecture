@@ -8,7 +8,7 @@ A retry can fail to do the work and still take the next job away.
 
 One triangle, three processes. A is the source. B and C are two interchangeable workers. A pulse from A should produce one action between them. A free exit of energy at least one pays for one action at that body. All light at a free exit leaves the world, including any surplus. The action is a recorded effect in this model. No database or external service is modified.
 
-The same rule runs on every encounter, including preparation and darkness. A's own threshold crossings are recorded in `client` and excluded from the worker counts. No worker receives a job number, a time, a direction bit or a signal to clear an old claim. The harness puts the free mouth first in each process frame. The physical junction treats all three mouths alike.
+The same rule runs on every encounter, including preparation and darkness. A's own contacts at or above threshold are recorded in `client` and excluded from the worker counts. No worker receives a job number, a time, a direction bit or a signal to clear an old claim. The harness puts the free mouth first in each process frame. The physical junction treats all three mouths alike.
 
 ### A clean success is easy to miss
 

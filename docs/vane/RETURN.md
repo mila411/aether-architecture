@@ -107,7 +107,7 @@ This preserves the combined admittance and $q_A$. Taking the arithmetic mean of 
 | $q_B-q_C$ | −1.336269 | 0 |
 | First change in $x$ | +0.001966 | −0.000440 |
 | $x$ before read 7 | 0.211905 | Below 0.198835 |
-| A output on read 52 | 0.001337 | 0.50511 |
+| A output on read 52 | 0.001338 | 0.50511 |
 | A output on read 512 | 0.333327 | 0.999939 |
 
 The two first common waveforms differ in norm by at most $1.25\times10^{-16}$ over the contact sequence. On read 2 their peak discrepancy is 0.004086. Read 52 is the first disagreement in **majority destination**. This difference between measures matters. A signed receiver need not wait for a majority to change.
