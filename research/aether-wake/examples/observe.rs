@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 #[path = "observe/physics.rs"]
 mod physics;
+#[path = "observe/stability.rs"]
+mod stability;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("paths") => physics::paths(false),
@@ -8,6 +10,9 @@ fn main() {
         Some("onset") => physics::onset(),
         Some("addition") => physics::addition(),
         Some("balanced") => physics::balanced_masks(),
+        Some("modes") => stability::modes(),
+        Some("rest") => stability::rest(),
+        Some("wakes") => stability::wakes(),
         _ => {
             eprintln!("choose a table in docs/wake/README.md");
             std::process::exit(2)
