@@ -117,6 +117,7 @@ fn main() {
         Some("atlas") => shore::atlas(),
         Some("lattice") => meeting::lattice(),
         Some("fragments") => arrival::fragments(),
+        Some("background") => arrival::background(),
         _ => {
             eprintln!("give a table stem from docs/foam");
             std::process::exit(2)

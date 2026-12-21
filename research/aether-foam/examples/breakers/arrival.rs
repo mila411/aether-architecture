@@ -396,3 +396,86 @@ pub fn fragments() {
         }
     }
 }
+
+/// Post hoc controls. The background is either initial motion or a
+/// uniform continuous illumination. It contains no reference to an event.
+pub fn background() {
+    println!("case,size,first,test,initial,input,dark_input,gap,inactive,quietest,weakest,prior,local_active,right,left,even,odd,offer,paid,other,count,before_jobs,energy,spent,balance,error");
+    for name in ["drift", "common", "opposed", "leak"] {
+        for level in [
+            0.,
+            2f64.powi(-40),
+            2f64.powi(-30),
+            2f64.powi(-20),
+            2f64.powi(-16),
+            2f64.powi(-12),
+            2f64.powi(-10),
+            2f64.powi(-8),
+            2f64.powi(-6),
+            2f64.powi(-5),
+            2f64.powi(-4),
+            2f64.powi(-3),
+            0.25,
+            0.5,
+            1.,
+        ] {
+            for (first, test) in [(false, false), (false, true), (true, false), (true, true)] {
+                let mut s = Water::new(N, Material::default(), Boundary::Open);
+                let m = level * std::f64::consts::FRAC_1_SQRT_2;
+                let bias = match name {
+                    "drift" => Motion {
+                        right: level,
+                        left: 0.,
+                    },
+                    "common" => Motion { right: m, left: m },
+                    "opposed" => Motion { right: m, left: -m },
+                    _ => Motion::default(),
+                };
+                s.field.fill(bias);
+                let initial = s.energy();
+                let mut a = Record::new(N);
+                let mut hit = Event::default();
+                let mut test_motion = Motion::default();
+                let (mut gap, mut off, mut minimum, mut faintest, mut earlier, mut jobs, mut input) =
+                    (0, 0, N, f64::INFINITY, false, 0, 0.);
+                for t in 0..=24 {
+                    if t == 8 {
+                        gap = a.quiet;
+                        test_motion = s.field[C + 16];
+                        earlier = a.ever[C + 16];
+                        jobs = a.actions;
+                    }
+                    let f = a.step(
+                        &mut s,
+                        |i| {
+                            let x =
+                                if (first && t == 0 && i == C) || (test && t == 8 && i == C + 16) {
+                                    4.
+                                } else if name == "leak" {
+                                    level
+                                } else {
+                                    0.
+                                };
+                            (flash(x), true)
+                        },
+                        |i, y| {
+                            if t == 8 && i == C + 16 {
+                                hit = y
+                            }
+                        },
+                    );
+                    if (1..8).contains(&t) {
+                        off += usize::from(f.active == 0);
+                        minimum = minimum.min(f.active);
+                        faintest = faintest.min(f.l.emitted);
+                        input += f.l.input;
+                    }
+                }
+                let balance = (a.ledger.input + initial - a.ledger.spent() - s.energy()).abs();
+                println!("{name},{level},{},{},{initial},{},{input},{gap},{off},{minimum},{faintest},{},{},{},{},{},{},{},{},{},{},{jobs},{},{},{balance},{}",
+                 bit(first),bit(test),a.ledger.input,bit(earlier),bit(hit.active),test_motion.right,test_motion.left,
+                 hit.light.even,hit.light.odd,hit.offer,bit(hit.paid()),a.actions-usize::from(hit.paid()),a.actions,s.energy(),a.ledger.spent(),a.error);
+            }
+        }
+    }
+}
