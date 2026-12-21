@@ -48,6 +48,8 @@ mod choice;
 mod encounters;
 #[path = "testbed/past.rs"]
 mod past;
+#[path = "testbed/reader.rs"]
+mod reader;
 #[path = "testbed/ring.rs"]
 mod ring;
 fn main() {
@@ -59,6 +61,8 @@ fn main() {
         Some("drift") => past::drift(),
         Some("orders") => encounters::orders(),
         Some("alone") => alone::alone(),
+        Some("range") => reader::range(),
+        Some("wear") => reader::wear(),
         _ => {
             eprintln!("supply a table stem from docs/vane");
             std::process::exit(2)
