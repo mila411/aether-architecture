@@ -42,6 +42,8 @@ fn gap(b: &Vane) -> f64 {
 
 #[path = "testbed/choice.rs"]
 mod choice;
+#[path = "testbed/past.rs"]
+mod past;
 #[path = "testbed/ring.rs"]
 mod ring;
 fn main() {
@@ -49,6 +51,8 @@ fn main() {
         Some("choices") => choice::choices(),
         Some("lean") => choice::lean(),
         Some("triangles") => ring::triangles(),
+        Some("legacy") => past::legacy(),
+        Some("drift") => past::drift(),
         _ => {
             eprintln!("supply a table stem from docs/vane");
             std::process::exit(2)
