@@ -118,6 +118,8 @@ fn drain(s: &mut Sheet) -> f64 {
 mod first;
 #[path = "soundings/focus.rs"]
 mod focus;
+#[path = "soundings/pair.rs"]
+mod pair;
 #[path = "soundings/recurrence.rs"]
 mod recurrence;
 fn main() {
@@ -127,6 +129,8 @@ fn main() {
         Some("returns") => recurrence::returns(),
         Some("delayed") => recurrence::delayed(),
         Some("focus") => focus::focus(),
+        Some("meetings") => pair::meetings(),
+        Some("swaps") => pair::swaps(),
         _ => {
             eprintln!("choose a record from docs/spindrift");
             std::process::exit(2)

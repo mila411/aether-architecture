@@ -2,6 +2,7 @@
 //! Light, motion, loose matter and two opposed streams of bound matter.
 //! Neither the material nor a flying mass keeps a record of a payment.
 pub use aether_foam::{Beam, Event, Material, Motion, Pickup, Ray, H, V};
+pub mod bench;
 mod transport;
 pub use transport::{Flow, Seam, Wave};
 
