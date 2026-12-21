@@ -2,6 +2,7 @@
 //! Two coupled motions and an always-open optical instrument.
 //! No contact ordinal, source identity, arrival test or observation window.
 pub mod circulation;
+pub mod duet;
 pub mod lab;
 pub mod optics;
 pub mod returning;

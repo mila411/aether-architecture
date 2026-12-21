@@ -3,6 +3,8 @@
 mod ball;
 #[path = "watch/circulation.rs"]
 mod circulation;
+#[path = "watch/duo.rs"]
+mod duo;
 #[path = "watch/long.rs"]
 mod long;
 #[path = "watch/network.rs"]
@@ -35,6 +37,8 @@ fn main() {
         Some("paths") => network::paths(),
         Some("aperture") => network::aperture(),
         Some("pairs") => network::pairs(),
+        Some("duet") => duo::duet(),
+        Some("dialogue") => duo::dialogue(),
         _ => {
             eprintln!("choose a table from docs/vigil/README.md");
             std::process::exit(2)

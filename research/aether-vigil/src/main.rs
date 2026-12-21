@@ -3,9 +3,9 @@ mod process;
 use aether_vigil::{circulation::*, lab::*, returning::*, *};
 use std::io;
 
-const HELP: &str = "Vigil  /  Who told the observer to begin?
+const HELP:&str="Vigil  /  Who told the observer to begin?
 
-  vigil listen [1..96]         Follow the two arms after H then V
+  vigil duet                   One line per local contact on stdin\n                               a H 2  |  b V 8  |  a .  |  b 1 0 0 1\n  vigil listen [1..96]         Follow the two arms after H then V
   vigil flow [pace]            Feed the body from a moving spring
   vigil return [case] [gap]    Inspect the single aperture
   vigil processes              Execute the two real processes
@@ -23,10 +23,66 @@ fn gap(arg: Option<&String>) -> io::Result<usize> {
             .ok_or_else(usage)
     })
 }
+fn open() -> io::Result<()> {
+    use aether_vigil::duet::Duet;
+    use std::io::{BufRead, Write};
+    let mut bodies = Duet::default();
+    let mut out = io::stdout().lock();
+    writeln!(out, "side,arrival,mouth,load,effect,plus,minus,held")?;
+    out.flush()?;
+    for line in io::stdin().lock().lines() {
+        let line = line?;
+        let parts: Vec<_> = line.split_whitespace().collect();
+        if parts.is_empty() {
+            continue;
+        }
+        let side = match parts[0] {
+            "a" => 0,
+            "b" => 1,
+            _ => return Err(usage()),
+        };
+        // Laboratory shorthand. The two named axes specify the desired
+        // incident scale after four vacuum divisions. They are never decoded
+        // inside the two bodies.
+        let number = |s: &str| {
+            s.parse::<f64>()
+                .ok()
+                .filter(|v| v.is_finite() && v.abs() <= 1e6)
+                .ok_or_else(usage)
+        };
+        let input = match &parts[1..] {
+            ["."] => DARK,
+            ["H"] => H,
+            ["V"] => V,
+            ["H", a] => H * number(a)?,
+            ["V", a] => V * number(a)?,
+            [x, y, u, v] => Ray::from_components([number(x)?, number(y)?, number(u)?, number(v)?]),
+            _ => return Err(usage()),
+        };
+        let c = bodies.contact(side, input * 4.);
+        let o = c.reaction;
+        writeln!(
+            out,
+            "{},{:.12e},{:.12e},{:.12e},{},{:.12e},{:.12e},{:.12e}",
+            parts[0],
+            c.arrived.energy(),
+            c.mouth.energy(),
+            o.load.energy(),
+            o.effect(),
+            o.routed.0.power(),
+            o.routed.1.power(),
+            bodies.energy()
+        )?;
+        out.flush()?;
+    }
+    Ok(())
+}
+
 fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let n = args.len();
     match args.first().map(String::as_str) {
+        Some("duet") if n == 1 => return open(),
         Some("--eye" | "--lamp") if n == 1 => return process::actor(args[0] == "--eye"),
         Some("processes" | "local") if n == 1 => return process::processes(args[0] == "processes"),
         Some("listen") if n <= 2 => {
