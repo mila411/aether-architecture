@@ -36,6 +36,42 @@ pub fn read(tap: f64, law: Law, floor: f64) -> usize {
     }
 }
 
+/// External calorimeter with one scalar. A withdrawal is seen through
+/// the tap, an optical preparation is a known debit to the laboratory.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Meter {
+    retained: f64,
+}
+
+impl Meter {
+    pub fn temperature(self) -> f64 {
+        AMBIENT + self.retained / N as f64
+    }
+    pub fn observe(&mut self, input: f64, tap: f64) {
+        self.retained += input - tap / TAP;
+    }
+    pub fn predict(self, law: Law, tap: f64, floor: f64) -> usize {
+        let t = self.temperature();
+        if t <= 0. || tap < floor {
+            return 0;
+        }
+        let q = 2.
+            * TAP
+            * law.radiation
+            * law.pressure.powi(2)
+            * ((t + 1. / HOT as f64).sqrt() - t.sqrt()).powi(2);
+        if q > 0. {
+            (tap / q).round() as usize
+        } else {
+            0
+        }
+    }
+}
+
+pub fn pulse(mask: u16) -> Field {
+    std::array::from_fn(|j| ((mask >> j & 1) as f64 / HOT as f64).sqrt())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

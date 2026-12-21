@@ -150,27 +150,35 @@ pub fn seams() {
     }
 }
 
-pub fn repeat() {
-    println!("path,delay,samples,correct,abstain,largest_read,average_tap,worst_error");
+pub fn repeat(recalibrate: bool) {
+    if recalibrate {
+        println!(
+            "path,delay,samples,correct,abstain,original,floor_correct,worst_temperature_error"
+        );
+    } else {
+        println!("path,delay,samples,correct,abstain,largest_read,average_tap,worst_error");
+    }
     let law = Law::default();
     let mut cases = Vec::new();
     for mask in masks() {
         // First and second inputs are optical. The total excess is two.
-        let a = std::array::from_fn(|j| ((mask >> j & 1) as f64 / HOT as f64).sqrt());
+        let a = pulse(mask);
         let mut s = Sheet::new(law, [AMBIENT; N]).unwrap();
-        s.step(&a);
-        cases.push((mask, a, s));
+        let mut meter = Meter::default();
+        meter.observe(1., TAP * energy(&s.step(&a).field));
+        cases.push((mask, a, s, meter));
     }
     let mut previous = 1;
     for delay in [1, 16, 64, 128, 256, 512, 1024, 2048, 4096] {
-        for (_, _, s) in &mut cases {
+        for (_, _, s, meter) in &mut cases {
             for _ in previous..delay {
-                s.step(&DARK);
+                meter.observe(0., TAP * energy(&s.step(&DARK).field));
             }
         }
         for (name, shift) in [("same", 0), ("shift", 3), ("complement", N)] {
             let (mut hits, mut no, mut max, mut all, mut err) = (0, 0, 0, 0., 0f64);
-            for (mask, a, s) in &cases {
+            let (mut recovered, mut none, mut above, mut error) = (0, 0, 0, 0f64);
+            for (mask, a, s, meter) in &cases {
                 let mut second = *a;
                 if shift == N {
                     second = second.map(|x| {
@@ -187,18 +195,55 @@ pub fn repeat() {
                 let tap = TAP * energy(&m.step(&second).field);
                 let answer = read(tap, law, 0.);
                 let correct = truth(*mask);
+                let estimate = meter.predict(law, tap, 0.);
+                recovered += usize::from(estimate == correct);
+                none += usize::from(estimate == 0);
+                above += usize::from(meter.predict(law, tap, 1e-10) == correct);
+                error = error.max((meter.temperature() - s.heat() / N as f64).abs());
                 hits += usize::from(answer == correct);
                 no += usize::from(answer == 0);
                 err = err.max((tap / unit(law) - correct as f64).abs());
                 all += tap;
                 max = max.max(answer);
             }
-            println!(
-                "{name},{delay},{},{hits},{no},{max},{:.12e},{err:.12e}",
-                cases.len(),
-                all / cases.len() as f64
-            );
+            if recalibrate {
+                println!(
+                    "{name},{delay},{},{recovered},{none},{hits},{above},{error:.12e}",
+                    cases.len()
+                );
+            } else {
+                println!(
+                    "{name},{delay},{},{hits},{no},{max},{:.12e},{err:.12e}",
+                    cases.len(),
+                    all / cases.len() as f64
+                );
+            }
         }
         previous = delay;
+    }
+}
+
+pub fn reuse() {
+    println!("line,round,mask,runs,inferred,actual,tap,answer,cold,limited,integral");
+    let law = Law::default();
+    let masks: Vec<_> = masks().collect();
+    for j in 0..24 {
+        let mut s = Sheet::new(law, [AMBIENT; N]).unwrap();
+        let mut meter = Meter::default();
+        let mut integral = 0.;
+        for k in 0..8 {
+            let mask = masks[(j * 37 + k * 101) % masks.len()];
+            let actual = s.heat() / N as f64;
+            let observed = meter.temperature();
+            let tap = TAP * energy(&s.step(&pulse(mask)).field);
+            println!("{j},{},{mask:012b},{},{observed:.12e},{actual:.12e},{tap:.12e},{},{},{},{integral:.12e}",k+1,truth(mask),meter.predict(law,tap,0.), read(tap,law,0.),meter.predict(law,tap,1e-10));
+            meter.observe(1., tap);
+            integral += tap;
+            for _ in 1..4096 {
+                let next = TAP * energy(&s.step(&DARK).field);
+                meter.observe(0., next);
+                integral += next;
+            }
+        }
     }
 }
