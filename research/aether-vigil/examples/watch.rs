@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 #[path = "watch/ball.rs"]
 mod ball;
+#[path = "watch/circulation.rs"]
+mod circulation;
 #[path = "watch/long.rs"]
 mod long;
 #[path = "watch/physics.rs"]
@@ -25,6 +27,8 @@ fn main() {
         Some("strings") => long::strings(),
         Some("cover") => ball::cover(),
         Some("edges") => ball::edges(),
+        Some("spring") => circulation::spring(),
+        Some("orbit") => circulation::orbit(),
         _ => {
             eprintln!("choose a table from docs/vigil/README.md");
             std::process::exit(2)
