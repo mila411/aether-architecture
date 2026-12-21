@@ -2,6 +2,7 @@
 //! A line of actual motions. Two real numbers per site survive a contact.
 //! No work, heat, time, remembered angle, impulse history or envelope.
 pub mod guide;
+pub mod history;
 pub mod lab;
 pub mod opposite;
 use std::ops::{Add, Mul, Sub};
