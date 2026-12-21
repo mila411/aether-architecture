@@ -102,3 +102,55 @@ pub fn input(name: &str, i: usize, t: usize) -> (Beam, bool) {
         on,
     )
 }
+
+/// Optical bench for the separation experiment. A bit only sets the
+/// initial loose mass. The drive has the same strength at every position.
+#[derive(Clone, Copy)]
+pub struct Comb {
+    pub pitch: usize,
+    pub amplitude: f64,
+    pub spread: f64,
+    pub sine: f64,
+    pub missing: Option<usize>,
+}
+impl Comb {
+    pub const fn clear(pitch: usize) -> Self {
+        Self {
+            pitch,
+            amplitude: 4.,
+            spread: 0.,
+            sine: 0.5,
+            missing: None,
+        }
+    }
+    pub fn sheet(self, word: &[bool]) -> Sheet {
+        assert!(self.pitch >= 4 && self.pitch % 4 == 0 && word.len() >= 2);
+        let mut law = Law {
+            hops: 8,
+            capture: Capture::Mix(self.sine),
+            ..Law::default()
+        };
+        law.foam.spread = self.spread;
+        let mut s = Sheet::new(word.len() * self.pitch, law, 0);
+        for (j, &bit) in word.iter().enumerate() {
+            if bit {
+                s.sites[j * self.pitch].loose = DOSE;
+            }
+        }
+        s
+    }
+    pub fn pulse(self, i: usize) -> (Beam, bool) {
+        let lit = i % self.pitch == 0 && self.missing != Some(i / self.pitch);
+        (
+            if lit {
+                Beam::new(H * self.amplitude, false)
+            } else {
+                Beam::OFF
+            },
+            true,
+        )
+    }
+    pub fn interval(self) -> usize {
+        self.pitch / 4
+    }
+}

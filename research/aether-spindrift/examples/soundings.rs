@@ -120,6 +120,8 @@ mod comb;
 mod first;
 #[path = "soundings/focus.rs"]
 mod focus;
+#[path = "soundings/lag.rs"]
+mod lag;
 #[path = "soundings/pair.rs"]
 mod pair;
 #[path = "soundings/recurrence.rs"]
@@ -134,6 +136,8 @@ fn main() {
         Some("meetings") => pair::meetings(),
         Some("swaps") => pair::swaps(),
         Some("masks") => comb::masks(),
+        Some("blind") => lag::blind(),
+        Some("separation") => lag::separation(),
         _ => {
             eprintln!("choose a record from docs/spindrift");
             std::process::exit(2)
