@@ -68,11 +68,14 @@ pub struct Worker {
 }
 impl Worker {
     pub fn new() -> Self {
+        Self::prepared(AGE)
+    }
+    pub fn prepared(age: usize) -> Self {
         // Reproduce the free preparation including its losses. A call to
         // supply the next field cannot put back any of the exported light.
         let mut w: Line = crate::lab::stripe(1e-4);
         let mut observed = Observed::default();
-        for _ in 0..AGE {
+        for _ in 0..age {
             observed.bonds += w.step(Law::default()).energy();
         }
         assert!(observed.error(w.energy()) < 1e-9);

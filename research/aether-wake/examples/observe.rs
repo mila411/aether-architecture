@@ -9,6 +9,8 @@ mod optical;
 mod order;
 #[path = "observe/physics.rs"]
 mod physics;
+#[path = "observe/plates.rs"]
+mod plates;
 #[path = "observe/stability.rs"]
 mod stability;
 #[path = "observe/transfer.rs"]
@@ -36,6 +38,8 @@ fn main() {
         Some("withdrawals") => challenge::withdrawals(),
         Some("prices") => challenge::prices(),
         Some("suffix") => challenge::suffix(),
+        Some("plates") => plates::plates(),
+        Some("twins") => plates::twins(),
         _ => {
             eprintln!("choose a table in docs/wake/README.md");
             std::process::exit(2)

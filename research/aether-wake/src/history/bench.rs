@@ -47,8 +47,17 @@ pub fn broadcast(sender: &mut Worker, mask: u16, count: usize) -> Channel {
     light
 }
 
-pub fn read(light: &Channel, eye: Eye, mut trace: impl FnMut(usize, Reading, &Worker)) -> Worker {
-    let mut b = Worker::new();
+pub fn read(light: &Channel, eye: Eye, trace: impl FnMut(usize, Reading, &Worker)) -> Worker {
+    read_into(Worker::new(), light, eye, trace)
+}
+
+pub fn read_into(
+    mut b: Worker,
+    light: &Channel,
+    eye: Eye,
+    mut trace: impl FnMut(usize, Reading, &Worker),
+) -> Worker {
+    assert!(b.book.entries().is_empty());
     let mut buffer = [0; FRAME];
     for (i, x) in light.iter().enumerate() {
         let y = b.receive(*x, i >= FLIGHT, eye);
