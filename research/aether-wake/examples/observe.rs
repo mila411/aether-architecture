@@ -1,4 +1,6 @@
 #![forbid(unsafe_code)]
+#[path = "observe/jobs.rs"]
+mod jobs;
 #[path = "observe/optical.rs"]
 mod optical;
 #[path = "observe/physics.rs"]
@@ -24,6 +26,8 @@ fn main() {
         Some("horizon") => optical::horizon(),
         Some("cascade") => transfer::cascade(),
         Some("guide") => transfer::guide(),
+        Some("inherit") => jobs::inherit(),
+        Some("exposure") => jobs::exposure(),
         _ => {
             eprintln!("choose a table in docs/wake/README.md");
             std::process::exit(2)
