@@ -103,7 +103,7 @@ impl Trial {
 }
 
 pub fn loaded() {
-    println!("first,second,t,sites,pieces,capacity,input,output,pulses,reflected,heat,escaped,stored,peak,support,late,error");
+    println!("first,second,t,sites,pieces,capacity,input,output,pulses,reflected,heat,escaped,stored_after,peak,support,late,error");
     for a in [false, true] {
         for b in [false, true] {
             Trial {
@@ -120,6 +120,75 @@ pub fn loaded() {
 const RESULTS:&str="change,value,first,second,truth,horizon,last,birth,blackout,distance,pieces,pulses,on,valid,lit,late,weakest,peak,output,answer,result,dose,reflected,passed,heat,escaped,stored,error";
 pub fn challenge() {
     println!("{RESULTS}");
+    cases(|trial, label, value| trial.run(label, value, false));
+}
+
+pub fn buckets() {
+    println!("change,value,first,second,through,raw,selected,spill,raw_first,selected_first,raw_last,selected_last,raw_on,selected_on,passed,total,pilot,refused,error");
+    cases(|trial, label, value| {
+        let src = trial.lamps.with_vertical_pilot();
+        let sign = |k| match src.pairs.get(k) {
+            Some(Pair {
+                back_first: true, ..
+            }) => -1,
+            Some(_) => 1,
+            None => 0,
+        };
+        let mut s = Sheet::new(SAMPLES, trial.air, Boundary::Open);
+        let mut meters = [Counter {
+            floor: trial.floor,
+            ..Counter::default()
+        }; 4];
+        let mut first = [None; 4];
+        let mut last = [None; 4];
+        let mut sums = [0.; 4];
+        let mut error = 0f64;
+        for t in 0..=trial.end {
+            let before = s.energy();
+            let (l, b) = src.receive(&mut s, t);
+            error = error.max((before + l.input - l.spent() - s.energy()).abs());
+            assert!(b.total <= l.returned + l.transmitted + 1e-11);
+            assert!(b.selected <= l.transmitted + 1e-11);
+            for (k, y) in [
+                l.transmitted,
+                b.total,
+                b.selected,
+                b.selected + 1e-6 * (b.total - b.selected),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                meters[k].listen(y);
+                sums[k] += y;
+                if meters[k].receiving {
+                    first[k].get_or_insert(t);
+                    last[k] = Some(t);
+                }
+            }
+        }
+        println!(
+            "{label},{value},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{error}",
+            sign(0),
+            sign(1),
+            meters[0].pulses,
+            meters[1].pulses,
+            meters[2].pulses,
+            meters[3].pulses,
+            first[1].unwrap_or(trial.end + 1),
+            first[2].unwrap_or(trial.end + 1),
+            last[1].unwrap_or(trial.end + 1),
+            last[2].unwrap_or(trial.end + 1),
+            u8::from(meters[1].receiving),
+            u8::from(meters[2].receiving),
+            sums[0],
+            sums[1],
+            sums[2],
+            sums[1] - sums[2]
+        );
+    });
+}
+
+fn cases(mut visit: impl FnMut(&Trial, &str, f64)) {
     for a in [false, true] {
         for b in [false, true] {
             let base = || Trial {
@@ -128,7 +197,7 @@ pub fn challenge() {
                 floor: 0.,
                 end: LAST,
             };
-            base().run("nominal", 0., false);
+            visit(&base(), "nominal", 0.);
             for (feature, values) in [
                 (
                     "delay",
@@ -229,16 +298,16 @@ pub fn challenge() {
                         "detector" => u.floor = value,
                         _ => unreachable!(),
                     }
-                    u.run(feature, value, false);
+                    visit(&u, feature, value);
                 }
             }
             if !b {
                 let mut u = base();
                 u.lamps.pairs.pop();
-                u.run("sources", 1., false);
+                visit(&u, "sources", 1.);
                 if !a {
                     u.lamps.pairs.clear();
-                    u.run("sources", 0., false);
+                    visit(&u, "sources", 0.);
                 }
             }
         }

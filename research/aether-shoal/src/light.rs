@@ -87,6 +87,36 @@ impl Counter {
     }
 }
 
+/// A detector on the far side of the pilot. Back-face writes also send
+/// their reflected light to this detector. It can optionally select V.
+#[derive(Default, Debug, Clone, Copy)]
+pub struct Bucket {
+    pub total: f64,
+    pub selected: f64,
+}
+impl Lamps {
+    pub fn with_vertical_pilot(&self) -> Self {
+        let mut src = self.clone();
+        src.front.ray = V * self.front.ray.energy().sqrt();
+        src
+    }
+    pub fn receive(&self, s: &mut Sheet, t: usize) -> (Ledger, Bucket) {
+        let x = self.input(t, s.field.len(), s.edge);
+        let mut read = Bucket::default();
+        let mut bill = s.contact(&x, |i, y| {
+            let ray = if x(i).back == self.front.back {
+                y.through
+            } else {
+                y.reflected
+            };
+            read.total += ray.energy();
+            read.selected += ray.1.power();
+        });
+        bill.add(s.advance());
+        (bill, read)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

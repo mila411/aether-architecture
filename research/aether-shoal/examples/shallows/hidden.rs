@@ -169,3 +169,74 @@ pub fn bridge() {
         }
     }
 }
+
+/// Did opening the old site itself cause the late response? At zero
+/// load neither of the two writing flashes encounters an open site.
+pub fn sealed() {
+    println!("case,yield_early,amplitude,old_contacts,early_passed,energy20,max_state_gap,late_first,pulses,capacity,late_passed,divergence,dose,returned,heat,escaped,stored,error");
+    for (name, p) in [
+        ("ring", Plan::plain(true, true)),
+        ("same", Plan::plain(false, false)),
+        (
+            "reverse",
+            Plan {
+                right: -1,
+                ..Plan::plain(false, false)
+            },
+        ),
+    ] {
+        for amp in [0., light::PILOT, 0.125] {
+            for threshold in [0.5, 2.] {
+                let mut s = p.sheet();
+                let mut control = p.sheet();
+                let mut a = Account::default();
+                let mut early = 0;
+                let mut passed = 0.;
+                let mut before = 0.;
+                let mut gap = 0f64;
+                let mut first = 0;
+                let mut through = 0.;
+                let mut pulses = 0;
+                let mut lit = false;
+                let mut d = 0f64;
+                for t in 0..=52 {
+                    s.air.yield_speed = if t < 20 { threshold } else { p.air.yield_speed };
+                    let v = View::inspect(&s);
+                    if t < 20 {
+                        early += usize::from(v.open > 0);
+                    } else {
+                        if t == 20 {
+                            passed = a.bill.transmitted;
+                            before = s.energy();
+                            for (x, y) in s.field.iter().zip(&control.field) {
+                                gap = gap
+                                    .max((x.left - y.left).abs())
+                                    .max((x.right - y.right).abs());
+                            }
+                        }
+                        if first == 0 && v.open > 0 {
+                            first = t;
+                        }
+                        pulses += usize::from(v.open > 0 && !lit);
+                        lit = v.open > 0;
+                        through += v.total;
+                        d = d.max((v.total - View::inspect(&control).total).abs());
+                    }
+                    let lamp = |i| {
+                        let x = p.light(t, i);
+                        if x.ray == DARK {
+                            Beam::new(V * amp, false)
+                        } else {
+                            x
+                        }
+                    };
+                    a.step(&mut s, lamp);
+                    control.tick(lamp);
+                }
+                let l = a.bill;
+                println!("{name},{threshold},{amp},{early},{passed},{before},{gap},{first},{pulses},{through},{},{d},{},{},{},{},{},{}",
+                    l.transmitted-passed,l.input,l.returned,l.heat,l.escaped,s.energy(),a.peak);
+            }
+        }
+    }
+}

@@ -6,13 +6,14 @@ fn demo() {
     println!("first,second,onsets,pulses,answer,transmitted");
     for a in [false, true] {
         for b in [false, true] {
-            let lamps = Lamps::standard(a, b);
+            let lamps = Lamps::standard(a, b).with_vertical_pilot();
             let mut s = Sheet::new(SAMPLES, Medium::default(), Boundary::Open);
             let mut r = Counter::default();
             let mut output = 0.;
             let mut starts = Vec::new();
             for t in 0..=LAST {
-                let y = s.tick(lamps.input(t, SAMPLES, Boundary::Open)).transmitted;
+                let (_, bucket) = lamps.receive(&mut s, t);
+                let y = bucket.selected;
                 output += y;
                 if !r.receiving && y > 0. {
                     starts.push(t.to_string());

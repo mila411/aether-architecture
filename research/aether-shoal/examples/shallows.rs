@@ -130,6 +130,8 @@ fn main() {
         Some("crossing") => hidden::crossing(),
         Some("reflection") => hidden::reflection(),
         Some("bridge") => hidden::bridge(),
+        Some("buckets") => reader::buckets(),
+        Some("sealed") => hidden::sealed(),
         _ => {
             eprintln!("give a table stem from docs/shoal");
             std::process::exit(2)

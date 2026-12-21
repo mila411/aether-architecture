@@ -100,13 +100,14 @@ impl Record {
     /// First opening after at least two consecutive globally closed states
     /// following the final exposure. Count every prior open sample.
     pub fn observe(&mut self, s: &Sheet, v: View, t: usize, last: usize) {
-        if self.birth.is_some() {
-            return;
-        }
         if v.open == 0 {
             if t > last {
                 self.dark += 1;
             }
+            return;
+        }
+        if self.birth.is_some() {
+            self.dark = 0;
             return;
         }
         if self.dark >= 2 && self.old.iter().any(|x| *x) {
@@ -132,6 +133,7 @@ impl Record {
                 pieces: v.pieces,
                 power: v.total,
             });
+            self.dark = 0;
         } else {
             for (m, b) in s.field.iter().zip(&mut self.old) {
                 *b |= s.air.transmission(*m) > 0.;
