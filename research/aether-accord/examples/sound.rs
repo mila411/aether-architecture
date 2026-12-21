@@ -5,11 +5,16 @@ use aether_accord::{circuit::*, *};
 #[path = "sound/match_paths.rs"]
 mod match_paths;
 
+#[path = "sound/challenge.rs"]
+mod challenge;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("trace") => match_paths::trace(),
         Some("blocks") => match_paths::blocks(),
         Some("domain") => match_paths::domain(),
+        Some("probes") => challenge::probes(),
+        Some("aliases") => challenge::aliases(),
+        Some("shocks") => challenge::shocks(),
         _ => {
             eprintln!("select a table name from docs/accord/README.md");
             std::process::exit(2)

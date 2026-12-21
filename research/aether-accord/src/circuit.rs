@@ -100,13 +100,24 @@ impl Circuit {
             + self.flights.iter().map(Guide::energy).sum::<f64>()
     }
     pub fn contact(&mut self, input: Light) -> Reading {
+        self.pass(input, None)
+    }
+    /// Bench intervention. Absorb both new taps and pay for independent
+    /// replacements at the entrance to the two flights. Keep old arrivals.
+    pub fn replace_taps(&mut self, input: Light, pump: Light) -> Reading {
+        self.pass(input, Some(pump))
+    }
+    fn pass(&mut self, input: Light, source: Option<Light>) -> Reading {
         let arrived = self.flights.each_ref().map(Guide::exit);
         let [a, b] = &mut self.paths;
         let pa = a.pass(input[0], arrived[0]);
         let pb = b.pass(input[1], arrived[1]);
         let arms = [pa.through * S, pb.through * S];
         let (plus, minus) = arms[0].mix(arms[1], 0.5);
-        let (launched, lost) = self.wiring.route(arms);
+        let (launched, lost) = match source {
+            Some(replacement) => (replacement, power(arms)),
+            None => self.wiring.route(arms),
+        };
         for (guide, ray) in self.flights.iter_mut().zip(launched) {
             guide.advance(ray);
         }
