@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The six library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The seven library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -35,6 +35,7 @@ The six library crates and their experiments form a family of models. The rows b
 | [Undertone](research/aether-undertone/src/lib.rs) | Site velocity and heat, link strain and any light in flight | A finite line, contact order, external lamps, paths, release times for the relay and observation windows | Which history can start a motion that a small lamp error can also start? |
 | [Ember](research/aether-ember/src/circuit.rs) | Finite work on active links, motion, heat, fields in flight and a collecting load | Initial stores, local cadence, one moving endpoint, a split and return paths | Can we know that a light has gone out after spending the opportunity to notice? |
 | [Kindling](research/aether-kindling/src/lib.rs) | Temperature, strain, velocity, earned work and light in flight | Reversible-work bound, local conversion, optical geometry, heat capacity and a schedule of contacts | Does a third light need one of the others to go out? |
+| [Wake](research/aether-wake/src/lib.rs) | Two real components of motion per site | Alternating passes, local rotation, open ports, phase references, a record format and prices for applications | Which past can the motion still reveal while it is paying for its next job? |
 
 ## Build a system from a consequence
 
@@ -55,6 +56,10 @@ In the [process comparison](research/aether-ember/src/service/mod.rs) the appara
 [Kindling](docs/notes/ETHER_KINDLING.md) removes the initial stores and the active sites. A [periodic line](research/aether-kindling/src/lib.rs) absorbs each squared amplitude as heat. Every bond can recover part of the work available from two finite temperatures. The same balance pays for thermal stress and growth of existing motion. Radiation, loss, stored work and heat are separate entries. [Optical paths](research/aether-kindling/src/optics.rs) delay the light. No observer selects where to send it. Absorption discards phase on arrival.
 
 The [counter](research/aether-kindling/src/seams.rs) uses a first optical sum to estimate the number of warm regions. Its second reading exposes the cost of assuming a cold background. Keeping an external integral of lost light corrects some of that error. The [worker](research/aether-kindling/src/service/worker.rs) instead collects a finite optical balance for local requests. In the [return experiment](research/aether-kindling/src/service/returned.rs), unspent light can leave for another line. A local job can change the next body's opportunity to emit.
+
+[Wake](docs/notes/ETHER_WAKE.md) removes the work account and heat engine. A [contact](research/aether-wake/src/lib.rs) rotates local motions and exports a share of every pair difference. The [common aperture](research/aether-wake/src/opposite.rs) only sees a paid optical sum. The [second line](research/aether-wake/src/guide.rs) receives signed fields after a delay. Neither update has a threshold, a memory of a previous reading or a requested verdict.
+
+The [application](research/aether-wake/src/history/mod.rs) can keep a conventional [ledger](research/aether-wake/src/history/ledger.rs) and withdraw motion on every attempt. In the [one-bit experiment](research/aether-wake/src/history/order.rs) only the two components per site pass to the next stage. Light that the reader missed is unavailable. The laboratory still tells it where to begin looking.
 
 ## Follow one observation through the code
 
@@ -111,6 +116,8 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - The [local phase experiment](docs/notes/ETHER_BACKACTION.md) tests a finite domain of dependence in a synchronous solver. Only the restricted reader runs across a process boundary. The feedback circuits are part of the experiment driver. In [Afterlight](docs/afterlight/README.md) the optional reader again runs across a pipe. The transfer of a mechanical state between experimental worlds happens inside the solver process.
 - In [Recall](docs/recall/README.md) the link and optical propagation are finite and local inside one synchronous process. Only the eight deposits, or a header alone, cross into the reader. No solution to distributed clock synchronization is assumed or established.
 - In [Kindling](docs/kindling/PROCESS.md) three identical children each advance one material line and a local ledger. [Pipes](research/aether-kindling/src/service/native.rs) carry material settings, optical fields and separate job offers. The harness steps the children, transports light and compares the observed records. A real exit, a closed guide, an application pause and the end of an optical episode have distinct meanings.
+
+- In [Wake](docs/wake/INHERITANCE.md) the auditor witnesses actual appends, then interrupts the sender. The [reader process](research/aether-wake/src/process/wire.rs) receives only a fixed train of signed optical samples, including darkness. The laboratory replays the fields under a common schedule. The application effects in this experiment are in memory.
 
 ## Transport
 

@@ -14,6 +14,23 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## How much future does a past consume?
+
+**[Wake · Construction 05](docs/wake/README.md)** &nbsp;·&nbsp; [Open the room](docs/wake/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_WAKE.md) &nbsp;·&nbsp; [Rust](research/aether-wake/src/lib.rs)
+
+Take away the account that stores work. Leave two moving components at each of twelve points. After two lights arrive, keep only those 24 numbers. [Offer the ring a job](docs/wake/index.html#order). It answers **68 times** and misses the optical window for recognizing the earlier light. Give it seven contacts of peace first. It recognizes the light and answers **32 times**.
+
+[Exchange two signs](docs/wake/index.html#port) to wake a second line. [Send a complete record](docs/wake/index.html#past) with all two-point correlations matched on both sublattices. One recipient can afford 51 new jobs and the other 24. [Kill the sender](docs/wake/index.html#crash) after one more effect. No later reading can reveal an effect that never entered the light.
+
+```sh
+cargo build --offline --locked --release -p aether-wake -j 1
+s=target/release/wake
+"$s" motion
+"$s" opposite 000001011111 000001101111
+"$s" order 16
+"$s" inherit 37
+```
+
 ## Was the old worker still shining?
 
 **[Kindling · Construction 04](docs/kindling/README.md)** &nbsp;·&nbsp; [Open the room](docs/kindling/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_KINDLING.md) &nbsp;·&nbsp; [Rust](research/aether-kindling/src/lib.rs)
@@ -73,7 +90,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The thirteen rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The fourteen rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -90,6 +107,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Undertone](docs/undertone/README.md) | Remove private heat and the frequency list | A lost delay, an inverted reflection and a slow motion in three lines. |
 | [Ember](docs/ember/README.md) | Remove the prescribed lamp and phase | A late source can appear first. A witness can use up its next alarm. |
 | [Kindling](docs/kindling/README.md) | Remove the chosen emitter and initial work | Cutting off all further light can leave a job affordable. Uniform illumination can take it away. |
+| [Wake](docs/wake/README.md) | Remove the work coordinate | The next job can cost a line the opportunity to reveal which light came first. |
 
 ## Who decides when to shine?
 
@@ -144,6 +162,7 @@ In the last two pipes [the same two old impacts](docs/recall/README.md) reach a 
 Use current stable Rust on macOS or Linux. The root workspace has **no third-party crates** and forbids unsafe code. No broker, account, remote service or GPU is needed for these commands.
 
 ```sh
+cargo test --offline --locked -p aether-wake -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-kindling -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-refrain -p aether-undertone -p aether-ember -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-sea --test recall --test recall_cli -j 1 -- --test-threads=1
@@ -161,6 +180,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-undertone`](research/aether-undertone/) | Local strains, shared heat, optically coupled lines and a ring with no scheduled releases |
 | [`research/aether-ember`](research/aether-ember/) | Finite emitters, a ring that lights its own sources, a luminous record and competing process claims |
 | [`research/aether-kindling`](research/aether-kindling/) | Work from local heat differences, optical boundary counts and three identical workers |
+| [`research/aether-wake`](research/aether-wake/) | Motion with no work coordinate, optical symmetry tests and the price of inheriting a history |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |
