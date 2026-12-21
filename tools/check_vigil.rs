@@ -21,9 +21,9 @@ const FILES: &[(&str, usize)] = &[
     ("edges", 1600),
     ("spring", 4704),
     ("orbit", 3584),
-    ("returns", 1232),
+    ("returns", 1344),
     ("paths", 308),
-    ("aperture", 3072),
+    ("aperture", 3456),
     ("pairs", 336),
     ("duet", 1568),
     ("dialogue", 10220),
@@ -421,7 +421,7 @@ fn paths(p: &Path) {
     let views = table(&s);
     for group in views.chunks_exact(192) {
         let truth = one(&q, |r| {
-            r["pace"] == "even" && r["gap"] == "4" && r["case"] == group[0]["case"]
+            r["pace"] == "even" && r["gap"] == group[0]["gap"] && r["case"] == group[0]["case"]
         });
         let mut emitted = vec![];
         let mut charge = 0.;

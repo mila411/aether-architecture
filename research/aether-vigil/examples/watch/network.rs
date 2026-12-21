@@ -6,7 +6,7 @@ use aether_vigil::{
 pub fn returns() {
     println!("{HEADER}");
     for pace in PACES {
-        for gap in [1, 2, 4, 8, 12, 16, 24, 36, 40, 48, 60] {
+        for gap in [1, 2, 4, 8, 12, 16, 24, 25, 36, 40, 48, 60] {
             let mut dead = vec![];
             for (label, base) in Trial::cases() {
                 let t = Trial { pace, gap, ..base };
@@ -70,11 +70,17 @@ pub fn paths() {
 }
 
 pub fn aperture() {
-    println!("case,t,b,alive,prompt,self_return,foreign,mouth,spare,reference,load,expected,act,plus,minus,stored,field_error");
-    for (label, t) in Trial::cases() {
-        let r = trial(t, &mut Local);
-        for e in r.events {
-            println!("{label},{},{},{},{:.11e},{:.11e},{:.11e},{:.11e},{:.11e},{:.11e},{:.11e},{:.11e},{},{:.11e},{:.11e},{:.11e},{:.5e}",e.j,e.b,e.alive,e.prompt.energy(),e.returning.energy(),e.foreign.energy(),e.mouth.energy(),e.spare.energy(),e.reference.energy(),e.load.energy(),(e.prompt+e.foreign).energy()/16.,e.act(),e.reported.0.power(),e.reported.1.power(),e.energy,e.error);
+    println!("case,gap,t,b,alive,prompt,self_return,foreign,mouth,spare,reference,load,expected,act,plus,minus,stored,field_error");
+    for gap in [4, 25] {
+        for (label, base) in Trial::cases() {
+            if gap == 25 && !matches!(label, "absent" | "eclipse") {
+                continue;
+            }
+            let t = Trial { gap, ..base };
+            let r = trial(t, &mut Local);
+            for e in r.events {
+                println!("{label},{gap},{},{},{},{:.11e},{:.11e},{:.11e},{:.11e},{:.11e},{:.11e},{:.11e},{:.11e},{},{:.11e},{:.11e},{:.11e},{:.5e}",e.j,e.b,e.alive,e.prompt.energy(),e.returning.energy(),e.foreign.energy(),e.mouth.energy(),e.spare.energy(),e.reference.energy(),e.load.energy(),(e.prompt+e.foreign).energy()/16.,e.act(),e.reported.0.power(),e.reported.1.power(),e.energy,e.error);
+            }
         }
     }
 }
