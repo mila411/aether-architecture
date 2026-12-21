@@ -32,13 +32,14 @@ struct ResultRow {
     sealed: f64,
     error: f64,
     frames: usize,
+    client: usize,
 }
 impl ResultRow {
     fn emit(&self, case: Scenario, fault: Fault, differences: usize) {
         let Scenario { swap, retry, fresh } = case;
         let [[p, q], [a, b], [r, s], [u, v], [j, k]] = self.charges;
-        println!("{},{retry},{fresh},{},{},{},{p},{q},{a},{b},{r},{s},{u},{v},{j},{k},{},{},{differences},{},{},{},{},{}",
-          u8::from(swap),fault.name(),self.cut_worker,self.cut,self.frames,self.histories.len(),self.dose,self.waste,self.stored,self.sealed,self.error);
+        println!("{},{retry},{fresh},{},{},{},{p},{q},{a},{b},{r},{s},{u},{v},{j},{k},{},{},{},{differences},{},{},{},{},{}",
+          u8::from(swap),fault.name(),self.cut_worker,self.cut,self.client,self.frames,self.histories.len(),self.dose,self.waste,self.stored,self.sealed,self.error);
     }
 }
 #[derive(Clone, Copy)]
@@ -126,6 +127,9 @@ fn trial(
             if i != target {
                 history.extend(record(&w[i].body, now, y));
             }
+            if i == 0 && action {
+                row.client += 1;
+            }
             if i != 0 && action {
                 row.charges[epoch][i - 1] += 1;
                 if epoch == 1 && row.cut_worker == 0 {
@@ -160,11 +164,16 @@ fn trial(
 }
 
 pub fn processes(native: bool) -> io::Result<()> {
-    println!("swap,retry,fresh,termination,worker,cut,prep_b,prep_c,initial_b,initial_c,retry_b,retry_c,fresh_b,fresh_c,late_b,late_c,frames,comparisons,unequal,dose,spent,stored,termination_loss,error");
+    println!("swap,retry,fresh,termination,worker,cut,prep_b,prep_c,initial_b,initial_c,retry_b,retry_c,fresh_b,fresh_c,late_b,late_c,client,frames,comparisons,unequal,dose,spent,stored,termination_loss,error");
     for swap in [false, true] {
         for (retry, fresh) in [
             (0., 0.),
             (0., 3.575),
+            (0., 4.),
+            (0., 6.),
+            (4., 6.),
+            (3.575, 4.),
+            (4., 3.575),
             (3.575, 3.575),
             (3.5, 4.),
             (3.6, 4.),

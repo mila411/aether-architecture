@@ -10,14 +10,19 @@ pub type Front = [Ray; 3];
 pub const QUIET: Front = [DARK; 3];
 
 /// Order even the floating point reduction independently of port names.
-/// At equal absolute values a tie is between equal or exactly opposite terms.
+/// If the largest opposite pair ties, adding the small term to one of
+/// them first can lose different bits on opposite sides of a power of two.
 fn sum(mut x: [f64; 3]) -> f64 {
     for (i, j) in [(0, 1), (1, 2), (0, 1)] {
         if x[i].abs() > x[j].abs() {
             x.swap(i, j);
         }
     }
-    (x[0] + x[1]) + x[2]
+    if x[1] == -x[2] {
+        x[0]
+    } else {
+        (x[0] + x[1]) + x[2]
+    }
 }
 
 pub fn energy(x: Front) -> f64 {
@@ -37,6 +42,7 @@ fn scatter(x: Front, w: [f64; 3]) -> Front {
 pub struct Vane {
     pub mouths: [Section; 3],
     gain: f64,
+    width: Option<f64>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -57,6 +63,16 @@ impl Vane {
         Self {
             mouths: [Section::default(); 3],
             gain,
+            width: None,
+        }
+    }
+
+    /// Control material with the same initial slope and bounded log weights.
+    pub fn saturating(gain: f64, width: f64) -> Self {
+        assert!(width.is_finite() && width > 0.);
+        Self {
+            width: Some(width),
+            ..Self::new(gain)
         }
     }
 
@@ -67,7 +83,13 @@ impl Vane {
     /// Subtracting the largest log weight keeps one weight exactly one.
     /// A common rescaling cancels. Zero gain still allows phase and tail drift.
     pub fn weights(&self) -> [f64; 3] {
-        let log = self.mouths.map(|m| m.q * self.gain);
+        let log = self.mouths.map(|m| {
+            let v = m.q * self.gain;
+            match self.width {
+                None => v,
+                Some(width) => width * (v / width).tanh(),
+            }
+        });
         let top = log.into_iter().fold(f64::NEG_INFINITY, f64::max);
         log.map(|v| (v - top).exp())
     }
@@ -113,6 +135,37 @@ mod tests {
                 assert_eq!(a.energy(), b.energy());
                 assert_eq!(order.map(|i| a.mouths[i].q), b.mouths.map(|m| m.q));
                 assert!((old - a.energy() - u.exported()).abs() < 5e-14 * (1. + old));
+            }
+        }
+    }
+
+    #[test]
+    fn a_power_of_two_cannot_lend_a_mouth_a_direction() {
+        let epsilon = f64::EPSILON / 2.;
+        for sign in [-1., 1.] {
+            let tiny = sign * epsilon;
+            for x in [
+                [tiny, 1., -1.],
+                [tiny, -1., 1.],
+                [1., tiny, -1.],
+                [-1., tiny, 1.],
+                [1., -1., tiny],
+                [-1., 1., tiny],
+            ] {
+                assert_eq!(sum(x), tiny);
+            }
+            let mut a = Vane::new(1.);
+            let mut b = a;
+            for n in 0..4096 {
+                let [u, v, w] = if n == 0 {
+                    [H * tiny, H, -H]
+                } else {
+                    [H, DARK, DARK]
+                };
+                let [x, y, z] = a.contact([u, v, w]).light;
+                assert_eq!(b.contact([u, w, v]).light, [x, z, y]);
+                let [x, y, z] = a.mouths;
+                assert_eq!(b.mouths, [x, z, y]);
             }
         }
     }

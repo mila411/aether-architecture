@@ -133,8 +133,14 @@ impl Sequence {
                     s.g = -self.vary(r);
                 }
             }
-            "one_even" => s.lag[0] = 0,
-            "two_even" => s.lag[1] = 0,
+            "one_even" => {
+                s.mode = [H; 5];
+                s.lag[0] = 0;
+            }
+            "two_even" => {
+                s.mode = [H; 5];
+                s.lag[1] = 0;
+            }
             _ => unreachable!(),
         }
         s
