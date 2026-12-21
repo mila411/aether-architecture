@@ -8,6 +8,10 @@ const C: usize = N / 2;
 fn flash(a: f64) -> Beam {
     Beam::new(H * a.abs(), a < 0.)
 }
+fn inverse(speed: f64) -> f64 {
+    let p = Material::default().pressure;
+    (speed / (2. * p - speed * p * p)).sqrt()
+}
 fn bit(b: bool) -> u8 {
     u8::from(b)
 }
@@ -88,12 +92,16 @@ impl Record {
     }
 }
 
+#[path = "breakers/arrival.rs"]
+mod arrival;
 #[path = "breakers/initial.rs"]
 mod initial;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("pulses") => initial::pulses(),
         Some("ring") => initial::ring(),
+        Some("histories") => arrival::histories(),
+        Some("timing") => arrival::timing(),
         _ => {
             eprintln!("give a table stem from docs/foam");
             std::process::exit(2)
