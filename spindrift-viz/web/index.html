@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spindrift 32仕事と0仕事の一致</title>
+<meta name="claude:search" content="Construction 11 (Spindrift) の実験を1つだけ眺めるビジュアライザ。32サイトすべてが仕事を完了した世界と、仕事が0回の世界を横に並べ、各サイトのパイル・熱・運動・飛行セルと Rust 内部状態のハッシュを比べる。再生、1つ送り、リセット、一致する瞬間へのジャンプができる。表示する数値は既存の Rust 実装を WebAssembly にビルドした出力そのまま。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: an instrument bench. Controls and one verdict line on top,
+   the two worlds as mirrored strips of 32 sites, exact numbers in a table below. */
+:root {
+  --bg: #f3f4f1;
+  --panel: #ffffff;
+  --ink: #1b2126;
+  --muted: #5f6b73;
+  --line: #d5d9d6;
+  --pile: #3d6b8f;
+  --heat: #c8622a;
+  --motion: #6f58a8;
+  --flight: #1b2126;
+  --same: #1d7a55;
+  --same-bg: #e2f1e9;
+  --diff: #b3261e;
+  --diff-bg: #fbe6e3;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #14181b; --panel: #1c2226; --ink: #e8ebe8; --muted: #97a3aa; --line: #323b41;
+    --pile: #7fb0d6; --heat: #ec8a55; --motion: #a995e0; --flight: #e8ebe8;
+    --same: #5cc79a; --same-bg: #17342a; --diff: #ff8a80; --diff-bg: #3d1c1a;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14181b; --panel: #1c2226; --ink: #e8ebe8; --muted: #97a3aa; --line: #323b41;
+  --pile: #7fb0d6; --heat: #ec8a55; --motion: #a995e0; --flight: #e8ebe8;
+  --same: #5cc79a; --same-bg: #17342a; --diff: #ff8a80; --diff-bg: #3d1c1a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body); padding: 20px 16px 40px; }
+main { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-size: 22px; line-height: 1.3; margin: 0; text-wrap: balance; }
+h2 { font-size: 15px; margin: 0; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 46em; }
+.num, code, td.v, .hash { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.bench { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button { font: 500 14px/1 var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button:focus-visible, .site:focus-visible, input:focus-visible { outline: 2px solid var(--pile); outline-offset: 2px; }
+button.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+button:disabled { opacity: .45; cursor: default; }
+.where { margin-left: auto; text-align: right; }
+.where b { display: block; font-size: 16px; }
+.where span { color: var(--muted); font-size: 13px; }
+
+.strip { display: flex; gap: 1px; height: 26px; }
+.strip i { flex: 1 1 0; min-width: 0; background: var(--same); opacity: .35; cursor: pointer; }
+.strip i.diff { background: var(--diff); opacity: 1; }
+.strip i.now { opacity: 1; outline: 2px solid var(--ink); outline-offset: 1px; z-index: 1; }
+input[type=range] { width: 100%; margin: 0; accent-color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 13px; }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+
+.verdict { border-radius: 8px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: baseline; border: 1px solid var(--same); background: var(--same-bg); }
+.verdict.diff { border-color: var(--diff); background: var(--diff-bg); }
+.verdict strong { font-size: 20px; color: var(--same); }
+.verdict.diff strong { color: var(--diff); }
+.verdict .jobs { font-size: 15px; }
+.verdict .detail { color: var(--muted); font-size: 13px; flex-basis: 100%; }
+
+.worlds { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.world { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.world header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.world .count { font: 600 30px/1 var(--mono); }
+.world .count small { font: 400 13px var(--body); color: var(--muted); margin-left: 6px; }
+.hash { font-size: 13px; padding: 5px 8px; border-radius: 5px; background: var(--same-bg); color: var(--same); overflow-wrap: anywhere; }
+.diffing .hash { background: var(--diff-bg); color: var(--diff); }
+.hash span { color: var(--muted); font-family: var(--body); margin-right: 6px; }
+
+.rows { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: stretch; }
+.rows > span { font-size: 12px; color: var(--muted); align-self: center; white-space: nowrap; }
+.track { display: grid; grid-template-columns: repeat(32, 1fr); gap: 1px; min-width: 0; }
+.site { all: unset; cursor: pointer; display: block; position: relative; background: var(--bg); }
+.site.sel { box-shadow: 0 0 0 2px var(--ink); z-index: 1; }
+.site.differs { background: var(--diff-bg); }
+.t-paid .site { height: 12px; }
+.t-paid .site.on::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: var(--ink); }
+.t-fly .site { height: 18px; display: grid; grid-template-columns: repeat(4, 1fr); }
+.t-fly b { display: block; }
+.t-fly b.r { border-left: 3px solid var(--flight); }
+.t-fly b.l { border-right: 3px solid var(--flight); }
+.t-pile .site, .t-heat .site, .t-motion .site { height: 46px; }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; }
+.t-pile .bar { background: var(--pile); }
+.t-heat .bar { background: var(--heat); }
+.t-motion .bar { background: var(--motion); }
+.axis { display: grid; grid-template-columns: repeat(32, 1fr); gap: 1px; font: 10px var(--mono); color: var(--muted); }
+.axis span { text-align: center; overflow: visible; white-space: nowrap; }
+
+.compare { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+caption { text-align: left; font-weight: 700; font-size: 15px; padding-bottom: 6px; }
+th, td { text-align: left; padding: 5px 10px 5px 0; border-top: 1px solid var(--line); vertical-align: top; }
+thead th { border-top: 0; color: var(--muted); font-weight: 500; }
+td.v small { display: block; color: var(--muted); font-size: 11px; }
+td.eq { color: var(--same); font-weight: 700; white-space: nowrap; }
+tr.d td.eq { color: var(--diff); }
+tr.d td.v { background: var(--diff-bg); }
+tr.lab td { color: var(--muted); }
+tr.sec th { padding-top: 14px; border-top: 0; font-size: 14px; }
+.note { color: var(--muted); font-size: 13px; max-width: 62em; }
+.error { border: 1px solid var(--diff); background: var(--diff-bg); color: var(--diff); padding: 12px; border-radius: 8px; }
+@media (max-width: 760px) { .worlds { grid-template-columns: 1fr; } .where { margin-left: 0; text-align: left; flex-basis: 100%; } }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>32回の仕事と0回の仕事が、同じ内部状態になる瞬間</h1>
+    <p class="lede">32サイトのリングの全サイトに1ドーズを置き、接触0で全サイトを振幅2で一度だけ照らします。左の世界は全負荷を接続（32サイトが仕事を完了）、右の世界はその接触だけ全負荷を切断（仕事0）。違いはこの一点だけです。</p>
+  </div>
+
+  <div id="error" class="error" hidden></div>
+
+  <section class="bench" aria-label="操作">
+    <div class="controls">
+      <button id="play" class="primary">再生</button>
+      <button id="back">1つ戻る</button>
+      <button id="step">1つ送る</button>
+      <button id="reset">リセット</button>
+      <button id="jump">一致する瞬間へ</button>
+      <div class="where"><b id="where"></b><span id="where2"></span></div>
+    </div>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <input type="range" id="scrub" min="0" max="0" value="0" step="1" aria-label="フレーム">
+    <div class="legend">
+      <span><i style="background:var(--diff)"></i>内部状態が異なるフレーム</span>
+      <span><i style="background:var(--same);opacity:.5"></i>内部状態が完全に同じフレーム</span>
+      <span>1ステップは「接触の直後」と「輸送の後」の2フレーム。既存の <code>illuminate</code> と <code>transport</code> の境目です。</span>
+    </div>
+  </section>
+
+  <section class="verdict" id="verdict" aria-live="polite">
+    <strong id="verdictText"></strong>
+    <span class="jobs">累積の仕事数 <b class="num" id="vjobs"></b></span>
+    <span class="detail" id="vdetail"></span>
+  </section>
+
+  <section class="worlds" id="worlds"></section>
+
+  <section class="compare">
+    <table>
+      <caption id="cap">数値の比較</caption>
+      <thead><tr><th>量</th><th>32仕事の世界</th><th>0仕事の世界</th><th>一致</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+
+  <p class="note">数値はすべて、リポジトリの <code>aether-spindrift</code> クレートを変更せず <code>wasm32</code> にビルドしたモジュールの出力です。各 f64 はビット列のまま受け取り、最短の往復表記と16進のビット列で表示しています。棒の高さは同じ値を固定スケールで描いただけで、フレーム間の補間やアニメーションはありません。ハッシュは Rust 側で <code>Sheet</code> 全体（法則・全サイト・全飛行セル）の <code>Debug</code> 出力に FNV-1a 64 をかけた値、「完全一致」の判定は Rust の <code>Sheet == Sheet</code> です。累積の仕事数は媒質の外にある実験室のカウンタで、内部状態には含まれません。</p>
+</main>
+<script type="module" src="viz.js"></script>
+</body>
+</html>

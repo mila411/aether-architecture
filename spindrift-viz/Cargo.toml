@@ -1,0 +1,20 @@
+# A separate, self-contained workspace. Nothing in the research workspace
+# is edited; the solver is used as a path dependency, exactly as it stands.
+[workspace]
+
+[package]
+name = "spindrift-viz"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Side-by-side view of the 32-job and 0-job Spindrift worlds, driven by the unmodified solver"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+aether-spindrift = { path = "../research/aether-spindrift" }
+
+[profile.release]
+opt-level = 3
