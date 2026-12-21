@@ -13,6 +13,8 @@ mod challenge;
 mod finite;
 #[path = "sound/fork.rs"]
 mod fork;
+#[path = "sound/mark.rs"]
+mod mark;
 #[path = "sound/separate.rs"]
 mod separate;
 fn main() {
@@ -30,6 +32,9 @@ fn main() {
         Some("twins") => blind::twins(),
         Some("aperture") => blind::aperture(),
         Some("asking") => blind::asking(),
+        Some("marking") => mark::marking(),
+        Some("reversal") => mark::reversal(),
+        Some("occupation") => mark::occupation(),
         _ => {
             eprintln!("select a table name from docs/accord/README.md");
             std::process::exit(2)

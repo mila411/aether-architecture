@@ -1,0 +1,215 @@
+use super::*;
+use aether_accord::register::Transfer;
+use std::f64::consts::TAU;
+
+fn light(angle: f64) -> Ray {
+    if angle == 0. {
+        H
+    } else if angle == 0.5 || angle == -0.5 {
+        -H
+    } else if angle == 0.25 {
+        H.turn(1.)
+    } else if angle == -0.25 {
+        H.turn(-1.)
+    } else {
+        phase(H, TAU * angle)
+    }
+}
+
+fn alter(x: Light, kind: &str) -> Light {
+    let [a, b] = x;
+    let relative = |theta| [a, phase(b, TAU * theta)];
+    match kind {
+        "same" => x,
+        "small" => relative(1. / 32.),
+        "eighth" => relative(0.125),
+        "quarter" => [a, b.turn(1.)],
+        "back" => [a, b.turn(-1.)],
+        "half" => [a, -b],
+        "near" => relative(0.5 - 1e-8),
+        "both" => [a.turn(1.), b.turn(1.)],
+        "dim" => [a, b * 0.5],
+        "crossed" => [a, Ray(ZERO, b.0)],
+        _ => unreachable!(),
+    }
+}
+
+fn take(a: &mut Accord, book: &mut Audit, x: Light) -> Transfer {
+    let e = a.energy();
+    let y = a.contact(x);
+    book.book(e, power(x), a.energy(), y.exported());
+    y
+}
+
+#[derive(Default)]
+struct Period {
+    a: f64,
+    b: f64,
+    held: f64,
+    through: f64,
+    minus: f64,
+    first: f64,
+    tail: f64,
+    tail_a: f64,
+    tail_b: f64,
+    dq: f64,
+    initial: f64,
+    opened: usize,
+}
+impl Period {
+    fn quiet(&self) -> bool {
+        self.tail == 0. && self.tail_a.min(self.tail_b) >= 12.8
+    }
+}
+
+fn hold(a: &mut Accord, book: &mut Audit, x: Light, length: usize) -> Period {
+    let mut p = Period::default();
+    let start = a.mark.q;
+    for i in 1..=length {
+        let r = take(a, book, x);
+        let e = r.admitted.energy();
+        let [u, v] = r.ports.arms.map(Ray::energy);
+        p.a += u;
+        p.b += v;
+        p.through += r.escaped.energy();
+        p.minus += r.ports.minus.energy();
+        p.held += e;
+        p.opened += (e > 0.) as usize;
+        if i <= 32 {
+            p.first += e;
+            p.initial = a.mark.q - start;
+        }
+        if i + 128 > length {
+            p.tail += e;
+            p.tail_a += u;
+            p.tail_b += v;
+        }
+    }
+    p.dq = a.mark.q - start;
+    p
+}
+
+fn initial(w: Wiring, flight: usize, floor: f64) -> (Accord, Audit) {
+    let mut a = Accord::new(w, flight, floor);
+    let mut book = Audit::default();
+    for i in 1..=PAST {
+        take(&mut a, &mut book, past(i, [48, 16]));
+    }
+    (a, book)
+}
+
+pub fn marking() {
+    println!("kind,contact,epoch,drive1,drive2,q1,q2,gap,first,second,plus,minus,passed,emitted,mark,velocity,storage,exit,error");
+    for kind in ["quarter", "half", "near"] {
+        let mut a = Accord::default();
+        let mut book = Audit::default();
+        for i in 1..=PAST + 3 * 512 {
+            let (stage, x) = if i <= PAST {
+                ("past", past(i, [48, 16]))
+            } else if i <= PAST + 512 {
+                ("old", [H; 2])
+            } else if i <= PAST + 1024 {
+                ("new", alter([H; 2], kind))
+            } else {
+                ("return", [H; 2])
+            };
+            let r = take(&mut a, &mut book, x);
+            let [u, v] = a.pair.paths;
+            let [l, b] = r.ports.arms;
+            println!(
+                "{kind},{i},{stage},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+                x[0].energy(),
+                x[1].energy(),
+                u.q,
+                v.q,
+                u.q - v.q,
+                l.energy(),
+                b.energy(),
+                r.ports.plus.energy(),
+                r.ports.minus.energy(),
+                r.admitted.energy(),
+                r.escaped.energy(),
+                a.mark.q,
+                a.mark.p,
+                a.energy(),
+                r.exported(),
+                book.peak
+            );
+        }
+    }
+}
+
+pub fn reversal() {
+    println!("wire,flight,floor,amplitude,old,kind,pre_tail,pre_lit,pre_quiet,first,first_control,dq1,post_tail,post_lit,post_quiet,return,return_control,dq2,admitted,escaped,registered,input,exit,stored,error");
+    for wire in [Wiring::Cross, Wiring::Equal] {
+        for flight in [2, 8, 13, 34] {
+            for floor in [0.0625, 0.25, 0.5] {
+                for amp in [0.5, 1., 1.5] {
+                    for old in [0., -0.25] {
+                        let x = [H * amp, light(old) * amp];
+                        let (mut base, mut audit) = initial(wire, flight, floor);
+                        let pre = hold(&mut base, &mut audit, x, 512);
+                        let stay = hold(&mut base.clone(), &mut audit.clone(), x, 32);
+                        for kind in [
+                            "same", "small", "eighth", "quarter", "back", "half", "near", "both",
+                            "dim", "crossed",
+                        ] {
+                            let (mut a, mut book) = (base.clone(), audit);
+                            let y = alter(x, kind);
+                            let next = hold(&mut a, &mut book, y, 512);
+                            let persist = hold(&mut a.clone(), &mut book.clone(), y, 32);
+                            let back = hold(&mut a, &mut book, x, 512);
+                            let first = next.initial - stay.initial;
+                            let second = back.initial - persist.initial;
+                            let recorded = pre.quiet()
+                                && next.quiet()
+                                && first > 0.
+                                && second > 0.
+                                && next.first - stay.first >= 1.
+                                && back.first - persist.first >= 1.;
+                            println!("{},{flight},{floor},{amp},{old},{kind},{},{},{},{},{},{first},{},{},{},{},{},{second},{},{},{},{},{},{},{}",
+                                wire.name(),pre.tail,pre.tail_a.min(pre.tail_b),pre.quiet() as u8,
+                                next.first,stay.first,next.tail,next.tail_a.min(next.tail_b),next.quiet() as u8,back.first,persist.first,
+                                next.held+back.held,next.through+back.through,recorded as u8,book.input,book.exit,a.energy(),book.peak);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+pub fn occupation() {
+    println!("wire,flight,kind,dwell,passed,open,dq,gap,back,back_control,extra_light,extra_mark,after,retained,error");
+    for wire in [Wiring::Cross, Wiring::Equal] {
+        for flight in [2, 8, 13] {
+            let (mut base, mut audit) = initial(wire, flight, 0.25);
+            hold(&mut base, &mut audit, [H; 2], 512);
+            for kind in ["quarter", "half", "near", "small", "dim", "both"] {
+                for dwell in [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024] {
+                    let mut a = base.clone();
+                    let mut book = audit;
+                    let y = alter([H; 2], kind);
+                    let p = hold(&mut a, &mut book, y, dwell);
+                    let gap = a.pair.paths[0].q - a.pair.paths[1].q;
+                    let hold_new = hold(&mut a.clone(), &mut book.clone(), y, 32);
+                    let back = hold(&mut a, &mut book, [H; 2], 512);
+                    println!(
+                        "{},{flight},{kind},{dwell},{},{},{},{gap},{},{},{},{},{},{},{}",
+                        wire.name(),
+                        p.held,
+                        p.opened,
+                        p.dq,
+                        back.first,
+                        hold_new.first,
+                        back.first - hold_new.first,
+                        back.initial - hold_new.initial,
+                        back.tail,
+                        a.energy(),
+                        book.peak
+                    );
+                }
+            }
+        }
+    }
+}
