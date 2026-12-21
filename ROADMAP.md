@@ -52,12 +52,18 @@ The [native receiver](docs/accord/processes.csv) can act without a peer's light.
 
 A [second body](docs/vane/index.html#bond) can receive the comparison and change it. A [retry that buys no action](docs/vane/PROCESS.md) can still prevent a later action. The original [unequal leads](docs/accord/transit.csv) and [exact substitution](docs/vigil/pairs.csv) remain useful controls. A mouth that keeps its place now supplies a persistent identity.
 
-### Next construction · What keeps an opening the same opening?
+### Construction 09 · What keeps an opening the same opening?
 
-1. **Let contacts dissolve and re-form.** Vane gives every section a permanent place. Let an opening disappear while its previous displacement and its light disperse locally. Reconnect using only material interactions. Can the same dose still distinguish two orders? Compare losing the connection, exchanging intact sections and moving only their trapped light. Keep a full mirror as the negative control.
+[Shoal](docs/shoal/README.md) leaves only travelling motion. A new opening forms after global closure, away from every earlier one. [Suppress all earlier openings](docs/shoal/sealed.csv) and the unloaded comparison still appears. Signed motion is sufficient in this example. A persistent aperture has no demonstrated role. A [uniform residue](docs/shoal/residue.csv) can alter the next comparison long after the sheet has lost the ability to reopen by itself.
+
+A [blank strip](docs/shoal/index.html#blank) can inherit two incoming histories. A [single source](docs/shoal/impostors.csv) can reproduce the same pulse starts. A [change of receiver boundary](docs/shoal/PROCESS.md) can change one effect into none while preserving every motion. The material keeps a constitutive threshold and the counter can still wait outside it.
+
+### Next construction · Who remembers the first pulse while the sheet is dark?
+
+1. **Let the receiver disperse.** Keep [Shoal's signed fields](docs/shoal/atlas.csv) and remove the external onset counter, its exact zero and its fixed end of trial. Can a second region distinguish one wide pulse from two separated ones by its own motion? Compare [an impostor](docs/shoal/impostors.csv), continuous leakage, the same energy in a different order and a blank region inserted during closure. Test whether the very threshold for passage can arise from a local interaction.
 2. **Charge the comparison itself.** A free position in Vane stores a difference without potential energy. Limit [the response](docs/vane/saturation.csv), then let the position relax and give the waste heat somewhere to go. Can the second body act without the laboratory naming two episodes, summing outlets or supplying an inquiry? Compare [overlapping reads](docs/vane/wear.csv) and [an older light reference](docs/ember/tap_delay.csv).
 3. **Bring the two constructions into contact.** Wake dispenses with heat. Whether an isolated thermal patch can give usable correlated motion without a work account remains open. Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
-4. **Let a claim change what can be remembered.** Remove the shared offer calendar and let old results alter the times of later jobs. Compare a [hidden but living worker](docs/kindling/services.csv) with one that spent its last light on a commit. Require a full account of what actually entered the recipient. Retain the failure even if a useful service cannot be recovered.
+4. **Let a claim change what can be remembered.** Let a [paid effect](docs/shoal/processes.csv) send some of its energy back into the sheet. Can an acknowledgement reach a new aperture without sustaining the old one? Remove the shared offer calendar and let old results alter the times of later jobs. Compare a [hidden but living worker](docs/kindling/services.csv) with one that spent its last light on a commit. Require a full account of what actually entered the recipient. Retain the failure even if a useful service cannot be recovered.
 
 These questions have their own [construction records](docs/notes/README.md#independent-constructions). The following observer programme retains its original questions and order.
 
@@ -93,6 +99,7 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | Two identical bodies can change each other’s later light. | [A missing return](docs/vigil/index.html#aperture) can drive the same load as cancellation by another body. The aperture cannot assign a unique source in both worlds. |
 | Two moving paths can recover a shared response. | [Unequal transit](docs/accord/transit.csv) can hide in a tone. Returning light from the combined inlet [can create a fault](docs/accord/repair.csv). A hidden orientation can require a [read that changes it](docs/accord/orientation.csv). |
 | A body can compare two orders using unlabelled light. | [Exchanging both orders](docs/vane/alone.csv) is invisible at the common mouth. Removing the neighbours' asymmetry can [reverse the observed contrast](docs/vane/orders.csv). |
+| A new opening inherits an old comparison. | [It can form with no predecessor](docs/shoal/sealed.csv). Even [the same pulse starts](docs/shoal/impostors.csv) can come from a single writing patch. |
 
 ## What changed with paid observation?
 
