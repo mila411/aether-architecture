@@ -84,6 +84,7 @@ fn main() {
         Some("sources") => optical::sources(),
         Some("kicks") => rates::kicks(),
         Some("twins") => rates::twins(),
+        Some("taper") => optical::taper(),
         _ => panic!("unknown trial"),
     }
 }
