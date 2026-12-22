@@ -1,0 +1,229 @@
+//! Preparation and independent spatial targets. None of these quantities
+//! enter the local reading. All positions are measured in bond indices.
+use crate::{field::*, readout::*, witness::*};
+use std::f64::consts::PI;
+
+#[derive(Clone, Copy, Debug)]
+pub struct Pulse {
+    pub rate: f64,
+    pub bias: f64,
+    pub radius: f64,
+}
+impl Pulse {
+    /// A compact bump of angular rate with an optional odd twist.
+    pub fn at(self, j: f64) -> Motion {
+        let y = j / self.radius;
+        if y.abs() >= 1. {
+            return Motion::default();
+        }
+        let f = (PI / 2. * y).cos().powi(2);
+        Motion {
+            q: -self.bias * y * f,
+            p: self.rate * f,
+        }
+    }
+    pub fn put(self, a: &mut Line, centre: f64) {
+        assert!(
+            self.radius > 0.
+                && centre >= self.radius
+                && centre + self.radius <= (a.sites.len() - 1) as f64
+        );
+        for (j, v) in a.sites.iter_mut().enumerate() {
+            *v = self.at(j as f64 - centre)
+        }
+    }
+}
+
+/// Lab configuration. Density in sites per material length is sqrt(C).
+#[derive(Clone, Copy, Debug)]
+pub struct Setup {
+    pub root: f64,
+    pub half: usize,
+    pub dt: f64,
+    pub steps: usize,
+    pub offset: f64,
+    pub rule: Pulse,
+    pub eye: Pulse,
+    pub rho: f64,
+    pub angle: f64,
+    pub split: f64,
+}
+impl Default for Setup {
+    fn default() -> Self {
+        Self {
+            root: 8.,
+            half: 352,
+            dt: 1. / 32.,
+            steps: 1024,
+            offset: 0.,
+            rule: Pulse {
+                rate: 3.,
+                bias: 0.,
+                radius: 32.,
+            },
+            eye: Pulse {
+                rate: 3.,
+                bias: 4.,
+                radius: 32.,
+            },
+            rho: 0.,
+            angle: 0.125,
+            split: 0.,
+        }
+    }
+}
+impl Setup {
+    pub fn world(self) -> World {
+        let mut a = Pair::new(self.half, self.root * self.root, self.dt, self.rho);
+        let centre = self.half as f64 + self.offset;
+        self.rule.put(&mut a.rule, centre);
+        self.eye.put(&mut a.eye, centre);
+        assert!(a.rule.peak() < PI && a.eye.peak() < PI);
+        World::new(a, self.angle, self.split)
+    }
+}
+
+#[derive(Clone, Copy, Default, Debug)]
+pub struct Islands {
+    pub count: usize,
+    pub left: f64,
+    pub right: f64,
+    pub peak: f64,
+    pub at: usize,
+    pub tied: bool,
+}
+/// A single connected excursion beyond one ridge, with linearly
+/// interpolated edges. Multiple islands have no common centre here.
+pub fn islands(a: &Line) -> Islands {
+    let mut z = Islands::default();
+    let mut prior = 0.;
+    for (j, m) in a.sites.iter().enumerate() {
+        let q = m.q.abs();
+        if q >= PI && prior < PI {
+            z.count += 1;
+            z.left = j as f64 - (q - PI) / (q - prior)
+        }
+        if q < PI && prior >= PI {
+            z.right = j as f64 - (PI - q) / (prior - q)
+        }
+        if q > z.peak {
+            z.peak = q;
+            z.at = j;
+            z.tied = false
+        } else if q == z.peak {
+            z.tied = true
+        }
+        prior = q;
+    }
+    z
+}
+impl Islands {
+    pub fn centre(self) -> f64 {
+        0.5 * (self.left + self.right)
+    }
+    pub fn shape(self, eye: usize, root: f64) -> Option<Shape> {
+        (self.count == 1 && self.peak < 3. * PI).then(|| Shape {
+            distance: (eye as f64 - self.centre()).abs() / root,
+            width: (self.right - self.left) / root,
+        })
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Visit {
+    pub t: usize,
+    pub j: usize,
+    pub rule: Islands,
+    pub eye: Islands,
+    pub physical: Option<Shape>,
+    pub sample: [f64; 3],
+    pub contact: Contact,
+    pub blanks: usize,
+    pub longest: usize,
+    pub energy: f64,
+    pub carried: f64,
+}
+impl Visit {
+    pub fn read(self) -> Reading {
+        self.contact
+            .input
+            .now
+            .map_or(Reading::Unresolved, Mark::read)
+    }
+}
+#[derive(Default)]
+pub struct Survey {
+    pub visits: Vec<Visit>,
+    pub rule_births: usize,
+    pub eye_births: usize,
+    pub blanks: usize,
+    pub start: f64,
+    pub end: f64,
+    pub stored: f64,
+    pub paid: f64,
+    pub drift: f64,
+}
+pub fn survey(setup: Setup) -> Survey {
+    follow(setup.world(), setup.steps)
+}
+
+pub fn follow(mut world: World, steps: usize) -> Survey {
+    let mut s = Survey {
+        start: world.energy(),
+        ..Survey::default()
+    };
+    let mut previous = vec![];
+    let (mut a_live, mut b_live) = (false, false);
+    let (mut n, mut run, mut longest) = (0, 0, 0);
+    let root = world.pair.rule.bond().sqrt();
+    for t in 1..=steps {
+        let quiet =
+            !a_live && !b_live && (s.rule_births + s.eye_births > 0) && world.pair.margin() > 0.;
+        if quiet {
+            if run == 0 {
+                n += 1;
+                s.blanks += 1
+            }
+            run += 1;
+            longest = longest.max(run)
+        } else {
+            run = 0
+        }
+        let events = world.advance(&mut previous);
+        let (a, b) = (world.pair.rule.peak() >= PI, world.pair.eye.peak() >= PI);
+        s.rule_births += usize::from(!a_live && a);
+        s.eye_births += usize::from(!b_live && b);
+        (a_live, b_live) = (a, b);
+        for (j, contact) in events {
+            let rule = islands(&world.pair.rule);
+            let eye = islands(&world.pair.eye);
+            let physical = if eye.count == 1 && !eye.tied && eye.at == j && eye.peak < 3. * PI {
+                rule.shape(j, root)
+            } else {
+                None
+            };
+            let energy = world.energy();
+            s.drift = s.drift.max((energy - s.start).abs());
+            s.paid += contact.paid;
+            s.visits.push(Visit {
+                t,
+                j,
+                rule,
+                eye,
+                physical,
+                sample: world.pair.rule.sample(j),
+                contact,
+                blanks: n,
+                longest,
+                energy,
+                carried: world.record.as_ref().map_or(0., Record::energy),
+            });
+            n = 0;
+            longest = 0;
+        }
+    }
+    s.end = world.energy();
+    s.stored = world.record.as_ref().map_or(0., Record::energy);
+    s.drift = s.drift.max((s.end - s.start).abs());
+    s
+}
