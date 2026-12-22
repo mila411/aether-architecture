@@ -11,12 +11,51 @@ pub struct Axial {
 }
 impl Axial {
     pub fn new(w: &World, spring: f64, sensitivity: f64) -> Self {
+        Self::from_line(&w.pair.rule, spring, sensitivity)
+    }
+    pub fn from_line(line: &Line, spring: f64, sensitivity: f64) -> Self {
         assert!(spring > 0. && spring.is_finite() && sensitivity.is_finite());
         Self {
-            points: vec![Motion::default(); w.pair.rule.sites.len()],
+            points: vec![Motion::default(); line.sites.len()],
             spring,
             sensitivity,
         }
+    }
+    /// Advance a decoupled axis by itself. Return a lower bound for the
+    /// spacing during this entire quadratic drift. Abort on loss of order.
+    pub fn free_step(&mut self, dt: f64) -> Result<f64, usize> {
+        assert!(self.sensitivity == 0. && dt > 0. && dt * self.spring.sqrt() < 1.);
+        let end = self.points.len() - 1;
+        let accel = |a: &Self, i: usize| {
+            if i == 0 || i == end {
+                0.
+            } else {
+                a.spring * (a.strain(i) - a.strain(i - 1))
+            }
+        };
+        let mut floor = f64::INFINITY;
+        let mut last = 0.;
+        for j in 0..=end {
+            let a = accel(self, j);
+            self.points[j].p += dt * 0.5 * a;
+            if j > 0 {
+                let here = 1. + self.strain(j - 1);
+                let there = here + dt * (self.points[j].p - self.points[j - 1].p);
+                let low = here.min(there) - dt * dt * (a - last).abs() / 8.;
+                if low <= 0. || !low.is_finite() {
+                    return Err(j - 1);
+                }
+                floor = floor.min(low);
+            }
+            last = a;
+        }
+        for i in 1..end {
+            self.points[i].q += dt * self.points[i].p;
+        }
+        for j in 1..end {
+            self.points[j].p += dt * 0.5 * accel(self, j);
+        }
+        Ok(floor)
     }
     pub fn strain(&self, j: usize) -> f64 {
         self.points[j + 1].q - self.points[j].q

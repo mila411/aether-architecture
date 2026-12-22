@@ -202,6 +202,8 @@ mod controls;
 mod endpoints;
 #[path = "trials/other.rs"]
 mod other;
+#[path = "trials/pair.rs"]
+mod pair;
 #[path = "trials/path.rs"]
 mod path;
 #[path = "trials/shared.rs"]
@@ -221,6 +223,7 @@ fn main() {
         Some("alone") => other::alone(),
         Some("parts") => other::parts(),
         Some("endpoints") => endpoints::sweep(),
+        Some("pair") => pair::cross(),
         Some("pilot") => reports(pilot()),
         Some("screen") => reports(screen()),
         Some("standing") => standing::test(),
