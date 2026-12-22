@@ -4,14 +4,19 @@ use super::*;
 /// Fill a taper of radius four. Its squared gains sum to one. In the
 /// illuminated interior the face also selects the sign of the final rate.
 pub fn inject(a: &mut Line, x: f64, work: f64, sign: f64) -> f64 {
+    taper(a, x, work, sign, 4.)
+}
+/// A different physical width for a geometrically rescaled apparatus.
+pub fn taper(a: &mut Line, x: f64, work: f64, sign: f64, radius: f64) -> f64 {
+    assert!(radius.is_finite() && radius > 0.);
     assert!(work.is_finite() && work >= 0. && sign.abs() == 1.);
-    assert!(x.abs() + 4. <= a.x(a.sites.len() - 1));
+    assert!(x.abs() + radius <= a.x(a.sites.len() - 1));
     if work == 0. {
         return 0.;
     }
     let h = a.law().h;
     let drive = Kick {
-        radius: 4.,
+        radius,
         rate: 1.,
         tilt: 0.,
     };

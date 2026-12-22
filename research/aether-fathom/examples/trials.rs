@@ -65,6 +65,8 @@ fn grid() {
         }
     }
 }
+#[path = "trials/comparisons.rs"]
+mod comparisons;
 #[path = "trials/controls.rs"]
 mod controls;
 #[path = "trials/optical.rs"]
@@ -97,6 +99,9 @@ fn main() {
         Some("price") => range::price(),
         Some("changes") => range::changes(),
         Some("resolution") => range::resolution(),
+        Some("legacy") => comparisons::legacy(),
+        Some("scale") => comparisons::scale(),
+        Some("aliases") => comparisons::aliases(),
         _ => panic!("unknown trial"),
     }
 }
