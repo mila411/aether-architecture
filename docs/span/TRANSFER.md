@@ -1,0 +1,7 @@
+# Applying the chosen loss to other launches
+
+The [eight selected launches](friction.csv) come from rows 7, 37, 50, 67, 74, 89, 99 and 151 of the [screen](screen.csv). They were chosen after inspecting retained and actual decisions. At drag 1.5 the original joint test succeeded on 16 of 18 eligible pairs. At zero drag it succeeded on five. Neither is an estimate of general performance.
+
+Freeze 1.5 for another run of [all sixty skewed preparations](skew.csv), where the undamped joint score was 1/52. Then use a disjoint test grid of 36 launches at zero and 1.5. Ruler rates 2.925, 3.025, 3.125. Reader rates 2.725, 2.875, 2.975. Either skew 0.4 or 0.65 with no bias, or bias 0.75 or 1.5 with no skew. No new fit. Expect more correct decisions after the second birth with loss, even if the exact triples still differ. Report wrong decisions, abstentions and missed targets. Varying the loss can change the motion of the observer. A paired claim must match the actual arrivals and measured geometry.
+
+Keep the primary test. For a stricter check also require two positive distances, at least three bonds between the observing point and the ruler centre at both visits, and a decoded past that independently meets the same geometric tolerance. Report whether the point actually falls outside the ruler at both visits. Points on the two polarizations may coincide. Missing a usable ruler is legitimate data.

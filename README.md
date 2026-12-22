@@ -14,6 +14,22 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## A distance to no one
+
+**[Span · Construction 13](docs/span/README.md)** &nbsp;·&nbsp; [Open the observatory](https://mila411.github.io/aether-architecture/span/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_SPAN.md)
+
+Both points and the ruler disappear. On its sixth visit one end estimates a separation of **7.272**. The actual separation is 7.250. [Delay the other end](docs/span/index.html#reveal) and the same reader still gets 7.272. This time there is no other end.
+
+[Bring both ends back](docs/span/index.html#pair). In one world the points move apart. In the other the ruler shrinks. All five packets at each end agree between worlds. Change the sensitivity of the springs to see when that agreement breaks.
+
+```sh
+cargo build --release --locked --offline -p aether-span -j 1 --bin span
+target/release/span alone 0 | target/release/span diameter
+target/release/span alone 1 | target/release/span diameter
+```
+
+[How the springs supply a length](docs/span/FIELD.md) · [Exchange complete histories](docs/span/PROCESS.md) · [Reproduce all 24 tables](docs/span/README.md#reproduce-all-24-tables)
+
 ## What crosses the gap?
 
 **[Fathom · Construction 12](docs/fathom/README.md)** &nbsp;·&nbsp; [Open the observatory](https://mila411.github.io/aether-architecture/fathom/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_FATHOM.md)
@@ -204,7 +220,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The twenty-one rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The twenty-two rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -229,6 +245,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Foam](docs/foam/README.md) | Remove the lasting receiver | One flash can buy two jobs. Two earlier payments and two stronger unpaid flashes can leave exactly the same future in a surviving strip. |
 | [Spindrift](docs/spindrift/README.md) | Keep the product in the world | A returned dose can pay at home. Final piles and timed arrivals together recover a supply shape until two records coincide at nineteen places. |
 | [Fathom](docs/fathom/README.md) | Remove the continuing fragment | The walls disappear. Two stations can still estimate a separation from first encounters. Their unit of length remains external. |
+| [Span](docs/span/README.md) | Remove the calibrated length and the two fixed taps | A reader measures in units set by the springs. It can keep reporting a separation after losing the other end. |
 
 ## Who decides when to shine?
 
@@ -287,6 +304,7 @@ cargo test --offline --locked -p aether-shoal -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-foam -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-spindrift -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-fathom -j 1 -- --test-threads=1
+cargo test --release --offline --locked -p aether-span -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -316,6 +334,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-foam`](research/aether-foam/) | Transient receivers, two travelling motions, recoil and kinetic exports over physical seams |
 | [`research/aether-spindrift`](research/aether-spindrift/) | Loose and flying material, capture into motion and heat, physical separation measurements and their inverse |
 | [`research/aether-fathom`](research/aether-fathom/) | Local torsion, interrupted islands, first-entry measurements and repeated work across an empty interval |
+| [`research/aether-span`](research/aether-span/) | Intermittent observation points, internal lengths, elastic records and two simultaneous measures on a moving line |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

@@ -6,7 +6,20 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the fourteen research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the fifteen research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 13 · A distance to no one
+
+[Span](../docs/notes/ETHER_SPAN.md) gives up the externally calibrated taps. A compact disturbance forms a ruler and sites where it can be read. Energy in a pair of springs gives a reference length. The same six local records survive the disappearance of a partner. When both return, even a measurement of local strain can miss a change of the whole span.
+
+```sh
+cargo build --release --locked --offline -j 1 -p aether-span --bin span --example trials
+target/release/span ends 71 | target/release/span diameter
+target/release/span alone 1 | target/release/span diameter
+target/release/examples/trials reciprocal
+```
+
+[Observatory](../docs/span/index.html) · [Initial prediction](../docs/span/PROTOCOL.md) · [Field](../docs/span/FIELD.md) · [Both endpoints](../docs/span/READING.md#two-emerging-points) · [Worker evidence](../docs/span/PROCESS.md) · [All 24 tables](../docs/span/README.md)
 
 ## Construction 12 · A ruler between appearances
 

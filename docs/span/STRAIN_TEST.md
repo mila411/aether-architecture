@@ -1,0 +1,7 @@
+# Is the material length fixed?
+
+[Span](PROTOCOL.md) uses a torsional length M supplied by the material. The original chain has constant stiffness and fixed adjacency. On [launch 71](holdout.csv), the separation in those units grew from 2.125 to 2.875 while the width stayed near 2.84. Both structures vanished in between. Try to undo that interpretation by moving the contacts themselves.
+
+Give each bond a dimensionless stretch λ = 1 + u(right) − u(left). The one denotes the initial ratio to its own unknown spacing. Only an outside ledger can add the stretches along the line. Give the axial degree of freedom inertia and elastic energy. Test a torsional spring independent of the stretch, then one which responds to it, charging the reciprocal force as well. The observer still gets only the torsional quantities. A new strain sensor would change this question.
+
+After step 704, in a witnessed joint blank, impose an affine velocity on an interior region and taper it away from the endpoints. Let it run freely. At step 780 aim for a local stretch of 0.75. In the independent case, distance should then stay within the dead band and the ruler should shrink. Test opposite flows giving 0.50 and 1.50. They should cost the same and lead to opposite answers for both lengths with the same torsional input. Also start the axial field at rest and check whether the rotary motions alone drive it. Separate the lab work of preparing a flow from the motion that arises without one. Abort the geometry if any bond folds over.

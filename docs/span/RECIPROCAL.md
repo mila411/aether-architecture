@@ -1,0 +1,5 @@
+# When the ruler pushes back
+
+The [two-point control](pair.csv) on launch 71 gives two different answers for the two lengths. In nine of sixteen comparisons even the additional stretch bins match at both feet. We deliberately set the stiffness sensitivity to zero. It matters whether this degeneracy survives the first nonzero coupling.
+
+Apply the [single-reader spring law](STRAIN_TEST.md) to all three rotary motions from the beginning. Use the drive at step 722 and the same shape as in the [pair test](PAIR_STRAIN.md). Use sensitivities 0, 1/65536, 1/4096, 1/256, 1/16, 1/2 and 1. Test the original time step and half step at fixed spatial resolution. Keep the two prior histories. Where axial motion already exists, add the same kinetic energy at each affected site in both branches and use the prescribed signs. Leave untouched sites alone. Look for any difference in receipt, stretch bin, site or timing. Keep failures of the blank or simultaneous pair. The control concerns these two readers with their original record and a free look at their own two springs. A local axial velocity sensor would be another contract.
