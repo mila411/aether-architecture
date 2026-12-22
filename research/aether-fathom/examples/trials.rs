@@ -102,6 +102,8 @@ fn main() {
         Some("legacy") => comparisons::legacy(),
         Some("scale") => comparisons::scale(),
         Some("aliases") => comparisons::aliases(),
+        Some("crossings") => range::crossings(),
+        Some("breaks") => range::breaks(),
         _ => panic!("unknown trial"),
     }
 }

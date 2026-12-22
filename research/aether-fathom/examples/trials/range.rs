@@ -1,4 +1,5 @@
 use super::*;
+use aether_fathom::lamp::Sample;
 use aether_fathom::{bench::*, ruler::*};
 
 fn lines(setup: Setup) -> [Scan; 5] {
@@ -347,4 +348,128 @@ pub fn resolution() {
     let all = subset(fine);
     evaluate("fine_native", fine, &all);
     evaluate("fine_adjusted", Setup { gain: 20., ..fine }, &all);
+}
+
+// A negative value from the acceleration bound alone can be inconclusive.
+// Only then evaluate the extrema of the actual quadratic interpolant.
+fn margins(a: &Line) -> (f64, f64) {
+    let quick = a.clearance();
+    if quick > 0. {
+        return (quick, quick);
+    }
+    let dt = a.law().dt;
+    let mut peak = 0_f64;
+    for i in 1..a.sites.len() - 1 {
+        let v = a.sites[i];
+        let acc = a.acceleration(i);
+        let q = |t: f64| v.q + t * (v.p + t * 0.5 * acc);
+        peak = peak.max(q(0.).abs()).max(q(dt).abs());
+        if acc != 0. {
+            let t = -v.p / acc;
+            if (0.0..dt).contains(&t) {
+                peak = peak.max(q(t).abs());
+            }
+        }
+    }
+    (quick, PI - peak)
+}
+
+#[derive(Clone, Copy)]
+struct Gap {
+    start: usize,
+    last: usize,
+    quick: f64,
+    margin: f64,
+    low: f64,
+}
+pub fn crossings() {
+    audit(false)
+}
+pub fn breaks() {
+    audit(true)
+}
+
+/// Record the full guide on precisely the far measurements. Only count
+/// certified gaps with at least one full step. No tap sees this counter.
+fn audit(detail: bool) {
+    let s = Setup::default();
+    if detail {
+        println!("lane,blank,begin,end,bound,margin,low,certified")
+    } else {
+        println!("lane,site,step,sign,bin,blanks,certified,begin,end,margin,latest_min_peak");
+    }
+    for lane in LANES {
+        let (mut a, start, _) = s.start(lane);
+        let mut prior = [Sample::default(); POINTS];
+        let mut read = [false; POINTS];
+        let (mut blanks, mut safe) = (0, 0);
+        let mut gap: Option<Gap> = None;
+        let mut previous = (0., 0.);
+        let mut latest = None;
+        let mut seen = false;
+        for t in start..=s.steps() {
+            let peak = a.sites.iter().map(|v| v.q.abs()).fold(0., f64::max);
+            if peak >= PI {
+                if let Some(g) = gap.take() {
+                    blanks += 1;
+                    if g.margin > 0. && g.last > g.start {
+                        safe += 1
+                    }
+                    if detail {
+                        println!(
+                            "{},{blanks},{},{},{},{},{},{safe}",
+                            lane.id, g.start, g.last, g.quick, g.margin, g.low
+                        );
+                    }
+                    latest = Some(g);
+                }
+                seen = true;
+            } else if seen {
+                let entry = gap.get_or_insert(Gap {
+                    start: t,
+                    last: t,
+                    quick: PI,
+                    margin: PI,
+                    low: peak,
+                });
+                entry.last = t;
+                entry.low = entry.low.min(peak);
+                if entry.start != t {
+                    entry.quick = entry.quick.min(previous.0);
+                    entry.margin = entry.margin.min(previous.1);
+                }
+                previous = margins(&a);
+            }
+            for j in 0..POINTS {
+                if read[j] {
+                    continue;
+                }
+                let now = Sample::at(&a, a.origin() + FIRST + j);
+                if now.entered(prior[j]) {
+                    let m = Mark::from_crossing(now.threshold(prior[j]), s.gain);
+                    let g = latest.expect("a distant first mark after a blank");
+                    if !detail {
+                        println!(
+                            "{},{},{t},{},{},{blanks},{safe},{},{},{},{}",
+                            lane.id,
+                            j + FIRST,
+                            if m.positive { 1 } else { -1 },
+                            m.angle,
+                            g.start,
+                            g.last,
+                            g.margin,
+                            g.low
+                        );
+                    }
+                    read[j] = true;
+                }
+                prior[j] = now;
+            }
+            if read.iter().all(|v| *v) {
+                break;
+            }
+            a.step();
+        }
+        assert!(read.iter().all(|v| *v));
+    }
 }
