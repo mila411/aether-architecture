@@ -196,6 +196,8 @@ fn friction() -> Vec<Setup> {
 
 #[path = "trials/cone.rs"]
 mod cone;
+#[path = "trials/controls.rs"]
+mod controls;
 #[path = "trials/endpoints.rs"]
 mod endpoints;
 #[path = "trials/path.rs"]
@@ -210,6 +212,8 @@ fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("refine") => shared::refine(),
         Some("shared") => shared::sweep(),
+        Some("controls") => controls::controls(),
+        Some("erase") => controls::erase(),
         Some("endpoints") => endpoints::sweep(),
         Some("pilot") => reports(pilot()),
         Some("screen") => reports(screen()),
