@@ -78,6 +78,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **12 · [Fathom](ETHER_FATHOM.md)** removes the continuing traveller. An island in another well disappears, yet energy crosses the gap. Two stations can still measure distance. [Observatory](../fathom/index.html) · [Reproduction](../fathom/README.md) · [Field](../fathom/FIELD.md) · [Measurement](../fathom/READING.md) · [Workers](../fathom/PROCESS.md)
 
+**13 · [Span](ETHER_SPAN.md)** removes calibrated length and permanent stations. A contact reports the distance to a missing partner. Two present observers can also mistake a shrinking ruler for an increasing separation. [Observatory](../span/index.html) · [Archive](../span/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
