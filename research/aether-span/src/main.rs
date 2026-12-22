@@ -88,6 +88,16 @@ fn run() -> io::Result<()> {
                 }
             }
         }
+        ["alone", b @ ("0" | "1")] => {
+            let s=holdout()[71];
+            let mut z=s.paired(s,true,false,false);
+            for t in 0..s.steps {
+                if t==FORK && *b=="1" { z.turn_other(); }
+                for hit in z.advance() {
+                    if hit.end==0 { emit(hit.contact.input)?; }
+                }
+            }
+        }
         ["fork", b @ ("0" | "1")] => {
             for m in twin_inputs(&history(false), usize::from(*b == "1")).0 {
                 emit(m)?
@@ -100,7 +110,7 @@ fn run() -> io::Result<()> {
         ["diameter"] => return read(true),
         _ => {
             return Err(wire::invalid(
-                "usage: span demo | marks 0..71 | ends 0..71 | fork 0|1 | read | diameter | processes | inline",
+                "usage: span demo | marks 0..71 | ends 0..71 | fork 0|1 | alone 0|1 | read | diameter | processes | inline",
             ))
         }
     }

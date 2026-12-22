@@ -125,13 +125,12 @@ pub fn parts() {
             let s = holdout()[id];
             let mut x = s.paired(s, true, flip, false);
             let mut free = x.bank().clone();
-            let mut trials = vec![];
+            let mut trials: Vec<Experiment> = vec![];
             let mut k = 0;
             let mut previous = (0, 0, 0);
             for t in 1..=s.steps {
                 free.step(s.dt);
-                for tr in &mut trials {
-                    let ex: &mut Experiment = tr;
+                for ex in &mut trials {
                     ex.record.step(s.dt);
                 }
                 let e = x.advance();
@@ -184,6 +183,44 @@ pub fn parts() {
                 }
                 previous = (t, a.site, b.site);
                 free = x.bank().clone();
+            }
+        }
+    }
+}
+
+/// Continue through time 40 so that the laboratory can compare later
+/// returns. The first observer never gets the step or a presence bit.
+pub fn later() {
+    println!("id,root,dt,at,turn,clear,margin_eye,margin_rule,order,step,end,site,a_count,b_count,a_peak,b_peak,now,trace,decision,drift");
+    for (id, base) in [(3, 500), (3, 510), (71, 957), (71, 949)] {
+        for (root, sub) in [(8., 1), (8., 2), (8., 4), (16., 2)] {
+            let s = holdout()[id].resample(root, 1. / (32 * sub) as f64);
+            let mut seed = s.paired(s, true, false, false);
+            let at = base * sub;
+            for _ in 0..at {
+                seed.advance();
+            }
+            let before = seed.energy();
+            for turn in [false, true] {
+                let mut z = seed.clone();
+                if turn {
+                    z.turn_other()
+                }
+                assert_eq!(z.energy(), before);
+                let clear = yes(z.clear());
+                let b = std::f64::consts::PI - z.eyes()[1].peak();
+                let r = std::f64::consts::PI - z.ruler().peak();
+                let mut count = [0, 0];
+                for t in at + 1..=1280 * sub {
+                    for hit in z.advance() {
+                        let j = hit.end;
+                        count[j] += 1;
+                        let [a, v] = z.eyes().map(islands);
+                        let residual = z.energy() + z.heat() - before - seed.heat();
+                        let input = hit.contact.input;
+                        println!("{id},{root},{},{at},{},{clear},{b},{r},{},{t},{j},{},{},{},{},{},{},{},{},{residual}",s.dt,yes(turn),count[j],hit.site,a.count,v.count,a.peak,v.peak,mark(input.now),mark(input.trace),input.reply());
+                    }
+                }
             }
         }
     }
