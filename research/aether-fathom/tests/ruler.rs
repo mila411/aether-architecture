@@ -67,14 +67,17 @@ fn no_false_precision_from_unread_or_incompatible_signs() {
 #[test]
 fn two_readings_far_apart_cannot_both_fit_the_declared_five_pitches() {
     // The difference of two fits must be near an even multiple of every pitch.
-    let mut choices = vec![(0., 24.)];
+    let mut choices = vec![(0_i64, 24_000_000)];
     for lane in LANES {
         let mut out = vec![];
+        let rounded = (lane.pitch * 1e6).round() as i64;
+        assert!(rounded > 920_000);
         for (lo, hi) in choices {
             for m in 0..=16 {
-                let x = 2. * f64::from(m) * lane.pitch;
-                let a = f64::max(lo, x - 0.4);
-                let b = f64::min(hi, x + 0.4);
+                // Allow half a millionth error in each pitch, 2m times.
+                let x = 2 * m * rounded;
+                let a = lo.max(x - 400_000 - m);
+                let b = hi.min(x + 400_000 + m);
                 if a <= b {
                     out.push((a, b))
                 }
@@ -82,5 +85,5 @@ fn two_readings_far_apart_cannot_both_fit_the_declared_five_pitches() {
         }
         choices = out;
     }
-    assert_eq!(choices, [(0., 0.4)]);
+    assert_eq!(choices, [(0, 400_000)]);
 }
