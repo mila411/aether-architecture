@@ -77,3 +77,46 @@ fn affine_distortion_and_frozen_material_length() {
     assert!((scale.material(1.).unwrap().width - 3. * (-0.25_f64).exp()).abs() < 1e-12);
     assert!(LocalScale(Mark([0; 3])).material(1.).is_none());
 }
+
+#[test]
+fn an_independent_axis_reduces_to_the_original_recording_law() {
+    use aether_span::bench::holdout;
+    let s = holdout()[71].resample(4., 1. / 16.);
+    let mut a = s.paired(s, true, false, false);
+    let mut b = a.clone();
+    let mut u = Axial::from_line(a.ruler(), 16., 0.);
+    let centre = s.half;
+    u.points[centre].p = 0.3;
+    let mut free = u.clone();
+    for _ in 0..s.steps {
+        let fixed = a.advance();
+        let flexible = b.advance_on(&mut u).unwrap();
+        free.free_step(s.dt).unwrap();
+        assert_eq!(a.ruler(), b.ruler());
+        assert_eq!(a.eyes(), b.eyes());
+        assert_eq!(fixed.len(), flexible.len());
+        for (x, y) in fixed.iter().zip(flexible) {
+            assert_eq!(x.contact.input, y.contact.input);
+        }
+        assert!((u.points[centre].q - free.points[centre].q).abs() < 1e-11);
+    }
+    assert_eq!(a.bank().modes, b.bank().modes);
+}
+
+#[test]
+fn third_polarization_tugs_on_the_line_and_obeys_the_same_energy_law() {
+    use aether_span::shared::Instrument;
+    let pair = Pair::new(10, 5., 0.001, 0.);
+    let mut end = pair.eye.clone();
+    end.sites[11].q = 1.;
+    let bank = Record::new(&pair, 0.125, 0.);
+    let mut z = Instrument::new(pair, end, bank, false);
+    let mut axis = Axial::from_line(z.ruler(), 5., 0.6);
+    let start = z.energy_on(&axis);
+    for _ in 0..100 {
+        assert!(z.clear_on(&axis));
+        assert!(z.advance_on(&mut axis).unwrap().is_empty());
+    }
+    assert!(axis.energy() > 0.);
+    assert!((z.energy_on(&axis) - start).abs() < 1e-5);
+}

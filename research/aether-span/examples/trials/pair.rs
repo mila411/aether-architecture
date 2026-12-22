@@ -94,3 +94,111 @@ pub fn cross() {
         assert_eq!(seq, 5);
     }
 }
+
+use aether_span::shared::{Impact, Instrument};
+
+fn shape(z: &Instrument, x: &Axial, hits: &[Impact]) -> Option<Shape> {
+    let [a, b] = hits else { return None };
+    if a.end != 0 || b.end != 1 || a.site == b.site {
+        return None;
+    }
+    for (v, eye) in hits.iter().zip(z.eyes()) {
+        let g = islands(eye);
+        if g.count != 1 || g.tied || g.at != v.site || g.peak >= 3. * std::f64::consts::PI {
+            return None;
+        }
+    }
+    let r = islands(z.ruler());
+    r.shape(a.site, 8.)?;
+    Some(Shape {
+        distance: (x.place(a.site as f64) - x.place(b.site as f64)).abs() / 8.,
+        width: (x.place(r.right) - x.place(r.left)) / 8.,
+    })
+}
+fn log(books: &mut [Vec<String>; 2], e: &Impact) {
+    let v = e.contact.input;
+    books[e.end].push(format!("{}~{}", mark(v.trace), mark(v.now)));
+}
+
+pub fn reciprocal() {
+    println!("sub,beta,mode,at,clear,prior,a_step,b_step,site_a,site_b,old_d,old_w,d,w,truth,decision_a,decision_b,foot_a,foot_b,bin_a,bin_b,book_a,book_b,start,work,low,high,heat,drift");
+    for sub in [1, 2] {
+        let s = holdout()[71].resample(8., 1. / (32 * sub) as f64);
+        let at = 722 * sub;
+        for beta in [0., 1. / 65536., 1. / 4096., 1. / 256., 1. / 16., 0.5, 1.] {
+            let mut seed = s.paired(s, true, false, false);
+            let mut axis = Axial::from_line(seed.ruler(), 64., beta);
+            let start = seed.energy_on(&axis);
+            let mut prev = None;
+            let mut prior = 0;
+            let mut books = [vec![], vec![]];
+            for t in 1..=at {
+                let e = seed.advance_on(&mut axis).unwrap();
+                if !e.is_empty() {
+                    for v in &e {
+                        log(&mut books, v)
+                    }
+                    prev = shape(&seed, &axis, &e);
+                    prior = t;
+                }
+            }
+            for (mode, inward) in [("parallel", false), ("inward", true)] {
+                let mut z = seed.clone();
+                let mut x = axis.clone();
+                let mut words = books.clone();
+                let mut kick = axis.clone();
+                flow(&mut kick, 1., inward);
+                for (u, v) in x.points.iter_mut().zip(kick.points) {
+                    if v.p != 0. {
+                        u.p = v.p.signum() * (u.p * u.p + v.p * v.p).sqrt();
+                    }
+                }
+                let work = x.energy() - axis.energy();
+                let clear = yes(z.clear_on(&x));
+                let mut steps = [0; 2];
+                let mut sites = [-1; 2];
+                let mut feet = [-1.; 2];
+                let mut answers = ["??".to_owned(), "??".to_owned()];
+                let mut current = None;
+                let (mut low, mut high) = x.extrema();
+                for t in at + 1..=s.steps {
+                    let e = z.advance_on(&mut x).expect("maintain positive spacings");
+                    let (lo, hi) = x.extrema();
+                    low = low.min(lo);
+                    high = high.max(hi);
+                    if e.is_empty() {
+                        continue;
+                    }
+                    if steps == [0; 2] {
+                        current = shape(&z, &x, &e)
+                    }
+                    for v in &e {
+                        let j = v.end;
+                        if steps[j] != 0 {
+                            continue;
+                        }
+                        steps[j] = t;
+                        sites[j] = v.site as i32;
+                        feet[j] = x.local_ratio(v.site);
+                        answers[j] = v.contact.input.reply();
+                        log(&mut words, v);
+                    }
+                    if !steps.contains(&0) {
+                        break;
+                    }
+                }
+                let truth = flags(prev.zip(current).map(|(a, b)| a.changes(b)));
+                let bins = feet.map(|v| {
+                    if v < 0. {
+                        -1.
+                    } else {
+                        (RESOLUTION * v).round()
+                    }
+                });
+                let heat = z.heat();
+                let drift = z.energy_on(&x) + heat - start - work;
+                println!("{sub},{beta},{mode},{at},{clear},{prior},{},{},{},{},{},{},{truth},{},{},{},{},{},{},{},{},{start},{work},{low},{high},{heat},{drift}",steps[0],steps[1],sites[0],sites[1],lengths(prev),lengths(current),answers[0],answers[1],feet[0],feet[1],bins[0],bins[1],words[0].join("/"),words[1].join("/"));
+            }
+        }
+    }
+}

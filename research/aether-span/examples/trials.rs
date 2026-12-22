@@ -223,6 +223,7 @@ fn main() {
         Some("alone") => other::alone(),
         Some("parts") => other::parts(),
         Some("endpoints") => endpoints::sweep(),
+        Some("reciprocal") => pair::reciprocal(),
         Some("pair") => pair::cross(),
         Some("pilot") => reports(pilot()),
         Some("screen") => reports(screen()),

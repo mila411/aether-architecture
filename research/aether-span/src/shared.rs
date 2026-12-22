@@ -1,6 +1,6 @@
 //! A common ruler and two sensing polarizations. At a coincidence only
 //! the sum mode talks to a shared record. No choice of a first writer.
-use crate::{field::*, readout::*, witness::*};
+use crate::{field::*, readout::*, stretch::Axial, witness::*};
 
 #[derive(Debug, Clone, Copy)]
 pub struct Impact {
@@ -18,8 +18,8 @@ pub struct Instrument {
     old: [Vec<f64>; 2],
 }
 impl Instrument {
-    /// The two eyes have independent local springs. Their only possible
-    /// coupling is through the recording motion.
+    /// The two eyes have independent local springs. They can interact
+    /// through a shared record and, when present, a common elastic axis.
     pub fn new(first: Pair, second: Line, bank: Record, independent: bool) -> Self {
         assert_eq!(first.rho, 0.);
         assert_eq!(first.eye.sites.len(), second.sites.len());
@@ -61,16 +61,68 @@ impl Instrument {
     pub fn heat(&self) -> f64 {
         self.bank.heat + self.separate.as_ref().map_or(0., |r| r.heat)
     }
+    /// Test a fixed chain. A mobile line uses clear_on instead.
     pub fn clear(&self) -> bool {
         self.first.margin() > 0. && self.second.clear(self.first.dt)
     }
+    pub fn clear_on(&self, axis: &Axial) -> bool {
+        let dt = self.first.dt;
+        [self.ruler(), &self.first.eye, &self.second]
+            .iter()
+            .all(|l| {
+                (1..l.sites.len() - 1).all(|j| {
+                    let x = l.sites[j];
+                    let a = l.bond()
+                        * (axis.factor(j) * (l.sites[j + 1].q - x.q)
+                            + axis.factor(j - 1) * (l.sites[j - 1].q - x.q))
+                        - x.q.sin();
+                    let next = x.q + dt * (x.p + 0.5 * dt * a);
+                    x.q.abs().max(next.abs()) + a.abs() * dt * dt / 8. < std::f64::consts::PI
+                })
+            })
+    }
+    pub fn energy_on(&self, axis: &Axial) -> f64 {
+        self.energy()
+            + axis.energy()
+            + axis.correction(&self.first)
+            + axis.correction_for(&self.second)
+    }
     pub fn advance(&mut self) -> Vec<Impact> {
+        self.remember();
+        self.first.step();
+        self.second.step(self.first.dt);
+        self.record_gates(None)
+    }
+    /// All three torsional fields load the same axial spring. As in the
+    /// one-eye trial, a nonpositive spacing ends the run before readout.
+    pub fn advance_on(&mut self, axis: &mut Axial) -> Result<Vec<Impact>, usize> {
+        self.remember();
+        let dt = self.first.dt;
+        axis.coupled_kick(
+            dt,
+            [&mut self.first.rule, &mut self.first.eye, &mut self.second],
+        );
+        self.first.step();
+        self.second.step(dt);
+        for m in &mut axis.points {
+            m.q += dt * m.p
+        }
+        if let Some(i) = axis.points.windows(2).position(|s| s[1].q - s[0].q <= -1.) {
+            return Err(i);
+        }
+        axis.coupled_kick(
+            dt,
+            [&mut self.first.rule, &mut self.first.eye, &mut self.second],
+        );
+        Ok(self.record_gates(Some(axis)))
+    }
+    fn remember(&mut self) {
         for (old, l) in self.old.iter_mut().zip([&self.first.eye, &self.second]) {
             old.clear();
             old.extend(l.sites.iter().map(|v| v.q));
         }
-        self.first.step();
-        self.second.step(self.first.dt);
+    }
+    fn record_gates(&mut self, axis: Option<&Axial>) -> Vec<Impact> {
         self.bank.step(self.first.dt);
         if let Some(r) = &mut self.separate {
             r.step(self.first.dt)
@@ -83,8 +135,14 @@ impl Instrument {
         }
         // Group only coincident gates. All distinct sites read and change
         // disjoint record velocities, irrespective of iteration order.
+        let mark_at = |j| {
+            Mark::encode(match axis {
+                Some(x) => x.sample(&self.first.rule, j),
+                None => self.first.rule.sample(j),
+            })
+        };
         for &j in &a {
-            let mark = Mark::encode(self.first.rule.sample(j));
+            let mark = mark_at(j);
             let v = &mut self.first.eye.sites[j];
             if self.separate.is_none() && b.binary_search(&j).is_ok() {
                 let u = &mut self.second.sites[j];
@@ -110,7 +168,7 @@ impl Instrument {
             if self.separate.is_none() && a.binary_search(&j).is_ok() {
                 continue;
             }
-            let mark = Mark::encode(self.first.rule.sample(j));
+            let mark = mark_at(j);
             let r = self.separate.as_mut().unwrap_or(&mut self.bank);
             hits.push(Impact {
                 site: j,

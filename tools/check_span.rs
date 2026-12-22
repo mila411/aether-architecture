@@ -14,11 +14,13 @@ const FILES: &[(&str, usize)] = &[
     ("friction", 328),
     ("holdout", 360),
     ("later", 224),
+    ("pair", 32),
     ("parts", 72),
     ("path", 4100),
     ("pilot", 25),
     ("pressure", 76),
     ("processes", 28),
+    ("reciprocal", 28),
     ("refine", 216),
     ("scene", 5124),
     ("screen", 868),
@@ -39,7 +41,11 @@ fn strict(name: &str, k: &str, x: &str, y: &str) -> Result<f64, &'static str> {
     }
     if matches!(
         k,
-        "input"
+        "book_a"
+            | "book_b"
+            | "decision_a"
+            | "decision_b"
+            | "input"
             | "mode"
             | "action"
             | "side"
@@ -631,6 +637,74 @@ fn trace(root: &Path) {
 }
 
 fn deformation(root: &Path) {
+    let s = load(root, "pair");
+    let pairs = table(&s);
+    let mut matched = 0;
+    for p in pairs.chunks_exact(2) {
+        let (a, b) = (&p[0], &p[1]);
+        for key in ["at", "step", "work", "root", "dt", "book_a", "book_b"] {
+            assert_eq!(a[key], b[key]);
+        }
+        assert_eq!((a["truth"], b["truth"]), ("+=", "=-"));
+        matched += usize::from(a["bin_a"] == b["bin_a"] && a["bin_b"] == b["bin_b"]);
+        for r in p {
+            assert_eq!(r["truth"], compare(pair(r, "old_"), pair(r, "")));
+            assert!(n(r, "low") > 0. && n(r, "pointwise") == 0. && r["clear"] == "1");
+            verify_sizes(
+                pair(r, ""),
+                [
+                    (n(r, "x_a") - n(r, "x_b")).abs(),
+                    (n(r, "x_r") - n(r, "x_l")).abs(),
+                ],
+            );
+        }
+    }
+    assert_eq!(matched, 9);
+    let s = load(root, "reciprocal");
+    let v = table(&s);
+    for p in v.chunks_exact(2) {
+        let (a, b) = (&p[0], &p[1]);
+        for r in p {
+            close(n(r, "work"), 426.59375);
+            assert!(n(r, "low") > 0. && i(r, "clear") == 1 && n(r, "drift").abs() < 0.10);
+            assert_eq!(r["truth"], compare(pair(r, "old_"), pair(r, "")));
+            assert_eq!(r["a_step"], r["b_step"]);
+            for end in ["a", "b"] {
+                let log = &r[format!("book_{end}").as_str()];
+                assert_eq!(log.split('/').count(), 5);
+                let (echo, now) = log.rsplit('/').next().unwrap().split_once('~').unwrap();
+                assert_eq!(
+                    compare(read(echo).1, read(now).1),
+                    r[format!("decision_{end}").as_str()]
+                );
+                close(
+                    (4096. * n(r, &format!("foot_{end}"))).round(),
+                    n(r, &format!("bin_{end}")),
+                );
+            }
+            if n(r, "beta") == 0. {
+                let base = pairs
+                    .iter()
+                    .find(|q| q["mode"] == r["mode"] && q["at"] == r["at"] && q["root"] == "8")
+                    .unwrap();
+                verify_sizes(pair(r, ""), pair(base, ""));
+                assert_eq!(r["book_a"], base["book_a"]);
+            }
+        }
+        let beta = n(a, "beta");
+        assert_eq!(a["book_a"] == b["book_a"], beta < 1.);
+        assert_eq!(a["book_b"] == b["book_b"], beta < 0.5);
+        if beta <= 0.0625 {
+            assert_eq!((a["truth"], b["truth"]), ("+=", "=-"));
+            assert_eq!((a["bin_a"], a["bin_b"]), (b["bin_a"], b["bin_b"]));
+        }
+        if beta == 0.0625 {
+            let equal = |k| {
+                (n(a, "foot_b") * 2_f64.powi(k)).round() == (n(b, "foot_b") * 2_f64.powi(k)).round()
+            };
+            assert_eq!([15, 16, 17].map(equal), [false, a["sub"] == "1", false]);
+        }
+    }
     let s = load(root, "stretch");
     let audit = table(&s);
     assert_eq!(audit.iter().filter(|r| r["status"] == "fold").count(), 2);

@@ -93,6 +93,14 @@ impl Axial {
             })
             .sum()
     }
+    pub(crate) fn correction_for(&self, field: &Line) -> f64 {
+        field
+            .sites
+            .windows(2)
+            .enumerate()
+            .map(|(i, q)| 0.5 * field.bond() * (self.factor(i) - 1.) * (q[0].q - q[1].q).powi(2))
+            .sum()
+    }
     /// The same detector uses the actual energy of its two neighbouring bonds.
     pub fn sample(&self, l: &Line, i: usize) -> [f64; 3] {
         if self.sensitivity == 0. {
@@ -106,14 +114,20 @@ impl Axial {
     /// The original pair already applies the bare torsional force. Add the
     /// difference and both components of the axial force at the same instant.
     fn kick(&mut self, a: &mut Pair) {
+        self.coupled_kick(a.dt, [&mut a.rule, &mut a.eye]);
+    }
+    pub(crate) fn coupled_kick<const N: usize>(&mut self, step: f64, mut fields: [&mut Line; N]) {
         let end = self.points.len() - 1;
-        let dt = 0.5 * a.dt;
-        let k = a.rule.bond();
+        let dt = 0.5 * step;
+        let k = fields[0].bond();
+        assert!(fields
+            .iter()
+            .all(|m| m.bond() == k && m.sites.len() == self.points.len()));
         for i in 0..end {
             let f = self.factor(i);
             let mut force = self.spring * self.strain(i);
             if self.sensitivity != 0. {
-                for m in [&mut a.rule, &mut a.eye] {
+                for m in &mut fields {
                     let d = m.sites[i + 1].q - m.sites[i].q;
                     let impulse = dt * k * (f - 1.) * d;
                     if i > 0 {
