@@ -225,3 +225,58 @@ pub fn later() {
         }
     }
 }
+
+/// The horizontal cross sections in the observatory. Recompute the two
+/// complete worlds. No body is drawn from a peak inside the original well.
+pub fn scene() {
+    let shape = |l: &Line| {
+        let z = islands(l);
+        let (lo, hi) = if z.count == 1 {
+            (z.left, z.right)
+        } else {
+            (-1., -1.)
+        };
+        format!(
+            "{},{lo:.7},{hi:.7},{:.7},{}",
+            z.count,
+            z.peak,
+            if z.tied { -1 } else { z.at as i32 }
+        )
+    };
+    println!("id,turn,step,clear,r_n,r_left,r_right,r_peak,r_at,a_n,a_left,a_right,a_peak,a_at,b_n,b_left,b_right,b_peak,b_at,gate_a,gate_b,input,decision");
+    for (id, at) in [(71, 957), (3, 510)] {
+        let s = holdout()[id];
+        for turn in [false, true] {
+            let mut x = s.paired(s, true, false, false);
+            let mut hits: Vec<aether_span::shared::Impact> = vec![];
+            for t in 0..=1280 {
+                if t == at && turn {
+                    x.turn_other();
+                }
+                let mut gates = [-1, -1];
+                let (mut sample, mut reply) = ("_".to_owned(), "??".to_owned());
+                for v in hits.drain(..) {
+                    gates[v.end] = v.site as i32;
+                    if v.end == 0 {
+                        sample = packet(v.contact.input);
+                        reply = v.contact.input.reply()
+                    }
+                }
+                let [a, b] = x.eyes();
+                println!(
+                    "{id},{},{t},{},{},{},{},{},{},{sample},{reply}",
+                    yes(turn),
+                    yes(t < 1280 && x.clear()),
+                    shape(x.ruler()),
+                    shape(a),
+                    shape(b),
+                    gates[0],
+                    gates[1]
+                );
+                if t < 1280 {
+                    hits = x.advance();
+                }
+            }
+        }
+    }
+}

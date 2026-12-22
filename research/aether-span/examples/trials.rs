@@ -216,6 +216,7 @@ fn main() {
         Some("shared") => shared::sweep(),
         Some("controls") => controls::controls(),
         Some("erase") => controls::erase(),
+        Some("scene") => other::scene(),
         Some("later") => other::later(),
         Some("alone") => other::alone(),
         Some("parts") => other::parts(),
