@@ -48,6 +48,16 @@ impl Instrument {
             + self.bank.energy()
             + self.separate.as_ref().map_or(0., Record::energy)
     }
+    /// A laboratory copy can separate earlier impulses in the common bank.
+    pub fn bank(&self) -> &Record {
+        &self.bank
+    }
+    /// External, energy-neutral intervention on the partner only.
+    pub fn turn_other(&mut self) {
+        for v in &mut self.second.sites {
+            v.p = -v.p;
+        }
+    }
     pub fn heat(&self) -> f64 {
         self.bank.heat + self.separate.as_ref().map_or(0., |r| r.heat)
     }

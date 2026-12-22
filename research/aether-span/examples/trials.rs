@@ -200,6 +200,8 @@ mod cone;
 mod controls;
 #[path = "trials/endpoints.rs"]
 mod endpoints;
+#[path = "trials/other.rs"]
+mod other;
 #[path = "trials/path.rs"]
 mod path;
 #[path = "trials/shared.rs"]
@@ -214,6 +216,8 @@ fn main() {
         Some("shared") => shared::sweep(),
         Some("controls") => controls::controls(),
         Some("erase") => controls::erase(),
+        Some("alone") => other::alone(),
+        Some("parts") => other::parts(),
         Some("endpoints") => endpoints::sweep(),
         Some("pilot") => reports(pilot()),
         Some("screen") => reports(screen()),
