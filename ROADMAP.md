@@ -70,9 +70,13 @@ A [blank strip](docs/shoal/index.html#blank) can inherit two incoming histories.
 
 A second reader uses [impact times and the final piles](docs/spindrift/index.html#residue). In this preparation the first ambiguous record belongs to two nineteen-place supply shapes. The construction supplies an initial stock, a permanent binding law, a tick that pools arrivals and a laboratory that records them.
 
-### Next construction · Must a moving body persist?
+### Construction 12 · Must a moving body persist?
 
-1. **Remove the permanent carrier.** [Spindrift](docs/spindrift/FIELD.md) lets a moving half persist until another half reaches it. Try a propagating bound structure that must continually reform from local motion. Check the [return at home](docs/spindrift/tracks.csv), [the fifth impact](docs/spindrift/blind.csv) and the distinction between a stored trace and an observer’s history. Charge for any way of recognising a body after an interval without one.
+[Fathom](docs/fathom/README.md) removes the flying mass. Local twist and its rate survive when the [two walls disappear](docs/fathom/index.html#motion). The organized vibration remains localized across the gaps. Two taps on five guides can measure a separation from [first entry marks](docs/fathom/index.html#ruler) even when all five guides have gone blank repeatedly. A reading taken before local entry can work too. [Replacing a worker](docs/fathom/PROCESS.md) while all walls are gone can allow a second payment from the same excitation.
+
+### Next construction · Who supplied the length?
+
+1. **Remove the calibrated yardstick.** In [two geometrically similar fields](docs/fathom/scale.csv) every corresponding twist and rate agrees, yet the distance doubles. Let the spacing between two structures and the length standard both evolve. Can a ratio be recovered after a change of scale? Charge for forming the taps, their orientation, a first-use latch and their common local sampling. Test whether the surviving energy concentration can also dissolve. Keep the [earlier return](docs/spindrift/tracks.csv) and [last impact after payment stops](docs/spindrift/blind.csv) as separate controls.
 2. **Charge the comparison itself.** A free position in Vane stores a difference without potential energy. Limit [the response](docs/vane/saturation.csv), then let the position relax and give the waste heat somewhere to go. Can the second body act without the laboratory naming two episodes, summing outlets or supplying an inquiry? Compare [overlapping reads](docs/vane/wear.csv) and [an older light reference](docs/ember/tap_delay.csv).
 3. **Bring the two constructions into contact.** Wake dispenses with heat. Whether an isolated thermal patch can give usable correlated motion without a work account remains open. Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
 4. **Remove the common meeting step.** The [crossed spacing and delay trial](docs/foam/lattice.csv) exposes a preference for integer intersections. Preserve arrival energy and transport distance as far as possible while changing step size, update order and the treatment of crossings between samples. Test whether any [work after exit](docs/foam/index.html#survivor) survives those changes. Preserve failures to distinguish a [hidden worker](docs/kindling/services.csv) from a vanished one.
@@ -115,6 +119,7 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | A new opening inherits an old comparison. | [It can form with no predecessor](docs/shoal/sealed.csv). Even [the same pulse starts](docs/shoal/impostors.csv) can come from a single writing patch. |
 | A job at a fresh receiver tells it which arrival this was. | [Two and three flashes](docs/foam/histories.csv) can leave identical local evidence. [No earlier job](docs/foam/index.html#survivor) is required for the same subsequent ejection. |
 | If the product stays in the world, a later observer can count all completed work. | [Equal states](docs/spindrift/witness.csv) can follow unequal work. [Thirteen and fifteen launches](docs/spindrift/reread.csv) can leave identical piles. A continuous count of collapses requires a witness that lasts. |
+| One interval still measures the distance after the body disappears. | A [local draw](docs/fathom/price.csv) can leave one wrong interval. The [alternate triggers](docs/fathom/rivals.csv) can work before the body arrives. |
 
 ## What changed with paid observation?
 

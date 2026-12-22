@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The thirteen library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The fourteen library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -42,6 +42,7 @@ The thirteen library crates and their experiments form a family of models. The r
 | [Shoal](research/aether-shoal/src/lib.rs) | Two signed travelling amplitudes per sample | Sheet, neighbours, optical faces, yield, incident light and clock | Can a comparison appear somewhere that had no opening or even no material when writing began? |
 | [Foam](research/aether-foam/src/lib.rs) | Only two signed travelling amplitudes per site | Pressure, conversion at overlap, spreading, faces, ejection cost, grid and step | Can a new receiver act on an earlier encounter or certify a completed one? |
 | [Spindrift](research/aether-spindrift/src/lib.rs) | Two internal modes, loose stock, opposed streams and passive heat | Periodic guide, alignment, binding price, collision and rotation law | Where does completion remain after a product dissolves? |
+| [Fathom](research/aether-fathom/src/lib.rs) | Twist and angular rate | Elastic neighbours, periodic wells, pinned ends, taper, first-use taps and calibrated lengths | Can a distance survive many intervals with no walls? |
 
 ## Build a system from a consequence
 
@@ -82,6 +83,8 @@ In [Duet](research/aether-vigil/src/duet.rs) a routed beam goes to another ident
 [Foam](docs/notes/ETHER_FOAM.md) removes that external pulse counter from the action. A site can radiate only when [two mechanical components overlap](docs/foam/FIELD.md) after pressure. One optical half exits. A local load on the other can eject a mass and return some surplus to the continuing motion. [The sheet](research/aether-foam/src/water.rs) retains neither an ejection record nor an optical queue. A local action can be triggered by the consequence of another action. [A stronger unpaid preparation](docs/foam/index.html#survivor) can also supply that consequence.
 
 [Spindrift](docs/notes/ETHER_SPINDRIFT.md) keeps the price and replaces the export with two moving halves. The [transport](research/aether-spindrift/src/transport.rs) cancels opposed material on bonds and at points. The [local capture](docs/spindrift/FIELD.md) restores loose material and transfers kinetic energy into the arriving field and heat. The same dose can pay again. Under a restricted preparation this gives [four layers of circular pair products](docs/spindrift/CONE.md). The [inverse instrument](research/aether-spindrift/src/readout.rs) is separate from the sheet. Its inputs are the sequence of collapse counts and a final pile pattern.
+
+[Fathom](docs/notes/ETHER_FATHOM.md) discards material inventory and free flight. [The local law](docs/fathom/FIELD.md) couples rotors, and [the bench](research/aether-fathom/src/observe.rs) separately detects islands in neighbouring wells. Optical work can prepare a rate field. The [two-station instrument](research/aether-fathom/src/ruler.rs) receives only signed local angles. It intersects calibrated intervals. No count of disappearances enters that calculation. Doubling both length and speed with a matching change of source gives an [absolute-scale ambiguity](docs/fathom/scale.csv).
 
 ## Follow one observation through the code
 
@@ -147,6 +150,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - In [Shoal](docs/shoal/PROCESS.md) each [strip](research/aether-shoal/src/strip.rs) receives its own illumination and actuator connection. The [parent](research/aether-shoal/src/process.rs) relays two incoming mechanical values at each connected edge. A blank strip can join before those values first arrive. The receivers can disagree on how many effects to buy from exactly the same total transmission when their boundary moves one sample.
 - In [Foam](docs/foam/PROCESS.md) each [worker](research/aether-foam/src/native.rs) takes up to three travelling values from each neighbour. [The parent](research/aether-foam/src/process.rs) compares the pipe replies with independent in-process strips. Missing regions absorb outgoing motion. The new worker can receive enough in one shared step to eject a mass after the source exits. The integration barrier and the audit remain outside the local law.
 - In [Spindrift](docs/spindrift/PROCESS.md) three processes exchange travelling amplitudes, directed mass counts and fractional deposits. The [router](research/aether-spindrift/src/process.rs) checks the actual replies against an unsplit sheet. A new worker on an untouched strip can spend the returned material without inheriting a record of the launches.
+- In [Fathom](docs/fathom/PROCESS.md) a child receives one sign per eligible local entry. Replacing the child while every wall is gone can double the paid work. The same sign stream can also arise from a second independent drive.
 
 ## Transport
 

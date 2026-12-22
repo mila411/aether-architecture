@@ -76,6 +76,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **11 · [Spindrift](ETHER_SPINDRIFT.md)** keeps the product of work in flight. One dose can pay again at home. A collision can still measure separation after every load has stopped. [Observatory](../spindrift/index.html) · [Data and reproduction](../spindrift/README.md) · [Field law](../spindrift/FIELD.md) · [Finite range](../spindrift/CONE.md) · [Workers](../spindrift/PROCESS.md)
 
+**12 · [Fathom](ETHER_FATHOM.md)** removes the continuing traveller. An island in another well disappears, yet energy crosses the gap. Two stations can still measure distance. [Observatory](../fathom/index.html) · [Reproduction](../fathom/README.md) · [Field](../fathom/FIELD.md) · [Measurement](../fathom/READING.md) · [Workers](../fathom/PROCESS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
