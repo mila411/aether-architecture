@@ -15,6 +15,7 @@ const FILES: &[(&str, usize)] = &[
     ("choices", 12),
     ("crossings", 805),
     ("depth", 4025),
+    ("energy", 5400),
     ("episodes", 101),
     ("far", 805),
     ("fit", 18),
@@ -127,8 +128,8 @@ fn motion(root: &Path) {
         .collect();
     let accel = |a: &[f64], i: usize| (a[i + 1] + a[i - 1] - 2. * a[i]) / (h * h) - a[i].sin();
     let mut prev = q.clone();
-    for j in 1..1920 {
-        prev[j] += dt * (dt * accel(&q, j) / 2. - 3. * f((j as f64 - 960.) * h));
+    for (j, p) in prev.iter_mut().enumerate().take(1920).skip(1) {
+        *p += dt * (dt * accel(&q, j) / 2. - 3. * f((j as f64 - 960.) * h));
     }
     let mut flux = [0.; 8];
     let mut next = q.clone();
@@ -401,6 +402,135 @@ fn check_interval(r: &Row, v: Option<(f64, f64)>) -> bool {
         false
     }
 }
+/// Weakest moving window in the survey. Rebuild lane 9 from two flashes
+/// with a position recurrence, then add the window energies directly.
+/// A radius-four cos^4 taper on this pitch sums to 30 by symmetry.
+fn weakest_window(r: &Row) {
+    let (h, dt) = (0.1, 0.025);
+    let (first, last) = (i(r, "first_a"), i(r, "first_b"));
+    let (a, b) = (2240 + 160, 2240 + 249);
+    let mut prev = vec![0_f64; 4481];
+    let mut q = prev.clone();
+    let mut next = prev.clone();
+    let mut e = prev.clone();
+    let (mut lo, mut small, mut gap) = (1_f64, 1_f64, 1_f64);
+    let mut step = 0;
+    let mut at_start = vec![];
+    for t in 0..=last {
+        for j in 1..4480 {
+            let acc = (q[j - 1] - 2. * q[j] + q[j + 1]) / (h * h) - q[j].sin();
+            next[j] = 2. * q[j] - prev[j] + dt * dt * acc;
+            if t == 0 || t == 40 {
+                let x = j.abs_diff(if t == 0 { 2240 } else { 2255 });
+                if x < 40 {
+                    let p = (next[j] - prev[j]) / (2. * dt);
+                    let gain = (PI * x as f64 / 80.).cos().powi(4);
+                    let rate = (p * p + 5. * gain).sqrt();
+                    next[j] = q[j] + dt * (rate + 0.5 * dt * acc);
+                }
+            }
+            if t >= first {
+                let p = (next[j] - prev[j]) / (2. * dt);
+                e[j] = h * (0.5 * p * p + 1. - q[j].cos())
+                    + ((q[j] - q[j - 1]).powi(2) + (q[j + 1] - q[j]).powi(2)) / (4. * h);
+            }
+        }
+        if t <= first {
+            assert_eq!(q[a].abs() >= PI, t == first)
+        }
+        assert_eq!(q[b].abs() >= PI, t == last);
+        if t >= first {
+            e[0] = q[1].powi(2) / (4. * h);
+            e[4480] = q[4479].powi(2) / (4. * h);
+            let sum = e.iter().sum::<f64>();
+            let at =
+                a + ((b - a) as f64 * (t - first) as f64 / (last - first) as f64).round() as usize;
+            let portion = |j: usize, w: usize| {
+                e[j.saturating_sub(w)..=(j + w).min(4480)]
+                    .iter()
+                    .sum::<f64>()
+                    / sum
+            };
+            let share = portion(at, 30);
+            if lo > share {
+                lo = share;
+                step = t
+            }
+            small = small.min(portion(at, 10));
+            if q.iter().all(|x| x.abs() < PI) {
+                gap = gap.min(share)
+            }
+            if t == first {
+                at_start = (0..=4480).map(|j| portion(j, 30)).collect()
+            }
+            if t == last {
+                let fixed = (0..=4480)
+                    .map(|j| at_start[j].min(portion(j, 30)))
+                    .fold(0., f64::max);
+                close(fixed, n(r, "fixed_bound"));
+            }
+        }
+        std::mem::swap(&mut prev, &mut q);
+        std::mem::swap(&mut q, &mut next);
+    }
+    assert_eq!(step, i(r, "weakest_step"));
+    close(lo, n(r, "min_wide"));
+    close(small, n(r, "min_narrow"));
+    close(gap, n(r, "min_empty"));
+}
+
+fn concentration(root: &Path, far: &[Row], gaps: &[Row]) {
+    let times: BTreeMap<_, _> = far
+        .iter()
+        .map(|r| ((i(r, "lane"), i(r, "site")), i(r, "step")))
+        .collect();
+    let data = load(root, "energy");
+    let rows = table(&data);
+    let mut excludes_fixed = [true; 1080];
+    let mut fast = 0;
+    let mut empty = 0;
+    for (j, r) in rows.iter().enumerate() {
+        let idx = j % 1080;
+        let (l, x, d) = (LANES[j / 1080], 160 + 5 * (idx / 120), 1 + idx % 120);
+        assert_eq!((i(r, "lane"), i(r, "site_a"), i(r, "tenths")), (l, x, d));
+        let (a, b) = (times[&(l, x)], times[&(l, x + d)]);
+        assert_eq!((i(r, "first_a"), i(r, "first_b")), (a, b));
+        assert!(a < b && (a..=b).contains(&i(r, "weakest_step")));
+        let count: usize = gaps
+            .iter()
+            .filter(|g| i(g, "lane") == l && i(g, "begin") > a && i(g, "end") < b)
+            .map(|g| 1 + i(g, "end") - i(g, "begin"))
+            .sum();
+        assert_eq!(count, i(r, "empty_steps"));
+        let wide = n(r, "min_wide");
+        assert!((0.7119..=1.).contains(&wide));
+        assert!((0.0..0.456).contains(&n(r, "min_narrow")));
+        if count == 0 {
+            close(n(r, "min_empty"), -1.)
+        } else {
+            assert!((wide.max(0.8215)..=1.).contains(&n(r, "min_empty")));
+            empty += 1
+        }
+        let bound = n(r, "fixed_bound");
+        assert!((0.0..=1.).contains(&bound));
+        excludes_fixed[idx] &= bound < 0.5;
+        if 4 * d > b - a {
+            fast += 1;
+            assert!(d <= 8)
+        }
+    }
+    assert_eq!(
+        (excludes_fixed.iter().filter(|v| **v).count(), fast, empty),
+        (520, 32, 5166)
+    );
+    let r = rows
+        .iter()
+        .min_by(|a, b| n(a, "min_wide").total_cmp(&n(b, "min_wide")))
+        .unwrap();
+    assert_eq!((i(r, "lane"), i(r, "site_a"), i(r, "tenths")), (9, 160, 89));
+    weakest_window(r)
+}
+
 fn ranging(root: &Path) {
     let fit = coefficients(root);
     let file = load(root, "breaks");
@@ -411,6 +541,7 @@ fn ranging(root: &Path) {
     }
     let file = load(root, "far");
     let far = table(&file);
+    concentration(root, &far, &gaps);
     let mut map = BTreeMap::new();
     for r in table(&load(root, "crossings")) {
         let f = one(&far, |s| s["lane"] == r["lane"] && s["site"] == r["site"]);
@@ -529,7 +660,7 @@ fn main() -> ExitCode {
     motion(root);
     controls(root);
     ranging(root);
-    println!("Checked the position recurrence, energy flows, interventions, loading, pipe histories, phase fits, gaps and intervals");
+    println!("Checked the position recurrence, energy flows, moving windows, interventions, loading, pipe histories, phase fits, gaps and intervals");
     ExitCode::SUCCESS
 }
 #[cfg(test)]
