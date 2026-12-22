@@ -68,12 +68,20 @@ fn screen() -> Vec<Setup> {
     v
 }
 
-fn header() {
+fn header(extra: bool) {
+    if extra {
+        print!("skew,drag,heat,")
+    }
     println!("id,rule,eye,bias,c,dt,half,steps,angle,split,rho,offset,rule_bias,rule_radius,eye_radius,begin,finish,paid,stored,drift,formations,births,gaps,contacts,event,step,site,intervals,longest,n_rule,n_eye,left,right,peak,focus,d,w,q,sqrt_k,sqrt_g,now,estimate,read_d,read_w,close,reference,scatter,trace,exact,truth,retained,decision,debit,carried,energy");
 }
-fn report(id: usize, w: Setup, s: &Survey) {
+fn report(id: usize, w: Setup, s: &Survey, extra: bool) {
+    let prefix = if extra {
+        format!("{},{},{},", w.skew, w.drag, s.heat)
+    } else {
+        String::new()
+    };
     let base = format!(
-        "{id},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+        "{prefix}{id},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
         w.rule.rate,
         w.eye.rate,
         w.eye.bias,
@@ -153,19 +161,73 @@ fn report(id: usize, w: Setup, s: &Survey) {
     }
 }
 fn reports(setups: Vec<Setup>) {
-    header();
+    batch(setups, false)
+}
+fn batch(setups: Vec<Setup>, extra: bool) {
+    header(extra);
     for (j, w) in setups.into_iter().enumerate() {
-        report(j, w, &survey(w))
+        report(j, w, &survey(w), extra)
     }
+}
+fn skew() -> Vec<Setup> {
+    let mut v = vec![];
+    for a in [2.9, 3., 3.05, 3.1, 3.2] {
+        for b in [2.5, 2.65, 2.8, 2.95] {
+            for skew in [0.3, 0.5, 0.7] {
+                v.push(Setup {
+                    skew,
+                    ..compact(a, b, 0.)
+                });
+            }
+        }
+    }
+    v
+}
+fn friction() -> Vec<Setup> {
+    let screen = screen();
+    let mut v = vec![];
+    for id in [7, 37, 50, 67, 74, 89, 99, 151] {
+        for drag in [0., 0.25, 0.5, 1., 1.5, 2., 2.5, 4.] {
+            v.push(Setup { drag, ..screen[id] })
+        }
+    }
+    v
 }
 
 #[path = "trials/standing.rs"]
 mod standing;
+fn holdout() -> Vec<Setup> {
+    let mut all = vec![];
+    for a in [2.925, 3.025, 3.125] {
+        for b in [2.725, 2.875, 2.975] {
+            for (bias, skew) in [(0., 0.4), (0., 0.65), (0.75, 0.), (1.5, 0.)] {
+                for drag in [0., 1.5] {
+                    all.push(Setup {
+                        skew,
+                        drag,
+                        ..compact(a, b, bias)
+                    })
+                }
+            }
+        }
+    }
+    all
+}
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("pilot") => reports(pilot()),
         Some("screen") => reports(screen()),
         Some("standing") => standing::test(),
+        Some("friction") => batch(friction(), true),
+        Some("skew") => batch(skew(), true),
+        Some("cool") => batch(
+            skew()
+                .into_iter()
+                .map(|s| Setup { drag: 1.5, ..s })
+                .collect(),
+            true,
+        ),
+        Some("holdout") => batch(holdout(), true),
         _ => panic!("unknown table"),
     }
 }

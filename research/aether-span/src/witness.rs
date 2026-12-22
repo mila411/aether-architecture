@@ -59,6 +59,8 @@ pub fn decode(v: [Motion; 4]) -> Echo {
 pub struct Record {
     pub modes: [Line; 4],
     pub angle: f64,
+    pub drag: f64,
+    pub heat: f64,
 }
 impl Record {
     pub fn new(pair: &Pair, angle: f64, split: f64) -> Self {
@@ -69,11 +71,31 @@ impl Record {
             assert!(pair.dt * (1. + 4. * k).sqrt() < 2.);
             Line::new(half, k, false)
         });
-        Self { modes, angle }
+        Self {
+            modes,
+            angle,
+            drag: 0.,
+            heat: 0.,
+        }
     }
     pub fn step(&mut self, dt: f64) {
+        assert!(self.drag >= 0. && self.drag.is_finite());
+        let f = (-0.5 * self.drag * dt).exp();
+        let damp = |m: &mut Line| {
+            if f == 1. {
+                return 0.;
+            }
+            let mut sum = 0.;
+            for v in &mut m.sites {
+                sum += v.p * v.p;
+                v.p *= f
+            }
+            0.5 * (1. - f * f) * sum
+        };
         for m in &mut self.modes {
-            m.step(dt)
+            self.heat += damp(m);
+            m.step(dt);
+            self.heat += damp(m);
         }
     }
     pub fn energy(&self) -> f64 {
@@ -134,6 +156,9 @@ impl World {
     }
     pub fn energy(&self) -> f64 {
         self.pair.energy() + self.record.as_ref().map_or(0., Record::energy)
+    }
+    pub fn heat(&self) -> f64 {
+        self.record.as_ref().map_or(0., |r| r.heat)
     }
     /// Every site uses the same rule, even when several qualify on a step.
     /// Writes at different sites touch disjoint velocities.

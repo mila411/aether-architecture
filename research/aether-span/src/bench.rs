@@ -47,6 +47,8 @@ pub struct Setup {
     pub rho: f64,
     pub angle: f64,
     pub split: f64,
+    pub skew: f64,
+    pub drag: f64,
 }
 impl Default for Setup {
     fn default() -> Self {
@@ -69,6 +71,8 @@ impl Default for Setup {
             rho: 0.,
             angle: 0.125,
             split: 0.,
+            skew: 0.,
+            drag: 0.,
         }
     }
 }
@@ -79,7 +83,16 @@ impl Setup {
         self.rule.put(&mut a.rule, centre);
         self.eye.put(&mut a.eye, centre);
         assert!(a.rule.peak() < PI && a.eye.peak() < PI);
-        World::new(a, self.angle, self.split)
+        if self.skew != 0. {
+            for (j, m) in a.eye.sites.iter_mut().enumerate() {
+                m.p *= 1. + self.skew * (PI * (j as f64 - centre) / self.eye.radius).sin();
+            }
+        }
+        let mut world = World::new(a, self.angle, self.split);
+        if let Some(r) = &mut world.record {
+            r.drag = self.drag
+        }
+        world
     }
 }
 
@@ -160,6 +173,7 @@ pub struct Survey {
     pub start: f64,
     pub end: f64,
     pub stored: f64,
+    pub heat: f64,
     pub paid: f64,
     pub drift: f64,
 }
@@ -203,7 +217,7 @@ pub fn follow(mut world: World, steps: usize) -> Survey {
                 None
             };
             let energy = world.energy();
-            s.drift = s.drift.max((energy - s.start).abs());
+            s.drift = s.drift.max((energy + world.heat() - s.start).abs());
             s.paid += contact.paid;
             s.visits.push(Visit {
                 t,
@@ -224,6 +238,7 @@ pub fn follow(mut world: World, steps: usize) -> Survey {
     }
     s.end = world.energy();
     s.stored = world.record.as_ref().map_or(0., Record::energy);
-    s.drift = s.drift.max((s.end - s.start).abs());
+    s.heat = world.heat();
+    s.drift = s.drift.max((s.end + s.heat - s.start).abs());
     s
 }
