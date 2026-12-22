@@ -57,6 +57,7 @@ fn main() {
     let (_, after) = tail.split_once("</script>").unwrap();
 
     let data = [
+        table("reciprocal","sub beta mode old_d old_w d w truth decision_a decision_b foot_a foot_b book_a book_b work",28,|_|true),
         table("scene","id turn step clear r_n r_left r_right r_peak a_n a_left a_right a_peak b_n b_left b_right b_peak gate_a gate_b input decision",5124,|_|true),
         table("shared","id flip event step site longest span d w read_d read_w trace now truth decision",768,|r|r[0]==r[1] && r[10]=="0" && (r[0]=="71" || r[0]=="3")),
         table("holdout","id drag event step site longest d w now trace read_d read_w close truth decision",360,|_|true),
