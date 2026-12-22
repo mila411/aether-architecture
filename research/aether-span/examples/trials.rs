@@ -194,30 +194,20 @@ fn friction() -> Vec<Setup> {
     v
 }
 
+#[path = "trials/cone.rs"]
+mod cone;
+#[path = "trials/path.rs"]
+mod path;
 #[path = "trials/standing.rs"]
 mod standing;
-fn holdout() -> Vec<Setup> {
-    let mut all = vec![];
-    for a in [2.925, 3.025, 3.125] {
-        for b in [2.725, 2.875, 2.975] {
-            for (bias, skew) in [(0., 0.4), (0., 0.65), (0.75, 0.), (1.5, 0.)] {
-                for drag in [0., 1.5] {
-                    all.push(Setup {
-                        skew,
-                        drag,
-                        ..compact(a, b, bias)
-                    })
-                }
-            }
-        }
-    }
-    all
-}
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("pilot") => reports(pilot()),
         Some("screen") => reports(screen()),
         Some("standing") => standing::test(),
+        Some("path") => path::record(),
+        Some("cone") => cone::search(),
+        Some("twins") => cone::twins(),
         Some("friction") => batch(friction(), true),
         Some("skew") => batch(skew(), true),
         Some("cool") => batch(

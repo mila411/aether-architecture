@@ -242,3 +242,31 @@ pub fn follow(mut world: World, steps: usize) -> Survey {
     s.drift = s.drift.max((s.end + s.heat - s.start).abs());
     s
 }
+
+/// Six dozen exposures, paired by the loss on the record. No training.
+pub fn holdout() -> Vec<Setup> {
+    let mut all = vec![];
+    for a in [2.925, 3.025, 3.125] {
+        for b in [2.725, 2.875, 2.975] {
+            for (bias, skew) in [(0., 0.4), (0., 0.65), (0.75, 0.), (1.5, 0.)] {
+                for drag in [0., 1.5] {
+                    all.push(Setup {
+                        skew,
+                        drag,
+                        rule: Pulse {
+                            rate: a,
+                            ..Setup::default().rule
+                        },
+                        eye: Pulse {
+                            rate: b,
+                            bias,
+                            ..Setup::default().eye
+                        },
+                        ..Setup::default()
+                    })
+                }
+            }
+        }
+    }
+    all
+}
