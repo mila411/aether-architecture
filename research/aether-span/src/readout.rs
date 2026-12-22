@@ -33,6 +33,17 @@ impl Mark {
     pub fn values(self) -> [f64; 3] {
         self.0.map(|n| f64::from(n) / RESOLUTION)
     }
+    /// If the other point is a mirror birth on the opposite side of the
+    /// same ruler, this one contact can estimate their separation.
+    pub fn diameter(self) -> Option<Shape> {
+        match self.read() {
+            Reading::Present(s) => Some(Shape {
+                distance: 2. * s.distance,
+                ..s
+            }),
+            _ => None,
+        }
+    }
     pub fn read(self) -> Reading {
         infer(self.values())
     }

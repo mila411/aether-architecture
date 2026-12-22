@@ -196,6 +196,8 @@ fn friction() -> Vec<Setup> {
 
 #[path = "trials/cone.rs"]
 mod cone;
+#[path = "trials/endpoints.rs"]
+mod endpoints;
 #[path = "trials/path.rs"]
 mod path;
 #[path = "trials/standing.rs"]
@@ -204,6 +206,7 @@ mod standing;
 mod stretch;
 fn main() {
     match std::env::args().nth(1).as_deref() {
+        Some("endpoints") => endpoints::sweep(),
         Some("pilot") => reports(pilot()),
         Some("screen") => reports(screen()),
         Some("standing") => standing::test(),
