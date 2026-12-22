@@ -208,6 +208,7 @@ mod standing;
 mod stretch;
 fn main() {
     match std::env::args().nth(1).as_deref() {
+        Some("refine") => shared::refine(),
         Some("shared") => shared::sweep(),
         Some("endpoints") => endpoints::sweep(),
         Some("pilot") => reports(pilot()),

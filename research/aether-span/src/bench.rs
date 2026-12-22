@@ -270,3 +270,52 @@ pub fn holdout() -> Vec<Setup> {
     }
     all
 }
+
+impl Setup {
+    /// Change the numerical resolution in both directions, preserving the
+    /// preparation and horizon in material units. One tap still writes
+    /// at one contact. The step must divide the duration.
+    pub fn resample(mut self, root: f64, dt: f64) -> Self {
+        assert!(root > 0. && root.is_finite() && dt > 0. && dt.is_finite());
+        let ratio = root / self.root;
+        self.half = (self.half as f64 * ratio).round() as usize;
+        self.steps = (self.steps as f64 * self.dt / dt).round() as usize;
+        self.rule.radius *= ratio;
+        self.eye.radius *= ratio;
+        self.offset *= ratio;
+        self.root = root;
+        self.dt = dt;
+        self
+    }
+    /// The second preparation supplies only the other reader. The ruler
+    /// and recording law come from this setup.
+    pub fn paired(
+        self,
+        mut other: Self,
+        reflect: bool,
+        flip: bool,
+        independent: bool,
+    ) -> crate::shared::Instrument {
+        if reflect {
+            other.skew *= -1.;
+            other.eye.bias *= -1.;
+        }
+        let a = self.world();
+        let b = other.world();
+        assert_eq!(a.pair.rule, b.pair.rule);
+        assert_eq!(a.pair.dt, b.pair.dt);
+        let mut eye = b.pair.eye;
+        if flip {
+            for v in &mut eye.sites {
+                v.p *= -1.;
+                v.q *= -1.;
+            }
+        }
+        crate::shared::Instrument::new(
+            a.pair,
+            eye,
+            a.record.expect("a recording bank"),
+            independent,
+        )
+    }
+}

@@ -1,33 +1,35 @@
 use super::*;
-use aether_span::shared::*;
 use std::f64::consts::PI;
 
-fn test(first: usize, other: usize, reflect: bool, flip: bool, independent: bool) {
+fn test(
+    first: usize,
+    other: usize,
+    reflect: bool,
+    flip: bool,
+    independent: bool,
+    res: Option<(f64, f64)>,
+) {
     let grid = holdout();
-    let x = grid[first];
+    let mut x = grid[first];
     let mut y = grid[other];
-    if reflect {
-        y.skew *= -1.;
-        y.eye.bias *= -1.;
-    }
-    let a = x.world();
-    let b = y.world();
-    assert_eq!(a.pair.rule, b.pair.rule);
-    let mut eye = b.pair.eye;
-    if flip {
-        for v in &mut eye.sites {
-            v.p *= -1.;
-            v.q *= -1.;
+    let extra = if let Some((root, dt)) = res {
+        if first != other {
+            x.steps = if root > 32. { 48 } else { 240 };
         }
-    }
-    let mut z = Instrument::new(a.pair, eye, a.record.unwrap(), independent);
+        x = x.resample(root, dt);
+        y = y.resample(root, dt);
+        format!("{root},{dt},")
+    } else {
+        String::new()
+    };
+    let mut z = x.paired(y, reflect, flip, independent);
     let start = z.energy();
     let mut n = 0;
     let mut old = None;
     let (mut run, mut gap) = (0, 0);
     let mut paid = 0.;
     let tag = format!(
-        "{first},{other},{},{},{},{start}",
+        "{extra}{first},{other},{},{},{},{start}",
         yes(reflect),
         yes(flip),
         yes(independent)
@@ -85,16 +87,43 @@ fn test(first: usize, other: usize, reflect: bool, flip: bool, independent: bool
     }
     assert!(n > 0);
 }
+const HEADER:&str="id,other,reflect,flip,separate,start,event,step,longest,hits,end,site,n_rule,n_a,n_b,span,d,w,now,trace,read_d,read_w,past_d,past_w,truth,decision,debit,paid,reference,scatter,energy,heat,drift";
 pub fn sweep() {
-    println!("id,other,reflect,flip,separate,start,event,step,longest,hits,end,site,n_rule,n_a,n_b,span,d,w,now,trace,read_d,read_w,past_d,past_w,truth,decision,debit,paid,reference,scatter,energy,heat,drift");
+    println!("{HEADER}");
     for flip in [false, true] {
         for i in (1..72).step_by(2) {
-            test(i, i, true, flip, false);
+            test(i, i, true, flip, false, None);
         }
     }
     for separate in [true, false] {
         for reflect in [true, false] {
-            test(3, 9, reflect, false, separate)
+            test(3, 9, reflect, false, separate, None)
+        }
+    }
+}
+
+pub fn refine() {
+    println!("root,dt,{HEADER}");
+    for (root, steps) in [
+        (4., 16.),
+        (8., 32.),
+        (8., 64.),
+        (8., 128.),
+        (8., 256.),
+        (8., 512.),
+        (16., 64.),
+        (32., 128.),
+        (64., 256.),
+        (128., 512.),
+    ] {
+        let res = Some((root, 1. / steps));
+        for reflect in [true, false] {
+            test(3, 9, reflect, false, false, res);
+        }
+        if steps <= 128. {
+            for id in [3, 71] {
+                test(id, id, true, false, false, res)
+            }
         }
     }
 }
