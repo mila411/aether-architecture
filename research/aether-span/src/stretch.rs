@@ -1,0 +1,124 @@
+//! Optional axial motion. Each bond has stretch relative to its original
+//! spacing. An overall multiplication of every physical length is immaterial.
+use crate::{field::*, witness::*};
+
+#[derive(Clone, Debug)]
+pub struct Axial {
+    /// Displacement in units of an arbitrary original bond and its rate.
+    pub points: Vec<Motion>,
+    pub spring: f64,
+    pub sensitivity: f64,
+}
+impl Axial {
+    pub fn new(w: &World, spring: f64, sensitivity: f64) -> Self {
+        assert!(spring > 0. && spring.is_finite() && sensitivity.is_finite());
+        Self {
+            points: vec![Motion::default(); w.pair.rule.sites.len()],
+            spring,
+            sensitivity,
+        }
+    }
+    pub fn strain(&self, j: usize) -> f64 {
+        self.points[j + 1].q - self.points[j].q
+    }
+    pub fn factor(&self, j: usize) -> f64 {
+        (-self.sensitivity * self.strain(j)).exp()
+    }
+    /// Diagnostic embedding, known only to the bench. Interpolate within a bond.
+    pub fn place(&self, j: f64) -> f64 {
+        assert!(j >= 0. && j < (self.points.len() - 1) as f64);
+        let i = j.floor() as usize;
+        j + self.points[i].q + (j - i as f64) * self.strain(i)
+    }
+    pub fn extrema(&self) -> (f64, f64) {
+        (0..self.points.len() - 1).fold((1., 1.), |(a, b), j| {
+            let s = 1. + self.strain(j);
+            (s.min(a), s.max(b))
+        })
+    }
+    pub fn energy(&self) -> f64 {
+        let k: f64 = self.points.iter().map(|m| m.p * m.p).sum();
+        let v: f64 = (0..self.points.len() - 1)
+            .map(|j| self.strain(j).powi(2))
+            .sum();
+        (k + self.spring * v) / 2.
+    }
+    /// Extra energy above the bare torsional law. Include heat separately.
+    pub fn correction(&self, pair: &Pair) -> f64 {
+        (0..self.points.len() - 1)
+            .map(|i| {
+                let a = pair.rule.bond();
+                let diff = |l: &Line| l.sites[i + 1].q - l.sites[i].q;
+                let turns = diff(&pair.rule).powi(2) + diff(&pair.eye).powi(2);
+                0.5 * a * (self.factor(i) - 1.) * turns
+            })
+            .sum()
+    }
+    /// The same detector uses the actual energy of its two neighbouring bonds.
+    pub fn sample(&self, l: &Line, i: usize) -> [f64; 3] {
+        if self.sensitivity == 0. {
+            return l.sample(i);
+        }
+        let mut m = l.sample(i);
+        let cost = |j: usize| self.factor(j) * (l.sites[j + 1].q - l.sites[j].q).powi(2);
+        m[2] = (l.bond() * (cost(i - 1) + cost(i)) / 4.).sqrt();
+        m
+    }
+    /// The original pair already applies the bare torsional force. Add the
+    /// difference and both components of the axial force at the same instant.
+    fn kick(&mut self, a: &mut Pair) {
+        let end = self.points.len() - 1;
+        let dt = 0.5 * a.dt;
+        let k = a.rule.bond();
+        for i in 0..end {
+            let f = self.factor(i);
+            let mut force = self.spring * self.strain(i);
+            if self.sensitivity != 0. {
+                for m in [&mut a.rule, &mut a.eye] {
+                    let d = m.sites[i + 1].q - m.sites[i].q;
+                    let impulse = dt * k * (f - 1.) * d;
+                    if i > 0 {
+                        m.sites[i].p += impulse
+                    }
+                    if i + 1 < end {
+                        m.sites[i + 1].p -= impulse
+                    }
+                    force -= 0.5 * self.sensitivity * k * f * d * d;
+                }
+            }
+            if i > 0 {
+                self.points[i].p += dt * force
+            }
+            if i + 1 < end {
+                self.points[i + 1].p -= dt * force
+            }
+        }
+    }
+    /// Finish the mechanical step, but issue no geometric observation if
+    /// a spacing is no longer positive. The caller must stop this run.
+    pub fn advance(
+        &mut self,
+        w: &mut World,
+        prior: &mut Vec<f64>,
+    ) -> Result<Vec<(usize, Contact)>, usize> {
+        prior.clear();
+        prior.extend(w.pair.eye.sites.iter().map(|m| m.q));
+        self.kick(&mut w.pair);
+        w.pair.step();
+        for m in &mut self.points {
+            m.q += w.pair.dt * m.p
+        }
+        self.kick(&mut w.pair);
+        if let Some(record) = &mut w.record {
+            record.step(w.pair.dt)
+        }
+        if let Some(index) = self
+            .points
+            .windows(2)
+            .position(|p| (p[1].q - p[0].q) <= -1.)
+        {
+            return Err(index);
+        }
+        Ok(w.exchange(prior, |l, i| self.sample(l, i)))
+    }
+}

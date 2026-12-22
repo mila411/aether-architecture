@@ -169,6 +169,13 @@ impl World {
         if let Some(r) = &mut self.record {
             r.step(self.pair.dt)
         }
+        self.exchange(previous, Line::sample)
+    }
+    pub(crate) fn exchange(
+        &mut self,
+        previous: &[f64],
+        sample: impl Fn(&Line, usize) -> [f64; 3],
+    ) -> Vec<(usize, Contact)> {
         births(previous, &self.pair.eye.sites)
             .into_iter()
             .map(|i| {
@@ -176,7 +183,7 @@ impl World {
                     .record
                     .as_ref()
                     .map_or_else(Echo::default, |r| r.read(i));
-                let now = Mark::encode(self.pair.rule.sample(i));
+                let now = Mark::encode(sample(&self.pair.rule, i));
                 let paid = if let (Some(r), Some(m)) = (&mut self.record, now) {
                     r.write(i, &mut self.pair.eye.sites[i], m)
                 } else {

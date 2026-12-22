@@ -200,6 +200,8 @@ mod cone;
 mod path;
 #[path = "trials/standing.rs"]
 mod standing;
+#[path = "trials/stretch.rs"]
+mod stretch;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("pilot") => reports(pilot()),
@@ -208,6 +210,7 @@ fn main() {
         Some("path") => path::record(),
         Some("cone") => cone::search(),
         Some("twins") => cone::twins(),
+        Some("stretch") => stretch::run(),
         Some("friction") => batch(friction(), true),
         Some("skew") => batch(skew(), true),
         Some("cool") => batch(
