@@ -1,4 +1,12 @@
 #![forbid(unsafe_code)]
+mod stations;
+mod worker;
+fn check(result: Result<(), String>) {
+    if let Err(message) = result {
+        eprintln!("{message}");
+        std::process::exit(2)
+    }
+}
 use aether_fathom::{observe::*, *};
 
 fn run(rate: f64, tilt: f64, radius: f64) {
@@ -40,6 +48,14 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let input: Vec<_> = args.iter().map(String::as_str).collect();
     match input.as_slice() {
+        ["load"] => worker::child().expect("worker I/O"),
+        ["processes"] => worker::experiments(true).expect("process I/O"),
+        ["inline"] => worker::experiments(false).expect("inline I/O"),
+        ["record", a, b] => check(stations::record(a, b, "0")),
+        ["record", a, b, f] => check(stations::record(a, b, f)),
+        ["read"] => check(stations::read(5)),
+        ["read", "1"] => check(stations::read(1)),
+        ["read", "3"] => check(stations::read(3)),
         ["demo"] => run(3., 1., 4.),
         ["launch", a, b, r] => {
             if let (Ok(a), Ok(b), Ok(r)) = (a.parse::<f64>(), b.parse::<f64>(), r.parse::<f64>()) {
@@ -51,7 +67,7 @@ fn main() {
             std::process::exit(2)
         }
         _ => {
-            eprintln!("usage: fathom demo | launch RATE TILT RADIUS");
+            eprintln!("usage: fathom demo | launch RATE TILT RADIUS | record A B [DRAW] | read [1|3] | processes | inline");
             std::process::exit(2)
         }
     }
