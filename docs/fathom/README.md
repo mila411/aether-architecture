@@ -9,7 +9,7 @@ A twist in the medium enters a neighbouring well. The two walls bounding that is
 From the repository root use stable Rust. The binary and library use the standard library. Only the experiment bench links [Spindrift](../../research/aether-spindrift/src/lib.rs) to replay the earlier source and collision controls.
 
 ```sh
-cargo build --release --locked --offline -p aether-fathom -j 1 --bin fathom --example trials
+cargo build --release --locked --offline -p aether-fathom -j 1 --bin fathom --example trials --example energy
 target/release/fathom demo
 target/release/fathom launch 3 -1 4
 target/release/fathom launch 3 0 4
@@ -30,11 +30,11 @@ printf '%s\n' 'n73 p66 p40 p80 n97 n81 p89 p60 p56 p47' | "$s" read 1
 
 Give positions in tenths from 160 through 320, distinct and at most 120 tenths apart. The optional third argument is the fraction of local kinetic energy taken at the first named tap on first entry. A value of 1 drains that rate. `record` evolves five fields. `read` accepts a single line of five pairs. Optionally use only the first 1 or 3 pairs. No time or distance is sent. The first result is [8.003958, 8.335753]. The second uses one line and prints seven intervals. The third reports [2.436624, 2.553479], excluding the actual 2.4. The last reports `inconsistent`. Replace any required mark by `_` to see `pending`. Only the [declared grid](RULER.md) has the archived coverage claim.
 
-## Reproduce all 28 tables
+## Reproduce all 29 tables
 
-[Recording source](https://github.com/mila411/aether-architecture/tree/09d8c77ffddf7769c1c7c6a7a8a63a829cf3611c/research/aether-fathom) · [First protocol](PROTOCOL.md) · [Bench](../../research/aether-fathom/examples/trials.rs) · [Independent checker](../../tools/check_fathom.rs) · [Browser projection](../../tools/fathom_room.rs)
+[First 28 tables](https://github.com/mila411/aether-architecture/tree/09d8c77ffddf7769c1c7c6a7a8a63a829cf3611c/research/aether-fathom) · [Moving windows](https://github.com/mila411/aether-architecture/blob/86d9d7c8b90e6d2aaf9ce334e2291c8e41955117/research/aether-fathom/examples/energy.rs) · [First protocol](PROTOCOL.md) · [Bench](../../research/aether-fathom/examples/trials.rs) · [Independent checker](../../tools/check_fathom.rs) · [Browser projection](../../tools/fathom_room.rs)
 
-Build as above. The archive has 72,256 data rows recorded with rustc 1.89.0 on aarch64-apple-darwin. No randomness, network, GPU or other service is used. Run just one named table to inspect a short trial. Replaying every survey takes longer. Use a suitable worker for the complete set and a fresh output directory.
+Build as above. The archive has 77,656 data rows recorded with rustc 1.89.0 on aarch64-apple-darwin. No randomness, network, GPU or other service is used. Run just one named table to inspect a short trial. Replaying every survey takes longer. Use a suitable worker for the complete set and a fresh output directory.
 
 ```sh
 set -eu
@@ -45,6 +45,7 @@ for name in grid episodes blanks profiles standing turns sources kicks twins tap
 do
     target/release/examples/trials "$name" > "$out/$name.csv"
 done
+target/release/examples/energy > "$out/energy.csv"
 target/release/fathom processes > "$out/processes.csv"
 target/release/fathom inline > "$out/local"
 cmp "$out/processes.csv" "$out/local"
@@ -54,7 +55,7 @@ rustc --edition 2021 -D warnings tools/fathom_room.rs -o "$out/room"
 "$out/room" --check
 ```
 
-The checker compares headers, order, every field and file bytes, then applies independent tests to the regenerated data. It reconstructs the deep trajectory with a position-only recurrence, checks its projected profiles and gap fluxes, tests the fit normal equations, joins the first marks to the blank audit and independently recovers the blind and paid intervals. `"$out/check" --relations "$out"` runs the selected relation checks without claiming byte reproduction. Different math libraries can change the last digits and some marginal decisions. Preserve a mismatch for review.
+The checker compares headers, order, every field and file bytes, then applies independent tests to the regenerated data. It reconstructs the deep trajectory with a position-only recurrence, checks its projected profiles and gap fluxes, tests the fit normal equations, joins the first marks to the blank audit, independently recovers the blind and paid intervals, and replays the weakest moving window from rest. `"$out/check" --relations "$out"` runs the selected relation checks without claiming byte reproduction. Different math libraries can change the last digits and some marginal decisions. Preserve a mismatch for review.
 
 The room reads its own embedded measurements. The field panel uses every fourth rotor and every tenth step, and reports the full-line episode status. The ruler evaluates the live choice of marks and verifies all 1,080 five-line answers against Rust on opening. To inspect a refreshed projection, run `"$out/room" > "$out/index.html"`. Keep the HTML template intact during generation.
 
@@ -81,6 +82,7 @@ Spatial positions, energy, rate and time use the units of the [line](FIELD.md). 
 | [calibration](calibration.csv) · [fit](fit.csv) | 18 near lines. Raw first rates and gradients, second sign and step if present. `changes` counts first-sign changes in space. Linear and quadratic terms use unrounded angles. |
 | [far](far.csv) | 161 distant taps on each selected lane. `difference` is the raw half-difference across neighbours. `bin` is the nearest integer to 64 times the angle. `count` includes entries after the first two. |
 | [breaks](breaks.csv) · [crossings](crossings.csv) | Every whole-guide blank after first formation through the last needed tap. The acceleration bound and the tighter fallback margin are separate. `certified` counts complete positive-margin blanks. The first marks agree with `far`. |
+| [energy](energy.csv) | [Moving windows](READING.md#could-the-vibration-itself-have-travelled) on the very same first entries. The minima use radii 3 and 1. `weakest_step` refers to the larger window. `empty_steps` counts samples, with `min_empty` set to −1 if there are none. `fixed_bound` uses only the two endpoint samples. |
 | [blind](blind.csv) | A in tenths, actual separation in tenths. Bounds, width and absolute midpoint error in length units. `components` is −1 if pending and zero if inconsistent. Multiple intervals would be separated by a vertical bar. |
 | [choices](choices.csv) | Variants on the same pairs. `full` covers the entire domain. `many_ok` is a subset of `many`. Mean width and error use all nontrivial single intervals, including wrong ones. `first_a` and `first_d` identify the first case without a correct single interval, or zero if none. |
 | [price](price.csv) | 120 separations after each of four loads at A = 16. `work` sums the five local debits and `drift` takes the largest absolute energy residual. `marks_a` and `marks_b` contain five letters with signed bins. |

@@ -13,7 +13,7 @@ Read from the most recent question backwards, or follow the [chronological index
 [Fathom](../docs/notes/ETHER_FATHOM.md) gives up the continuing fragment. On a line of coupled rotors, a region in another well can vanish completely while energy crosses the empty interval. On five lines, two stations can return a distance interval after repeated losses of form. The first phase reading can succeed before a wall reaches the tap. Two worlds can still agree at every rotor when one has twice the pitch of the other.
 
 ```sh
-cargo build --release --locked --offline -p aether-fathom -j 1 --bin fathom --example trials
+cargo build --release --locked --offline -p aether-fathom -j 1 --bin fathom --example trials --example energy
 target/release/fathom demo
 target/release/fathom record 160 242 | target/release/fathom read
 target/release/fathom record 160 184 1 | target/release/fathom read
@@ -21,7 +21,7 @@ target/release/fathom record 160 184 1 | target/release/fathom read
 
 The second distance is 2.4. After a full local draw the only surviving interval excludes it. On the service side a new worker can do a second job after only one preparation.
 
-[Open the room](../docs/fathom/index.html) · [Initial protocol](../docs/fathom/PROTOCOL.md) · [Ruler prediction](../docs/fathom/RULER.md) · [All 28 tables](../docs/fathom/README.md) · [Read the marks](../docs/fathom/READING.md) · [Workers](../docs/fathom/PROCESS.md)
+[Open the room](../docs/fathom/index.html) · [Initial protocol](../docs/fathom/PROTOCOL.md) · [Ruler prediction](../docs/fathom/RULER.md) · [All 29 tables](../docs/fathom/README.md) · [Read the marks](../docs/fathom/READING.md) · [Workers](../docs/fathom/PROCESS.md)
 
 ## Construction 11 · The product comes home
 

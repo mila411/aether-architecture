@@ -73,6 +73,12 @@ fn main() {
         table("crossings", "lane site sign bin certified", 805, |_| true),
         table("blind", "site_a tenths lower upper", 1080, |_| true),
         table(
+            "energy",
+            "lane site_a tenths min_wide min_empty min_narrow fixed_bound",
+            5400,
+            |_| true,
+        ),
+        table(
             "price",
             "fraction work tenths components contains lower upper",
             480,

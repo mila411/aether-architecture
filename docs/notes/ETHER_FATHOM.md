@@ -70,6 +70,12 @@ The [1,080 pairs](../fathom/blind.csv) reuse five fields. At 878 pairs **all fiv
 
 Five lines use 72 units of mechanical energy plus the supplied apparatus. The [range argument](../fathom/READING.md) explains why at most one interval can survive in the declared range. Whether the true distance falls inside it is an experimental question. Multiple tenths often fit. A length unit, neighbouring samples, a common orientation and the first-use latch survive this construction.
 
+### A moving window
+
+We asked the laboratory to connect the two first arrivals with a straight line. Slide a window of radius 3 along it, without looking for the instantaneous energy maximum. Over all [5,400 journeys](../fathom/energy.csv) the window contains at least **71.19%** of the line energy at every sample. On just the samples when every wall is gone the lower limit is **82.15%**. Narrow the radius to 1 and every journey loses its majority at some point.
+
+At 16 and 24.2, on each of the five guides, even the best stationary window of radius 3 fails to keep half at both ends. This holds for [520 pairs](../fathom/READING.md#could-the-vibration-itself-have-travelled). The [moving window](../fathom/index.html#concentration) uses times and locations that the reader never sees. The islands die. On the same evidence we can follow a concentration of energy from one station to the next.
+
 ### A price and a counterexample
 
 Fix the first tap at 16. Take a quarter of its local kinetic energy in each line at the first observation. The second mark changes at 119 of 120 candidate separations. Every answer still includes the distance. [Take all of that local kinetic energy](../fathom/index.html#price). Of the 120 answers, 76 are inconsistent and 20 are confidently wrong in the limited sense that only one interval survives. At separation 2.4 the remaining interval is 2.437 to 2.553. Only 24 answers still contain the distance.

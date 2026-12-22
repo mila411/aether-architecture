@@ -22,13 +22,15 @@ Only local twist and its rate survive in this line. Two walls appear, disappear 
 
 [Measure the distance](docs/fathom/index.html#ruler) between two stations. On each of five guides the walls disappear at least six times between these readings. The reader gets ten local marks. It places the separation of 8.2 between 8.004 and 8.336. [Charge for taking the first reading](docs/fathom/index.html#price) and even a unique interval can be wrong.
 
+[Follow the energy](docs/fathom/index.html#concentration) on those same journeys. A window of radius 3 moving between the two events still holds at least 82.15% of the energy on every sample when all walls are gone.
+
 ```sh
 cargo build --release --locked --offline -p aether-fathom -j 1 --bin fathom
 target/release/fathom demo
 target/release/fathom record 160 242 | target/release/fathom read
 ```
 
-[Check all 28 tables](docs/fathom/README.md#reproduce-all-28-tables), [change what qualifies as matter](docs/fathom/index.html#limits) or [replace the worker](docs/fathom/PROCESS.md) while the walls are gone.
+[Check all 29 tables](docs/fathom/README.md#reproduce-all-29-tables), [change what qualifies as matter](docs/fathom/index.html#limits) or [replace the worker](docs/fathom/PROCESS.md) while the walls are gone.
 
 ## Can work come home?
 
