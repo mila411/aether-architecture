@@ -71,6 +71,8 @@ mod controls;
 mod optical;
 #[path = "trials/passage.rs"]
 mod passage;
+#[path = "trials/range.rs"]
+mod range;
 #[path = "trials/rates.rs"]
 mod rates;
 #[path = "trials/scale.rs"]
@@ -88,6 +90,10 @@ fn main() {
         Some("twins") => rates::twins(),
         Some("taper") => optical::taper(),
         Some("calibration") => scale::calibration(),
+        Some("fit") => scale::fit(),
+        Some("far") => range::far(),
+        Some("blind") => range::blind(),
+        Some("choices") => range::choices(),
         _ => panic!("unknown trial"),
     }
 }

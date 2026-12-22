@@ -1,8 +1,10 @@
 #![forbid(unsafe_code)]
 //! Local torsion with periodic wells. The chain never looks for a wall.
 //! There is no integrator state attached to a moving object.
+pub mod bench;
 pub mod lamp;
 pub mod observe;
+pub mod ruler;
 use std::f64::consts::{FRAC_PI_2, PI};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
