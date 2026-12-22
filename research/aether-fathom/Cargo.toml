@@ -6,6 +6,9 @@ license.workspace = true
 publish = false
 description = "A ruler made from the interruptions of a torsional wave"
 
+[dev-dependencies]
+aether-spindrift = { path = "../aether-spindrift" }
+
 [lints]
 workspace = true
 

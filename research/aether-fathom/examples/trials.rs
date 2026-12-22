@@ -65,6 +65,10 @@ fn grid() {
         }
     }
 }
+#[path = "trials/controls.rs"]
+mod controls;
+#[path = "trials/optical.rs"]
+mod optical;
 #[path = "trials/passage.rs"]
 mod passage;
 fn main() {
@@ -73,6 +77,9 @@ fn main() {
         Some("episodes") => passage::episodes(),
         Some("blanks") => passage::blanks(),
         Some("profiles") => passage::profiles(),
+        Some("standing") => controls::standing(),
+        Some("turns") => controls::turns(),
+        Some("sources") => optical::sources(),
         _ => panic!("unknown trial"),
     }
 }

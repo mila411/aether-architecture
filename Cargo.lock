@@ -19,6 +19,9 @@ dependencies = [
 [[package]]
 name = "aether-fathom"
 version = "0.1.0"
+dependencies = [
+ "aether-spindrift",
+]
 
 [[package]]
 name = "aether-foam"
