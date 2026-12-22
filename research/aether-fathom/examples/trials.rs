@@ -94,6 +94,9 @@ fn main() {
         Some("far") => range::far(),
         Some("blind") => range::blind(),
         Some("choices") => range::choices(),
+        Some("price") => range::price(),
+        Some("changes") => range::changes(),
+        Some("resolution") => range::resolution(),
         _ => panic!("unknown trial"),
     }
 }

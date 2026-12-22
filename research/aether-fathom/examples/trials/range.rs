@@ -229,3 +229,122 @@ pub fn choices() {
         c.print(name)
     }
 }
+
+fn tags(r: &Record) -> String {
+    r.iter()
+        .map(|pair| {
+            pair[1].map_or_else(
+                || "_".into(),
+                |m| format!("{}{}", if m.positive { 'p' } else { 'n' }, m.angle),
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("|")
+}
+pub fn price() {
+    // Re-run propagation for each draw, on the same line as the second tap.
+    // Every candidate B is passive. Only A can change the wave.
+    let s = Setup::default();
+    let rule = Ruler::default();
+    let taps: Vec<_> = (160..=280).collect();
+    println!("fraction,work,drift,marks_a,marks_b,site_a,tenths,components,contains,lower,upper,width,error,intervals");
+    for fraction in [0., 1. / 16., 0.25, 1.] {
+        let scans = LANES.map(|lane| scan(s, lane, &taps, Some((160, fraction))));
+        let mut paid = 0.;
+        let mut drift = 0_f64;
+        for scan in &scans {
+            let work = scan.events[0][0].work;
+            paid += work;
+            drift = drift.max((scan.initial - scan.final_energy - work - scan.heat).abs());
+        }
+        let base = tags(&marks(&scans, 0, 0, 0, s.gain));
+        for d in 1..=120 {
+            let r = marks(&scans, 0, d, 0, s.gain);
+            print!("{fraction},{paid},{drift},{base},{},", tags(&r));
+            row(160, d, rule.read(&r));
+        }
+    }
+}
+
+// Use a shorter window to compare exactly the same pairs at finer pitch.
+fn evaluate(name: &str, s: Setup, all: &[Scan; 5]) {
+    let rule = Ruler::default();
+    let mut count = Counts::default();
+    for a in (160..=180).step_by(5) {
+        for d in 1..=40 {
+            let r = marks(all, a - FIRST, a + d - FIRST, 0, s.gain);
+            count.add(a, d, rule.read(&r))
+        }
+    }
+    count.print(name)
+}
+fn subset(s: Setup) -> [Scan; 5] {
+    let sites: Vec<_> = (FIRST..=220).collect();
+    LANES.map(|l| scan(s, l, &sites, None))
+}
+pub fn changes() {
+    let s = Setup {
+        half: 164.,
+        until: 148.,
+        ..Setup::default()
+    };
+    Counts::header();
+    let law = s.law;
+    for (name, q) in [
+        ("control", s),
+        ("less", Setup { power: 0.99, ..s }),
+        ("more", Setup { power: 1.01, ..s }),
+        (
+            "light_drag",
+            Setup {
+                law: Law {
+                    drag: 0.0001,
+                    ..law
+                },
+                ..s
+            },
+        ),
+        (
+            "drag",
+            Setup {
+                law: Law { drag: 0.001, ..law },
+                ..s
+            },
+        ),
+        (
+            "harmonic",
+            Setup {
+                law: Law {
+                    harmonic: true,
+                    ..law
+                },
+                ..s
+            },
+        ),
+    ] {
+        evaluate(name, q, &subset(q));
+    }
+}
+pub fn resolution() {
+    let s = Setup {
+        half: 164.,
+        until: 148.,
+        ..Setup::default()
+    };
+    let half_step = Setup {
+        law: Law {
+            dt: 0.0125,
+            ..s.law
+        },
+        ..s
+    };
+    let fine = Setup {
+        law: Law::new(0.05),
+        ..s
+    };
+    Counts::header();
+    evaluate("half_step", half_step, &subset(half_step));
+    let all = subset(fine);
+    evaluate("fine_native", fine, &all);
+    evaluate("fine_adjusted", Setup { gain: 20., ..fine }, &all);
+}
