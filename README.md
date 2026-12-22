@@ -14,6 +14,24 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## What crosses the gap?
+
+**[Fathom · Construction 12](docs/fathom/README.md)** &nbsp;·&nbsp; [Open the observatory](https://mila411.github.io/aether-architecture/fathom/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_FATHOM.md)
+
+Only local twist and its rate survive in this line. Two walls appear, disappear everywhere and form farther along. [Reverse the rates during the gap](docs/fathom/index.html#absence) and an earlier island returns. Reverse alternate rates at the same local energies and no island returns during the run.
+
+[Measure the distance](docs/fathom/index.html#ruler) between two stations. On each of five guides the walls disappear at least six times between these readings. The reader gets ten local marks. It places the separation of 8.2 between 8.004 and 8.336. [Charge for taking the first reading](docs/fathom/index.html#price) and even a unique interval can be wrong.
+
+[Follow the energy](docs/fathom/index.html#concentration) on those same journeys. A window of radius 3 moving between the two events still holds at least 82.15% of the energy on every sample when all walls are gone.
+
+```sh
+cargo build --release --locked --offline -p aether-fathom -j 1 --bin fathom
+target/release/fathom demo
+target/release/fathom record 160 242 | target/release/fathom read
+```
+
+[Check all 29 tables](docs/fathom/README.md#reproduce-all-29-tables), [change what qualifies as matter](docs/fathom/index.html#limits) or [replace the worker](docs/fathom/PROCESS.md) while the walls are gone.
+
 ## Can work come home?
 
 **[Spindrift · Construction 11](docs/spindrift/README.md)** &nbsp;·&nbsp; [Open the observatory](https://mila411.github.io/aether-architecture/spindrift/index.html) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_SPINDRIFT.md)
@@ -186,7 +204,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The twenty rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The twenty-one rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -210,6 +228,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Shoal](docs/shoal/README.md) | Remove every permanent opening | A new passage forms where none existed. Prevent every earlier opening and the same comparison can survive. |
 | [Foam](docs/foam/README.md) | Remove the lasting receiver | One flash can buy two jobs. Two earlier payments and two stronger unpaid flashes can leave exactly the same future in a surviving strip. |
 | [Spindrift](docs/spindrift/README.md) | Keep the product in the world | A returned dose can pay at home. Final piles and timed arrivals together recover a supply shape until two records coincide at nineteen places. |
+| [Fathom](docs/fathom/README.md) | Remove the continuing fragment | The walls disappear. Two stations can still estimate a separation from first encounters. Their unit of length remains external. |
 
 ## Who decides when to shine?
 
@@ -267,6 +286,7 @@ Use current stable Rust on macOS or Linux. The root workspace has **no third-par
 cargo test --offline --locked -p aether-shoal -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-foam -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-spindrift -j 1 -- --test-threads=1
+cargo test --offline --locked -p aether-fathom -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -295,6 +315,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-shoal`](research/aether-shoal/) | A moving sheet, emerging apertures, a pulse counter and a late worker |
 | [`research/aether-foam`](research/aether-foam/) | Transient receivers, two travelling motions, recoil and kinetic exports over physical seams |
 | [`research/aether-spindrift`](research/aether-spindrift/) | Loose and flying material, capture into motion and heat, physical separation measurements and their inverse |
+| [`research/aether-fathom`](research/aether-fathom/) | Local torsion, interrupted islands, first-entry measurements and repeated work across an empty interval |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |
