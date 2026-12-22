@@ -165,11 +165,19 @@ impl Axial {
 pub struct LocalScale(pub Mark);
 impl LocalScale {
     pub fn shape(self, use_strain: bool) -> Option<Shape> {
+        self.scaled(|ratio| if use_strain { ratio } else { 1. })
+    }
+    /// Uniform frozen-strain approximation. Bond energy changes the
+    /// torsional length in contacts by the square root of the stiffness ratio.
+    pub fn material(self, beta: f64) -> Option<Shape> {
+        self.scaled(|ratio| ratio * (-0.5 * beta * (ratio - 1.)).exp())
+    }
+    fn scaled(self, scale: impl FnOnce(f64) -> f64) -> Option<Shape> {
         let [d, w, ratio] = self.0.values();
-        if w == 0. || ratio == 0. {
+        let f = scale(ratio);
+        if !(w > 0. && ratio > 0. && f > 0. && (d * f).is_finite() && (w * f).is_finite()) {
             return None;
         }
-        let f = if use_strain { ratio } else { 1. };
         Some(Shape {
             distance: d * f,
             width: w * f,
@@ -183,6 +191,9 @@ pub struct Inspection {
     pub paid: f64,
 }
 impl Inspection {
+    pub fn material_changes(self, beta: f64) -> Option<[Change; 2]> {
+        Some(self.old?.material(beta)?.changes(self.new?.material(beta)?))
+    }
     pub fn changes(self, use_strain: bool) -> Option<[Change; 2]> {
         Some(
             self.old?

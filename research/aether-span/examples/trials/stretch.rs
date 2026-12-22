@@ -107,7 +107,7 @@ fn packet(x: &mut Axial, j0: i32, rate: f64) -> f64 {
 /// Replay the same common preparation with a strain-sensitive probe.
 /// Each case modifies only a world with both structures gone.
 pub fn pressure() {
-    println!("mode,offset,amount,beta,sub,step,site,work,low,high,local,old,new,bare,corrected,truth,d,w,old_d,old_w,est_d,est_w,paid,heat,drift");
+    println!("mode,offset,amount,beta,sub,step,site,work,low,high,local,old,new,bare,corrected,truth,d,w,old_d,old_w,est_d,est_w,paid,heat,drift,material");
     for beta in [0., 0.5] {
         for sub in [1, 2] {
             let mut setup = holdout()[71];
@@ -153,7 +153,7 @@ pub fn pressure() {
                         let drift = w.energy() + w.heat() + a.energy() + a.correction(&w.pair)
                             - initial
                             - work;
-                        println!("{mode},{offset},{amount},{beta},{sub},{t},{j},{work},{low},{high},{},{},{},{},{},{truth},{},{},{},{},{},{drift}",a.local_ratio(j),mark(r.old.map(|z|z.0)),mark(r.new.map(|z|z.0)),flags(r.changes(false)),flags(r.changes(true)),lengths(goal),lengths(last),lengths(r.new.and_then(|z|z.shape(true))),paid+r.paid,w.heat());
+                        println!("{mode},{offset},{amount},{beta},{sub},{t},{j},{work},{low},{high},{},{},{},{},{},{truth},{},{},{},{},{},{drift},{}",a.local_ratio(j),mark(r.old.map(|z|z.0)),mark(r.new.map(|z|z.0)),flags(r.changes(false)),flags(r.changes(true)),lengths(goal),lengths(last),lengths(r.new.and_then(|z|z.shape(true))),paid+r.paid,w.heat(),flags(r.material_changes(beta)));
                         break;
                     }
                     assert!(hits.is_empty() && t < 860 * sub)

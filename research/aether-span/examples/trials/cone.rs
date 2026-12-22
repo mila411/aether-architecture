@@ -78,11 +78,13 @@ pub fn twins() {
                 }
                 assert_eq!(births[0].len(), births[1].len());
                 if !births[0].is_empty() {
+                    assert_eq!(births[0][0].1.input, births[1][0].1.input);
                     for (branch, y) in x.iter().enumerate() {
                         let [(site, v)] = births[branch][..] else {
                             panic!()
                         };
                         assert_eq!(j, site);
+                        check_site(y, site);
                         let body = islands(&y.pair.rule).shape(j, 8.).unwrap();
                         println!("{},{sub},{branch},{t},{j},{work},{pointwise},{local},{star},{},{},{},{},{},{},{}",if left{"left"}else{"right"},lengths(Some(body)),lengths(Some(h.prior)),flags(Some(h.prior.changes(body))),mark(v.input.now),mark(v.input.trace),v.input.reply(),y.energy()-start+(y.heat()-h.world.heat()));
                     }

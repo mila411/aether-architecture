@@ -25,6 +25,7 @@ pub fn history(left: bool) -> History {
     let mut prior = None;
     for _ in 0..FORK {
         for (j, e) in x.advance(&mut old) {
+            check_site(&x, j);
             visits.push(e.input);
             prior = islands(&x.pair.rule).shape(j, setup.root);
         }
@@ -35,6 +36,13 @@ pub fn history(left: bool) -> History {
         prior: prior.unwrap(),
         visits,
     }
+}
+
+/// The two counterposed taps are unique islands with unique peaks on
+/// their own polarizations. This check belongs to the bench only.
+pub fn check_site(world: &World, j: usize) {
+    let eye = islands(&world.pair.eye);
+    assert!(eye.count == 1 && !eye.tied && eye.at == j && eye.peak < 3. * std::f64::consts::PI);
 }
 
 /// Same new kinetic energy at every touched site in all sign arrangements.
@@ -70,6 +78,7 @@ pub fn twin_inputs(h: &History, branch: usize) -> (Vec<Input>, Shape) {
     let mut target = None;
     for _ in 0..9 {
         for (j, event) in world.advance(&mut old) {
+            check_site(&world, j);
             visits.push(event.input);
             target = islands(&world.pair.rule).shape(j, 8.);
         }
