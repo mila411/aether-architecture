@@ -512,3 +512,122 @@ pub fn depth() {
         }
     }
 }
+
+// Does an arbitrary trigger on a subcritical vibration do as well?
+// Retain rates and half-differences to check alternative calibrations.
+const WEAK: [f64; 4] = [0.125, 0.25, 0.5, 1.];
+const STRONG: [f64; 4] = [0.5, 0.75, 1., 1.1];
+const TAPS: usize = 81 + POINTS;
+pub fn shallow() {
+    record_levels(0.5, WEAK, true, &mut vec![])
+}
+pub fn levels() {
+    record_levels(1., STRONG, true, &mut vec![])
+}
+fn record_levels(power: f64, levels: [f64; 4], write: bool, all: &mut Marks) {
+    if write {
+        println!("lane,power,peak,site,local_peak,level,step,sign,rate,difference,bin");
+    }
+    let s = Setup {
+        power,
+        ..Setup::default()
+    };
+    for lane in LANES {
+        let (mut a, start, _) = s.start(lane);
+        let mut peak = 0_f64;
+        let mut peaks = [0_f64; TAPS];
+        let mut prior = [Sample::default(); TAPS];
+        let mut contacts = [[None; 4]; TAPS];
+        let site = |j: usize| if j < 81 { 70 + j } else { FIRST + j - 81 };
+        for t in start..=s.steps() {
+            peak = a.sites.iter().map(|v| v.q.abs()).fold(peak, f64::max);
+            for i in 0..TAPS {
+                let v = Sample::at(&a, a.origin() + site(i));
+                peaks[i] = peaks[i].max(v.q.abs());
+                for (k, f) in levels.iter().enumerate() {
+                    if contacts[i][k].is_none() && v.q.abs() >= PI * f {
+                        let rescale = |u: Sample| Sample { q: u.q / f, ..u };
+                        let cross = rescale(v).threshold(rescale(prior[i]));
+                        contacts[i][k] = Some((t, cross));
+                    }
+                }
+                prior[i] = v;
+            }
+            a.step();
+        }
+        if !write {
+            all.push(contacts.map(|cs| cs.map(|c| c.map(|(_, s)| s))));
+            continue;
+        }
+        for (i, trace) in contacts.iter().enumerate() {
+            for (level, slot) in levels.iter().zip(trace) {
+                let (t, sign, p, b, k) = slot.map_or((-1, 0, 0., 0., 0), |(t, c)| {
+                    let m = Mark::from_crossing(c, s.gain);
+                    (
+                        t as i64,
+                        if m.positive { 1 } else { -1 },
+                        c.rate,
+                        c.difference,
+                        m.angle,
+                    )
+                });
+                println!(
+                    "{},{},{peak},{},{},{level},{t},{sign},{p},{b},{k}",
+                    lane.id,
+                    lane.lamp.work * s.power * 2.,
+                    site(i),
+                    peaks[i]
+                );
+            }
+        }
+    }
+}
+
+type Marks = Vec<[[Option<Sample>; 4]; TAPS]>;
+pub fn rivals() {
+    Counts::header();
+    compare(0.5, WEAK, "weak");
+    compare(1., STRONG, "full")
+}
+fn compare(power: f64, levels: [f64; 4], name: &str) {
+    let mut all: Marks = vec![];
+    record_levels(power, levels, false, &mut all);
+    for (k, f) in levels.iter().enumerate() {
+        let mut models = LANES;
+        if k < 3 || power == 1. {
+            for (i, lane) in models.iter_mut().enumerate() {
+                let mut previous = 0.;
+                let mut band = 0.;
+                let mut rows = vec![];
+                for (j, points) in all[i][..81].iter().enumerate() {
+                    let Some(x) = points[k] else { continue };
+                    let sign = x.q.signum();
+                    if previous != 0. && sign != previous {
+                        band += 1.;
+                    }
+                    previous = sign;
+                    let a = (-10. * x.difference * sign).atan2(x.rate * sign);
+                    rows.push([1., band, a, a * a, (70 + j) as f64 / 10.]);
+                }
+                let [_, p, u, v] = super::scale::regress(&rows);
+                lane.pitch = p;
+                lane.u = u;
+                lane.v = v;
+            }
+        }
+        for (label, fit) in [("old", &LANES), ("refit", &models)] {
+            if power < 1. && k == 3 && label == "refit" {
+                continue;
+            }
+            let mut c = Counts::default();
+            pairs(|a, d| {
+                let m = std::array::from_fn(|i| {
+                    [a, a + d]
+                        .map(|x| all[i][81 + x - FIRST][k].map(|s| Mark::from_crossing(s, 10.)))
+                });
+                c.add(a, d, Ruler::default().calibrated(&m, fit));
+            });
+            c.print(&format!("{name}_{label}_{f}"));
+        }
+    }
+}

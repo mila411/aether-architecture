@@ -169,13 +169,20 @@ impl Default for Ruler {
 }
 impl Ruler {
     pub fn read(self, data: &Record) -> Reading {
+        self.calibrated(data, &LANES)
+    }
+    /// Also used to test the same readout after re-fitting weaker drives.
+    pub fn calibrated(self, data: &Record, fit: &[Lane; 5]) -> Reading {
         assert!((1..=LANES.len()).contains(&self.lanes));
         assert!(self.limit > 0. && self.limit <= 128. && (0.0..=1.).contains(&self.tolerance));
         let mut pieces = vec![Interval {
             lo: -self.limit,
             hi: self.limit,
         }];
-        for (lane, pair) in LANES.iter().zip(data).take(self.lanes) {
+        for (lane, pair) in fit.iter().zip(data).take(self.lanes) {
+            assert!(
+                (0.05..=10.).contains(&lane.pitch) && lane.u.abs() < 100. && lane.v.abs() < 100.
+            );
             let [Some(a), Some(b)] = *pair else {
                 return Reading::Pending;
             };

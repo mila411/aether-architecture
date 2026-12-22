@@ -105,6 +105,9 @@ fn main() {
         Some("crossings") => range::crossings(),
         Some("breaks") => range::breaks(),
         Some("depth") => range::depth(),
+        Some("shallow") => range::shallow(),
+        Some("rivals") => range::rivals(),
+        Some("levels") => range::levels(),
         _ => panic!("unknown trial"),
     }
 }

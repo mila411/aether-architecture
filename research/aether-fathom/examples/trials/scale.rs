@@ -59,7 +59,7 @@ fn near(fit: bool) {
 }
 
 /// Four-column least-squares fit on the near observations only.
-fn regress(rows: &[[f64; 5]]) -> [f64; 4] {
+pub(super) fn regress(rows: &[[f64; 5]]) -> [f64; 4] {
     let mut m = [[0.; 5]; 4];
     for row in rows {
         for (i, line) in m.iter_mut().enumerate() {
