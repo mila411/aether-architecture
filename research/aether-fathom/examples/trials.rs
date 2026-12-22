@@ -3,6 +3,9 @@
 use aether_fathom::{observe::*, *};
 use std::f64::consts::PI;
 
+fn flag(b: bool) -> u8 {
+    u8::from(b)
+}
 fn guide(law: Law, half: f64, k: Kick) -> Line {
     let mut a = Line::new(law, (half / law.h).round() as usize);
     a.prepare(|x| k.at(x));
@@ -62,9 +65,14 @@ fn grid() {
         }
     }
 }
+#[path = "trials/passage.rs"]
+mod passage;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("grid") => grid(),
+        Some("episodes") => passage::episodes(),
+        Some("blanks") => passage::blanks(),
+        Some("profiles") => passage::profiles(),
         _ => panic!("unknown trial"),
     }
 }
