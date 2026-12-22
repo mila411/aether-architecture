@@ -1,0 +1,11 @@
+# Two endpoints of their own
+
+The [first distances](holdout.csv) end at the centre of the very ruler in use. The opposed [twins](twins.csv) still have separate recording modes and are prepared by reversing a bias. Can two readings appear in **one** second polarization? Can we tell their separation from the width of a third structure in the first polarization? This is an additional question, after seeing those results.
+
+## Before running the common field
+
+Keep one compact ruler pulse at rate 3.125, all memories with the chosen loss 1.5 and the original step, horizon and domain. Use one compact reader pulse with zero twist, varying its radius over 24, 32, 48 and 64 contacts and peak rate over 2.4 through 4.4 by 0.4. Use the original even bump, then an odd preparation with the same support and peak envelope scale. For the odd one multiply the bump by 8 sin(πy)/(3√3), with y the fraction of the radius from the common origin. This second test puts a zero in the middle and two opposite drives in the preparation. Distinguish what is supplied in each. There are no initial islands in either. Use the same local gate everywhere. Both endpoints have to pay into the **same four** recording components.
+
+Keep every event step, including steps with one or more than two gates. A laboratory target needs exactly two new peaks in two distinct excursions and one isolated ruler. Require a blank before a comparison of successive event steps. Read each site separately. Under the hypothesis of mirror formation double the inferred distance to the ruler centre. Compare this diameter and the unmodified width with the laboratory separation of the two births and the ruler width. Require both errors within 0.20 M on both visits, an equally accurate recovered previous shape and the right two signs, all at both ends. Also count sign decisions, malformed targets and failures to form. A single reader has no evidence that its mate formed. In an odd drive, opposite writing velocities can cancel near the origin. Failure of the new memory is possible.
+
+This test grants a symmetry hypothesis. A second, independent recording system could have appeared on either side with the same local magnitudes. Compare reflections. A measurement of two radii need not determine one distance. State every extra assumption used to put the sites in correspondence.
