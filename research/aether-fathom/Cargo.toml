@@ -1,0 +1,14 @@
+[package]
+name = "aether-fathom"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "A ruler made from the interruptions of a torsional wave"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "fathom"
+path = "src/main.rs"
