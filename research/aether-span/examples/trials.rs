@@ -1,0 +1,171 @@
+#![forbid(unsafe_code)]
+use aether_span::{bench::*, field::*, readout::*, witness::*};
+
+fn flags(pair: Option<[Change; 2]>) -> String {
+    pair.map(|a| a.map(Change::code).into_iter().collect())
+        .unwrap_or_else(|| "??".into())
+}
+fn mark(m: Option<Mark>) -> String {
+    m.map(|Mark([u, k, g])| format!("{u}|{k}|{g}"))
+        .unwrap_or_else(|| "_".into())
+}
+fn state(r: Reading) -> &'static str {
+    match r {
+        Reading::Absent => "off",
+        Reading::Present(_) => "on",
+        _ => "lost",
+    }
+}
+fn as_shape(r: Reading) -> Option<Shape> {
+    if let Reading::Present(s) = r {
+        Some(s)
+    } else {
+        None
+    }
+}
+fn lengths(shape: Option<Shape>) -> String {
+    shape
+        .map(|s| format!("{},{}", s.distance, s.width))
+        .unwrap_or_else(|| "-1,-1".into())
+}
+fn yes(b: bool) -> u8 {
+    u8::from(b)
+}
+fn pilot() -> Vec<Setup> {
+    [
+        (3., 3., 4.),
+        (3.2, 2.9, 4.),
+        (3.1, 3., 2.),
+        (3., 3., 0.),
+        (0., 3., 4.),
+        (3., 0., 0.),
+    ]
+    .into_iter()
+    .map(|(a, b, c)| compact(a, b, c))
+    .collect()
+}
+fn compact(a: f64, b: f64, c: f64) -> Setup {
+    let d = Setup::default();
+    Setup {
+        rule: Pulse { rate: a, ..d.rule },
+        eye: Pulse {
+            rate: b,
+            bias: c,
+            ..d.eye
+        },
+        ..d
+    }
+}
+fn screen() -> Vec<Setup> {
+    let mut v = vec![];
+    for a in [2.8, 2.9, 3., 3.05, 3.1, 3.15, 3.2] {
+        for b in [2.75, 2.85, 2.95, 3.05] {
+            for bias in [0., 0.5, 1., 2., 3., 4.] {
+                v.push(compact(a, b, bias))
+            }
+        }
+    }
+    v
+}
+
+fn header() {
+    println!("id,rule,eye,bias,c,dt,half,steps,angle,split,rho,offset,rule_bias,rule_radius,eye_radius,begin,finish,paid,stored,drift,formations,births,gaps,contacts,event,step,site,intervals,longest,n_rule,n_eye,left,right,peak,focus,d,w,q,sqrt_k,sqrt_g,now,estimate,read_d,read_w,close,reference,scatter,trace,exact,truth,retained,decision,debit,carried,energy");
+}
+fn report(id: usize, w: Setup, s: &Survey) {
+    let base = format!(
+        "{id},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+        w.rule.rate,
+        w.eye.rate,
+        w.eye.bias,
+        w.root * w.root,
+        w.dt,
+        w.half,
+        w.steps,
+        w.angle,
+        w.split,
+        w.rho,
+        w.offset,
+        w.rule.bias,
+        w.rule.radius,
+        w.eye.radius,
+        s.start,
+        s.end,
+        s.paid,
+        s.stored,
+        s.drift,
+        s.rule_births,
+        s.eye_births,
+        s.blanks,
+        s.visits.len()
+    );
+    if s.visits.is_empty() {
+        println!("{base},0,-1,-1,0,0,0,0,0,0,0,0,-1,-1,0,0,0,_,lost,-1,-1,0,0,0,_,0,??,??,??,0,0,0")
+    }
+    let mut last: Option<Visit> = None;
+    for (k, &v) in s.visits.iter().enumerate() {
+        let now = v.contact.input.now;
+        let previous = last.and_then(|p| p.contact.input.now);
+        let ideal = Input {
+            now,
+            trace: previous,
+        };
+        let truth = flags(
+            last.and_then(|p| p.physical.zip(v.physical))
+                .map(|(a, b)| a.changes(b)),
+        );
+        let current = v.read();
+        let fit = as_shape(current);
+        let accurate = yes(fit.zip(v.physical).is_some_and(|(a, b)| a.close(b)));
+        let z = v.rule;
+        let e = v.contact.echo;
+        let exact = yes(e.mark.is_some() && e.mark == previous);
+        let [q, u, g] = v.sample;
+        let leading = format!(
+            "{base},{},{},{},{},{},{},{},{},{},{},{},{}",
+            k + 1,
+            v.t,
+            v.j,
+            v.blanks,
+            v.longest,
+            z.count,
+            v.eye.count,
+            z.left,
+            z.right,
+            z.peak,
+            z.at,
+            lengths(v.physical)
+        );
+        println!(
+            "{leading},{q},{u},{g},{},{},{},{accurate},{},{},{},{exact},{truth},{},{},{},{},{}",
+            mark(now),
+            state(current),
+            lengths(fit),
+            e.reference,
+            e.scatter,
+            mark(e.mark),
+            ideal.reply(),
+            v.contact.input.reply(),
+            v.contact.paid,
+            v.carried,
+            v.energy
+        );
+        last = Some(v)
+    }
+}
+fn reports(setups: Vec<Setup>) {
+    header();
+    for (j, w) in setups.into_iter().enumerate() {
+        report(j, w, &survey(w))
+    }
+}
+
+#[path = "trials/standing.rs"]
+mod standing;
+fn main() {
+    match std::env::args().nth(1).as_deref() {
+        Some("pilot") => reports(pilot()),
+        Some("screen") => reports(screen()),
+        Some("standing") => standing::test(),
+        _ => panic!("unknown table"),
+    }
+}
