@@ -473,3 +473,42 @@ fn audit(detail: bool) {
         assert!(read.iter().all(|v| *v));
     }
 }
+
+/// Different meanings of a local sighting, on one evolution per lane.
+/// None of the five observers can alter the torque or the calibration.
+pub fn depth() {
+    let setup = Setup::default();
+    let factors = [0.5, 1., 1.1, 1.25, 1.5];
+    println!("lane,site,peak,pi_units,step,sign,bin");
+    for lane in LANES {
+        let (mut a, start, _) = setup.start(lane);
+        let mut reports = [[None; 5]; POINTS];
+        let mut peak = [0_f64; POINTS];
+        let mut prior = [Sample::default(); POINTS];
+        for t in start..=setup.steps() {
+            for j in 0..POINTS {
+                let s = Sample::at(&a, a.origin() + FIRST + j);
+                peak[j] = peak[j].max(s.q.abs());
+                for (k, f) in factors.iter().enumerate() {
+                    if reports[j][k].is_some() || s.q.abs() < PI * f {
+                        continue;
+                    }
+                    // Scaling q alone changes the trigger level, while
+                    // interpolating the same two rate and difference samples.
+                    let scaled = |v: Sample| Sample { q: v.q / f, ..v };
+                    let v = scaled(s).threshold(scaled(prior[j]));
+                    let m = Mark::from_crossing(v, setup.gain);
+                    reports[j][k] = Some((t as i64, if m.positive { 1 } else { -1 }, m.angle))
+                }
+                prior[j] = s;
+            }
+            a.step();
+        }
+        for j in 0..POINTS {
+            for (f, hit) in factors.iter().zip(reports[j]) {
+                let (t, sign, bin) = hit.unwrap_or((-1, 0, 0));
+                println!("{},{},{},{f},{t},{sign},{bin}", lane.id, FIRST + j, peak[j])
+            }
+        }
+    }
+}

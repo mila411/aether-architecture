@@ -104,6 +104,7 @@ fn main() {
         Some("aliases") => comparisons::aliases(),
         Some("crossings") => range::crossings(),
         Some("breaks") => range::breaks(),
+        Some("depth") => range::depth(),
         _ => panic!("unknown trial"),
     }
 }
