@@ -69,6 +69,16 @@ impl Line {
     pub fn peak(&self) -> f64 {
         self.sites.iter().map(|r| r.q.abs()).fold(0., f64::max)
     }
+    /// Sufficient test for staying inside the first two ridges during
+    /// the next interpolated drift of this uncoupled polarization.
+    pub fn clear(&self, dt: f64) -> bool {
+        (1..self.sites.len() - 1).all(|j| {
+            let v = self.sites[j];
+            let a = self.accel(j);
+            let q = v.q + dt * (v.p + 0.5 * dt * a);
+            v.q.abs().max(q.abs()) + a.abs() * dt * dt / 8. < PI
+        })
+    }
     pub fn half_kick(&mut self, dt: f64) {
         for j in 1..self.sites.len() - 1 {
             self.sites[j].p += 0.5 * dt * self.accel(j);

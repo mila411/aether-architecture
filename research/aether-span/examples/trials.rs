@@ -200,12 +200,15 @@ mod cone;
 mod endpoints;
 #[path = "trials/path.rs"]
 mod path;
+#[path = "trials/shared.rs"]
+mod shared;
 #[path = "trials/standing.rs"]
 mod standing;
 #[path = "trials/stretch.rs"]
 mod stretch;
 fn main() {
     match std::env::args().nth(1).as_deref() {
+        Some("shared") => shared::sweep(),
         Some("endpoints") => endpoints::sweep(),
         Some("pilot") => reports(pilot()),
         Some("screen") => reports(screen()),

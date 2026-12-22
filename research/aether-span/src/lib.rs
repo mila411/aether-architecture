@@ -4,6 +4,7 @@
 pub mod bench;
 pub mod field;
 pub mod readout;
+pub mod shared;
 pub mod stretch;
 pub mod twins;
 pub mod witness;

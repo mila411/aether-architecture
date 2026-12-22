@@ -128,6 +128,36 @@ impl Record {
         }
         0.5 * (old - eye.p) * (old + eye.p)
     }
+    pub(crate) fn touch(&mut self, i: usize, eye: &mut Motion, now: Option<Mark>) -> Contact {
+        let echo = self.read(i);
+        let paid = now.map_or(0., |m| self.write(i, eye, m));
+        Contact {
+            input: Input {
+                trace: echo.mark,
+                now,
+            },
+            echo,
+            paid,
+        }
+    }
+    /// Apply the same writing law to (p_a+p_b)/sqrt(2). Both eyes read
+    /// the old echo and the same local ruler before this rotation.
+    pub fn coincide(
+        &mut self,
+        i: usize,
+        a: &mut Motion,
+        b: &mut Motion,
+        now: Option<Mark>,
+    ) -> Contact {
+        let s = std::f64::consts::FRAC_1_SQRT_2;
+        let before = s * (a.p + b.p);
+        let mut mode = Motion { p: before, q: 0. };
+        let c = self.touch(i, &mut mode, now);
+        let change = s * (mode.p - before);
+        a.p += change;
+        b.p += change;
+        c
+    }
     pub fn erase(&mut self) -> f64 {
         let e = self.energy();
         for m in &mut self.modes {
@@ -179,27 +209,16 @@ impl World {
         births(previous, &self.pair.eye.sites)
             .into_iter()
             .map(|i| {
-                let echo = self
-                    .record
-                    .as_ref()
-                    .map_or_else(Echo::default, |r| r.read(i));
                 let now = Mark::encode(sample(&self.pair.rule, i));
-                let paid = if let (Some(r), Some(m)) = (&mut self.record, now) {
-                    r.write(i, &mut self.pair.eye.sites[i], m)
-                } else {
-                    0.
-                };
-                (
-                    i,
-                    Contact {
-                        input: Input {
-                            trace: echo.mark,
-                            now,
-                        },
-                        echo,
-                        paid,
+                let contact = match self.record.as_mut() {
+                    Some(r) => r.touch(i, &mut self.pair.eye.sites[i], now),
+                    None => Contact {
+                        input: Input { trace: None, now },
+                        echo: Echo::default(),
+                        paid: 0.,
                     },
-                )
+                };
+                (i, contact)
             })
             .collect()
     }
