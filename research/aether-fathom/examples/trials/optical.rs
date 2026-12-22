@@ -102,24 +102,8 @@ fn inject(a: &mut Line, x: f64, n: usize, sign: f64) -> f64 {
     if n == 0 {
         return 0.;
     }
-    let h = a.law().h;
-    let drive = Kick {
-        radius: 4.,
-        rate: 1.,
-        tilt: 0.,
-    };
-    let gain = |y: f64| drive.at(y - x).p.powi(2);
-    let weights: f64 = (0..a.sites.len()).map(|i| gain(a.x(i))).sum();
     let (_, work, _) = budget(n, sign);
-    let mut inc = 0.;
-    for i in 1..a.sites.len() - 1 {
-        let w = work * gain(a.x(i)) / weights;
-        if w > 0. {
-            inc -= a.set_rate(i, sign * (a.sites[i].p.powi(2) + 2. * w / h).sqrt());
-        }
-    }
-    assert!((inc - work).abs() < 1e-10);
-    inc
+    aether_fathom::lamp::inject(a, x, work, sign)
 }
 pub fn taper() {
     println!("h,left,right,offset,delay,face,light,drive,other,early,count,closed,most,advance,first_x,last_x,first_q,last_q,final,drift");

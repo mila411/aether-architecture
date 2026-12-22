@@ -73,6 +73,8 @@ mod optical;
 mod passage;
 #[path = "trials/rates.rs"]
 mod rates;
+#[path = "trials/scale.rs"]
+mod scale;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("grid") => grid(),
@@ -85,6 +87,7 @@ fn main() {
         Some("kicks") => rates::kicks(),
         Some("twins") => rates::twins(),
         Some("taper") => optical::taper(),
+        Some("calibration") => scale::calibration(),
         _ => panic!("unknown trial"),
     }
 }
