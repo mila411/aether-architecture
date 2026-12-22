@@ -71,6 +71,8 @@ mod controls;
 mod optical;
 #[path = "trials/passage.rs"]
 mod passage;
+#[path = "trials/rates.rs"]
+mod rates;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("grid") => grid(),
@@ -80,6 +82,8 @@ fn main() {
         Some("standing") => controls::standing(),
         Some("turns") => controls::turns(),
         Some("sources") => optical::sources(),
+        Some("kicks") => rates::kicks(),
+        Some("twins") => rates::twins(),
         _ => panic!("unknown trial"),
     }
 }
