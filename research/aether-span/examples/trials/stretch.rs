@@ -92,3 +92,73 @@ pub fn run() {
         }
     }
 }
+
+fn packet(x: &mut Axial, j0: i32, rate: f64) -> f64 {
+    let e = x.energy();
+    let c = (x.points.len() / 2) as i32 + j0;
+    for (i, m) in x.points.iter_mut().enumerate() {
+        let j = i as i32 - c;
+        if j.abs() < 10 {
+            m.p += rate * (PI * j as f64 / 20.).cos().powi(2)
+        }
+    }
+    x.energy() - e
+}
+/// Replay the same common preparation with a strain-sensitive probe.
+/// Each case modifies only a world with both structures gone.
+pub fn pressure() {
+    println!("mode,offset,amount,beta,sub,step,site,work,low,high,local,old,new,bare,corrected,truth,d,w,old_d,old_w,est_d,est_w,paid,heat,drift");
+    for beta in [0., 0.5] {
+        for sub in [1, 2] {
+            let mut setup = holdout()[71];
+            setup.dt /= sub as f64;
+            let mut seed = setup.world();
+            let initial = seed.energy();
+            let mut x = Axial::new(&seed, 64., beta);
+            let mut last = None;
+            let mut prior = vec![];
+            let mut paid = 0.;
+            for _ in 0..704 * sub {
+                for (j, r) in x.with_strain(&mut seed, &mut prior).unwrap() {
+                    paid += r.paid;
+                    last = geometry(islands(&seed.pair.rule), j, &x)
+                }
+            }
+            assert!(seed.pair.rule.peak() < PI && seed.pair.eye.peak() < PI);
+            let mut cases = vec![];
+            for amount in [-0.5, -0.25, 0., 0.25, 0.5] {
+                cases.push(("flow", 0, amount));
+            }
+            for offset in [-30, -19, -10, 0, 10, 19, 30] {
+                for amount in [-6., 6.] {
+                    cases.push(("pulse", offset, amount))
+                }
+            }
+            for (mode, offset, amount) in cases {
+                let (mut w, mut a) = (seed.clone(), x.clone());
+                let work = if mode == "flow" {
+                    expand(&mut a, amount * 32. / 76.)
+                } else {
+                    packet(&mut a, offset, amount)
+                };
+                let (mut low, mut high) = (1_f64, 1_f64);
+                for t in 704 * sub + 1..=860 * sub {
+                    let hits = a.with_strain(&mut w, &mut prior).unwrap();
+                    let (l, h) = a.extrema();
+                    low = low.min(l);
+                    high = high.max(h);
+                    if let [(j, r)] = hits[..] {
+                        let goal = geometry(islands(&w.pair.rule), j, &a);
+                        let truth = flags(last.zip(goal).map(|(a, b)| a.changes(b)));
+                        let drift = w.energy() + w.heat() + a.energy() + a.correction(&w.pair)
+                            - initial
+                            - work;
+                        println!("{mode},{offset},{amount},{beta},{sub},{t},{j},{work},{low},{high},{},{},{},{},{},{truth},{},{},{},{},{},{drift}",a.local_ratio(j),mark(r.old.map(|z|z.0)),mark(r.new.map(|z|z.0)),flags(r.changes(false)),flags(r.changes(true)),lengths(goal),lengths(last),lengths(r.new.and_then(|z|z.shape(true))),paid+r.paid,w.heat());
+                        break;
+                    }
+                    assert!(hits.is_empty() && t < 860 * sub)
+                }
+            }
+        }
+    }
+}

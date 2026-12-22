@@ -211,6 +211,7 @@ fn main() {
         Some("cone") => cone::search(),
         Some("twins") => cone::twins(),
         Some("stretch") => stretch::run(),
+        Some("pressure") => stretch::pressure(),
         Some("friction") => batch(friction(), true),
         Some("skew") => batch(skew(), true),
         Some("cool") => batch(

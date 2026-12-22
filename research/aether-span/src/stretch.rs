@@ -1,6 +1,6 @@
 //! Optional axial motion. Each bond has stretch relative to its original
 //! spacing. An overall multiplication of every physical length is immaterial.
-use crate::{field::*, witness::*};
+use crate::{field::*, readout::*, witness::*};
 
 #[derive(Clone, Debug)]
 pub struct Axial {
@@ -101,6 +101,10 @@ impl Axial {
         w: &mut World,
         prior: &mut Vec<f64>,
     ) -> Result<Vec<(usize, Contact)>, usize> {
+        self.mechanical(w, prior)?;
+        Ok(w.exchange(prior, |l, i| self.sample(l, i)))
+    }
+    fn mechanical(&mut self, w: &mut World, prior: &mut Vec<f64>) -> Result<(), usize> {
         prior.clear();
         prior.extend(w.pair.eye.sites.iter().map(|m| m.q));
         self.kick(&mut w.pair);
@@ -119,6 +123,71 @@ impl Axial {
         {
             return Err(index);
         }
-        Ok(w.exchange(prior, |l, i| self.sample(l, i)))
+        Ok(())
+    }
+    /// A different receiving organ. It feels the signed strain in its own
+    /// two axial springs. The equilibrium reference is a material assumption.
+    pub fn local_ratio(&self, i: usize) -> f64 {
+        1. + (self.strain(i - 1) + self.strain(i)) * 0.5
+    }
+    pub fn with_strain(
+        &mut self,
+        w: &mut World,
+        prior: &mut Vec<f64>,
+    ) -> Result<Vec<(usize, Inspection)>, usize> {
+        self.mechanical(w, prior)?;
+        let contacts = w.exchange(prior, |l, i| {
+            let here = Mark::encode(self.sample(l, i)).map(Mark::read);
+            match here {
+                Some(Reading::Present(s)) => [s.distance, s.width, self.local_ratio(i)],
+                _ => [0.; 3],
+            }
+        });
+        Ok(contacts
+            .into_iter()
+            .map(|(j, c)| {
+                (
+                    j,
+                    Inspection {
+                        old: c.input.trace.map(LocalScale),
+                        new: c.input.now.map(LocalScale),
+                        paid: c.paid,
+                    },
+                )
+            })
+            .collect())
+    }
+}
+
+/// Four equal modes carry a reference and three bins, now D/M, W/M
+/// and the local stretch. A zero span cannot certify a shape.
+#[derive(Debug, Copy, Clone, PartialEq)]
+pub struct LocalScale(pub Mark);
+impl LocalScale {
+    pub fn shape(self, use_strain: bool) -> Option<Shape> {
+        let [d, w, ratio] = self.0.values();
+        if w == 0. || ratio == 0. {
+            return None;
+        }
+        let f = if use_strain { ratio } else { 1. };
+        Some(Shape {
+            distance: d * f,
+            width: w * f,
+        })
+    }
+}
+#[derive(Debug, Copy, Clone, PartialEq)]
+pub struct Inspection {
+    pub old: Option<LocalScale>,
+    pub new: Option<LocalScale>,
+    pub paid: f64,
+}
+impl Inspection {
+    pub fn changes(self, use_strain: bool) -> Option<[Change; 2]> {
+        Some(
+            self.old?
+                .shape(use_strain)?
+                .changes(self.new?.shape(use_strain)?),
+        )
     }
 }
