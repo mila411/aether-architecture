@@ -145,7 +145,7 @@ impl<'a> Flight<'a> {
                     jump,
                     left: a.slope(),
                     right: b.slope(),
-                    tail: (n == 1).then(|| a.width * jump * jump / 24.),
+                    tail: (n == 1).then(|| (a.width / 24.) * jump * jump),
                 }
             })
             .collect::<Vec<_>>();
@@ -293,9 +293,10 @@ impl<'a> Flight<'a> {
             // two nearly exhausted label intervals.
             let w = self.initial.period();
             let mean = self.initial.momentum() / w;
-            let m = self.initial.0[self.kept[0]].slope();
-            let half = 0.5 * w * (m / (1. + m * t));
-            if m > 0. && mean + half == mean - half {
+            let survivor = self.initial.0[self.kept[0]];
+            let dv = survivor.finish - survivor.start;
+            let half = (0.5 * w / (survivor.width + dv * t)) * dv;
+            if dv > 0. && mean + half == mean - half {
                 return Err("last jump outside resolution");
             }
             return Field::checked(

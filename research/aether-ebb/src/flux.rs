@@ -37,12 +37,20 @@ impl Flux {
         }
         let a = (1. + self.left * t).sqrt();
         let b = (1. + self.right * t).sqrt();
+        if self.left == self.right && self.left > 0. && self.left * t >= 1. {
+            return self.limit() * (1. - (1. + self.left * t).recip().powi(2));
+        }
         self.jump.powi(3) / 6. * (t / (a + b).powi(2)) * (1. + 1. / (a * b))
     }
 
     pub(crate) fn limit(self) -> f64 {
         if self.jump == 0. {
             return 0.;
+        }
+        if self.left == self.right && self.left > 0. {
+            return self
+                .tail
+                .unwrap_or_else(|| self.jump.powi(3) / (24. * self.left));
         }
         self.tail.unwrap_or_else(|| {
             self.jump.powi(3) / (6. * (self.left.sqrt() + self.right.sqrt()).powi(2))
@@ -62,22 +70,31 @@ impl Flux {
         if !(top > 0. && top.is_finite()) {
             return Err("unresolved loss");
         }
+        if self.left == self.right && self.left > 0. {
+            // This expression is independent of the length of the
+            // current flight. In particular two identical clocks give
+            // identical dates before a merger in just one world.
+            let limit = self.limit();
+            if amount >= limit {
+                return Ok(None);
+            }
+            if amount == top {
+                return Ok(end);
+            }
+            // Invert 1 - (1 + m t)^-2 without subtracting two roots.
+            let a = limit.sqrt();
+            let b = (limit - amount).sqrt();
+            let t = (amount / (b * (a + b))) / self.left;
+            if !t.is_finite() || t <= 0. {
+                return Err("time out of range");
+            }
+            return Ok(Some(t).filter(|&t| end.is_none_or(|e| t <= e)));
+        }
         if amount > top || (amount == top && end.is_none()) {
             return Ok(None);
         }
         if amount == top {
             return Ok(end);
-        }
-        if end.is_none() && self.left == self.right && self.left > 0. {
-            // Solve (1+m t)^-2 = (top-amount)/top. Keep a tiny
-            // remainder on the right and rationalize the small-time root.
-            let a = top.sqrt();
-            let b = (top - amount).sqrt();
-            let t = (amount / (b * (a + b))) / self.left;
-            if !t.is_finite() || t <= 0. {
-                return Err("time out of range");
-            }
-            return Ok(Some(t));
         }
         Ok(Some(root(end, |t| self.loss(t) >= amount)?))
     }

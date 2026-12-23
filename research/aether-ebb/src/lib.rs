@@ -3,7 +3,9 @@
 //! is a description of a continuum, never a participant in a draw.
 mod field;
 mod flux;
+mod meter;
 mod minima;
+pub use meter::{Account, Join, Meter, Pulse, Stroke};
 pub mod preparation;
 pub use field::{Arc, Field, Flight};
 pub use flux::Flux;
