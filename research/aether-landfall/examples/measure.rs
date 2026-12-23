@@ -7,6 +7,7 @@ mod inherit;
 mod load;
 mod mixing;
 mod radiance;
+mod tide;
 mod witness;
 
 fn main() {
@@ -43,6 +44,10 @@ fn main() {
         Some("tolerance") => closed::tolerance(),
         Some("delayed") => closed::delayed(),
         Some("prices") => closed::prices(),
+        Some("tide") => tide::tide(),
+        Some("renewals") => tide::renewals(false),
+        Some("dark") => tide::renewals(true),
+        Some("vanishing") => tide::vanishing(),
         _ => panic!("unknown measurement"),
     }
     assert!(args.next().is_none());
