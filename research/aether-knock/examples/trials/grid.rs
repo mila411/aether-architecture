@@ -12,10 +12,21 @@ fn light(p: &Passage) -> String {
     show(p.tape.iter().flat_map(|s| [s.got.a, s.got.b]))
 }
 
-fn scan(examples: bool) {
+fn scan(examples: bool, negative: bool) {
     for site in 1..=3 {
         for e in EXPOSURES {
-            let trials = candidates(site, e);
+            let mut trials = candidates(site, e);
+            if negative {
+                for trial in &mut trials {
+                    trial.invert();
+                }
+            }
+            for f in &trials {
+                if f.got.spinning && !f.stopped {
+                    assert_eq!(f.got.incident.b, 0.);
+                    assert_eq!(f.got.incident.a < 0., negative);
+                }
+            }
             for g in GAINS {
                 let mut bins: BTreeMap<_, [Vec<&Fork>; 2]> = BTreeMap::new();
                 let mut counts = [0; 2];
@@ -73,9 +84,13 @@ fn scan(examples: bool) {
 }
 pub fn grid() {
     println!("site,exposure,gain,total,turned,active,remnant,records,mixed,pairs,reverse_pairs,same_cost");
-    scan(false);
+    scan(false, false);
 }
 pub fn examples() {
     println!("site,exposure,gain,label,a,age,turn,stopped,flying,start,impact,after,work,dark_work,read,dark,reverse,code,dark_code,reverse_code,extra");
-    scan(true);
+    scan(true, true);
+}
+pub fn inverse() {
+    println!("site,exposure,gain,total,turned,active,remnant,records,mixed,pairs,reverse_pairs,same_cost");
+    scan(false, true);
 }

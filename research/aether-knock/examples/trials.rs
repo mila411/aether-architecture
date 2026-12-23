@@ -120,6 +120,7 @@ fn main() {
         Some("twins") => twins::twins(),
         Some("tune") => twins::tune(),
         Some("cause") => cause::cause(),
+        Some("inverse") => grid::inverse(),
         Some("grid") => grid::grid(),
         Some("examples") => grid::examples(),
         _ => {

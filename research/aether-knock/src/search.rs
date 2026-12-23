@@ -22,6 +22,7 @@ pub struct Passage {
     pub start: f64,
     pub impact: f64,
     pub after: f64,
+    pub incident: Light,
     pub emitted: f64,
     pub spinning: bool,
     pub quiet: bool,
@@ -54,6 +55,9 @@ pub enum Kind {
     Other,
 }
 impl Fork {
+    pub fn invert(&mut self) {
+        std::mem::swap(&mut self.got, &mut self.reverse);
+    }
     pub fn classify(&self, gain: u32) -> Kind {
         let record = self.got.code(gain);
         let dark = self.dark.code(gain);
@@ -108,6 +112,7 @@ impl History {
             start: law.energy(line.motion()[self.site - 1]),
             impact: 0.,
             after: 0.,
+            incident: Light::DARK,
             emitted: 0.,
             spinning: true,
             quiet: true,
@@ -127,6 +132,7 @@ impl History {
                 out.quiet &= pre < law.stiffness && law.energy(c.after) < law.stiffness;
                 if t + 1 == self.site {
                     out.impact = pre;
+                    out.incident = c.rays;
                     out.after = law.energy(c.after);
                     out.emitted = -c.deposit();
                 }
