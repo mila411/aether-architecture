@@ -186,3 +186,31 @@ pub fn intercept() {
         }
     }
 }
+
+/// Retain all sites of the free example for a spatial view. Each row
+/// describes one contact, before streaming the two departures one bond.
+pub fn surface() {
+    let l = Law {
+        exposure: 0.125,
+        ..Law::default()
+    };
+    let mut ring = Ring::new(24, l, seed(2.));
+    println!("t,site,q,p,energy,in_a,in_b,out_a,out_b,deposit");
+    for t in 0..128 {
+        let mut batch = [Contact::default(); 24];
+        ring.step(false, |i, c| batch[i] = c);
+        for (i, c) in batch.into_iter().enumerate() {
+            println!(
+                "{t},{i},{},{},{},{},{},{},{},{}",
+                c.after.q,
+                c.after.p,
+                l.energy(c.after),
+                c.rays.a,
+                c.rays.b,
+                c.out.a,
+                c.out.b,
+                c.deposit()
+            );
+        }
+    }
+}

@@ -154,6 +154,7 @@ fn main() {
         Some("loop_path") => closed::loop_path(),
         Some("intercept") => closed::intercept(),
         Some("repeat") => closed::repeat(),
+        Some("surface") => closed::surface(),
         Some("closed") => closed::closed(),
         Some("again") => again::again(),
         Some("rays") => again::rays(),
