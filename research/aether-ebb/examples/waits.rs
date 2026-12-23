@@ -173,3 +173,29 @@ pub fn questions() {
         }
     }
 }
+
+pub fn contact() {
+    println!("exponent,step,price,merge,pre_gap,post_surplus,due,paid");
+    for k in 1..=51 {
+        let d = 2f64.powi(-k);
+        let join = 3. / d - 0.5;
+        for step in -1..=1 {
+            let price = 2.25 + step as f64 * 2f64.powi(-51);
+            let (p, b) = listen(
+                fork(d).unwrap(),
+                Meter {
+                    clock_share: 0.,
+                    work: price,
+                    ..Meter::default()
+                },
+            );
+            let gap = (price - 2.25) + 0.25 * d * d;
+            let surplus = (2.25 - price) + 0.75 * d * d;
+            println!(
+                "{k},{step},{price},{join},{gap:.15e},{surplus:.15e},{},{}",
+                at(&p, Stroke::Work),
+                b.work
+            );
+        }
+    }
+}

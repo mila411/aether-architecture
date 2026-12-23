@@ -21,6 +21,7 @@ fn main() {
         Some("action") => action::action(),
         Some("stillness") => action::stillness(),
         Some("budgets") => action::budgets(),
+        Some("contact") => waits::contact(),
         Some("forks") => waits::forks(),
         Some("price") => waits::price(),
         Some("prefix") => waits::prefix(),
