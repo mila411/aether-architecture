@@ -14,6 +14,25 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Has the clock been waiting long enough?
+
+**[Ebb · Construction 17](docs/ebb/README.md)** &nbsp;·&nbsp; [Take the standby’s seat](https://mila411.github.io/aether-architecture/ebb/) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_EBB.md)
+
+Four ticks arrive. The last two are simultaneous at 2.5. In one world the job will never arrive. In another it arrives at 11.5. Make a smaller change in the launch and the same four ticks can precede a job at **6.76 × 10¹⁵**. Neither world can afford a fifth tick.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-ebb --bin ebb
+bin=target/release/ebb
+"$bin" fork 0    | "$bin" standby 4
+"$bin" fork 0.25 | "$bin" standby 4
+```
+
+The first standby makes the only copy. The second takes exactly the same action and gets a duplicate.
+
+This aether starts with a single velocity profile. There is no count of the lights and no schedule of meetings. A [continuous launch](docs/ebb/SCALES.md) has no first shock. A [press](docs/ebb/STAMP.md) pays a job and loses all optical evidence of it.
+
+[The law and its cost](docs/ebb/FIELD.md) · [A permanently quiet window](docs/ebb/WINDOW.md) · [A numerical failure](docs/ebb/ACCURACY.md) · [Reproduce all 35 tables](docs/ebb/README.md#reproduce-all-35-tables)
+
 ## Where could an observer come back to?
 
 **[Landfall · Construction 16](docs/landfall/README.md)** &nbsp;·&nbsp; [Open the observatory](https://mila411.github.io/aether-architecture/landfall/) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_LANDFALL.md)
@@ -274,7 +293,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The twenty-five rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The twenty-six rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -303,6 +322,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Knock](docs/knock/README.md) | Remove the presumed partner | A rotation and a remnant give the same first return. A second question can prevent a later turn or pay for one. |
 | [Vestige](docs/vestige/README.md) | Remove the witness during the gap | The same receipt can depend on a different departure. Two old motions can spend identical new light in opposite directions. |
 | [Landfall](docs/landfall/README.md) | Dissolve even the receiving place | Identical light admits a past without an observer. Asking for proof of a return can leave four more jobs in the dark. |
+| [Ebb](docs/ebb/README.md) | Remove the light count and the appointment to meet | A clock can finish before the job. The optical field can forget it was ever done. |
 
 ## Who decides when to shine?
 
@@ -365,6 +385,7 @@ cargo test --release --offline --locked -p aether-span -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-knock -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-vestige -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-landfall -j 1 -- --test-threads=1
+cargo test --release --offline --locked -p aether-ebb -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -398,6 +419,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-knock`](research/aether-knock/) | Two travelling amplitudes, a local rotor, a light-only process boundary and an autonomous ring |
 | [`research/aether-vestige`](research/aether-vestige/) | A field with wrapped phase, paid crests, crossed bonds and a pair of directional loads |
 | [`research/aether-landfall`](research/aether-landfall/) | Disposable optical encounters, a load without an address and a search for the return of every moving front |
+| [`research/aether-ebb`](research/aether-ebb/) | A continuous phase field, clocks driven by loss and local pressure that pays for work |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

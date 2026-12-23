@@ -86,6 +86,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **16 · [Landfall](ETHER_LANDFALL.md)** removes the place that continued to receive the light. A later turn can have the same surroundings with or without an earlier observer. A report of the return itself can keep the field at work. [Observatory](../landfall/index.html) · [Charge for proof](../landfall/index.html#dark) · [Evidence and replay](../landfall/README.md)
 
+**17 · [Ebb](ETHER_EBB.md)** removes the count of incident fronts and the schedule of meetings. Four ticks can be followed by no job or a job long after the last tick. A material with a positive threshold can act even in a field with no first shock. [Observatory](../ebb/index.html) · [A missing receipt](../ebb/STAMP.md) · [Evidence and replay](../ebb/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

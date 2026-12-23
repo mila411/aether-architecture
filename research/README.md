@@ -6,7 +6,25 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the eighteen research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the nineteen research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 17 · The next meeting has no appointment
+
+[Give the medium one velocity profile](../docs/notes/ETHER_EBB.md). Let the motion determine when a shock forms and whether two of them meet. A loss can drive a clock, deform a material or complete a stroke. The standby receives one paid letter at a time.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-ebb --bin ebb --example ebb_measure
+bin=target/release/ebb
+"$bin" fork 0.25 | "$bin" standby 4
+"$bin" fork 0.25 0.5 0.25 0.75 spill | "$bin" standby 4
+"$bin" pair 0.5 1.5
+"$bin" press 5.75 0.0625 10 0 1 3 2 1 0 -1 -2 -3 -1
+target/release/examples/ebb_measure receipts
+```
+
+In the first run a duplicate follows the copy. In the second the same two shocks meet but lose their partial work as heat. The pair turns an analogue mill. The press emits a single paid stroke.
+
+[Observatory](../docs/ebb/index.html) · [Equation and controls](../docs/ebb/FIELD.md) · [Solver](aether-ebb/src/field.rs) · [Clock](aether-ebb/src/meter.rs) · [Press](aether-ebb/src/press.rs) · [Receiver](aether-ebb/src/client.rs) · [Reproduce all 35 tables](../docs/ebb/README.md#reproduce-all-35-tables)
 
 ## Construction 16 · A place that can disappear
 

@@ -1,0 +1,19 @@
+[package]
+name = "aether-ebb"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+autoexamples = false
+description = "Light finds its own meetings on a continuous internal phase"
+
+[lints]
+workspace = true
+
+[[example]]
+name = "ebb_measure"
+path = "examples/measure.rs"
+
+[[bin]]
+name = "ebb"
+path = "src/main.rs"
