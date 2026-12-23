@@ -8,6 +8,7 @@ fn main() {
         "paths" | "episodes" | "routes" | "cuts" | "sparks" | "tied" | "local" => {
             bench::causes(&key)
         }
+        "ask" => bench::ask(),
         _ => panic!("unknown table {key}"),
     }
 }
