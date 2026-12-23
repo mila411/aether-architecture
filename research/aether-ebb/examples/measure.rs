@@ -5,6 +5,7 @@ mod action;
 mod clients;
 mod limits;
 mod load;
+mod order;
 mod survey;
 mod waits;
 fn date(t: Option<f64>) -> String {
@@ -36,6 +37,10 @@ fn main() {
         Some("corners") => load::corners(),
         Some("phase") => load::phase(),
         Some("stress") => load::stress(),
+        Some("order") => order::order(),
+        Some("ripple") => order::ripple(),
+        Some("controls") => order::controls(),
+        Some("visits") => order::visits(),
         _ => panic!("unknown table"),
     }
     assert!(args.next().is_none());
