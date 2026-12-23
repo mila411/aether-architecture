@@ -77,6 +77,11 @@ impl Draw {
         v ^ (v >> 31)
     }
 
+    // Midpoints in (0,1), keeping both endpoints out of weighted choices.
+    pub(crate) fn unit(&mut self) -> f64 {
+        ((self.next() >> 12) as f64 + 0.5) / (1_u64 << 52) as f64
+    }
+
     pub fn below(&mut self, n: usize) -> usize {
         assert!(n > 0);
         let d = n as u64;

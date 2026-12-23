@@ -5,6 +5,8 @@
 mod encounter;
 pub mod optics;
 mod pool;
+mod radiance;
+pub use radiance::Radiance;
 
 pub use encounter::{energy, Encounter, Material, Mode, NORMAL};
 pub use pool::{peak_bound, Draw, Pool};

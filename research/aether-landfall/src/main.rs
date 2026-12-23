@@ -2,7 +2,7 @@
 use aether_landfall::{
     energy,
     optics::{self, QUESTION, START},
-    Draw, Pool, NORMAL,
+    Draw, Pool, Radiance, NORMAL,
 };
 use std::{
     env,
@@ -11,7 +11,7 @@ use std::{
 };
 
 const USAGE: &str =
-    "landfall demo | meet | report PRICE | serve | pour +/- | mix SEED OPPORTUNITIES";
+    "landfall demo | meet | report PRICE | serve | pour +/- | mix|drift SEED OPPORTUNITIES";
 
 fn input() -> Result<String, &'static str> {
     let mut text = String::new();
@@ -126,16 +126,29 @@ fn run(args: &[String]) -> Result<(), &'static str> {
             let (e, _) = optics::cloud(sign, 0.4, 0.0);
             send(e.light());
         }
-        [cmd, seed, n] if cmd == "mix" => {
-            let mut pool = Pool::new(waves()?);
+        [cmd, seed, n] if cmd == "mix" || cmd == "drift" => {
+            let light = waves()?;
             let mut draw = Draw::new(seed.parse().map_err(|_| "bad seed")?);
             let n: usize = n.parse().map_err(|_| "bad opportunity count")?;
             if n > 100000 {
                 return Err("at most 100000 opportunities");
             }
-            for _ in 0..n {
-                for act in pool.stir(NORMAL, &mut draw).strokes() {
-                    deliver(act);
+            if cmd == "mix" {
+                let mut pool = Pool::new(light);
+                for _ in 0..n {
+                    for act in pool.stir(NORMAL, &mut draw).strokes() {
+                        deliver(act);
+                    }
+                }
+            } else {
+                let mut fog = Radiance::new(light);
+                for _ in 0..n {
+                    let Some((_, e)) = fog.stir(NORMAL, &mut draw)? else {
+                        break;
+                    };
+                    for act in e.strokes() {
+                        deliver(act);
+                    }
                 }
             }
         }
