@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
+autoexamples = false
 description = "What can a rotation read when no witness survives its absence?"
 
 [dependencies]
@@ -15,3 +16,7 @@ workspace = true
 [[bin]]
 name = "vestige"
 path = "src/main.rs"
+
+[[example]]
+name = "vestige_measure"
+path = "examples/measure.rs"
