@@ -90,6 +90,10 @@ fn compare((mut a, mut b): (i128, i128), (mut c, mut d): (i128, i128)) -> Orderi
 /// Count closed affine pieces touching an absolute minimum of the
 /// primitive of u minus its mean. A single minimum can touch two pieces.
 pub(crate) fn surviving(arcs: &[Arc]) -> Option<usize> {
+    integers_only(arcs).or_else(|| zero_mean(arcs))
+}
+
+fn integers_only(arcs: &[Arc]) -> Option<usize> {
     let w = integers(arcs.iter().map(|a| a.width))?;
     let v = integers(arcs.iter().flat_map(|a| [a.start, a.finish]))?;
     let mut len = 0i128;
@@ -142,4 +146,76 @@ pub(crate) fn surviving(arcs: &[Arc]) -> Option<usize> {
         height = height.checked_add(width.checked_mul(a.checked_add(b)?)?)?;
     }
     (height == 0 && count > 0).then_some(count)
+}
+
+// When one common fixed-point scale is too wide, try a second,
+// deliberately restricted certificate. Only profiles whose doubled
+// primitive can be accumulated *exactly* and closes at zero qualify.
+fn sum(a: f64, b: f64) -> Option<f64> {
+    let (big, small) = if a.abs() >= b.abs() { (a, b) } else { (b, a) };
+    let s = big + small;
+    (s.is_finite() && s - big == small).then_some(s)
+}
+
+fn product(a: f64, b: f64) -> Option<f64> {
+    // These bounds keep even the least nonzero product residual
+    // normal. A fused multiply-add then detects every inexact product.
+    let ok = |n: f64| n == 0. || (2f64.powi(-400)..=2f64.powi(400)).contains(&n.abs());
+    if !ok(a) || !ok(b) {
+        return None;
+    }
+    let p = a * b;
+    (a.mul_add(b, -p) == 0.).then_some(p)
+}
+
+fn zero_mean(arcs: &[Arc]) -> Option<usize> {
+    let (mut height, mut low, mut count) = (0., f64::INFINITY, 0);
+    for a in arcs {
+        let change = product(a.width, sum(a.start, a.finish)?)?;
+        let end = sum(height, change)?;
+        if a.start <= 0. && a.finish >= 0. {
+            let value = if a.start == 0. {
+                height
+            } else if a.finish == 0. {
+                end
+            } else {
+                // The interior zero is accepted only if its distance
+                // from the left endpoint is exactly representable.
+                let delta = sum(a.finish, -a.start)?;
+                let rise = product(-a.start, a.width)?;
+                let x = rise / delta;
+                if product(x, delta)? != rise {
+                    return None;
+                }
+                sum(height, product(x, a.start)?)?
+            };
+            if value < low {
+                low = value;
+                count = 1;
+            } else if value == low {
+                count += 1;
+            }
+        }
+        height = end;
+    }
+    (height == 0. && count > 0).then_some(count)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn the_fallback_accepts_no_rounded_cancellation() {
+        assert_eq!(sum(1., 2f64.powi(-54)), None);
+        assert_eq!(product(1. + f64::EPSILON, 1. + f64::EPSILON), None);
+        assert_eq!(product(2f64.powi(-600), 2f64.powi(-600)), None);
+        assert_eq!(sum(0.25, -0.5), Some(-0.25));
+        assert_eq!(product(0.25, -0.5), Some(-0.125));
+        for profile in crate::Cascade::ALL {
+            for k in 1..=12 {
+                let u = profile.truncate(k).unwrap();
+                assert_eq!(zero_mean(u.parts()), integers_only(u.parts()));
+            }
+        }
+    }
 }
