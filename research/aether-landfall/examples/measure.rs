@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 //! The laboratory. Nothing here is linked into the operating program.
 mod crossing;
+mod early;
 mod mixing;
 
 fn main() {
@@ -15,6 +16,7 @@ fn main() {
         Some("census") => mixing::census(),
         Some("questions") => mixing::questions(),
         Some("gas") => mixing::gas(),
+        Some("early") => early::early(),
         _ => panic!("unknown measurement"),
     }
     assert!(args.next().is_none());
