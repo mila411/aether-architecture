@@ -77,14 +77,27 @@ impl Law {
         for _ in 0..self.subdivisions {
             let mut d = h * m.p;
             let mut dp = 0.;
-            for j in 0..20 {
-                dp = -0.25 * h * self.stiffness * (m.q + d * 0.5).sin() * sinc(d * 0.5);
+            for j in 0..40 {
+                // On a long unwrapped turn, adding d/2 to q can round
+                // alternately up and down. Re-evaluate the midpoint by
+                // angle addition before declaring failure. Same tolerance.
+                let mid = if j < 20 {
+                    (m.q + d * 0.5).sin()
+                } else {
+                    let (s, c) = m.q.sin_cos();
+                    let (u, v) = (d * 0.5).sin_cos();
+                    s * v + c * u
+                };
+                dp = -0.25 * h * self.stiffness * mid * sinc(d * 0.5);
                 let next = h * (m.p + dp * 0.5);
                 if (next - d).abs() <= 4. * f64::EPSILON * (1. + next.abs()) {
                     d = next;
                     break;
                 }
-                assert!(j < 19, "free step did not converge");
+                assert!(
+                    j < 39,
+                    "free step did not converge {m:?} h={h} d={d} next={next}"
+                );
                 d = next;
             }
             m.q += d;

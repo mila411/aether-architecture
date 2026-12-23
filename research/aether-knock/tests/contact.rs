@@ -161,3 +161,22 @@ fn reverse_iteration_and_exchange_of_ports_commute_with_the_motion() {
     let work = a.replace(10, Rotor::default());
     close(old + work, a.energy() + drain);
 }
+
+#[test]
+fn midpoint_on_a_long_unwrapped_turn() {
+    let law = Law {
+        flight: 0.75,
+        subdivisions: 1,
+        ..Law::default()
+    };
+    let m = Rotor {
+        q: 131.03439861614737,
+        p: 0.5989340559132873,
+    };
+    let next = law.coast(m);
+    close(next.q - m.q, 0.4922263602797165);
+    close(law.energy(m), law.energy(next));
+    let prior = law.coast(Rotor { p: -next.p, ..next });
+    close(prior.p, -m.p);
+    close(prior.q, m.q);
+}
