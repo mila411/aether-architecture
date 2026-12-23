@@ -1,4 +1,9 @@
-use crate::{flux::root, minima::Certificate, Flux, Result};
+use crate::{
+    flux::root,
+    minima::Certificate,
+    sections::{Leg, Sections},
+    Flux, Result,
+};
 
 /// An affine part of a periodic profile, specified without an address.
 /// At a discontinuity the preceding trace must be the larger one.
@@ -26,13 +31,17 @@ impl Arc {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct Field(Vec<Arc>, Option<Certificate>);
+pub struct Field {
+    arcs: Vec<Arc>,
+    terminal: Option<Certificate>,
+    sections: Option<Sections>,
+}
 
 impl Field {
     pub fn new(parts: Vec<Arc>) -> Result<Self> {
         let mut v = Vec::<Arc>::new();
         let same = |a: Arc, b: Arc| a.finish == b.start && a.slope() == b.slope();
-        for b in Self::checked(parts, None)?.0 {
+        for b in Self::checked(parts, None, None)?.arcs {
             if let Some(a) = v.last_mut().filter(|x| same(**x, b)) {
                 a.finish = b.finish;
                 a.width += b.width;
@@ -46,10 +55,15 @@ impl Field {
             v[0].start = a.start;
         }
         let terminal = crate::minima::surviving(&v);
-        Self::checked(v, terminal)
+        let sections = terminal.and_then(|c| Sections::new(&v, c));
+        Self::checked(v, terminal, sections)
     }
 
-    fn checked(parts: Vec<Arc>, terminal: Option<Certificate>) -> Result<Self> {
+    fn checked(
+        parts: Vec<Arc>,
+        terminal: Option<Certificate>,
+        sections: Option<Sections>,
+    ) -> Result<Self> {
         if parts.is_empty() {
             return Err("a phase period is required");
         }
@@ -69,7 +83,11 @@ impl Field {
         if terminal.is_some_and(|k| k.count > parts.len()) {
             return Err("loss of a certified surviving piece");
         }
-        let f = Field(parts, terminal);
+        let f = Field {
+            arcs: parts,
+            terminal,
+            sections,
+        };
         if !f.period().is_finite() || !f.energy().is_finite() || !f.momentum().is_finite() {
             return Err("field out of range");
         }
@@ -92,31 +110,31 @@ impl Field {
         )
     }
     pub fn parts(&self) -> &[Arc] {
-        &self.0
+        &self.arcs
     }
     pub fn period(&self) -> f64 {
-        self.0.iter().map(|a| a.width).sum()
+        self.arcs.iter().map(|a| a.width).sum()
     }
     pub fn momentum(&self) -> f64 {
-        self.0
+        self.arcs
             .iter()
             .map(|a| 0.5 * a.width * (a.start + a.finish))
             .sum()
     }
     pub fn energy(&self) -> f64 {
-        self.0.iter().map(|a| a.energy()).sum()
+        self.arcs.iter().map(|a| a.energy()).sum()
     }
     pub fn shocks(&self) -> usize {
-        self.0
+        self.arcs
             .iter()
             .enumerate()
-            .filter(|(i, a)| a.finish > self.0[(i + 1) % self.0.len()].start)
+            .filter(|(i, a)| a.finish > self.arcs[(i + 1) % self.arcs.len()].start)
             .count()
     }
     pub fn uniform(&self) -> bool {
-        self.0
+        self.arcs
             .iter()
-            .all(|a| a.start == self.0[0].start && a.finish == a.start)
+            .all(|a| a.start == self.arcs[0].start && a.finish == a.start)
     }
     pub fn flight(&self) -> Result<Flight<'_>> {
         Flight::new(self)
@@ -128,6 +146,7 @@ impl Field {
 pub struct Flight<'a> {
     initial: &'a Field,
     fluxes: Vec<Flux>,
+    legs: Vec<Option<Leg>>,
     end: Option<f64>,
     kept: Vec<usize>,
 }
@@ -152,6 +171,9 @@ impl<'a> Flight<'a> {
         let mut f = Self {
             initial,
             fluxes,
+            legs: (0..n)
+                .map(|i| initial.sections.as_ref()?.leg(arcs, i))
+                .collect(),
             end: None,
             kept: vec![],
         };
@@ -159,11 +181,11 @@ impl<'a> Flight<'a> {
         let mut deadlines = vec![f64::INFINITY; n];
         let mut expanding = vec![];
         for (i, at) in deadlines.iter_mut().enumerate() {
-            if n == 1 || initial.1.is_some_and(|s| s.count == n) {
+            if n == 1 || initial.terminal.is_some_and(|s| s.count == n) {
                 break;
             }
             if n == 2
-                && initial.1.is_some()
+                && initial.terminal.is_some()
                 && f.fluxes.iter().filter(|g| g.jump > 0.).count() == 1
                 && arcs.iter().all(|a| a.slope() > 0.)
             {
@@ -171,7 +193,7 @@ impl<'a> Flight<'a> {
                 // action of the neighbouring lift first ties the local
                 // action when m L / (2 (1 + m t)) = |mean - c|.
                 let right = usize::from(f.fluxes[0].jump > 0.);
-                let drift = initial.1.unwrap().relative(arcs[right].start);
+                let drift = initial.terminal.unwrap().relative(arcs[right].start);
                 if drift == 0. {
                     return Err("unresolved corner drift");
                 }
@@ -179,6 +201,10 @@ impl<'a> Flight<'a> {
                 if i != survivor {
                     *at = initial.period() / (2. * drift.abs()) - 1. / arcs[survivor].slope();
                 }
+                continue;
+            }
+            if let Some(leg) = f.legs[i] {
+                *at = leg.end();
                 continue;
             }
             let x = f.fluxes[i].jump;
@@ -242,7 +268,7 @@ impl<'a> Flight<'a> {
         if end.is_infinite()
             && n > 1
             && !initial.uniform()
-            && initial.1.is_none_or(|s| s.count != n)
+            && initial.terminal.is_none_or(|s| s.count != n)
         {
             return Err("uncertified terminal fan");
         }
@@ -279,7 +305,7 @@ impl<'a> Flight<'a> {
     // parallel lines. In a long flight, subtracting swallowed labels
     // from the launch width can lose even the sign of this quantity.
     fn width(&self, i: usize, t: f64) -> f64 {
-        let p = self.initial.0[i];
+        let p = self.initial.arcs[i];
         let l = self.fluxes[i];
         let r = self.fluxes[(i + 1) % self.fluxes.len()];
         let m = p.slope();
@@ -310,7 +336,7 @@ impl<'a> Flight<'a> {
             let b = (1. + other * t).max(0.).sqrt();
             d * t / (a * (a + b))
         };
-        if t.is_finite() && self.initial.0[i].crush() <= t && left.jump + right.jump > 0. {
+        if t.is_finite() && self.initial.arcs[i].crush() <= t && left.jump + right.jump > 0. {
             return [f64::INFINITY; 2];
         }
         [
@@ -339,6 +365,55 @@ impl<'a> Flight<'a> {
             .hit(amount, self.end)
     }
 
+    /// Every remaining part contains a minimum of the centred primitive.
+    /// At a shock the two residual triangular areas above those minima
+    /// are equal. Split the jump in proportion to the square roots of
+    /// the evolved slopes, even after each swallowed label width rounds
+    /// to the width of its entire original part.
+    fn terminal_cut(&self, t: f64, mean: f64) -> Result<Field> {
+        let mut cuts = Vec::with_capacity(self.fluxes.len());
+        for g in &self.fluxes {
+            if g.jump == 0. {
+                cuts.push((0., 0.));
+                continue;
+            }
+            let m = g.left;
+            let n = g.right;
+            if m <= 0. || n <= 0. {
+                return Err("invalid terminal slopes");
+            }
+            let l = (t + 1. / m).sqrt();
+            let r = (t + 1. / n).sqrt();
+            let gap = g.gap(t);
+            let a = gap * (r / (l + r));
+            let b = gap * (l / (l + r));
+            if !(mean + a > mean && mean - b < mean) {
+                return Err("terminal traces below resolution");
+            }
+            cuts.push((a, b));
+        }
+        let mut out = vec![];
+        for (i, p) in self.initial.arcs.iter().enumerate() {
+            let l = cuts[i].1;
+            let r = cuts[(i + 1) % cuts.len()].0;
+            let width = if p.slope() == 0. {
+                p.width
+            } else {
+                (l + r) * (t + 1. / p.slope())
+            };
+            out.push(Arc {
+                width,
+                start: mean - l,
+                finish: mean + r,
+            });
+        }
+        let next = Field::checked(out, self.initial.terminal, self.initial.sections.clone())?;
+        if (next.period() - self.initial.period()).abs() > 1e-8 * self.initial.period() {
+            return Err("unresolved terminal period");
+        }
+        Ok(next)
+    }
+
     /// A laboratory cut inside the flight. The first remaining knot
     /// serves as an arbitrary origin. No receipt or timer is installed.
     pub fn at(&self, t: f64) -> Result<Field> {
@@ -360,8 +435,14 @@ impl<'a> Flight<'a> {
                     start: mid - half,
                     finish: mid + half,
                 }],
-                self.initial.1,
+                self.initial.terminal,
+                None,
             );
+        }
+        if self.end.is_none() {
+            if let Some(c) = self.initial.terminal {
+                return self.terminal_cut(t, c.relative(0.));
+            }
         }
         if self.end == Some(t) && self.kept.len() == 1 {
             // The last survivor spans a full period. Recover its two
@@ -370,9 +451,9 @@ impl<'a> Flight<'a> {
             let w = self.initial.period();
             let mean = self
                 .initial
-                .1
+                .terminal
                 .map_or_else(|| self.initial.momentum() / w, |s| s.relative(0.));
-            let survivor = self.initial.0[self.kept[0]];
+            let survivor = self.initial.arcs[self.kept[0]];
             let dv = survivor.finish - survivor.start;
             let half = (0.5 * w / (survivor.width + dv * t)) * dv;
             if dv > 0. && mean + half == mean - half {
@@ -384,17 +465,22 @@ impl<'a> Flight<'a> {
                     start: mean - half,
                     finish: mean + half,
                 }],
-                self.initial.1,
+                self.initial.terminal,
+                None,
             );
         }
         let mut out = vec![];
         let mut keep = self.kept.iter().copied().peekable();
-        for (i, a) in self.initial.0.iter().copied().enumerate() {
+        for (i, a) in self.initial.arcs.iter().copied().enumerate() {
             if self.end == Some(t) {
                 if keep.peek() != Some(&i) {
                     continue;
                 }
                 keep.next();
+            }
+            if let Some(leg) = self.legs[i] {
+                out.push(leg.at(t)?);
+                continue;
             }
             let m = a.slope();
             let [l, r] = self.taken(i, t);
@@ -405,7 +491,15 @@ impl<'a> Flight<'a> {
                 finish: a.finish - m * r,
             });
         }
-        Field::checked(out, self.initial.1)
+        let sections = if self.end == Some(t) {
+            self.initial
+                .sections
+                .as_ref()
+                .and_then(|s| s.project(&self.kept))
+        } else {
+            self.initial.sections.clone()
+        };
+        Field::checked(out, self.initial.terminal, sections)
     }
     pub fn next(&self) -> Result<Option<Field>> {
         let Some(t) = self.end else {
