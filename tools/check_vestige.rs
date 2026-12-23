@@ -12,7 +12,7 @@ const FILES: &[(&str, usize)] = &[
     ("ask", 108),
     ("both", 39),
     ("changes", 204),
-    ("controls", 94),
+    ("controls", 102),
     ("coupled", 448),
     ("cuts", 144),
     ("draws", 129),
@@ -352,6 +352,41 @@ fn independent(root: &Path) {
 }
 
 fn records(root: &Path) {
+    let controls = load(root, "controls");
+    let checks = rows(&controls);
+    let mut pairs = 0;
+    for (j, b) in checks.iter().enumerate() {
+        near(
+            n(b, "start"),
+            [
+                "final",
+                "other",
+                "bypassed",
+                "removed",
+                "scattered",
+                "stored",
+                "delivered",
+            ]
+            .map(|k| n(b, k))
+            .iter()
+            .sum(),
+        );
+        if b["cut"] == "dim" {
+            let a = &checks[j - 1];
+            assert_eq!(a["cut"], "dim_before");
+            for (key, value) in b {
+                if !matches!(*key, "cut" | "removed" | "scattered" | "error") {
+                    assert_eq!(*value, a[key]);
+                }
+            }
+            exact(
+                n(a, "removed") + n(a, "scattered"),
+                n(b, "removed") + n(b, "scattered"),
+            );
+            pairs += 1;
+        }
+    }
+    assert_eq!(pairs, 8);
     let traces = load(root, "intervene");
     let all = rows(&traces);
     for path in all.chunks_exact(112) {

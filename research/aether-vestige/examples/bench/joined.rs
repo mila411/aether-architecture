@@ -68,7 +68,7 @@ fn trial(m: Material, remote: Launch, local: Launch, g: Glass, cut: &str, slots:
         });
         // Only the counterfactual bench has dates or named places.
         match cut {
-            "intact" | "cold" | "dark" => {}
+            "intact" | "cold" | "dark" | "dim" => {}
             "local" => {
                 if t == 23 {
                     z.removed -= w.replace(0, Rotor::default())
@@ -79,7 +79,7 @@ fn trial(m: Material, remote: Launch, local: Launch, g: Glass, cut: &str, slots:
                     z.removed -= w.replace(peer, Rotor::default())
                 }
             }
-            "dim" => {
+            "dim_before" => {
                 if t == 23 {
                     z.removed += rx.clear_motion()
                 }
@@ -102,6 +102,9 @@ fn trial(m: Material, remote: Launch, local: Launch, g: Glass, cut: &str, slots:
             }
         }
         let result = rx.step(feed);
+        if cut == "dim" && t == 23 {
+            z.removed += rx.clear_motion();
+        }
         z.glass.push(result.hit);
         z.delivered += result.flash.map_or(0., |f| f.work);
         z.scattered += result.lost_light;
@@ -177,7 +180,16 @@ pub fn joined(table: &str) {
                 match table {
                     "controls" => {
                         let mut variants: Vec<String> = [
-                            "intact", "local", "peer", "out", "dim", "old", "new", "cold", "dark",
+                            "intact",
+                            "local",
+                            "peer",
+                            "out",
+                            "dim_before",
+                            "dim",
+                            "old",
+                            "new",
+                            "cold",
+                            "dark",
                         ]
                         .iter()
                         .map(|s| s.to_string())
