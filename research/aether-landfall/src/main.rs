@@ -1,0 +1,139 @@
+#![forbid(unsafe_code)]
+use aether_landfall::{
+    energy,
+    optics::{self, QUESTION, START},
+    Draw, Pool, NORMAL,
+};
+use std::{
+    env,
+    io::{self, Read},
+    process::ExitCode,
+};
+
+const USAGE: &str = "landfall demo | meet | serve | pour +/- | mix SEED OPPORTUNITIES";
+
+fn input() -> Result<String, &'static str> {
+    let mut text = String::new();
+    io::stdin()
+        .take(65537)
+        .read_to_string(&mut text)
+        .map_err(|_| "cannot read light")?;
+    if text.len() > 65536 {
+        return Err("input too long");
+    }
+    Ok(text)
+}
+
+fn waves() -> Result<Vec<f64>, &'static str> {
+    let v: Vec<f64> = input()?
+        .split_whitespace()
+        .map(|s| s.parse())
+        .collect::<Result<_, _>>()
+        .map_err(|_| "expected signed light")?;
+    if !(4..=512).contains(&v.len()) || !energy(&v).is_finite() {
+        return Err("expected 4 to 512 finite fronts");
+    }
+    Ok(v)
+}
+
+fn send(x: [f64; 4]) {
+    println!("{} {} {} {}", x[0], x[1], x[2], x[3]);
+}
+
+fn demo() {
+    let launch = NORMAL.meet(START);
+    let spread = optics::spread(NORMAL, launch.light()[0]);
+    let restored = optics::transpose(spread).map(|x| NORMAL.meet(x).light()[0]);
+    let independent = optics::transpose(optics::unconnected()).map(|x| NORMAL.meet(x).light()[0]);
+    for (name, b, weight) in [
+        ("first", QUESTION, 1.),
+        ("old alone", 0., 1.),
+        ("fresh alone", QUESTION, 0.),
+        ("together", QUESTION, 1.),
+        ("stranger", QUESTION, 1.),
+    ] {
+        let x = match name {
+            "first" => START,
+            "stranger" => [b, independent[1], independent[2], independent[3]],
+            _ => [
+                b,
+                weight * restored[1],
+                weight * restored[2],
+                weight * restored[3],
+            ],
+        };
+        let e = NORMAL.meet(x);
+        println!(
+            "{name:12} {x:>6?}  acts {}  turns completed {}  leading excursion {:.6}",
+            e.acts(),
+            e.bodies(),
+            e.0[0].turns
+        );
+    }
+    println!("Laboratory preparations. The old light is spread over 16 rays. The stranger is independently supplied.");
+}
+
+fn run(args: &[String]) -> Result<(), &'static str> {
+    match args {
+        [cmd] if cmd == "demo" => demo(),
+        [cmd] if cmd == "meet" => {
+            let x = waves()?
+                .try_into()
+                .map_err(|_| "one meeting takes four fronts")?;
+            let e = NORMAL.meet(x);
+            send(e.light());
+            for s in e.strokes() {
+                match s {
+                    1 => println!("+"),
+                    -1 => println!("-"),
+                    _ => {}
+                }
+            }
+        }
+        [cmd] if cmd == "serve" => {
+            // A deliberately fragile service. A single positive stroke settles.
+            match input()?.trim() {
+                "+" => println!("settle"),
+                "-" => println!("decline"),
+                _ => return Err("expected one paid stroke"),
+            }
+        }
+        [cmd, sign] if cmd == "pour" => {
+            let sign = match sign.as_str() {
+                "+" => 1.,
+                "-" => -1.,
+                _ => return Err("expected + or -"),
+            };
+            let (e, _) = optics::cloud(sign, 0.4, 0.0);
+            send(e.light());
+        }
+        [cmd, seed, n] if cmd == "mix" => {
+            let mut pool = Pool::new(waves()?);
+            let mut draw = Draw::new(seed.parse().map_err(|_| "bad seed")?);
+            let n: usize = n.parse().map_err(|_| "bad opportunity count")?;
+            if n > 100000 {
+                return Err("at most 100000 opportunities");
+            }
+            for _ in 0..n {
+                for act in pool.stir(NORMAL, &mut draw).strokes() {
+                    match act {
+                        1 => println!("+"),
+                        -1 => println!("-"),
+                        _ => {}
+                    }
+                }
+            }
+        }
+        _ => return Err(USAGE),
+    }
+    Ok(())
+}
+fn main() -> ExitCode {
+    match run(&env::args().skip(1).collect::<Vec<_>>()) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}

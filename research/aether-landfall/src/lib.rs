@@ -1,0 +1,10 @@
+#![forbid(unsafe_code)]
+//! A place lasts for one optical overlap. Only light leaves.
+//! Names, interventions and comparisons across meetings live in the laboratory.
+
+mod encounter;
+pub mod optics;
+mod pool;
+
+pub use encounter::{energy, Encounter, Material, Mode, NORMAL};
+pub use pool::{peak_bound, Draw, Pool};

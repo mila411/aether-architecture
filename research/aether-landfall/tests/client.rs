@@ -1,0 +1,69 @@
+#![forbid(unsafe_code)]
+use std::{
+    io::Write,
+    process::{Command, Output, Stdio},
+};
+
+fn fresh(args: &[&str], input: &str) -> Output {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_landfall"))
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(input.as_bytes())
+        .unwrap();
+    child.wait_with_output().unwrap()
+}
+
+#[test]
+fn one_receipt_is_not_a_turn() {
+    for x in ["0 1 1 1", "-1.5 1 1 1"] {
+        let response = fresh(&["meet"], x);
+        assert!(response.status.success());
+        let lines = String::from_utf8(response.stdout).unwrap();
+        let stroke = lines.lines().nth(1).unwrap();
+        assert_eq!(stroke, "+");
+        assert_eq!(fresh(&["serve"], stroke).stdout, b"settle\n");
+    }
+}
+
+#[test]
+fn no_identity_or_date_field_in_the_transport() {
+    for x in [
+        "",
+        "-1.5 1 1",
+        "1 1 1 1 0",
+        "1 1 1 inf",
+        "-1.5 1 1 NaN",
+        "7 -1.5 1 1 1",
+    ] {
+        let r = fresh(&["meet"], x);
+        assert!(!r.status.success());
+        assert!(r.stdout.is_empty());
+    }
+    assert!(!fresh(&["serve"], "+\n+").status.success());
+}
+
+#[test]
+fn two_independent_processes_pass_only_light() {
+    for sign in ["+", "-"] {
+        let prior = fresh(&["pour", sign], "");
+        assert!(prior.status.success());
+        let mut light = String::from_utf8(prior.stdout).unwrap();
+        assert_eq!(light.split_whitespace().count(), 4);
+        light.push_str("1\n");
+        let r = fresh(&["mix", "17", "64"], &light);
+        assert!(r.status.success());
+        if sign == "+" {
+            assert!(r.stdout.is_empty());
+        } else {
+            assert_eq!(r.stdout, b"-\n");
+        }
+    }
+}
