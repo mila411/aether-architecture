@@ -19,6 +19,7 @@ fn main() {
         Some("shapes") => survey::shapes(),
         Some("processes") => clients::compare(true),
         Some("inline") => clients::compare(false),
+        Some("window") => action::window(),
         Some("action") => action::action(),
         Some("stillness") => action::stillness(),
         Some("budgets") => action::budgets(),

@@ -101,3 +101,31 @@ pub fn waves(n: usize, sign: f64, age: f64) -> Result<(Vec<f64>, Vec<f64>)> {
     }
     Ok((old, fresh))
 }
+
+/// Redistribute the positive bases of four triangles on period twelve.
+/// The first knot is 1-2b ahead of the laboratory aperture. The field
+/// contains no sampling site, horizon or listening instrument.
+pub fn aperture(b: f64) -> Result<Field> {
+    if !(-0.125..=0.125).contains(&b) {
+        return Err("aperture imbalance outside range");
+    }
+    let mut v = vec![];
+    for (m, a) in [(1. + b, 1.), (1., -1.), (1. - b, 1.), (1., -1.)] {
+        v.push(Arc {
+            width: m,
+            start: 0.,
+            finish: a,
+        });
+        v.push(Arc {
+            width: m,
+            start: a,
+            finish: 0.,
+        });
+    }
+    v.push(Arc {
+        width: 4.,
+        start: 0.,
+        finish: 0.,
+    });
+    Field::new(v)
+}

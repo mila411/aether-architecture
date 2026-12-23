@@ -207,3 +207,75 @@ pub fn budgets() {
         }
     }
 }
+
+// Two external readings from the moving field and from the action.
+// Search only a neighbourhood of the predicted crossing in the negative
+// member. The analytic argument, not this search, excludes earlier ones.
+fn crossing(start: f64, stop: f64, read: impl Fn(f64) -> Result<f64>) -> Result<f64> {
+    let (mut a, mut b) = (start, stop);
+    if read(a)? != 0. || read(b)? >= 0. {
+        return Err("miss");
+    }
+    loop {
+        let m = a + (b - a) / 2.;
+        if m == a || m == b {
+            return Ok(b);
+        }
+        if read(m)? < 0. {
+            b = m
+        } else {
+            a = m
+        }
+    }
+}
+
+pub fn window() {
+    println!(
+        "exponent,bias,x,energy,before,after,quiet,late,direct,forward,raw_before,raw_after,status"
+    );
+    for k in 3..=52 {
+        let d = 2f64.powi(-k);
+        for x in [-0.5f64, 0., 0.5] {
+            let date = (5. - x).powi(2) / (2. * d) - 1.;
+            let (p, r) = (date * 0.96875, date * 1.03125);
+            for b in [-d, 0., d] {
+                let u = aether_ebb::preparation::aperture(b).unwrap();
+                let at = x - (1. - 2. * b);
+                let exact = |t| Ok(direct(&u, at, t));
+                let march = |t| {
+                    let (v, cut) = follow(u.clone(), t)?;
+                    Ok(sample(&v, at - cut))
+                };
+                let a = exact(p).unwrap();
+                let z = exact(r).unwrap();
+                let direct_time = super::date((b < 0.).then(|| crossing(p, r, exact).unwrap()));
+                let raw = |q: Result<f64>| match q {
+                    Ok(v) => v.to_string(),
+                    Err(_) => "na".to_string(),
+                };
+                let (l, h) = (march(p), march(r));
+                let forward = if b < 0. {
+                    crossing(p, r, march).map(Some)
+                } else {
+                    Ok(None)
+                };
+                let (date, status) = match (l, h, forward) {
+                    (Ok(l), Ok(h), Ok(t)) => {
+                        let fine = l == 0.
+                            && (h - z).abs() <= 1e-10 * z.abs()
+                            && t.is_none_or(|v| (v / date - 1.).abs() <= 1e-10);
+                        (super::date(t), if fine { "agree" } else { "drift" })
+                    }
+                    (_, _, Err("miss")) => ("na".into(), "miss"),
+                    _ => ("na".into(), "invalid"),
+                };
+                println!(
+                    "{k},{b},{x},{},{p},{r},{a},{z},{direct_time},{date},{},{},{status}",
+                    u.energy(),
+                    raw(l),
+                    raw(h)
+                );
+            }
+        }
+    }
+}
