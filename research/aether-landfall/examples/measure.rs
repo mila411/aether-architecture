@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 //! The laboratory. Nothing here is linked into the operating program.
 mod crossing;
+mod mixing;
 
 fn main() {
     let mut args = std::env::args().skip(1);
@@ -10,6 +11,10 @@ fn main() {
         Some("events") => crossing::events(),
         Some("cycles") => crossing::cycles(),
         Some("exchange") => crossing::exchange(),
+        Some("focus") => mixing::focus(),
+        Some("census") => mixing::census(),
+        Some("questions") => mixing::questions(),
+        Some("gas") => mixing::gas(),
         _ => panic!("unknown measurement"),
     }
     assert!(args.next().is_none());
