@@ -1,6 +1,6 @@
 //! A pair of loads carried only by a shock. A stroke has to be paid in
 //! full. Absolute times on the generated pulses belong to the laboratory.
-use crate::{Field, Flight, Result};
+use crate::{energy::Energy, Field, Flight, Result};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Join {
@@ -71,21 +71,37 @@ impl Meter {
         ]
     }
 
-    fn charge(self, f: &Flight<'_>, i: usize, p: &mut Balance, out: &mut Vec<Pulse>) -> Result<()> {
+    fn charge(
+        self,
+        f: &Flight<'_>,
+        i: usize,
+        p: &mut Balance,
+        out: &mut Vec<Pulse>,
+        tail: Option<(Energy, [usize; 2])>,
+    ) -> Result<()> {
         for (j, (share, price, stroke)) in self.arms().into_iter().enumerate() {
             if share == 0. {
                 continue;
             }
-            let mut used = 0.;
+            let mut count = 0usize;
             loop {
-                let want = ((used + price) - p[j]) / share;
+                let want = (((count + 1) as f64 * price) - p[j]) / share;
                 if want == f64::INFINITY {
                     break;
                 }
-                let Some(t) = f.time_to(i, want)? else { break };
+                let cap = f.capacity(i);
+                let residual =
+                    tail.and_then(|(e, prior)| e.remainder(share, price, prior[j] + count + 1));
+                let when = if let Some(r) = residual.filter(|&r| r < cap * 0.5) {
+                    f.fluxes()[i].tail_time(r)?
+                } else {
+                    f.time_to(i, want)?
+                };
+                let Some(t) = when else { break };
                 push(out, t, stroke)?;
-                used += price;
+                count += 1;
             }
+            let used = count as f64 * price;
             let gross = p[j] + f.capacity(i) * share;
             let left = gross - used;
             if !left.is_finite()
@@ -157,14 +173,23 @@ impl Meter {
         let mut ledger = Account::default();
         let mut now = 0.;
         let initial = u.energy();
+        let invariant = Energy::of(&u);
         let steady = 0.5 * u.momentum().powi(2) / u.period();
         loop {
             let f = u.flight()?;
+            // Only after *all* credit has flowed into a single shock
+            // with no spill does global conservation equal that local
+            // balance. This is an inverse solver, never a quota.
+            let tail = if f.duration().is_none() && u.shocks() == 1 && ledger.spilled == 0. {
+                invariant.map(|e| (e, [ledger.ticks, ledger.work]))
+            } else {
+                None
+            };
             let mut due = vec![];
             for (i, p) in pockets.iter_mut().enumerate() {
                 if f.fluxes()[i].jump() > 0. {
                     ledger.dissipated += f.capacity(i);
-                    self.charge(&f, i, p, &mut due)?;
+                    self.charge(&f, i, p, &mut due, tail)?;
                 } else if *p != [0.; 2] {
                     return Err("credit without a shock");
                 }

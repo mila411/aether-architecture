@@ -129,3 +129,24 @@ fn empty_output_and_errors_stay_distinct() {
         "broken pipe"
     );
 }
+
+#[test]
+fn a_change_of_frame_cannot_fund_an_asymptotic_stroke() {
+    for boost in [-2., 0., 4.] {
+        let v = [1., -2., 0., 1., 3., -1., 0., -2.].map(|x| x + boost);
+        let u = Field::through(6., &v).unwrap();
+        let m = Meter::default();
+        let r = m.run(u.clone(), |_| Ok(())).unwrap();
+        assert_eq!((r.ticks, r.work), (8, 2));
+        for work in [4.5f64.next_down(), 4.5, 4.5f64.next_up()] {
+            let y = Meter {
+                clock_share: 0.,
+                work,
+                ..m
+            }
+            .run(u.clone(), |_| Ok(()))
+            .unwrap();
+            assert_eq!(y.work, usize::from(work < 4.5));
+        }
+    }
+}

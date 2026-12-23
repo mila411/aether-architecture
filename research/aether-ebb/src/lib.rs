@@ -5,6 +5,7 @@ mod cascade;
 pub use cascade::Cascade;
 mod client;
 pub use client::Standby;
+mod energy;
 mod field;
 mod flux;
 mod meter;

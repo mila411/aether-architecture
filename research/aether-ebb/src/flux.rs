@@ -60,6 +60,33 @@ impl Flux {
         })
     }
 
+    /// On an unbounded flight integrate from t forward to infinity.
+    /// Solving for the small residual directly keeps a one-step price
+    /// difference from disappearing in a large accumulated sum.
+    pub(crate) fn tail_time(self, remaining: f64) -> Result<Option<f64>> {
+        if remaining <= 0. {
+            return Ok(None);
+        }
+        let top = self.limit();
+        if remaining >= top || !top.is_finite() || !remaining.is_finite() {
+            return Err("unresolved tail crossing");
+        }
+        if self.left == self.right && self.left > 0. {
+            let t = ((top / remaining).sqrt() - 1.) / self.left;
+            if t > 0. && t.is_finite() {
+                return Ok(Some(t));
+            }
+            return Err("tail time out of range");
+        }
+        root(None, |t| {
+            let a = (1. + self.left * t).sqrt();
+            let b = (1. + self.right * t).sqrt();
+            let denom = 6. * a * b * (b * self.left.sqrt() + a * self.right.sqrt()).powi(2);
+            self.jump.powi(3) / denom <= remaining
+        })
+        .map(Some)
+    }
+
     /// A finite endpoint can be reached. A positive asymptotic limit
     /// approached from below cannot. Do not compare with a time cutoff.
     pub(crate) fn hit(self, amount: f64, end: Option<f64>) -> Result<Option<f64>> {
