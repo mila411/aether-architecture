@@ -1,6 +1,8 @@
 //! One deterministic experiment per invocation. Labels never enter a sensor.
 #[path = "trials/cause.rs"]
 mod cause;
+#[path = "trials/closed.rs"]
+mod closed;
 #[path = "trials/delivery.rs"]
 mod delivery;
 #[path = "trials/grid.rs"]
@@ -135,6 +137,7 @@ fn main() {
         Some("train_path") => train::train_path(),
         Some("balance") => train::balance(),
         Some("handoff") => train::handoff(),
+        Some("closed") => closed::closed(),
         _ => {
             eprintln!("select an experiment from docs/knock/README.md");
             std::process::exit(2);

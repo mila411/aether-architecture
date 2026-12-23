@@ -2,6 +2,7 @@
 //! A light line in which a question can make the source of a later answer.
 pub mod aperture;
 pub mod bench;
+pub mod closed;
 pub mod letter;
 pub mod medium;
 mod peer;
