@@ -6,14 +6,15 @@ use aether_knock::{
     record::Sample,
     twins::*,
 };
-fn replay(l: Law, s: Setting, x: f64, alternate: bool) -> Vec<Sample> {
+fn replay(l: Law, s: Setting, x: f64, alternate: bool, slots: usize) -> (Vec<Sample>, Vec<f64>) {
+    let mut energies = vec![];
     assert_eq!(l.exposure, 1.);
     let mut q = [Rotor::default(); BONDS];
     let mut incoming = [Light::DARK; BONDS];
     let start = BONDS - s.site + 1;
     let mut record = Vec::new();
     let pulses = s.beams();
-    for t in 0..start + 6 {
+    for t in 0..start + slots {
         if t == start {
             incoming.fill(Light::DARK);
         }
@@ -53,6 +54,7 @@ fn replay(l: Law, s: Setting, x: f64, alternate: bool) -> Vec<Sample> {
             next[j - 1].b = b + jump;
         }
         if t >= start {
+            energies.push(l.energy(q[s.site]));
             record.push(Sample {
                 sent: offer,
                 got: next[0].flip(),
@@ -60,7 +62,7 @@ fn replay(l: Law, s: Setting, x: f64, alternate: bool) -> Vec<Sample> {
         }
         incoming = next;
     }
-    record
+    (record, energies)
 }
 pub fn precision() {
     println!("sub,fit,direct,probe,before,echo_a,echo_b,delta,raw,gain,against_a,against_b");
@@ -75,7 +77,7 @@ pub fn precision() {
             let x = matched_probe(m, sets[1]);
             let orig = sets.map(|s| listen(prepare(l, s, true).line, x, 6));
             for direct in [false, true] {
-                let [a, b] = sets.map(|s| replay(l, s, x, direct));
+                let [a, b] = sets.map(|s| replay(l, s, x, direct, 6).0);
                 let difference = |a: &[Sample], b: &[Sample], end: usize| {
                     a.iter()
                         .zip(b)
@@ -134,6 +136,37 @@ pub fn flight() {
                 let mark = (Sample { sent, got }).read(GAIN).unwrap().0;
                 light += got.energy();
                 println!("{w},{kind},{age},{t},{initial},{flight},{},{prior_out},{},{},{},{},{},{deposit},{},{}",pulses.energy(),sent.a,got.a,got.b,mark[2],mark[3],test.energy(),prior_out+test.energy()+light-pulses.energy()-0.5*beam*beam);
+            }
+        }
+    }
+}
+
+pub fn interval() {
+    // The standby's actual 42 active slots in processes.csv. The interval
+    // is a retrospective comparison on this fixed replacement schedule.
+    println!("sub,fit,direct,first,answer,first_below,overlap,final_e,other_e");
+    for sub in [1, 2, 4, 8, 16, 32, 64, 128] {
+        let l = Law {
+            subdivisions: sub,
+            ..material()
+        };
+        for fit in [false, true] {
+            let m = if fit { l } else { material() };
+            let sets = aligned(m);
+            let x = matched_probe(m, sets[1]);
+            for direct in [false, true] {
+                let [(a, h), (b, k)] = sets.map(|s| replay(l, s, x, direct, 96));
+                println!(
+                    "{sub},{},{},{},{},{},{},{},{}",
+                    flag(fit),
+                    flag(direct),
+                    n(a.iter().position(|s| s.read(GAIN).unwrap().returned())),
+                    n(changed(&a, &b, Some(GAIN))),
+                    n(h.iter().position(|e| *e <= 1.)),
+                    h[19..61].iter().filter(|e| **e > 1.).count(),
+                    h[95],
+                    k[95]
+                );
             }
         }
     }

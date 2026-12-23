@@ -148,6 +148,7 @@ fn main() {
         Some("again") => again::again(),
         Some("rays") => again::rays(),
         Some("renewal") => again::renewal(),
+        Some("interval") => precision::interval(),
         Some("precision") => precision::precision(),
         Some("flight") => precision::flight(),
         _ => {
