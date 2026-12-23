@@ -13,3 +13,7 @@ workspace = true
 [[bin]]
 name = "landfall"
 path = "src/main.rs"
+
+[[example]]
+name = "landfall_measure"
+path = "examples/measure.rs"

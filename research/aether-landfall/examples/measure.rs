@@ -1,0 +1,27 @@
+#![forbid(unsafe_code)]
+//! The laboratory. Nothing here is linked into the operating program.
+mod crossing;
+
+fn main() {
+    let mut args = std::env::args().skip(1);
+    match args.next().as_deref() {
+        Some("crossings") => crossing::crossings(),
+        Some("names") => crossing::names(),
+        Some("events") => crossing::events(),
+        Some("cycles") => crossing::cycles(),
+        Some("exchange") => crossing::exchange(),
+        _ => panic!("unknown measurement"),
+    }
+    assert!(args.next().is_none());
+}
+
+fn close(x: f64, y: f64) {
+    assert!(
+        (x - y).abs() <= 2e-11 * (1.0 + x.abs()),
+        "energy or value {x} vs {y}"
+    );
+}
+
+fn flag(b: bool) -> usize {
+    usize::from(b)
+}
