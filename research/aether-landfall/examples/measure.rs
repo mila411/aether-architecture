@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 //! The laboratory. Nothing here is linked into the operating program.
+mod closed;
 mod crossing;
 mod early;
 mod inherit;
@@ -35,6 +36,11 @@ fn main() {
         Some("processes") => witness::processes(true),
         Some("collector") => inherit::collector(),
         Some("transfer") => inherit::transfer(),
+        Some("closed") => closed::closed(),
+        Some("trials") => closed::trials(),
+        Some("tolerance") => closed::tolerance(),
+        Some("delayed") => closed::delayed(),
+        Some("prices") => closed::prices(),
         _ => panic!("unknown measurement"),
     }
     assert!(args.next().is_none());
