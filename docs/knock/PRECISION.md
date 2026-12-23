@@ -1,0 +1,5 @@
+# A zero near the top
+
+The fitted [three-sample match](tune.csv) contains an unusual numerical corner. For exposure one the positive sine at a contact can be evaluated as either √((1 − cos q)(1 + cos q)) or |sin q|. A cosine rounded to ±1 forces the first expression to zero. The second can still detect a phase error. Repeat the two tuned pasts using the second formula, including their preparation, optical contact and release. Keep the same old drives and common query as in each fitted row. Compare the raw values and codes. Also repeat with the old parameters frozen. Do not call floating equality a proof of real equality.
+
+Check separately whether an echo already in flight can deceive a new aperture with no clearing. Translate the earlier collision in both preparations one bond closer to the observing mouth. Have the first instrument arrive after one prior contact in the rotating world and three in the residual world. Both pasts still cost 128. Keep every travelling wave. Check the first sample, the next and silence. This is intentionally a different failure from a source that radiates after the instrument arrives.
