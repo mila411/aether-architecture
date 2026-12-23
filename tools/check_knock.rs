@@ -16,8 +16,11 @@ const FILES: &[(&str, usize)] = &[
     ("balance", 180),
     ("beams", 198),
     ("cause", 764),
+    ("census", 56),
+    ("challenge", 144),
     ("closed", 624),
     ("examples", 32),
+    ("exchange", 121),
     ("faults", 264),
     ("first", 648),
     ("flight", 36),
@@ -40,9 +43,13 @@ const FILES: &[(&str, usize)] = &[
     ("renewal", 1152),
     ("repeat", 162),
     ("sever", 777),
+    ("signs", 60),
+    ("silence", 260),
+    ("surface", 3072),
     ("train_path", 2304),
     ("tune", 94),
     ("twins", 288),
+    ("voices", 260),
 ];
 
 fn strict(name: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str> {
@@ -55,6 +62,9 @@ fn strict(name: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str> 
             | "mode"
             | "kind"
             | "label"
+            | "change"
+            | "a_class"
+            | "b_class"
             | "case"
             | "sign"
             | "word"
@@ -838,6 +848,236 @@ fn ring(root: &Path) {
         }
     }
 }
+
+fn followup(root: &Path) {
+    let g = load(root, "inverse");
+    let grid = rows(&g);
+    let file = load(root, "challenge");
+    let trials = rows(&file);
+    let mut keyset = BTreeSet::new();
+    for r in &trials {
+        assert!(keyset.insert((r["site"], r["exposure"], r["gain"], r["dose"])));
+        let base = grid
+            .iter()
+            .find(|s| ["gain", "site", "exposure"].iter().all(|&k| s[k] == r[k]))
+            .unwrap();
+        near(n(r, "cost"), 0.5 * n(r, "dose").powi(2));
+        assert_eq!(i(base, "pairs"), i(r, "pairs"));
+        let same = [
+            "same0", "same1", "same4", "same8", "same16", "same32", "same64",
+        ]
+        .map(|k| i(r, k));
+        assert_eq!(same[0], i(r, "pairs"));
+        assert!(same.windows(2).all(|x| x[1] <= x[0]));
+        assert_eq!(same[5], 0);
+        assert_eq!(same[6], 0);
+        assert!(i(r, "earlier") + i(r, "later") <= i(r, "pairs"));
+        assert!(i(r, "created") <= i(r, "below") && i(r, "below") <= i(r, "remnant"));
+        assert!(i(r, "lost") <= i(r, "active"));
+        if n(r, "dose") == 0. {
+            assert_eq!(same[4] + i(r, "created") + i(r, "lost"), 0);
+        }
+    }
+    let sum = |dose: f64, k: &str| {
+        trials
+            .iter()
+            .filter(|r| n(r, "dose") == dose && i(r, "gain") == 16)
+            .map(|r| i(r, k))
+            .sum::<i32>()
+    };
+    assert_eq!(
+        ["pairs", "same1", "same4", "same8", "same16"].map(|k| sum(0., k)),
+        [9501, 1630, 42, 16, 0]
+    );
+    assert_eq!(
+        ["earlier", "later", "created", "lost", "active", "remnant"].map(|k| sum(-8., k)),
+        [1536, 240, 127, 19, 328, 260]
+    );
+    let mut windows = [0; 3];
+    let mut longest = 0;
+    for r in rows(&load(root, "exchange")) {
+        let arrival = i(&r, "first") + 2 * i(&r, "site") - 1;
+        assert_eq!(i(&r, "arrival"), arrival);
+        let split = i(&r, "first") + i(&r, "ask");
+        longest = longest.max(split);
+        assert!(n(&r, "energy_a") > 1. && n(&r, "energy_b") < 1.);
+        assert_eq!((i(&r, "sign_a"), i(&r, "sign_b")), (1, -1));
+        let group = match split.cmp(&arrival) {
+            std::cmp::Ordering::Less => 0,
+            std::cmp::Ordering::Equal => 1,
+            std::cmp::Ordering::Greater => {
+                assert_eq!((i(&r, "near_a"), i(&r, "near_b")), (0, 0));
+                2
+            }
+        };
+        windows[group] += 1;
+        assert_eq!(i(&r, "blind"), 0);
+    }
+    assert_eq!((windows, longest), ([10, 103, 8], 4));
+    let mut robust = 0;
+    for r in rows(&load(root, "signs")) {
+        assert_eq!(
+            (r["matched"], r["a_class"], r["b_class"]),
+            ("1", "Active", "Remnant")
+        );
+        let exchanged = i(&r, "turn_aw") >= 0
+            && i(&r, "turn_bw") == -1
+            && i(&r, "turn_a") == -1
+            && i(&r, "turn_b") >= 0;
+        assert_eq!(exchanged, i(&r, "swap") == 1);
+        assert_eq!(exchanged, (-8.08..=-7.92).contains(&n(&r, "dose")));
+        if exchanged {
+            robust += 1;
+            assert_eq!(i(&r, "ask"), 4);
+            assert!(
+                n(&r, "asked_a") < n(&r, "listened_a") && n(&r, "asked_b") > n(&r, "listened_b")
+            );
+        }
+        for (raw, mark) in [("raw_a", "code_a"), ("raw_b", "code_b")] {
+            let codes = r[raw]
+                .split('|')
+                .map(|v| (v.parse::<f64>().unwrap() * 16.).round() as i32)
+                .collect::<Vec<_>>();
+            assert_eq!(
+                codes,
+                r[mark]
+                    .split('|')
+                    .map(|v| v.parse::<i32>().unwrap())
+                    .collect::<Vec<_>>()
+            );
+        }
+    }
+    assert_eq!(robust, 18);
+    for name in ["voices", "silence"] {
+        let file = load(root, name);
+        let table = rows(&file);
+        let mut wires = vec![];
+        for trace in table.chunks_exact(65) {
+            let mut spent = n(&trace[0], "initial");
+            let mut out = 0.;
+            let mut base = n(&trace[0], "q");
+            let mut turn = -1;
+            let mut wire = vec![];
+            for (t, r) in trace.iter().enumerate() {
+                let beam = match t {
+                    0 => -0.5,
+                    1 if r["mode"] == "ask" => n(r, "dose"),
+                    _ => 0.,
+                };
+                assert_eq!(
+                    (i(r, "t"), i(r, "first"), n(r, "sent_a"), n(r, "sent_b")),
+                    (t as i32, 0, beam, 0.)
+                );
+                spent += beam * beam / 2.;
+                out += (n(r, "got_a").powi(2) + n(r, "got_b").powi(2)) / 2.;
+                near(out, n(r, "received"));
+                near(spent, out + n(r, "total"));
+                near(energy(n(r, "q"), n(r, "p")), n(r, "energy"));
+                let mark = ["sa", "sb", "ra", "rb"].map(|k| i(r, k));
+                assert_eq!(
+                    mark,
+                    ["sent_a", "sent_b", "got_a", "got_b"]
+                        .map(|k| (n(r, k) * n(r, "gain")).round() as i32)
+                );
+                wire.push(mark);
+                if n(r, "energy") <= 1. {
+                    base = n(r, "q");
+                } else if turn < 0 && (n(r, "q") - base).abs() >= TAU {
+                    turn = t as i32;
+                }
+            }
+            assert!(trace.iter().all(|r| i(r, "turn") == turn));
+            wires.push(wire);
+        }
+        if name == "silence" {
+            for (j, count) in [(0, 2), (1, 4)] {
+                assert_eq!(
+                    wires[j].iter().zip(&wires[j + 2]).position(|(a, b)| a != b),
+                    Some(count)
+                );
+            }
+            assert_eq!(
+                wires[1][..4],
+                [[-8, 0, -1, 0], [-128, 0, 0, 0], [0, 0, 1, 0], [0, 0, 1, 0]]
+            );
+            assert_eq!(
+                [0, 65, 130, 195].map(|j| i(&table[j], "turn")),
+                [11, -1, -1, 14]
+            );
+        }
+    }
+    let file = load(root, "census");
+    let results = rows(&file);
+    for pair in results.chunks_exact(2) {
+        assert_eq!(pair[0]["label"], "history");
+        assert_eq!(pair[1]["label"], "answer");
+        assert_eq!(i(&pair[1], "records"), i(&pair[0], "records"));
+        assert_eq!(
+            ["a", "b", "other"].map(|k| i(&pair[0], k)),
+            [14550, 2196, 34033]
+        );
+        for r in pair {
+            assert_eq!(i(r, "a") + i(r, "b") + i(r, "other"), 50779);
+            assert_eq!(
+                ["right", "wrong", "unseen", "unclear"]
+                    .map(|k| i(r, k))
+                    .iter()
+                    .sum::<i32>(),
+                25272
+            );
+            if i(r, "samples") == 33 {
+                assert_eq!(i(r, "ambiguous"), 0);
+                assert_eq!(
+                    i(r, "unseen"),
+                    if i(r, "gain") == 16 { 23062 } else { 25272 }
+                );
+                assert_eq!(i(r, "wrong"), 0);
+            }
+        }
+    }
+}
+
+fn surface(root: &Path) {
+    let file = load(root, "surface");
+    let frames = rows(&file);
+    let file = load(root, "renewal");
+    let free = rows(&file);
+    for (t, ring) in frames.chunks_exact(24).enumerate() {
+        let mut book = 0.;
+        for (j, r) in ring.iter().enumerate() {
+            assert_eq!((i(r, "t"), i(r, "site")), (t as i32, j as i32));
+            let previous = |x: usize, key: &str| {
+                if t == 0 {
+                    0.
+                } else {
+                    n(&frames[24 * (t - 1) + x], key)
+                }
+            };
+            near(n(r, "in_a"), previous((j + 23) % 24, "out_a"));
+            near(n(r, "in_b"), previous((j + 1) % 24, "out_b"));
+            let old = if t == 0 && j == 0 {
+                4.5
+            } else {
+                previous(j, "energy")
+            };
+            let e = energy(n(r, "q"), n(r, "p"));
+            near(e, n(r, "energy"));
+            near(e - old, n(r, "deposit"));
+            let outgoing = (n(r, "out_a").powi(2) + n(r, "out_b").powi(2)) / 2.;
+            near(
+                outgoing + n(r, "deposit"),
+                (n(r, "in_a").powi(2) + n(r, "in_b").powi(2)) / 2.,
+            );
+            book += e + outgoing;
+        }
+        near(book, 4.5);
+        for k in ["q", "p", "energy", "in_a", "in_b", "out_a", "out_b"] {
+            near(n(&ring[0], k), n(&free[t], k));
+        }
+        near(n(&ring[12], "energy"), n(&free[t], "other_energy"));
+    }
+}
+
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().collect();
     let path = match args.as_slice() {
@@ -882,6 +1122,8 @@ fn main() -> ExitCode {
     histories(root);
     decisions(root);
     construction(root);
+    followup(root);
+    surface(root);
     ring(root);
     println!(
         "Verified optical records, interventions, decisions and 202 independent periodic replays"
