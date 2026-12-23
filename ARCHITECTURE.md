@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The seventeen library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The eighteen library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -46,6 +46,7 @@ The seventeen library crates and their experiments form a family of models. The 
 | [Span](research/aether-span/src/lib.rs) | Rotary polarizations, recording oscillations and optional axial motion | Local comparison at every contact, ordered neighbours, material law, a shared step and a tested mirror assumption | Can both points and their ruler form again with enough evidence to compare two lengths? |
 | [Knock](research/aether-knock/src/lib.rs) | Local angle and rate, two signed streams | Permanent contacts, order, phase, simultaneous flight, overlap coupling and a free laboratory tap | Can light create the very motion it is being used to detect? |
 | [Vestige](research/aether-vestige/src/lib.rs) | Wrapped phase, rate, two travelling amplitudes and any paid light still in flight | Fixed ordered channels and layer permutations, a synchronous flight, material draws and an imposed energy scale at the loads | Does a returning motion know whose earlier light was necessary? |
+| [Landfall](research/aether-landfall/src/lib.rs) | A multiset of signed amplitudes survives each optical overlap | Four-way scattering, a finite overlap, paid loads, separable fronts, mixing law and external opportunities | Can a whole field recur after the place of observation disappears? |
 
 ## Build a system from a consequence
 
@@ -94,6 +95,8 @@ In [Duet](research/aether-vigil/src/duet.rs) a routed beam goes to another ident
 [Knock](docs/notes/ETHER_KNOCK.md) gives up the other end of the measurement. At each meeting the [medium](research/aether-knock/src/medium.rs) rotates the even optical amplitude with a local angular rate. It never asks whether a partner exists. The [writer and reader](research/aether-knock/src/aperture.rs) operate at one cut. In the [closed world](research/aether-knock/src/closed.rs) another contact replaces that cut. All later activity then comes from a single initial store of motion.
 
 [Vestige](docs/notes/ETHER_VESTIGE.md) imports only the optical and mechanical contact of Knock. The [new field](research/aether-vestige/src/field.rs) wraps the angle after each flight and pays at a crest. A turn is scored in a [separate experiment](research/aether-vestige/examples/bench/mod.rs). Its accumulated displacement never enters the contact. A fixed permutation gives forty-nine places exactly the same local history while changing which of their [earlier departures](docs/vestige/splice.csv) are needed for a later rotation. The [junction](research/aether-vestige/src/junction.rs) spends actual work from three ports to drive two smaller contacts. It has no knowledge of a past event or of when to stop.
+
+[Landfall](docs/notes/ETHER_LANDFALL.md) removes the receiving site. The [material](research/aether-landfall/src/encounter.rs) gets four amplitudes. Every overlap ends. The [active gas](research/aether-landfall/src/radiance.rs) returns only moving exits and chooses four participants by their energies. Its [fixed-capacity control](research/aether-landfall/src/pool.rs) can spend a vacant channel. Optical collectors, supplied light and any draw generator have explicit roles. Only the [laboratory](research/aether-landfall/examples/tide.rs) searches backwards, associates old and new encounters and compares whole worlds. The [five-front instrument](docs/landfall/SURPLUS.md) runs on the same forward material.
 
 ## Follow one observation through the code
 
@@ -163,6 +166,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - In [Span](docs/span/PROCESS.md) both persistent and freshly started children can exchange every local record they have. The first six exchanges match across two geometries. A different test gives one reader the same six inputs with a partner present or late.
 - In [Knock](docs/knock/PROCESS.md) the parent keeps both history labels and all mechanical state. A [child judge](research/aether-knock/src/protocol.rs) receives four optical codes at a time. Replacement can create 42 slots of overlap. A fresh reader on an independent dark line can also recover a sign after the writer exits and every travelling ray disappears.
 - [Vestige](docs/vestige/PROCESS.md) invokes a [new process](research/aether-vestige/src/main.rs) on every payment at a tapped site. Each receives one signed count. Neither silence nor an earlier action is transmitted. A separate [physical load](docs/vestige/LOAD.md) acts on each eligible pulse directly. The bench alone can distinguish a reply from a coincident arrival by interrupting a past departure in another run.
+- [Landfall](docs/landfall/PROCESS.md) launches a fresh encounter with four numbers and a separate service with one paid sign. The [continuous instrument](research/aether-landfall/src/main.rs) accepts a line of additional light per opportunity. Its two outputs hear different work when [a turn is charged for reporting](docs/landfall/HOME.md#two-small-departures).
 
 ## Transport
 

@@ -84,6 +84,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **15 · [Vestige](ETHER_VESTIGE.md)** removes the continuous witness. Forty-nine sites receive the same light. Only one needs its own first departure to turn again. Old motion can still direct new work. [Observatory](../vestige/index.html) · [One connected world](../vestige/index.html#crossed) · [Evidence and replay](../vestige/README.md)
 
+**16 · [Landfall](ETHER_LANDFALL.md)** removes the place that continued to receive the light. A later turn can have the same surroundings with or without an earlier observer. A report of the return itself can keep the field at work. [Observatory](../landfall/index.html) · [Charge for proof](../landfall/index.html#dark) · [Evidence and replay](../landfall/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

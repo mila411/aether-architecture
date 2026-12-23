@@ -6,7 +6,23 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the seventeen research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the eighteen research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 16 · A place that can disappear
+
+[Disperse the observer and its place](../docs/notes/ETHER_LANDFALL.md). Let four signed fronts meet without an address. Compare two histories under which the entire present agrees. The following two replays give a single positive receipt each. Only the first had an earlier observer. The selected seed is the first successful prefix in the [search record](../docs/landfall/selection.csv).
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-landfall --bin landfall --example landfall_measure
+bin=target/release/landfall
+for past in born apart
+do
+    ("$bin" spray "$past" && echo -1.5) | "$bin" drift 327661 4
+done
+target/release/examples/landfall_measure renewals
+```
+
+[Observatory](../docs/landfall/index.html) · [Design](../docs/landfall/PROTOCOL.md) · [Meeting](aether-landfall/src/encounter.rs) · [Active medium](aether-landfall/src/radiance.rs) · [A load without a seat](../docs/landfall/LOAD.md) · [Return the whole field](../docs/landfall/HOME.md) · [All tables](../docs/landfall/README.md)
 
 ## Construction 15 · A reply with no surviving witness
 
