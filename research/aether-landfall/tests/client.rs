@@ -132,3 +132,21 @@ fn fresh_sprays_are_distinct_orders_of_the_same_light() {
     assert_eq!(bags[0].len(), 28);
     assert_eq!(bags[0], bags[1]);
 }
+
+#[test]
+fn a_paid_return_can_leave_more_work_in_the_dark() {
+    let input = format!("-2 0.5 1 1\n0.25\n-1\n-0.25\n{}", "\n".repeat(16));
+    let free = fresh(&["live", "2130"], &input);
+    let first = fresh(&["live", "2130", "first", "0.015625"], &input);
+    let turn = fresh(&["live", "2130", "turn", "0.015625"], &input);
+    assert!(free.status.success() && first.status.success() && turn.status.success());
+    assert_eq!(free.stdout, b"+\n-\n");
+    assert_eq!(turn.stdout, free.stdout);
+    assert_eq!(first.stdout, b"+\n-\n+\n-\n-\n+\n");
+    assert!(!fresh(&["live", "2130", "turn", "NaN"], &input)
+        .status
+        .success());
+    assert!(!fresh(&["live", "2130", "label", "1"], &input)
+        .status
+        .success());
+}

@@ -12,7 +12,7 @@ use std::{
 };
 
 const USAGE: &str =
-    "landfall demo | launch +/- | five | live SEED | inherit +/- FEED PRICE | spray born|apart [PRICE] | meet | report PRICE | serve | pour +/- | mix|drift SEED OPPORTUNITIES";
+    "landfall demo | launch +/- | five | live SEED [first|turn PRICE] | inherit +/- FEED PRICE | spray born|apart [PRICE] | meet | report PRICE | serve | pour +/- | mix|drift SEED OPPORTUNITIES";
 
 fn input() -> Result<String, &'static str> {
     let mut text = String::new();
@@ -128,7 +128,15 @@ fn run(args: &[String]) -> Result<(), &'static str> {
             };
             send(optics::launch(s));
         }
-        [cmd, seed] if cmd == "live" => {
+        [cmd, seed, extra @ ..] if cmd == "live" => {
+            let (second, price) = match extra {
+                [] => (false, 0.),
+                [port, price] if matches!(port.as_str(), "first" | "turn") => {
+                    (port == "turn", fee(price)?)
+                }
+                _ => return Err(USAGE),
+            };
+            let law = NORMAL.with_report(price);
             let mut gas = Radiance::new(Vec::new());
             let mut rng = Draw::new(seed.parse().map_err(|_| "bad seed")?);
             // Each line offers more light (possibly none) and one opportunity.
@@ -142,9 +150,9 @@ fn run(args: &[String]) -> Result<(), &'static str> {
                     }
                     gas.admit(v);
                 }
-                if let Some((_, e)) = gas.stir(NORMAL, &mut rng)? {
-                    for stroke in e.strokes() {
-                        deliver(stroke);
+                if let Some((_, e)) = gas.stir(law, &mut rng)? {
+                    for m in e.0 {
+                        deliver(if second { m.completion() } else { m.stroke() });
                     }
                 }
             }
