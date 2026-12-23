@@ -157,6 +157,7 @@ impl<'a> Flight<'a> {
         };
         let bound = arcs.iter().map(|a| a.crush()).fold(f64::INFINITY, f64::min);
         let mut deadlines = vec![f64::INFINITY; n];
+        let mut expanding = vec![];
         for (i, at) in deadlines.iter_mut().enumerate() {
             if n == 1 || initial.1.is_some_and(|s| s.count == n) {
                 break;
@@ -213,9 +214,27 @@ impl<'a> Flight<'a> {
                     *at = root(Some(hi), lost)?;
                 }
             } else {
-                let limit = f.taken(i, f64::INFINITY).iter().sum::<f64>();
-                if limit > arcs[i].width {
-                    *at = root(None, gone)?;
+                expanding.push(i);
+            }
+        }
+        if !expanding.is_empty() {
+            // Only the FIRST intersection must be bracketed. Trying to
+            // date every hypothetical crossing in isolation made a
+            // parallel pair block real, earlier collisions elsewhere.
+            let mut hi = deadlines.iter().copied().fold(f64::INFINITY, f64::min);
+            if !hi.is_finite() {
+                hi = 1.;
+                while !expanding.iter().any(|&i| f.width(i, hi) <= 0.) {
+                    hi *= 2.;
+                    if !hi.is_finite() {
+                        return Err("uncertified terminal fan");
+                    }
+                }
+            }
+            hi += hi * (256. * f64::EPSILON);
+            for i in expanding {
+                if f.width(i, hi) <= 0. {
+                    deadlines[i] = root(Some(hi), |t| f.width(i, t) <= 0.)?;
                 }
             }
         }
@@ -286,10 +305,6 @@ impl<'a> Flight<'a> {
         let consume = |d: f64, m: f64, other: f64| {
             if d == 0. {
                 return 0.;
-            }
-            if t == f64::INFINITY {
-                let k = m.sqrt();
-                return d / (k * (k + other.sqrt()));
             }
             let a = (1. + m * t).max(0.).sqrt();
             let b = (1. + other * t).max(0.).sqrt();
