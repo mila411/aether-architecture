@@ -23,6 +23,25 @@ pub struct Yield {
 }
 
 impl Flux {
+    pub(crate) fn excess(self, start: f64, span: f64, g: f64) -> f64 {
+        let shifted = Self {
+            jump: self.gap(start),
+            left: self.left / (1. + self.left * start),
+            right: self.right / (1. + self.right * start),
+            tail: None,
+        };
+        shifted.loss(span) - span * (g.powi(3) / 12.)
+    }
+    // Work still to come before the threshold on parallel expanding
+    // ramps. Factoring twice at g protects the last stroke at closure.
+    pub(crate) fn rest(self, t: f64, g: f64) -> Option<f64> {
+        if self.left != self.right || self.left <= 0. {
+            return None;
+        }
+        let factor = 1. + self.left * t;
+        let v = self.jump / factor;
+        Some((v - g).max(0.).powi(2) * (v + 2. * g) / (24. * (self.left / factor)))
+    }
     fn segment(self, lo: f64, hi: f64, g: f64) -> Result<Option<Turn>> {
         // On each side of the vertex of (1+m t)(1+n t) the
         // jump is monotone. No sampling interval can miss a burst.
@@ -50,23 +69,20 @@ impl Flux {
         if !(start < end && end.is_finite()) {
             return Err("yield interval below resolution");
         }
-        // Restart the same analytic flux at the crossing to avoid
-        // cancellation with energy already dissipated before it.
-        let shifted = Self {
-            jump: self.gap(start),
-            left: self.left / (1. + self.left * start),
-            right: self.right / (1. + self.right * start),
-            tail: None,
-        };
-        let span = end - start;
-        let amount = shifted.loss(span) - span * (g.powi(3) / 12.);
+        let amount = if !b { self.rest(start, g) } else { None }
+            .unwrap_or_else(|| self.excess(start, end - start, g));
         if !(amount > 0. && amount.is_finite()) {
             return Err("yield work below resolution");
         }
         Ok(Some(Turn { start, end, amount }))
     }
 
-    fn above(self, end: Option<f64>, g: f64, mut deliver: impl FnMut(Turn)) -> Result<()> {
+    pub(crate) fn above(
+        self,
+        end: Option<f64>,
+        g: f64,
+        mut deliver: impl FnMut(Turn),
+    ) -> Result<()> {
         // A positive stationary point inside the flight can only
         // be a minimum of the jump, between slopes of opposite signs.
         let hi = end.unwrap_or(f64::INFINITY);
@@ -87,12 +103,17 @@ impl Flux {
     }
 }
 
-/// Integrate local excess power. All retrospective statistics,
-/// including the absolute dates in the callback, are laboratory data.
-pub fn mill(mut u: Field, g: f64, mut record: impl FnMut(Turn)) -> Result<Yield> {
+pub(crate) fn validate(g: f64) -> Result<()> {
     if !(g > 0. && g.is_finite() && g.powi(3) > 0. && g.powi(3).is_finite()) {
         return Err("positive resolvable yield threshold required");
     }
+    Ok(())
+}
+
+/// Integrate local excess power. All retrospective statistics,
+/// including the absolute dates in the callback, are laboratory data.
+pub fn mill(mut u: Field, g: f64, mut record: impl FnMut(Turn)) -> Result<Yield> {
+    validate(g)?;
     let initial = u.energy();
     let steady = 0.5 * u.momentum().powi(2) / u.period();
     let mut out = Yield::default();

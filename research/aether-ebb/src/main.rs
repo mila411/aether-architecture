@@ -64,6 +64,12 @@ fn run() -> Result<()> {
                 &mut out,
             );
         }
+        Some("press") if args.len()>=5=>{
+            let v=args[4..].iter().map(|s|number(s)).collect::<Result<Vec<_>>>()?;
+            let u=Field::through(number(&args[3])?,&v)?;
+            aether_ebb::press(u,number(&args[1])?,number(&args[2])?,|_|line(&mut out,"W"))?;
+            return Ok(());
+        }
         Some("mill" | "gauge") if args.len() >= 4 => {
             let v = args[3..]
                 .iter()
@@ -121,7 +127,7 @@ fn run() -> Result<()> {
         _ => {
             return Err(concat!(
                 "ebb listen PERIOD U... | fork BIAS [SHARE TICK WORK pool|spill] | ",
-                "standby N|never | mill G PERIOD U... | wave SIGN AGE | pair GAP G | ",
+                "standby N|never | mill G PERIOD U... | press G PRICE PERIOD U... | wave SIGN AGE | pair GAP G | ",
                 "cascade PROFILE G | rough PRICE | gauge SPAN PERIOD U... | sense BIAS SPAN"
             ))
         }

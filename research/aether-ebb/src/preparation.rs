@@ -129,3 +129,10 @@ pub fn aperture(b: f64) -> Result<Field> {
     });
     Field::new(v)
 }
+
+/// Matched velocity distributions. Reflect just the interior of the
+/// positive half and extend both profiles by odd symmetry.
+pub fn reordered(reverse: bool) -> Result<Field> {
+    let (a, b) = if reverse { (3., 2.) } else { (2., 3.) };
+    Field::through(10., &[0., 1., a, b, 1., 0., -1., -b, -a, -1.])
+}
