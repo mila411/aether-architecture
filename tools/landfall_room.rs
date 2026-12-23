@@ -50,6 +50,10 @@ fn table(
 
 fn main() {
     let views=[
+        table("tide",148,"case route step a b c d out_a out_b out_c out_d positive negative turns source work remaining moving cumulative home",28,|r|r[1]=="0"||r[2]=="9"),
+        table("renewals",8,"case test seeds turns signs home",8,|_|true),
+        table("vanishing",54,"exponent fee turns moving first second third fourth fifth ideal_faint weight two_acts next_acts after_acts home",54,|_|true),
+        table("dark",220,"test seed step contact moving positive negative turns reported paid remaining home",40,|r|r[1]=="2130"),
         table("trace",768,"seed units step a b c d exact positive negative turns reported paid energy moving alias_equal",144,
             |r|r[2].parse::<u8>().unwrap()<=6),
         table("processes",30,"past units step a b c d out_a out_b out_c out_d settle decline work",24,
