@@ -62,3 +62,29 @@ fn a_positive_yield_threshold_can_set_its_own_resolution() {
     near(y.first.unwrap(), 8. / 7.);
     near(y.last.unwrap(), 14.);
 }
+
+#[test]
+fn countably_many_productive_folds_with_no_first_one() {
+    use aether_ebb::rough::{exposure, strokes, truncate};
+    for n in [1, 4, 12, 24, 32] {
+        let w = 2f64.powi(-n);
+        let v = mill(truncate(n as u32).unwrap(), 1., |_| {}).unwrap();
+        near(v.work, (1. - w) / 12.);
+        near(v.first.unwrap(), w / 4.);
+        near(v.last.unwrap(), 0.375);
+    }
+    for t in [0.01, 0.08, 0.125, 0.186] {
+        let a = exposure(t).unwrap();
+        assert!(a.open == 1 || a.open == 2);
+        let b = exposure(t / 2.).unwrap();
+        near(b.power, a.power);
+        near(b.work, 0.5 * a.work);
+    }
+    near(exposure(0.375).unwrap().work, 1. / 12.);
+    assert_eq!(exposure(0.).unwrap().open, 0);
+    assert!(exposure(1e-100).unwrap().power > 0.);
+    assert_eq!(strokes(0.01).unwrap().len(), 7);
+    assert_eq!(strokes(1. / 24.).unwrap(), [0.375]);
+    assert!(strokes(0.05).unwrap().is_empty());
+    assert!(strokes(0.).is_err());
+}

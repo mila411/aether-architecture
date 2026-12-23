@@ -31,6 +31,12 @@ fn run() -> Result<()> {
     let mut out = io::stdout().lock();
     let mut meter = Meter::default();
     let u = match args.first().map(String::as_str) {
+        Some("rough") if args.len() == 2 => {
+            for _ in aether_ebb::rough::strokes(number(&args[1])?)? {
+                line(&mut out, "W")?;
+            }
+            return Ok(());
+        }
         Some("cascade") if args.len() == 3 => {
             let preparation = match args[1].as_str() {
                 "slow" => Cascade::Slow,
@@ -107,7 +113,7 @@ fn run() -> Result<()> {
             return Err(concat!(
                 "ebb listen PERIOD U... | fork BIAS [SHARE TICK WORK pool|spill] | ",
                 "standby N|never | mill G PERIOD U... | wave SIGN AGE | pair GAP G | ",
-                "cascade PROFILE G"
+                "cascade PROFILE G | rough PRICE"
             ))
         }
     };

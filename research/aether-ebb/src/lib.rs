@@ -13,6 +13,7 @@ mod minima;
 pub use meter::{Account, Join, Meter, Pulse, Stroke};
 pub use mill::{mill, Turn, Yield};
 pub mod preparation;
+pub mod rough;
 pub use field::{Arc, Field, Flight};
 pub use flux::Flux;
 

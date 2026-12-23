@@ -22,6 +22,9 @@ impl Flux {
         if self.jump == 0. {
             return 0.;
         }
+        if self.left == self.right {
+            return self.jump / (1. + self.left * t);
+        }
         self.jump / ((1. + self.left * t).sqrt() * (1. + self.right * t).sqrt())
     }
 
