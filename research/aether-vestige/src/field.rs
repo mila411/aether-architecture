@@ -117,6 +117,8 @@ pub enum Wiring {
     Ring,
     Advance,
     Reciprocal,
+    /// Exchange both incoming channels at two sites of the advancing stack.
+    Splice,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -140,15 +142,23 @@ impl Bonds {
     pub fn receivers(self, i: usize) -> (usize, usize) {
         let (layer, x) = (i / self.width, i % self.width);
         let ahead = (layer + 1) % self.depth;
+        let right = (x + 1) % self.width;
+        let left = (x + self.width - 1) % self.width;
+        let crossed = |site| {
+            let other = self.depth / 2;
+            if site == 0 && (ahead == 0 || ahead == other) {
+                other - ahead
+            } else {
+                ahead
+            }
+        };
         let (a, b) = match self.wiring {
             Wiring::Ring => (layer, layer),
             Wiring::Advance => (ahead, ahead),
+            Wiring::Splice => (crossed(right), crossed(left)),
             Wiring::Reciprocal => (ahead, (layer + self.depth - 1) % self.depth),
         };
-        (
-            self.index(a, (x + 1) % self.width),
-            self.index(b, (x + self.width - 1) % self.width),
-        )
+        (self.index(a, right), self.index(b, left))
     }
 }
 

@@ -8,6 +8,7 @@ fn main() {
         "paths" | "episodes" | "intervene" | "routes" | "cuts" | "sparks" | "elsewhere"
         | "tied" | "local" => bench::causes(&key),
         "ask" => bench::ask(),
+        "splice" => bench::splice(),
         "coupled" | "controls" | "window" | "pair" => bench::joined(&key),
         "junction" | "draws" | "scale" | "switches" | "repeat" => bench::twins(&key),
         "hold" | "rebuild" | "refine" | "routes_mesh" | "frontier" | "both" | "mesh"

@@ -17,13 +17,18 @@ fn trace(mut w: World, slots: usize, control: &str) -> Run {
     let law = w.material.law;
     let map = w.bonds;
     let across = map.index(0, WIDTH / 2);
-    let upstream = map.index(DEPTH - WIDTH / 2, WIDTH / 2);
+    let entry = if map.wiring == Wiring::Splice {
+        DEPTH / 2
+    } else {
+        0
+    };
+    let upstream = map.index((entry + DEPTH - WIDTH / 2) % DEPTH, WIDTH / 2);
     let (source_a, source_b) = match map.wiring {
         Wiring::Ring => (across, across),
-        Wiring::Advance => (upstream, upstream),
+        Wiring::Advance | Wiring::Splice => (upstream, upstream),
         Wiring::Reciprocal => (upstream, map.index(WIDTH / 2, WIDTH / 2)),
     };
-    let donor = map.index(DEPTH - WIDTH, 0);
+    let donor = map.index((entry + DEPTH - WIDTH) % DEPTH, 0);
     let mut r = Run {
         a: vec![],
         b: vec![],

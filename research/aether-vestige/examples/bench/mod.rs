@@ -108,6 +108,7 @@ fn route(w: Wiring) -> &'static str {
         Wiring::Ring => "ring",
         Wiring::Advance => "advance",
         Wiring::Reciprocal => "reciprocal",
+        Wiring::Splice => "splice",
     }
 }
 const WIRES: [Wiring; 3] = [Wiring::Ring, Wiring::Advance, Wiring::Reciprocal];
@@ -141,3 +142,5 @@ mod limits;
 pub use limits::limits;
 mod phase;
 pub use phase::phase;
+mod splice;
+pub use splice::splice;

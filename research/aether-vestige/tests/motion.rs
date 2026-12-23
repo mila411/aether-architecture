@@ -4,7 +4,12 @@ use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 #[test]
 fn permutations_are_paid_once_including_asymmetric_light() {
-    for wiring in [Wiring::Ring, Wiring::Advance, Wiring::Reciprocal] {
+    for wiring in [
+        Wiring::Ring,
+        Wiring::Advance,
+        Wiring::Reciprocal,
+        Wiring::Splice,
+    ] {
         let bonds = Bonds {
             width: 7,
             depth: 5,
@@ -17,7 +22,7 @@ fn permutations_are_paid_once_including_asymmetric_light() {
             let (j, k) = bonds.receivers(i);
             a.push(j);
             b.push(k);
-            if wiring != Wiring::Advance {
+            if matches!(wiring, Wiring::Ring | Wiring::Reciprocal) {
                 assert_eq!(bonds.receivers(j).1, i);
             }
         }
