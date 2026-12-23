@@ -1,0 +1,9 @@
+launch,price,live,late,again,from_start,from_cut
+a,0.01,-,-,-,-,-
+b,0.01,WWWWWW,-,WWWWWW,original.duplicate.duplicate.duplicate.duplicate.duplicate.duplicate.duplicate.duplicate.duplicate.duplicate.duplicate,original.duplicate.duplicate.duplicate.duplicate.duplicate
+a,0.0625,-,-,-,-,-
+b,0.0625,W,-,W,original.duplicate,original
+a,0.068359375,-,-,-,-,-
+b,0.068359375,W,-,W,original.duplicate,original
+a,0.125,-,-,-,-,-
+b,0.125,-,-,-,-,-
