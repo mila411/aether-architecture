@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The eighteen library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The nineteen library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -47,6 +47,7 @@ The eighteen library crates and their experiments form a family of models. The r
 | [Knock](research/aether-knock/src/lib.rs) | Local angle and rate, two signed streams | Permanent contacts, order, phase, simultaneous flight, overlap coupling and a free laboratory tap | Can light create the very motion it is being used to detect? |
 | [Vestige](research/aether-vestige/src/lib.rs) | Wrapped phase, rate, two travelling amplitudes and any paid light still in flight | Fixed ordered channels and layer permutations, a synchronous flight, material draws and an imposed energy scale at the loads | Does a returning motion know whose earlier light was necessary? |
 | [Landfall](research/aether-landfall/src/lib.rs) | A multiset of signed amplitudes survives each optical overlap | Four-way scattering, a finite overlap, paid loads, separable fronts, mixing law and external opportunities | Can a whole field recur after the place of observation disappears? |
+| [Ebb](research/aether-ebb/src/lib.rs) | One continuous velocity field steepens, dissipates and can erase distinctions between pasts | Ordered phase, extent, external evolution parameter, entropy law and passive loads | When will light next meet itself and who can afford to wait? |
 
 ## Build a system from a consequence
 
@@ -97,6 +98,8 @@ In [Duet](research/aether-vigil/src/duet.rs) a routed beam goes to another ident
 [Vestige](docs/notes/ETHER_VESTIGE.md) imports only the optical and mechanical contact of Knock. The [new field](research/aether-vestige/src/field.rs) wraps the angle after each flight and pays at a crest. A turn is scored in a [separate experiment](research/aether-vestige/examples/bench/mod.rs). Its accumulated displacement never enters the contact. A fixed permutation gives forty-nine places exactly the same local history while changing which of their [earlier departures](docs/vestige/splice.csv) are needed for a later rotation. The [junction](research/aether-vestige/src/junction.rs) spends actual work from three ports to drive two smaller contacts. It has no knowledge of a past event or of when to stop.
 
 [Landfall](docs/notes/ETHER_LANDFALL.md) removes the receiving site. The [material](research/aether-landfall/src/encounter.rs) gets four amplitudes. Every overlap ends. The [active gas](research/aether-landfall/src/radiance.rs) returns only moving exits and chooses four participants by their energies. Its [fixed-capacity control](research/aether-landfall/src/pool.rs) can spend a vacant channel. Optical collectors, supplied light and any draw generator have explicit roles. Only the [laboratory](research/aether-landfall/examples/tide.rs) searches backwards, associates old and new encounters and compares whole worlds. The [five-front instrument](docs/landfall/SURPLUS.md) runs on the same forward material.
+
+[Ebb](docs/notes/ETHER_EBB.md) replaces the quartet and the draw. The [field](research/aether-ebb/src/field.rs) fits moving shocks between affine pieces. [Fluxes](research/aether-ebb/src/flux.rs) spend energy continuously. A [clock](research/aether-ebb/src/meter.rs) holds a partial stroke. The [mill](research/aether-ebb/src/mill.rs) takes excess power. The [press](research/aether-ebb/src/press.rs) retains that excess only under pressure. A [second material](research/aether-ebb/src/gauge.rs) follows expansion. Neither the [laboratory cut](research/aether-ebb/examples/action.rs) nor a numerical search for a root delivers a pulse. [Analytic families](docs/ebb/SCALES.md) bypass the finite drawing’s need for a first event. [Numerical invariants](docs/ebb/ACCURACY.md) belong to the implementation.
 
 ## Follow one observation through the code
 
@@ -167,6 +170,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - In [Knock](docs/knock/PROCESS.md) the parent keeps both history labels and all mechanical state. A [child judge](research/aether-knock/src/protocol.rs) receives four optical codes at a time. Replacement can create 42 slots of overlap. A fresh reader on an independent dark line can also recover a sign after the writer exits and every travelling ray disappears.
 - [Vestige](docs/vestige/PROCESS.md) invokes a [new process](research/aether-vestige/src/main.rs) on every payment at a tapped site. Each receives one signed count. Neither silence nor an earlier action is transmitted. A separate [physical load](docs/vestige/LOAD.md) acts on each eligible pulse directly. The bench alone can distinguish a reply from a coincident arrival by interrupting a past departure in another run.
 - [Landfall](docs/landfall/PROCESS.md) launches a fresh encounter with four numbers and a separate service with one paid sign. The [continuous instrument](research/aether-landfall/src/main.rs) accepts a line of additional light per opportunity. Its two outputs hear different work when [a turn is charged for reporting](docs/landfall/HOME.md#two-small-departures).
+- In [Ebb](docs/ebb/CLOCKS.md) the [harness](research/aether-ebb/examples/clients.rs) sends one `T` or `W` to a separate [standby](research/aether-ebb/src/client.rs) and waits for its answer with the pipe open. [Replaying a press](docs/ebb/STAMP.md) can deliver the same job to a receiver with a memory and one without. Only the receiver is a separate process. Field evolution, the laboratory clock and the choice to replay live in the parent.
 
 ## Transport
 
