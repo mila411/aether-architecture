@@ -77,6 +77,10 @@ impl Receiver {
             lost_light: g.scale * hit.out.energy(),
         }
     }
+    pub(crate) fn swap_motion(&mut self, other: &mut Self) {
+        std::mem::swap(&mut self.motion, &mut other.motion)
+    }
+
     /// External intervention. Even a queued pulse remains in flight.
     pub fn clear_motion(&mut self) -> f64 {
         self.glass.scale

@@ -4,5 +4,6 @@
 pub mod field;
 pub use aether_knock::medium::{Law, Light, Rotor};
 pub mod glass;
+pub mod junction;
 pub mod launch;
 pub mod shutter;
