@@ -181,7 +181,7 @@ impl<'a> Flight<'a> {
                 }
                 continue;
             }
-            let gone = |t| f.taken(i, t).iter().sum::<f64>() >= arcs[i].width;
+            let gone = |t| f.width(i, t) <= 0.;
             if bound.is_finite() {
                 // A shrinking corner can round a few ulps before a
                 // neighbouring collision. Search across the grouping
@@ -209,9 +209,15 @@ impl<'a> Flight<'a> {
                 return Err("unresolved simultaneous focus");
             }
             f.end = Some(end);
-            f.kept = (0..n)
-                .filter(|&i| deadlines[i] - end > 128. * f64::EPSILON * end)
-                .collect();
+            // First foci of a continuous launch are direct ratios.
+            // Do not fuse nearby dates with the search tolerance used
+            // for interacting shocks.
+            let tolerance = if initial.shocks() == 0 {
+                0.
+            } else {
+                128. * f64::EPSILON * end
+            };
+            f.kept = (0..n).filter(|&i| deadlines[i] - end > tolerance).collect();
             if f.kept.is_empty() {
                 return Err("lost the whole period");
             }
@@ -224,6 +230,28 @@ impl<'a> Flight<'a> {
             return Err("unresolved shock energy");
         }
         Ok(f)
+    }
+
+    // Separation of the two fitted boundaries. Rationalising
+    // a/(a+b) - 1/2 preserves the small relative speed of nearly
+    // parallel lines. In a long flight, subtracting swallowed labels
+    // from the launch width can lose even the sign of this quantity.
+    fn width(&self, i: usize, t: f64) -> f64 {
+        let p = self.initial.0[i];
+        let l = self.fluxes[i];
+        let r = self.fluxes[(i + 1) % self.fluxes.len()];
+        let m = p.slope();
+        let a = (1. + m * t).max(0.).sqrt();
+        let correction = |d: f64, o: f64| {
+            if d == 0. || m == o {
+                return 0.;
+            }
+            let b = (1. + o * t).max(0.).sqrt();
+            0.5 * d * ((m - o) * t / (a + b).powi(2))
+        };
+        let closing = 0.5 * (l.jump + r.jump) - (p.finish - p.start);
+        let extra = correction(l.jump, l.left) + correction(r.jump, r.right);
+        (-extra).mul_add(t, (-closing).mul_add(t, p.width))
     }
 
     /// The amount of the *initial* affine interval swallowed from each
@@ -326,7 +354,7 @@ impl<'a> Flight<'a> {
             }
             let m = a.slope();
             let [l, r] = self.taken(i, t);
-            let w = (a.width - l - r) * (1. + m * t);
+            let w = self.width(i, t);
             out.push(Arc {
                 width: w,
                 start: a.start + m * l,

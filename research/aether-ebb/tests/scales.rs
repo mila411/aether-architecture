@@ -11,7 +11,7 @@ fn near(a: f64, b: f64) {
 #[test]
 fn more_folds_can_arrive_before_the_first_visible_one() {
     for p in Cascade::ALL {
-        for n in [1, 2, 4, 8, 16, 24, 32, 40] {
+        for n in [1, 2, 4, 8, 16, 24, 32, 40, 48, 52] {
             let w = 2f64.powi(-n);
             let mut u = p.truncate(n as u32).unwrap();
             near(u.energy() + p.remainder(w), p.remainder(1.));
@@ -22,6 +22,24 @@ fn more_folds_can_arrive_before_the_first_visible_one() {
                 u = next;
             }
             assert_eq!(u.shocks(), n as usize);
+            if p != Cascade::Together {
+                assert_eq!(dates.len(), n as usize);
+                for (i, &date) in dates.iter().enumerate() {
+                    let k = if p == Cascade::After {
+                        n - i as i32
+                    } else {
+                        1 + i as i32
+                    };
+                    let w = 2f64.powi(-k);
+                    let expected = match p {
+                        Cascade::Slow => 1. / w,
+                        Cascade::Before => 1. / (1. + w),
+                        Cascade::After => 1. / (1. - w),
+                        _ => unreachable!(),
+                    };
+                    assert!((date - expected).abs() <= 32. * f64::EPSILON * expected);
+                }
+            }
             match p {
                 Cascade::Slow => {
                     near(dates[0], 2.);
