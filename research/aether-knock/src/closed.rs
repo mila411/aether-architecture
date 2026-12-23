@@ -31,6 +31,16 @@ impl Ring {
     pub fn energy(&self) -> f64 {
         self.rest.law().energy(self.origin) + self.rest.bound() + self.flying()
     }
+    /// External interventions for the closed-loop controls.
+    pub fn discard_offer(&mut self) -> f64 {
+        std::mem::take(&mut self.from).energy()
+    }
+    pub fn forget_origin(&mut self) -> f64 {
+        self.rest.law().energy(std::mem::take(&mut self.origin))
+    }
+    pub fn take_departure(&mut self, site: usize) -> f64 {
+        self.rest.collect_pair(site)
+    }
     pub fn remove(&mut self, site: usize) -> f64 {
         -self.rest.replace(site, Rotor::default())
     }

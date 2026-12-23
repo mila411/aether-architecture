@@ -137,6 +137,9 @@ fn main() {
         Some("train_path") => train::train_path(),
         Some("balance") => train::balance(),
         Some("handoff") => train::handoff(),
+        Some("loop_path") => closed::loop_path(),
+        Some("intercept") => closed::intercept(),
+        Some("repeat") => closed::repeat(),
         Some("closed") => closed::closed(),
         _ => {
             eprintln!("select an experiment from docs/knock/README.md");
