@@ -20,6 +20,10 @@ pub(super) fn stack(m: Material, lamp: Launch, width: usize) -> World {
 
 #[derive(Default)]
 struct Score {
+    arc: f64,
+    peak: f64,
+    turn: Option<usize>,
+    turn_sign: i8,
     first: Option<usize>,
     direction: i8,
     first_work: f64,
@@ -30,6 +34,18 @@ struct Score {
     paid: f64,
 }
 impl Score {
+    fn rotate(&mut self, t: usize, law: Law, c: Meeting) {
+        if law.energy(c.after) <= law.stiffness {
+            self.arc = 0.;
+            return;
+        }
+        self.arc += c.arc / TAU;
+        self.peak = self.peak.max(self.arc.abs());
+        if self.arc.abs() >= 1. && self.turn.is_none() {
+            self.turn = Some(t);
+            self.turn_sign = self.arc.signum() as i8;
+        }
+    }
     fn receive(&mut self, t: usize, flash: Option<Flash>) {
         if let Some(f) = flash {
             if self.first.is_none() {
@@ -101,6 +117,7 @@ impl Test {
         let result = self.pair.step(f);
         self.lost += result.rejected;
         for (k, x) in result.ends.iter().enumerate() {
+            self.arm[k].rotate(t, self.law, x.hit);
             self.arm[k].receive(t, x.flash);
             self.lost += x.lost_light;
         }
@@ -171,7 +188,8 @@ impl Test {
     pub(super) fn summary(&self) -> String {
         let [l, r] = &self.arm;
         let (low, high) = self.margin();
-        format!("{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+        format!("{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+          index(l.turn),l.turn_sign,l.peak,index(r.turn),r.turn_sign,r.peak,
           self.extraction,self.prior_peak,index(self.shared),index(self.mismatch),self.same_count,u8::from(self.prepared()),
           index(l.first),l.direction,index(r.first),r.direction,l.payments,r.payments,u8::from(self.first_correct()),
           low,high,low-high,l.first_action(),l.sign(),l.again(),l.actions.len(),l.units,r.first_action(),r.sign(),r.again(),r.actions.len(),r.units,u8::from(self.works()),
@@ -179,7 +197,7 @@ impl Test {
           self.old.map_or(0.,|v|v[0]))
     }
 }
-pub(super) const SUMMARY:&str="cleared,early_peak,common,unequal,pulses,prepared,left_first,left_dir,right_first,right_dir,left_n,right_n,correct,weaker,extra,margin,left_action,left_sign,left_next,left_count,left_units,right_action,right_sign,right_next,right_count,right_units,works,input,stored,lost,released,used,error,old_left";
+pub(super) const SUMMARY:&str="left_turn,left_turn_dir,left_extent,right_turn,right_turn_dir,right_extent,cleared,early_peak,common,unequal,pulses,prepared,left_first,left_dir,right_first,right_dir,left_n,right_n,correct,weaker,extra,margin,left_action,left_sign,left_next,left_count,left_units,right_action,right_sign,right_next,right_count,right_units,works,input,stored,lost,released,used,error,old_left";
 
 fn subject() -> World {
     stack(mat(1. / 16.), Launch::twist(), WIDTH)
