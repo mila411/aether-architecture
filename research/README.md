@@ -13,10 +13,10 @@ Read from the most recent question backwards, or follow the [chronological index
 [Cross two optical paths](../docs/notes/ETHER_VESTIGE.md) and let 49 earlier senders disappear together. Give each new reader just the work released at a single crest. Remove the first departure at one place. Which of the 49 turns disappears? Connect a pair of passive loads to the field and trade just their rates before the shared light arrives.
 
 ```sh
-cargo build --release --offline --locked -j 1 -p aether-vestige --bin vestige --example measure
+cargo build --release --offline --locked -j 1 -p aether-vestige --bin vestige --example vestige_measure
 target/release/vestige demo
 target/release/vestige rebuild
-target/release/examples/measure splice
+target/release/examples/vestige_measure splice
 ```
 
 [Observatory](../docs/vestige/index.html) · [Initial question](../docs/vestige/PROTOCOL.md) · [Motion and transport](aether-vestige/src/field.rs) · [One receipt](../docs/vestige/PROCESS.md) · [Two loads](aether-vestige/src/junction.rs) · [Evidence and replay](../docs/vestige/README.md)

@@ -28,7 +28,7 @@ target/release/vestige strokes
 
 ## Reproduce all 34 tables
 
-[The frozen source and measurements](https://github.com/mila411/aether-architecture/tree/b162a7380e5a8e5dd93f4947b0245afad4c8e5f5) include the solver, checker and room. The archive was produced with rustc 1.89.0 on aarch64-apple-darwin, binary64, one build job and no randomness. The reference files have **13,052 data rows**. A labelling slot starts at 0. A run of 112 slots includes 111.
+[The frozen source and measurements](https://github.com/mila411/aether-architecture/tree/0d9d6d902099d832d08fe571c61ce7d6ad0374d8) include the solver, checker and room. The archive was produced with rustc 1.89.0 on aarch64-apple-darwin, binary64, one build job and no randomness. The reference files have **13,052 data rows**. A labelling slot starts at 0. A run of 112 slots includes 111.
 
 ```sh
 set -eu
@@ -36,7 +36,7 @@ fresh="$(mktemp -d)"
 cargo fmt --all -- --check
 cargo clippy -p aether-vestige --all-targets --locked --offline -j 1 -- -D warnings
 cargo test --release --locked --offline -p aether-vestige -j 1 -- --test-threads=1
-cargo build --release --locked --offline -p aether-vestige -j 1 --bin vestige --example measure
+cargo build --release --locked --offline -p aether-vestige -j 1 --bin vestige --example vestige_measure
 rustc --edition 2021 -D warnings -O tools/check_vestige.rs -o "$fresh/check"
 rustc --edition 2021 -D warnings tools/vestige_room.rs -o "$fresh/room"
 "$fresh/room" --check
@@ -48,7 +48,7 @@ cmp "$fresh/processes.csv" "$fresh/inline.txt"
 measure_vestige_tables() {
     for table in "$@"
     do
-        target/release/examples/measure "$table" > "$fresh/$table.csv"
+        target/release/examples/vestige_measure "$table" > "$fresh/$table.csv"
     done
 }
 measure_vestige_tables paths episodes routes sparks local coupled window pair phase readers intervene
