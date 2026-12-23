@@ -46,7 +46,10 @@ impl Trial {
 }
 
 fn test(h: History, gain: u32, x: f64) -> Trial {
-    let (mut line, _) = h.stage();
+    run(h, gain, x, 4)
+}
+fn run(h: History, gain: u32, x: f64, sub: u32) -> Trial {
+    let (mut line, _) = h.stage_at(sub);
     let law = line.law();
     let initial = line.energy();
     let (mut cost, mut error, mut received) = (initial, 0_f64, 0.);
@@ -208,7 +211,7 @@ pub fn challenge(report: Report) {
     if report == Report::Exchange {
         println!("gain,site,exposure,dose,amp_a,age_a,amp_b,age_b,first,arrival,listen,ask,near_a,near_b,blind,energy_a,energy_b,turn_a,sign_a,turn_b,sign_b");
     } else if report == Report::Voices {
-        println!("change,mode,gain,site,exposure,amplitude,age,dose,initial,first,t,sent_a,sent_b,got_a,got_b,sa,sb,ra,rb,q,p,energy,flying,total,received,entry,turn,end,error");
+        trace_header();
     } else {
         println!("site,exposure,gain,dose,cost,pairs,same0,same1,same4,same8,same16,same32,same64,earlier,later,resolved,obscured,active,remnant,below,created,lost,error");
     }
@@ -281,6 +284,88 @@ pub fn challenge(report: Report) {
                         c.print(site, e, gain, x)
                     }
                 }
+            }
+        }
+    }
+}
+
+fn trace_header() {
+    println!("change,mode,gain,site,exposure,amplitude,age,dose,initial,first,t,sent_a,sent_b,got_a,got_b,sa,sb,ra,rb,q,p,energy,flying,total,received,entry,turn,end,error");
+}
+
+const PAIR: [History; 2] = [
+    History {
+        site: 1,
+        exposure: 1. / 128.,
+        amplitude: 7.15625,
+        age: 11,
+    },
+    History {
+        site: 1,
+        exposure: 1. / 128.,
+        amplitude: 7.75,
+        age: 15,
+    },
+];
+
+pub fn silence() {
+    trace_header();
+    for (kind, h) in ["active", "remnant"].into_iter().zip(PAIR) {
+        let wait = run(h, 16, 0., 4);
+        let ask = run(h, 16, -8., 4);
+        show(kind, 16, -8., &wait, &ask);
+    }
+}
+fn different(a: &Trial, b: &Trial) -> usize {
+    a.trace
+        .iter()
+        .zip(&b.trace)
+        .position(|(x, y)| x.mark != y.mark)
+        .unwrap_or(a.trace.len().min(b.trace.len()))
+}
+pub fn signs() {
+    println!("sub,dose,a_class,b_class,matched,first_a,first_b,listen,ask,swap,prior_a,prior_b,listened_a,listened_b,asked_a,asked_b,turn_aw,turn_bw,turn_a,turn_b,sign_aw,sign_b,stop_b,raw_a,raw_b,code_a,code_b,error");
+    for sub in [1, 2, 4, 8, 16, 32] {
+        let [p, q] = PAIR.map(|h| {
+            let mut f = h.fork_at(sub).expect("a past turn");
+            f.invert();
+            f
+        });
+        let (k, l) = (p.classify(16), q.classify(16));
+        let matched = k == Kind::Active && l == Kind::Remnant && p.got.code(16) == q.got.code(16);
+        let [aw, bw] = PAIR.map(|h| run(h, 16, 0., sub));
+        for sign in [-1., 1.] {
+            for scale in [0.90, 0.99, 1., 1.01, 1.10] {
+                let x = 8. * sign * scale;
+                let [a, b] = PAIR.map(|h| run(h, 16, x, sub));
+                let swap = matched
+                    && a.before() > 1.
+                    && b.before() < 1.
+                    && aw.later.complete.is_some()
+                    && bw.later.complete.is_none()
+                    && a.later.complete.is_none()
+                    && b.later.complete.is_some();
+                let sa = aw.later.direction;
+                let sb = b.later.direction;
+                let times = [&aw, &bw, &a, &b].map(|z| n(z.later.complete));
+                let [ta, tb, tc, td] = times;
+                let [ea, eb, ec, ed] = [&aw, &bw, &a, &b].map(|z| z.trace[z.first + 1].energy);
+                let values = |z: &Trial, raw: bool| {
+                    z.trace
+                        .iter()
+                        .take(5)
+                        .map(|f| {
+                            if raw {
+                                f.sample.got.a.to_string()
+                            } else {
+                                f.mark.0[2].to_string()
+                            }
+                        })
+                        .collect::<Vec<_>>()
+                        .join("|")
+                };
+                let err = aw.error.max(bw.error).max(a.error).max(b.error);
+                println!("{sub},{x},{k:?},{l:?},{},{},{},{},{},{},{},{},{ea},{eb},{ec},{ed},{ta},{tb},{tc},{td},{sa},{sb},{},{},{},{},{},{err}",u8::from(matched),a.first,b.first,different(&aw,&bw),different(&a,&b),u8::from(swap),a.before(),b.before(),n(b.later.finish),values(&a,true),values(&b,true),values(&a,false),values(&b,false));
             }
         }
     }

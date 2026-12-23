@@ -134,6 +134,8 @@ fn main() {
         Some("cause") => cause::cause(),
         Some("challenge") => challenge::challenge(challenge::Report::Counts),
         Some("voices") => challenge::challenge(challenge::Report::Voices),
+        Some("signs") => challenge::signs(),
+        Some("silence") => challenge::silence(),
         Some("exchange") => challenge::challenge(challenge::Report::Exchange),
         Some("inverse") => grid::inverse(),
         Some("grid") => grid::grid(),

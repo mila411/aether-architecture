@@ -80,8 +80,12 @@ impl Fork {
 }
 impl History {
     pub fn stage(self) -> (Line, Watch) {
+        self.stage_at(Law::default().subdivisions)
+    }
+    pub fn stage_at(self, subdivisions: u32) -> (Line, Watch) {
         let law = Law {
             exposure: self.exposure,
+            subdivisions,
             ..Law::default()
         };
         assert!(self.site > 0 && self.site <= LOOP / 2 && self.age > 0);
@@ -142,7 +146,10 @@ impl History {
         out
     }
     pub fn fork(self) -> Option<Fork> {
-        let (line, w) = self.stage();
+        self.fork_at(Law::default().subdivisions)
+    }
+    pub fn fork_at(self, subdivisions: u32) -> Option<Fork> {
+        let (line, w) = self.stage_at(subdivisions);
         let turn = w.turned? - w.born? + 1;
         Some(Fork {
             history: self,
