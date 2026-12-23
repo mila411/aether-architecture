@@ -3,6 +3,8 @@
 mod again;
 #[path = "trials/cause.rs"]
 mod cause;
+#[path = "trials/census.rs"]
+mod census;
 #[path = "trials/challenge.rs"]
 mod challenge;
 #[path = "trials/closed.rs"]
@@ -134,6 +136,7 @@ fn main() {
         Some("cause") => cause::cause(),
         Some("challenge") => challenge::challenge(challenge::Report::Counts),
         Some("voices") => challenge::challenge(challenge::Report::Voices),
+        Some("census") => census::census(),
         Some("signs") => challenge::signs(),
         Some("silence") => challenge::silence(),
         Some("exchange") => challenge::challenge(challenge::Report::Exchange),
