@@ -3,6 +3,7 @@
 //! in this target is linked to the running medium.
 mod action;
 mod clients;
+mod limits;
 mod survey;
 mod waits;
 fn date(t: Option<f64>) -> String {
@@ -22,6 +23,11 @@ fn main() {
         Some("prefix") => waits::prefix(),
         Some("critical") => waits::critical(),
         Some("questions") => waits::questions(),
+        Some("scales") => limits::scales(),
+        Some("tails") => limits::tails(),
+        Some("fray") => limits::fray(),
+        Some("exposure") => limits::exposure(),
+        Some("strokes") => limits::strokes(),
         _ => panic!("unknown table"),
     }
     assert!(args.next().is_none());
