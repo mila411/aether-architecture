@@ -1,0 +1,347 @@
+use super::*;
+
+struct Run {
+    a: Vec<Meeting>,
+    b: Vec<Meeting>,
+    active: Vec<usize>,
+    payers: Vec<usize>,
+    cost: f64,
+    removed: f64,
+    outputs: f64,
+    remaining: f64,
+    drift: f64,
+}
+fn trace(mut w: World, slots: usize, control: &str) -> Run {
+    let law = w.material.law;
+    let map = w.bonds;
+    let across = map.index(0, WIDTH / 2);
+    let upstream = map.index(DEPTH - WIDTH / 2, WIDTH / 2);
+    let donor = map.index(DEPTH - WIDTH, 0);
+    let mut r = Run {
+        a: vec![],
+        b: vec![],
+        active: vec![],
+        payers: vec![],
+        cost: w.energy(),
+        removed: 0.,
+        outputs: 0.,
+        remaining: 0.,
+        drift: 0.,
+    };
+    for t in 0..slots {
+        let mut active = 0;
+        let mut payers = 0;
+        w.inspect(false, |i, c| {
+            if i == 0 {
+                r.a.push(c);
+            }
+            if i == across {
+                r.b.push(c);
+            }
+            active += usize::from(law.energy(c.after) > law.stiffness);
+            payers += usize::from(c.paid > 0.);
+            r.outputs += c.paid;
+        });
+        r.active.push(active);
+        r.payers.push(payers);
+        match control {
+            "free" => {}
+            "opening" => {
+                if t < 10 {
+                    r.removed += w.collect(0)
+                }
+            }
+            "first" => {
+                if t == 0 {
+                    r.removed += w.collect(0)
+                }
+            }
+            "all_out" => r.removed += w.collect(0),
+            "late_out" => {
+                if t >= 10 {
+                    r.removed += w.collect(0)
+                }
+            }
+            "foreign" => {
+                if t < 10 {
+                    r.removed += w.collect(donor)
+                }
+            }
+            "home" => {
+                if t == 23 {
+                    r.removed -= w.replace(0, Rotor::default())
+                }
+            }
+            "reflected" => {
+                if t == 23 {
+                    r.removed -= w.replace(0, invert(w.motion()[0]))
+                }
+            }
+            "near" | "far" | "all" | "flip_all" => {
+                if t == 22 {
+                    for j in 0..map.depth {
+                        let i = map.index(j, WIDTH / 2);
+                        if control == "near" && i != across || control == "far" && i != upstream {
+                            continue;
+                        }
+                        let value = if control == "flip_all" {
+                            invert(w.motion()[i])
+                        } else {
+                            Rotor::default()
+                        };
+                        r.removed -= w.replace(i, value);
+                    }
+                }
+            }
+            "absent" => {
+                if t == 23 {
+                    for j in 0..map.depth {
+                        r.removed -= w.replace(map.index(j, 0), Rotor::default())
+                    }
+                }
+            }
+            "new_out" => {
+                if t == 39 {
+                    r.removed += w.collect(0)
+                }
+            }
+            "incident" => {
+                if t >= 23 {
+                    r.removed -= w.illuminate(0, Light::DARK)
+                }
+            }
+            _ => unreachable!(),
+        }
+        r.remaining = w.energy();
+        r.drift = r
+            .drift
+            .max((r.cost - r.remaining - r.outputs - r.removed).abs());
+    }
+    assert!(r.drift < 2e-10);
+    r
+}
+
+pub fn causes(table: &str) {
+    match table{
+        "tied"=>return tied(),
+        "sparks"=>return sparks(),
+        "local"=>return local(),
+        "episodes"=>println!("load,place,entry,end,turn,extent,net,peak,payments,work"),
+        "paths"=>println!("load,place,t,a,b,out_a,out_b,phase,rate,arc,energy,crest,paid,active,payers"),
+        "routes"=>println!("load,route,slots,first_in,first_code,first_before,first_after,first_out,first_work,lit,paid,turn,undisturbed,reverse,supply,escape,final,error"),
+        "cuts"=>println!("load,route,cut,slots,first_in,first_code,first_after,first_out,first_work,peer,entry_turn,renewal,payment,work,peak,supply,removed,escape,final,error"),
+        _=>unreachable!()
+    }
+    for load in LOADS {
+        let m = mat(load);
+        let reference = watch(&mut ring(m), END);
+        for wire in WIRES {
+            if matches!(table, "episodes" | "paths") && wire != Wiring::Ring {
+                continue;
+            }
+            let world = World::uniform(Bonds::stack(wire), m, start());
+            let clean = trace(world.clone(), END, "free");
+            let a = &clean.a;
+            let tag = route(wire);
+            match table {
+                "episodes" | "paths" => {
+                    for (key, h) in [("A", a), ("B", &clean.b)] {
+                        if table == "episodes" {
+                            for e in episodes(m.law, h) {
+                                println!(
+                                    "{load},{key},{},{},{},{},{},{},{},{}",
+                                    e.entry,
+                                    index(e.end),
+                                    index(e.complete),
+                                    e.extent,
+                                    e.net,
+                                    e.peak,
+                                    e.payments,
+                                    e.work
+                                );
+                            }
+                        } else {
+                            for (t, c) in h.iter().enumerate() {
+                                println!(
+                                    "{load},{key},{t},{},{},{},{},{},{},{},{},{},{},{},{}",
+                                    c.rays.a,
+                                    c.rays.b,
+                                    c.out.a,
+                                    c.out.b,
+                                    c.after.q,
+                                    c.after.p,
+                                    c.arc,
+                                    m.law.energy(c.after),
+                                    c.crest,
+                                    c.paid,
+                                    clean.active[t],
+                                    clean.payers[t]
+                                );
+                            }
+                        }
+                    }
+                }
+                "routes" => {
+                    let (mut bare, mut backward, mut read) =
+                        (world.clone(), world.clone(), world.clone());
+                    for c in a {
+                        bare.drift();
+                        backward.inspect(true, |_, _| {});
+                        assert_eq!(read.port(0), c.flash());
+                        assert_eq!(bare, backward);
+                        assert_eq!(read, bare);
+                    }
+                    assert_eq!(a, &reference);
+                    println!(
+                        "{load},{tag},{END},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+                        first(a, &reference, |x, y| light(x.rays, y.rays)),
+                        first(a, &reference, |x, y| codes(x.rays, 4096.)
+                            == codes(y.rays, 4096.)),
+                        first(a, &reference, |x, y| same(x.before, y.before)),
+                        first(a, &reference, |x, y| same(x.after, y.after)),
+                        first(a, &reference, |x, y| light(x.out, y.out)),
+                        first(a, &reference, |x, y| x.flash() == y.flash()),
+                        a.iter().filter(|m| m.rays != Light::DARK).count(),
+                        ready(a, WIDTH),
+                        turn(m.law, a, WIDTH),
+                        u8::from(bare == read),
+                        u8::from(backward == bare),
+                        clean.cost,
+                        clean.outputs,
+                        clean.remaining,
+                        clean.drift
+                    );
+                }
+                "cuts" => {
+                    for cut in [
+                        "free",
+                        "first",
+                        "opening",
+                        "all_out",
+                        "late_out",
+                        "foreign",
+                        "home",
+                        "reflected",
+                        "near",
+                        "far",
+                        "all",
+                        "flip_all",
+                        "absent",
+                        "new_out",
+                        "incident",
+                        "no_start",
+                    ] {
+                        let mut fork = world.clone();
+                        if cut == "no_start" {
+                            fork.replace(0, Rotor::default());
+                        }
+                        let r = trace(fork, END, if cut == "no_start" { "free" } else { cut });
+                        let b = &r.a;
+                        println!("{load},{tag},{cut},{END},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+                          first(a,b,|x,y|light(x.rays,y.rays)),first(a,b,|x,y|codes(x.rays,4096.)==codes(y.rays,4096.)),
+                          first(a,b,|x,y|same(x.after,y.after)),first(a,b,|x,y|light(x.out,y.out)),first(a,b,|x,y|x.flash()==y.flash()),
+                          turn(m.law,&r.b[..WIDTH],0),turn(m.law,&b[..WIDTH],0),turn(m.law,&b[..VIEW],WIDTH),
+                          ready(&b[..VIEW],WIDTH),total(&b[WIDTH..VIEW]),peak(m.law,&b[WIDTH..VIEW]),r.cost,r.removed,r.outputs,r.remaining,r.drift);
+                    }
+                }
+                _ => unreachable!(),
+            }
+        }
+    }
+}
+
+// Which of the simultaneous remote rotations can affect this particular port?
+fn tied() {
+    println!("load,route,layer,turned,removed,first_in,first_code,first_work,renewal,work,error");
+    let m = mat(1. / 64.);
+    for wire in WIRES {
+        let map = Bonds::stack(wire);
+        let mut base = World::uniform(map, m, start());
+        let mut turns = vec![vec![]; DEPTH];
+        for _ in 0..23 {
+            base.inspect(false, |i, c| {
+                if i % WIDTH == WIDTH / 2 {
+                    turns[i / WIDTH].push(c)
+                }
+            });
+        }
+        let reference = watch(&mut base.clone(), VIEW - 23);
+        for (layer, far) in turns.iter().enumerate() {
+            let mut copy = base.clone();
+            let removed = -copy.replace(map.index(layer, WIDTH / 2), Rotor::default());
+            let r = trace(copy, VIEW - 23, "free");
+            let a = &r.a;
+            let abs = |t: i32| if t < 0 { -1 } else { 23 + t };
+            println!(
+                "{},{},{layer},{},{removed},{},{},{},{},{},{}",
+                m.load,
+                route(wire),
+                turn(m.law, far, 0),
+                abs(first(a, &reference, |x, y| light(x.rays, y.rays))),
+                abs(first(a, &reference, |x, y| codes(x.rays, 4096.)
+                    == codes(y.rays, 4096.))),
+                abs(first(a, &reference, |x, y| x.flash() == y.flash())),
+                abs(turn(m.law, a, 1)),
+                total(a),
+                r.drift
+            );
+        }
+    }
+}
+fn sparks() {
+    println!("load,starts,slots,first_in,first_code,first_work,peak_delta,renewal,payment,work,supply,escape,final,error");
+    let map = Bonds::stack(Wiring::Advance);
+    for load in LOADS {
+        let m = mat(load);
+        let reference = watch(&mut ring(m), VIEW);
+        let mut base = World::dark(map, m);
+        for n in 1..=25 {
+            base.replace(map.index((DEPTH - 2 * (n - 1)) % DEPTH, 0), start());
+            let r = trace(base.clone(), VIEW, "free");
+            let a = &r.a;
+            let d = a
+                .iter()
+                .zip(&reference)
+                .map(|(x, y)| (x.rays.a - y.rays.a).abs().max((x.rays.b - y.rays.b).abs()))
+                .fold(0., f64::max);
+            println!(
+                "{load},{n},{VIEW},{},{},{},{d},{},{},{},{},{},{},{}",
+                first(a, &reference, |x, y| light(x.rays, y.rays)),
+                first(a, &reference, |x, y| codes(x.rays, 4096.)
+                    == codes(y.rays, 4096.)),
+                first(a, &reference, |x, y| x.flash() == y.flash()),
+                turn(m.law, a, WIDTH),
+                ready(a, WIDTH),
+                total(&a[WIDTH..]),
+                r.cost,
+                r.outputs,
+                r.remaining,
+                r.drift
+            );
+        }
+    }
+}
+fn local() {
+    println!(
+        "load,route,t,a_bits,b_bits,phase_bits,rate_bits,out_a_bits,out_b_bits,crest,paid_bits"
+    );
+    for wire in WIRES {
+        let m = mat(1. / 64.);
+        let mut world = World::uniform(Bonds::stack(wire), m, start());
+        for (t, c) in watch(&mut world, END).iter().enumerate() {
+            println!(
+                "{},{},{t},{},{},{},{},{},{},{},{}",
+                m.load,
+                route(wire),
+                bits(c.rays.a),
+                bits(c.rays.b),
+                bits(c.after.q),
+                bits(c.after.p),
+                bits(c.out.a),
+                bits(c.out.b),
+                c.crest,
+                bits(c.paid)
+            );
+        }
+    }
+}

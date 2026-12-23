@@ -1,0 +1,13 @@
+#![forbid(unsafe_code)]
+//! Outside the world. No measurement in this binary goes back to a contact.
+mod bench;
+
+fn main() {
+    let key = std::env::args().nth(1).expect("give a table name");
+    match key.as_str() {
+        "paths" | "episodes" | "routes" | "cuts" | "sparks" | "tied" | "local" => {
+            bench::causes(&key)
+        }
+        _ => panic!("unknown table {key}"),
+    }
+}
