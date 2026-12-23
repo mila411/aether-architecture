@@ -20,6 +20,7 @@ const FILES: &[(&str, usize)] = &[
     ("episodes", 22),
     ("frontier", 2112),
     ("hold", 121),
+    ("intervene", 896),
     ("junction", 1024),
     ("local", 336),
     ("match", 18),
@@ -347,6 +348,32 @@ fn independent(root: &Path) {
 }
 
 fn records(root: &Path) {
+    let traces = load(root, "intervene");
+    let all = rows(&traces);
+    for path in all.chunks_exact(112) {
+        for (k, r) in path.iter().enumerate() {
+            assert_eq!(i(r, "t"), k as i32);
+            let e = n(r, "p").powi(2) + (n(r, "q") / 2.).sin().powi(2);
+            near(n(r, "energy"), e);
+            assert_eq!(
+                i(r, "code"),
+                i(r, "crest") * (4096. * n(r, "work")).floor() as i32
+            );
+        }
+        let first = path
+            .iter()
+            .zip(&all)
+            .position(|(a, b)| a["a"] != b["a"] || a["b"] != b["b"]);
+        let want = match (path[0]["route"], path[0]["cut"]) {
+            (_, "free") | ("advance", "home") => None,
+            ("ring", "first") => Some(24),
+            ("advance", "first") => Some(98),
+            (_, "all") => Some(35),
+            ("ring", "home") => Some(26),
+            _ => unreachable!(),
+        };
+        assert_eq!(first, want);
+    }
     let local = load(root, "local");
     let w = rows(&local);
     for (t, x) in w[..112].iter().enumerate() {
