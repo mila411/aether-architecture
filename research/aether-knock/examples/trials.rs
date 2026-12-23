@@ -3,6 +3,8 @@
 mod again;
 #[path = "trials/cause.rs"]
 mod cause;
+#[path = "trials/challenge.rs"]
+mod challenge;
 #[path = "trials/closed.rs"]
 mod closed;
 #[path = "trials/delivery.rs"]
@@ -130,6 +132,8 @@ fn main() {
         Some("twins") => twins::twins(),
         Some("tune") => twins::tune(),
         Some("cause") => cause::cause(),
+        Some("challenge") => challenge::challenge(false),
+        Some("voices") => challenge::challenge(true),
         Some("inverse") => grid::inverse(),
         Some("grid") => grid::grid(),
         Some("examples") => grid::examples(),
