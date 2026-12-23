@@ -6,7 +6,7 @@ use aether_landfall::{energy, optics::pour, peak_bound, Draw, Pool, NORMAL};
 
 const C: f64 = 0.4;
 
-fn bath(n: usize, c: f64, delta: f64) -> Vec<f64> {
+pub(super) fn bath(n: usize, c: f64, delta: f64) -> Vec<f64> {
     assert!(n >= 4);
     let mut light = Vec::new();
     for _ in 0..n / 4 {

@@ -4,6 +4,7 @@ mod crossing;
 mod early;
 mod load;
 mod mixing;
+mod radiance;
 
 fn main() {
     let mut args = std::env::args().skip(1);
@@ -23,6 +24,9 @@ fn main() {
         Some("loads") => load::loads(),
         Some("breaks") => load::breaks(),
         Some("paths") => load::paths(),
+        Some("chances") => radiance::chances(),
+        Some("faint") => radiance::faint(),
+        Some("drift") => radiance::drift(),
         _ => panic!("unknown measurement"),
     }
     assert!(args.next().is_none());
