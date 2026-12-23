@@ -1,4 +1,6 @@
 //! One deterministic experiment per invocation. Labels never enter a sensor.
+#[path = "trials/cause.rs"]
+mod cause;
 #[path = "trials/probe.rs"]
 mod probe;
 #[path = "trials/twins.rs"]
@@ -115,6 +117,7 @@ fn main() {
         Some("probe") => probe::probe(),
         Some("twins") => twins::twins(),
         Some("tune") => twins::tune(),
+        Some("cause") => cause::cause(),
         _ => {
             eprintln!("select an experiment from docs/knock/README.md");
             std::process::exit(2);

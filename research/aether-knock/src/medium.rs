@@ -195,6 +195,13 @@ impl Line {
         let old = std::mem::replace(&mut self.rotors[site - 1], value);
         self.law.energy(value) - self.law.energy(old)
     }
+    /// Replace only the ray travelling from site toward the first mouth
+    /// on its first bond. The aperture has already collected site 1's ray.
+    pub fn intercept(&mut self, site: usize, value: f64) -> f64 {
+        assert!(site > 1 && site < self.bonds());
+        let old = std::mem::replace(&mut self.rays[site - 2].b, value);
+        0.5 * (value * value - old * old)
+    }
     pub fn drain(&mut self) -> f64 {
         let paid = self.flying();
         self.rays.fill(Light::DARK);
