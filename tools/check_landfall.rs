@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! Independent checks on 30 archived tables. Run from the repository root.
+//! Independent checks on 34 archived tables. Run from the repository root.
 //! A replay must also match the entire CSV archive, including failure rows.
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -17,6 +17,7 @@ const FILES: &[(&str, usize, usize)] = &[
     ("company", 20, 11),
     ("crossings", 672, 28),
     ("cycles", 576, 18),
+    ("dark", 220, 13),
     ("delayed", 65, 7),
     ("drift", 39, 17),
     ("early", 16, 15),
@@ -32,12 +33,15 @@ const FILES: &[(&str, usize, usize)] = &[
     ("prices", 65, 9),
     ("processes", 30, 14),
     ("questions", 97, 13),
+    ("renewals", 8, 14),
     ("report", 2145, 19),
     ("selection", 4, 4),
+    ("tide", 148, 22),
     ("tolerance", 663, 16),
     ("trace", 768, 17),
     ("transfer", 84, 16),
     ("trials", 72, 16),
+    ("vanishing", 54, 18),
 ];
 
 struct Table {
@@ -568,6 +572,157 @@ fn closed(t: &Book) {
     assert_eq!(work, [6, 0, 1]);
 }
 
+// Rebuild each gas with the archived intervention. Form the fourth
+// elementary symmetric sum independently of the laboratory's loops.
+fn weight(field: &[f64]) -> f64 {
+    let mut z = [1., 0., 0., 0., 0.];
+    for &v in field {
+        for k in (1..=4).rev() {
+            z[k] += v * v * z[k - 1];
+        }
+    }
+    z[4]
+}
+
+fn recurrence(t: &Book) {
+    let mut histories = BTreeSet::new();
+    let mut total = 0.;
+    for i in 0..17 {
+        let pulse = i < 16;
+        let mut field = if pulse {
+            vec![1.; 3]
+        } else {
+            vec![-2., 0.5, 1.]
+        };
+        let start = field.clone();
+        let mut signature = vec![];
+        let (mut p, mut work, mut turns, mut dose) = (1., 0., 0, 0.);
+        let rows = t["tide"].rows().filter(|r| {
+            r.s("case") == if pulse { "pulse" } else { "pair" } && r.n("route") == i % 16
+        });
+        for (j, r) in rows.enumerate() {
+            assert_eq!(j as u64 + 1, r.n("step"));
+            let supply = if !pulse {
+                vec![[1., 0.25, -1., -0.25][j]]
+            } else if j == 0 {
+                vec![-1.5, 0.25, 0.25, 0.5, 0.75]
+            } else {
+                vec![]
+            };
+            for v in supply {
+                dose += v * v;
+                field.push(v);
+            }
+            assert_eq!(field.len() as u64, r.n("before"));
+            let mut fraction = 1. / weight(&field);
+            let x = r.light();
+            assert!(x.windows(2).all(|s| s[0] <= s[1]));
+            signature.push(x.map(f64::to_bits));
+            let mut same = 1.;
+            for (k, &v) in x.iter().enumerate() {
+                let count = field.iter().filter(|&&a| a == v).count();
+                same = if k > 0 && x[k - 1] == v {
+                    same + 1.
+                } else {
+                    1.
+                };
+                fraction *= count as f64 * v * v / same;
+                field.remove(field.iter().position(|&a| a == v).unwrap());
+            }
+            p *= fraction;
+            near(fraction / r.f("conditional"), 1.);
+            near(p / r.f("cumulative"), 1.);
+            let [pos, neg, b] = tally(x);
+            assert_eq!(
+                [pos, neg, b],
+                [r.n("positive"), r.n("negative"), r.n("turns")]
+            );
+            turns += b;
+            work += (pos + neg) as f64 * W;
+            for (v, k) in reflect(x)
+                .into_iter()
+                .zip(["out_a", "out_b", "out_c", "out_d"])
+            {
+                let y = r.f(k);
+                assert_eq!(v * v, y * y + if v * v >= W { W } else { 0. });
+                assert!(y * v >= 0.);
+                if y != 0. {
+                    field.push(y);
+                }
+            }
+            field.sort_unstable_by(f64::total_cmp);
+            assert_eq!(field.len() as u64, r.n("moving"));
+            assert_eq!(r.n("home"), yes(field == start));
+            assert_eq!(r.f("work"), work);
+            assert_eq!(r.f("source"), dose);
+            assert_eq!(r.f("remaining"), field.iter().map(|v| v * v).sum::<f64>());
+        }
+        assert_eq!(start, field);
+        assert_eq!(work, dose);
+        assert_eq!(turns, if pulse { 1 } else { 2 });
+        assert_eq!(signature.len(), if pulse { 9 } else { 4 });
+        if pulse {
+            total += p;
+            assert_eq!(signature[0], [-1.5f64, 1., 1., 1.].map(f64::to_bits));
+            assert!(histories.insert(signature));
+        } else {
+            near(p * 1661521. / 81., 1.);
+        }
+    }
+    near(total / 6.819852538867626e-23, 1.);
+
+    for r in t["renewals"].rows() {
+        assert_eq!(r.n("seeds"), 65536);
+        assert_eq!(r.n("home"), r.n("home_turn"));
+        let whole = r.s("case") == "pair" && r.s("test") == "whole";
+        assert_eq!(r.n("home"), 3 * yes(whole));
+        let n = t["dark"]
+            .rows()
+            .filter(|s| s.s("test") == r.s("test") && s.n("step") == 4)
+            .count();
+        if r.s("case") == "pair" {
+            assert_eq!(r.n("matching_turns"), n as u64);
+        }
+    }
+    for set in t["dark"].rows().collect::<Vec<_>>().chunks_exact(20) {
+        let (mut paid, mut extra) = (0., 0);
+        for (j, r) in set.iter().enumerate() {
+            assert_eq!(r.s("test"), set[0].s("test"));
+            assert_eq!(r.n("seed"), set[0].n("seed"));
+            assert_eq!(r.n("step"), j as u64 + 1);
+            let work = r.n("positive") + r.n("negative");
+            paid += work as f64 * W + r.f("reported") / 64.;
+            near(paid, r.f("paid"));
+            near(5.25 + r.f("source"), paid + r.f("remaining"));
+            if j >= 4 {
+                extra += work;
+            }
+        }
+        assert_eq!(extra, if set[0].s("test") == "whole" { 0 } else { 4 });
+    }
+    for r in t["vanishing"].rows() {
+        let k = r.n("exponent");
+        let f = if k == 0 { 0. } else { 2f64.powi(-(k as i32)) };
+        assert_eq!(f, r.f("fee"));
+        let small = f / (4. * (2. + (4. - f).sqrt()));
+        assert_eq!(r.f("ideal_faint"), small);
+        let active = (4..=51).contains(&k);
+        assert_eq!(r.n("home"), yes(!active));
+        assert_eq!(r.n("moving"), if active { 5 } else { 3 });
+        assert_eq!(r.n("after_acts"), 4 * yes(active));
+        let field = ["first", "second", "third", "fourth", "fifth"].map(|k| r.f(k));
+        if active {
+            assert_eq!(field[1], field[2]);
+            assert!((field[1] + small).abs() < 2e-16);
+            near(weight(&field) / r.f("weight"), 1.);
+            assert!(r.f("two_acts") > 0.99999);
+        } else {
+            assert_eq!(field, [-2., 0.5, 1., 0., 0.]);
+            assert_eq!(r.f("weight"), 0.);
+        }
+    }
+}
+
 fn main() {
     let args = env::args().skip(1).collect::<Vec<_>>();
     assert!(args.len() <= 1, "usage: check_landfall [fresh-directory]");
@@ -584,6 +739,7 @@ fn main() {
     readings(&book);
     device(&book);
     closed(&book);
+    recurrence(&book);
     println!(
         "Landfall checked {} tables and {} rows. Replay compared = {}",
         book.len(),
