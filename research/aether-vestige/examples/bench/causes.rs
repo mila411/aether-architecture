@@ -139,6 +139,7 @@ fn trace(mut w: World, slots: usize, control: &str) -> Run {
 pub fn causes(table: &str) {
     match table{
         "tied"=>return tied(),
+        "elsewhere"=>return elsewhere(),
         "sparks"=>return sparks(),
         "local"=>return local(),
         "episodes"=>println!("load,place,entry,end,turn,extent,net,peak,payments,work"),
@@ -357,6 +358,99 @@ fn local() {
                 c.crest,
                 bits(c.paid)
             );
+        }
+    }
+}
+
+/// Only one site of the entire field has any initial mechanical motion.
+/// The rest either receive pairs of light or have no preparation at all.
+fn elsewhere() {
+    use aether_vestige::launch::Launch;
+    let material = mat(1. / 16.);
+    let start = Rotor { q: 0., p: 2. };
+    let direct = watch(
+        &mut World::uniform(
+            Bonds {
+                width: WIDTH,
+                depth: 1,
+                wiring: Wiring::Ring,
+            },
+            material,
+            start,
+        ),
+        END,
+    );
+    println!("arrangement,route,cut,lit,initial,first_in,first_local,first_work,lit_return,initial_turn,stop,peer_a,peer_b,renewal,first,second,w1,w2,removed,spent,final,error");
+    for key in [
+        "full",
+        "starts_1",
+        "starts_12",
+        "starts_13",
+        "starts_22",
+        "starts_23",
+        "starts_24",
+        "extra",
+    ] {
+        let n = match key {
+            "starts_1" => 1,
+            "starts_12" => 12,
+            "starts_13" => 13,
+            "starts_22" => 22,
+            "starts_23" => 23,
+            _ => 24,
+        };
+        for wire in [Wiring::Ring, Wiring::Advance] {
+            let map = Bonds::stack(wire);
+            let mut world = World::dark(map, material);
+            for distance in 1..DEPTH {
+                let p = if key == "full" || distance % 2 == 0 && distance / 2 < n {
+                    Launch::pair()
+                } else if key == "extra" {
+                    Launch::pair().reflected()
+                } else {
+                    Launch::Dark
+                };
+                p.at(&mut world, map.index(DEPTH - distance, 0));
+            }
+            world.replace(0, start);
+            let lit = world.rays().iter().filter(|r| **r != Light::DARK).count();
+            for cut in ["free", "opening", "foreign"] {
+                if cut != "free" && !matches!(key, "full" | "starts_24" | "extra") {
+                    continue;
+                }
+                let r = trace(world.clone(), END, cut);
+                let h = &r.a;
+                let mut receipts = h[WIDTH..VIEW]
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, c)| c.paid > 0.);
+                let one = receipts.next();
+                let two = receipts.next();
+                let time = |event: Option<(usize, &Meeting)>| index(event.map(|(t, _)| WIDTH + t));
+                println!(
+                    "{key},{},{cut},{lit},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+                    route(wire),
+                    r.cost,
+                    first(h, &direct, |a, b| light(a.rays, b.rays)),
+                    first(h, &direct, |a, b| same(a.after, b.after)
+                        && light(a.out, b.out)),
+                    first(h, &direct, |a, b| a.flash() == b.flash()),
+                    index(h.iter().position(|c| c.rays != Light::DARK)),
+                    turn(material.law, &h[..WIDTH], 0),
+                    index(episodes(material.law, h)[0].end),
+                    turn(material.law, &r.returning_a[..WIDTH], 0),
+                    turn(material.law, &r.returning_b[..WIDTH], 0),
+                    turn(material.law, &h[..VIEW], WIDTH),
+                    time(one),
+                    time(two),
+                    one.map_or(0., |(_, v)| v.paid),
+                    two.map_or(0., |(_, v)| v.paid),
+                    r.removed,
+                    r.outputs,
+                    r.remaining,
+                    r.drift
+                );
+            }
         }
     }
 }
