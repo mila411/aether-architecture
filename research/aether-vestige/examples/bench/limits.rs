@@ -145,6 +145,9 @@ impl Trial {
 const DETAILS:&str="scale,draw,price,common,unequal,prepared,left_at,left_port,left_turn,left_dir,left_peak,right_at,right_port,right_turn,right_dir,right_peak,low,high,burst_low,possible,both,by,before,burst_both,fixed,fixed_both,left,right,error";
 
 pub fn limits(table: &str) {
+    if matches!(table, "hold" | "rebuild") {
+        return hold(table);
+    }
     if table == "refine" {
         return refine();
     }
@@ -433,5 +436,95 @@ fn routes_mesh() {
             peak(m.law, &hits[WIDTH..VIEW]),
             total(&hits[WIDTH..VIEW])
         );
+    }
+}
+
+fn hold(table: &str) {
+    let traces = table == "rebuild";
+    if traces {
+        println!("t,u,v,z,left_in,right_in,left_q,right_q,left_rate,right_rate,left_e,right_e,left_paid,right_paid,left_act,right_act,left_arc,right_arc");
+    } else {
+        println!("sub,source,rate,slots,unresolved,supply,unused,final,output,stored,absorbed,balance,{DETAILS}");
+    }
+    let cases = if traces {
+        vec![(24, -2.)]
+    } else {
+        vec![
+            (4, -2.),
+            (8, -2.),
+            (12, -2.),
+            (16, -2.),
+            (24, -2.),
+            (32, -2.),
+            (48, -2.),
+            (64, -2.),
+            (96, -2.),
+            (24, -1.999),
+            (24, -2.001),
+        ]
+    };
+    for (n, p) in cases {
+        let mut m = mat(1. / 16.);
+        m.law.subdivisions = n;
+        let mut w = twins::stack(m, Launch::Motion(Rotor { p, ..start() }), WIDTH);
+        let g = port::second(n);
+        let mut v = Trial::new(g, port::SECOND_PRICE);
+        let mut unused = 0.;
+        let mut balance = 0.0f64;
+        let supply = w.energy();
+        let label = if p != -2. {
+            "shift"
+        } else if [8, 16, 32].contains(&n) {
+            "design"
+        } else {
+            "check"
+        };
+        for t in 0..160 {
+            let feed = port::advance(&mut w);
+            let Some(hits) = v.lab.try_visit(t, feed.pulses) else {
+                panic!("unresolved check at {t}")
+            };
+            for (arm, hit) in v.arms.iter_mut().zip(hits) {
+                arm.see(t, g, hit, v.price);
+            }
+            unused += feed.unused;
+            let last = w.energy();
+            balance = balance.max((last + unused + v.lab.supplied - supply).abs());
+            assert!(balance < 2e-10);
+            if traces {
+                let [a, b] = hits;
+                let [u, y, z, _] = feed.pulses.map(port::amplitude);
+                let work = |h: Meeting| h.paid * g.scale;
+                let action = |h: Meeting| {
+                    port::strike(h.flash().map(|f| Flash { work: work(h), ..f }), v.price)
+                };
+                println!(
+                    "{t},{u},{y},{z},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+                    a.rays.a,
+                    b.rays.a,
+                    a.after.q,
+                    b.after.q,
+                    a.after.p,
+                    b.after.p,
+                    g.material.law.energy(a.after),
+                    g.material.law.energy(b.after),
+                    work(a),
+                    work(b),
+                    action(a),
+                    action(b),
+                    a.arc / TAU,
+                    b.arc / TAU
+                );
+            } else if [47, 97, 111, 112, 113, 114, 115, 116, 117, 127, 159].contains(&t) {
+                println!(
+                    "{n},{label},{p},{},-1,{supply},{unused},{last},{},{},{},{balance},{}",
+                    t + 1,
+                    v.lab.paid(),
+                    v.lab.pending,
+                    v.lab.lost,
+                    v.report()
+                );
+            }
+        }
     }
 }

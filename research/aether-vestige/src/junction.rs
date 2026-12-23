@@ -95,10 +95,7 @@ pub const DRAW: f64 = 117. / 128.;
 /// One possible stroke per pulse, with no memory of other pulses.
 /// The remaining energy leaves through an absorbing load.
 pub fn stroke(output: Option<Flash>) -> i8 {
-    match output {
-        Some(f) if f.work >= PRICE => f.port,
-        _ => 0,
-    }
+    strike(output, PRICE)
 }
 
 pub fn material(load: f64) -> Glass {
@@ -109,5 +106,45 @@ pub fn material(load: f64) -> Glass {
             ..crate::field::Material::default()
         },
         ..Glass::default()
+    }
+}
+
+/// A second, fitted load. These constants were selected
+/// once on three integrations. No runtime observer adjusts them.
+pub const SECOND_PRICE: f64 = 0.0005115466706683543;
+pub fn second(subdivisions: u32) -> Glass {
+    let mut g = material(51. / 64.);
+    g.scale = 1. / 3500.;
+    g.material.law.subdivisions = subdivisions;
+    g
+}
+pub fn strike(f: Option<Flash>, price: f64) -> i8 {
+    assert!(price > 0. && price.is_finite());
+    f.filter(|x| x.work >= price).map_or(0, |x| x.port)
+}
+
+/// The entire powered instrument. The caller decides how long to keep
+/// looking. No field records that the caller has used a stroke.
+pub struct Instrument {
+    source: crate::field::World,
+    pair: Pair,
+    price: f64,
+}
+impl Instrument {
+    pub fn new(source: crate::field::World, receiver: Glass, price: f64) -> Self {
+        assert!(source.bonds.depth >= 4 && price.is_finite() && price > 0.);
+        Self {
+            source,
+            pair: Pair::cold(receiver),
+            price,
+        }
+    }
+
+    pub fn step(&mut self) -> [i8; 2] {
+        let f = advance(&mut self.source);
+        self.pair
+            .step(f.pulses)
+            .ends
+            .map(|x| strike(x.flash, self.price))
     }
 }

@@ -80,7 +80,7 @@ pub(super) struct Test {
     arm: [Score; 2],
     pub(super) lost: f64,
     pub(super) supplied: f64,
-    pending: f64,
+    pub(super) pending: f64,
     extraction: f64,
     law: Law,
     prior_peak: f64,

@@ -112,3 +112,30 @@ fn no_filter_remembers_having_fired() {
         assert_eq!(stroke(costly), p);
     }
 }
+
+#[test]
+fn no_counter_is_needed_to_operate_the_rebuilt_load() {
+    let mut world = stack();
+    world.material.law.subdivisions = 24;
+    let mut device = Instrument::new(world, second(24), SECOND_PRICE);
+    let mut actions = vec![];
+    for t in 0..160 {
+        for (i, d) in device.step().into_iter().enumerate() {
+            if d != 0 {
+                actions.push((t, i, d));
+            }
+        }
+    }
+    assert_eq!(
+        actions,
+        [
+            (40, 0, -1),
+            (45, 1, 1),
+            (127, 1, 1),
+            (132, 1, 1),
+            (137, 1, 1),
+            (138, 0, -1),
+            (153, 1, -1)
+        ]
+    );
+}

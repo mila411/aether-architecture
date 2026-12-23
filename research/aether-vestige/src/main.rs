@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 use aether_vestige::{
     field::{Bonds, Material, Wiring, World},
-    junction::{advance, material, stroke, Pair, DRAW},
+    junction::{material, second, Instrument, DRAW, PRICE, SECOND_PRICE},
     launch::Launch,
     reader::{self, Reading},
 };
@@ -135,7 +135,7 @@ fn demo() {
     }
 }
 
-fn action() {
+fn action(refined: bool) {
     // A load that sees no time, count, site or decision by the bench.
     let mut world = subject(
         Wiring::Advance,
@@ -143,12 +143,16 @@ fn action() {
         Launch::twist(),
         Launch::twist().reflected(),
     );
-    let mut pair = Pair::cold(material(DRAW));
-    for _ in 0..512 {
-        let wave = advance(&mut world);
-        let reply = pair.step(wave.pulses);
-        for (arm, end) in ["left", "right"].into_iter().zip(reply.ends) {
-            match stroke(end.flash) {
+    let (g, price, end) = if refined {
+        world.material.law.subdivisions = 24;
+        (second(24), SECOND_PRICE, 160)
+    } else {
+        (material(DRAW), PRICE, 512)
+    };
+    let mut device = Instrument::new(world, g, price);
+    for _ in 0..end {
+        for (arm, signal) in ["left", "right"].into_iter().zip(device.step()) {
+            match signal {
                 -1 => println!("{arm} -"),
                 1 => println!("{arm} +"),
                 _ => {}
@@ -169,13 +173,14 @@ fn run() -> io::Result<()> {
             println!("{}", reader::read(parse(&input)?).word());
         }
         (Some("demo"), None) => demo(),
-        (Some("strokes"), None) => action(),
+        (Some("strokes"), None) => action(false),
+        (Some("rebuild"), None) => action(true),
         (Some("processes"), None) => cases(true)?,
         (Some("inline"), None) => cases(false)?,
         _ => {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
-                "usage: vestige demo|hear|processes|inline|strokes",
+                "usage: vestige demo|hear|processes|inline|strokes|rebuild",
             ))
         }
     }
