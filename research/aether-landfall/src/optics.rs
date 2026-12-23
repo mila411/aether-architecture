@@ -46,3 +46,24 @@ pub fn cloud(sign: f64, carrier: f64, offset: f64) -> (Encounter, Pool) {
 pub fn unconnected() -> [[f64; 4]; 4] {
     [-1., 1., 1., 1.].map(|x| NORMAL.meet(split(x)).light())
 }
+
+/// Twenty-eight travelling fronts. The independent control starts with
+/// seven unrelated inputs. It never calls the old rotating encounter.
+pub fn spray(independent: bool, price: f64) -> Vec<f64> {
+    let kind = NORMAL.with_report(price);
+    let (main, side) = if independent {
+        let a = (4. - price).sqrt() / 2.;
+        (
+            [a, a, a, -a].map(|v| kind.meet(split(v)).light()),
+            [-0.25; 3],
+        )
+    } else {
+        let [u, x, y, z] = kind.meet(START).light();
+        (spread(kind, u), [x, y, z])
+    };
+    let mut moving: Vec<_> = main.into_iter().flatten().collect();
+    for v in side {
+        moving.extend(kind.meet(split(v)).light());
+    }
+    moving
+}

@@ -11,7 +11,7 @@ use std::{
 };
 
 const USAGE: &str =
-    "landfall demo | meet | report PRICE | serve | pour +/- | mix|drift SEED OPPORTUNITIES";
+    "landfall demo | spray born|apart [PRICE] | meet | report PRICE | serve | pour +/- | mix|drift SEED OPPORTUNITIES";
 
 fn input() -> Result<String, &'static str> {
     let mut text = String::new();
@@ -98,16 +98,31 @@ fn receive(report: Option<f64>) -> Result<(), &'static str> {
     Ok(())
 }
 
+fn fee(text: &str) -> Result<f64, &'static str> {
+    let price: f64 = text.parse().map_err(|_| "bad price")?;
+    if !(0.0..=NORMAL.price()).contains(&price) {
+        return Err("price outside material range");
+    }
+    Ok(price)
+}
+
 fn run(args: &[String]) -> Result<(), &'static str> {
     match args {
         [cmd] if cmd == "demo" => demo(),
+        [cmd, past, rest @ ..] if cmd == "spray" && rest.len() <= 1 => {
+            let independent = match past.as_str() {
+                "born" => false,
+                "apart" => true,
+                _ => return Err(USAGE),
+            };
+            let price = rest.first().map(|p| fee(p)).transpose()?.unwrap_or(0.);
+            for value in optics::spray(independent, price) {
+                println!("{value}");
+            }
+        }
         [cmd] if cmd == "meet" => receive(None)?,
         [cmd, price] if cmd == "report" => {
-            let price: f64 = price.parse().map_err(|_| "bad price")?;
-            if !(0.0..=NORMAL.price()).contains(&price) {
-                return Err("price outside material range");
-            }
-            receive(Some(price))?;
+            receive(Some(fee(price)?))?;
         }
         [cmd] if cmd == "serve" => {
             // A deliberately fragile service. A single positive stroke settles.

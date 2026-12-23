@@ -5,6 +5,7 @@ mod early;
 mod load;
 mod mixing;
 mod radiance;
+mod witness;
 
 fn main() {
     let mut args = std::env::args().skip(1);
@@ -27,6 +28,10 @@ fn main() {
         Some("chances") => radiance::chances(),
         Some("faint") => radiance::faint(),
         Some("drift") => radiance::drift(),
+        Some("selection") => witness::selection(),
+        Some("trace") => witness::trace(),
+        Some("inline") => witness::processes(false),
+        Some("processes") => witness::processes(true),
         _ => panic!("unknown measurement"),
     }
     assert!(args.next().is_none());

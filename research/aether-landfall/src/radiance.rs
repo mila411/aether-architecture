@@ -27,20 +27,27 @@ impl Radiance {
 
     /// None means fewer than four moving fronts. Keep numerical failure
     /// distinct from physical silence. Ranks expire with this meeting.
-    pub fn stir(
-        &mut self,
-        kind: Material,
-        draw: &mut Draw,
-    ) -> Result<Option<([f64; 4], Encounter)>, &'static str> {
+    pub fn take(&mut self, draw: &mut Draw) -> Result<Option<[f64; 4]>, &'static str> {
         if self.0.len() < 4 {
             return Ok(None);
         }
         let pick = weighted(&self.0, draw)?;
         let x = pick.map(|r| self.0[r]);
-        let e = kind.meet(x);
         for i in pick.into_iter().rev() {
             self.0.remove(i);
         }
+        Ok(Some(x))
+    }
+
+    pub fn stir(
+        &mut self,
+        kind: Material,
+        draw: &mut Draw,
+    ) -> Result<Option<([f64; 4], Encounter)>, &'static str> {
+        let Some(x) = self.take(draw)? else {
+            return Ok(None);
+        };
+        let e = kind.meet(x);
         self.0.extend(e.light().into_iter().filter(|&v| v != 0.));
         self.0.sort_unstable_by(f64::total_cmp);
         Ok(Some((x, e)))
