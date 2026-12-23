@@ -84,6 +84,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-vestige"
+version = "0.1.0"
+dependencies = [
+ "aether-knock",
+]
+
+[[package]]
 name = "aether-vigil"
 version = "0.1.0"
 dependencies = [

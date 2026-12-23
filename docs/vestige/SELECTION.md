@@ -1,0 +1,5 @@
+# Freeze the second load
+
+We found 125 overlapping price intervals in [the three design runs](refine.csv). Sixteen also retain both rotations with the required direction in their paying episodes. The widest of those sixteen has reciprocal scale 3500, secondary draw 51/64, lower endpoint 0.000432504086655756 (open) and upper endpoint 0.0005905892546809525 (closed). Use the midpoint 0.0005115466706683543. Previous fitted and unfiltered results remain in the archive.
+
+Use this choice unchanged on the six [check resolutions](REFINE.md), with a primary draw of 1/16. Check every action, and the direction and duration of each uninterrupted rotation. A once-only result from one horizon is provisional. Extend the windows through slot 127 and through 159, and compare the first later failures. Retain the first uneven incident pair. Include ±0.001 in the original angular rate at a finer resolution as a separate sensitivity test. The 4- and 64-step grids were seen for different choices in the [preceding study](mesh.csv). These are numerical checks of a fit. They do not constitute a blind physical experiment.
