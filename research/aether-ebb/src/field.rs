@@ -1,4 +1,4 @@
-use crate::{flux::root, Flux, Result};
+use crate::{flux::root, minima::Certificate, Flux, Result};
 
 /// An affine part of a periodic profile, specified without an address.
 /// At a discontinuity the preceding trace must be the larger one.
@@ -26,7 +26,7 @@ impl Arc {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct Field(Vec<Arc>, Option<usize>);
+pub struct Field(Vec<Arc>, Option<Certificate>);
 
 impl Field {
     pub fn new(parts: Vec<Arc>) -> Result<Self> {
@@ -49,7 +49,7 @@ impl Field {
         Self::checked(v, terminal)
     }
 
-    fn checked(parts: Vec<Arc>, terminal: Option<usize>) -> Result<Self> {
+    fn checked(parts: Vec<Arc>, terminal: Option<Certificate>) -> Result<Self> {
         if parts.is_empty() {
             return Err("a phase period is required");
         }
@@ -66,7 +66,7 @@ impl Field {
                 return Err("upward jumps need a resolved rarefaction");
             }
         }
-        if terminal.is_some_and(|k| k > parts.len()) {
+        if terminal.is_some_and(|k| k.count > parts.len()) {
             return Err("loss of a certified surviving piece");
         }
         let f = Field(parts, terminal);
@@ -158,8 +158,27 @@ impl<'a> Flight<'a> {
         let bound = arcs.iter().map(|a| a.crush()).fold(f64::INFINITY, f64::min);
         let mut deadlines = vec![f64::INFINITY; n];
         for (i, at) in deadlines.iter_mut().enumerate() {
-            if n == 1 || initial.1 == Some(n) {
+            if n == 1 || initial.1.is_some_and(|s| s.count == n) {
                 break;
+            }
+            if n == 2
+                && initial.1.is_some()
+                && f.fluxes.iter().filter(|g| g.jump > 0.).count() == 1
+                && arcs.iter().all(|a| a.slope() > 0.)
+            {
+                // Two ramps share a smooth corner c. At that corner the
+                // action of the neighbouring lift first ties the local
+                // action when m L / (2 (1 + m t)) = |mean - c|.
+                let right = usize::from(f.fluxes[0].jump > 0.);
+                let drift = initial.1.unwrap().relative(arcs[right].start);
+                if drift == 0. {
+                    return Err("unresolved corner drift");
+                }
+                let survivor = if drift > 0. { right } else { 1 - right };
+                if i != survivor {
+                    *at = initial.period() / (2. * drift.abs()) - 1. / arcs[survivor].slope();
+                }
+                continue;
             }
             let x = f.fluxes[i].jump;
             let y = f.fluxes[(i + 1) % n].jump;
@@ -201,7 +220,11 @@ impl<'a> Flight<'a> {
             }
         }
         let end = deadlines.iter().copied().fold(f64::INFINITY, f64::min);
-        if end.is_infinite() && n > 1 && !initial.uniform() && initial.1 != Some(n) {
+        if end.is_infinite()
+            && n > 1
+            && !initial.uniform()
+            && initial.1.is_none_or(|s| s.count != n)
+        {
             return Err("uncertified terminal fan");
         }
         if end.is_finite() {
@@ -313,6 +336,9 @@ impl<'a> Flight<'a> {
         if let [a] = self.initial.parts() {
             let mid = 0.5 * (a.start + a.finish);
             let half = 0.5 * (a.finish - a.start) / (1. + t * a.slope());
+            if a.finish > a.start && mid + half == mid - half {
+                return Err("cut outside velocity resolution");
+            }
             return Field::checked(
                 vec![Arc {
                     width: a.width,
@@ -327,7 +353,10 @@ impl<'a> Flight<'a> {
             // traces from slope and momentum instead of subtracting
             // two nearly exhausted label intervals.
             let w = self.initial.period();
-            let mean = self.initial.momentum() / w;
+            let mean = self
+                .initial
+                .1
+                .map_or_else(|| self.initial.momentum() / w, |s| s.relative(0.));
             let survivor = self.initial.0[self.kept[0]];
             let dv = survivor.finish - survivor.start;
             let half = (0.5 * w / (survivor.width + dv * t)) * dv;

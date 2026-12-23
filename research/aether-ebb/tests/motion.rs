@@ -117,3 +117,40 @@ fn tied_minima_outlast_all_finite_observations() {
         assert_eq!(u.shocks(), 2);
     }
 }
+
+#[test]
+fn a_corner_can_outlive_the_precision_of_the_current_momentum() {
+    // The two slopes are 1+d and 1. The zero at the smooth corner
+    // moves with the boost, the mean faster by d/4.
+    for k in [1, 10, 32, 50, 52] {
+        for boost in [-1., 0.] {
+            let d = 2f64.powi(-k);
+            let u = Field::new(vec![
+                Arc {
+                    width: 1.,
+                    start: boost,
+                    finish: boost + 1. + d,
+                },
+                Arc {
+                    width: 1.,
+                    start: boost - 1.,
+                    finish: boost,
+                },
+            ])
+            .unwrap();
+            let f = u.flight().unwrap();
+            near(f.duration().unwrap() / (4. / d - 1. / (1. + d)), 1.);
+            assert_eq!(f.kept(), &[0]);
+        }
+    }
+}
+#[test]
+fn rounding_to_uniform_drift_is_not_a_rest_certificate() {
+    let u = Field::new(vec![Arc {
+        width: 1.,
+        start: 1.,
+        finish: 2.,
+    }])
+    .unwrap();
+    assert!(u.flight().unwrap().at(1e50).is_err());
+}

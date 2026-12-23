@@ -89,11 +89,31 @@ fn compare((mut a, mut b): (i128, i128), (mut c, mut d): (i128, i128)) -> Orderi
 
 /// Count closed affine pieces touching an absolute minimum of the
 /// primitive of u minus its mean. A single minimum can touch two pieces.
-pub(crate) fn surviving(arcs: &[Arc]) -> Option<usize> {
-    integers_only(arcs).or_else(|| zero_mean(arcs))
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Certificate {
+    pub count: usize,
+    // Store the mean as a sum so subtraction of a nearby velocity
+    // retains the small offset that drives a late crossing.
+    pub anchor: f64,
+    pub offset: f64,
+}
+impl Certificate {
+    pub fn relative(self, c: f64) -> f64 {
+        (self.anchor - c) + self.offset
+    }
 }
 
-fn integers_only(arcs: &[Arc]) -> Option<usize> {
+pub(crate) fn surviving(arcs: &[Arc]) -> Option<Certificate> {
+    integers_only(arcs).or_else(|| {
+        zero_mean(arcs).map(|count| Certificate {
+            count,
+            anchor: 0.,
+            offset: 0.,
+        })
+    })
+}
+
+fn integers_only(arcs: &[Arc]) -> Option<Certificate> {
     let w = integers(arcs.iter().map(|a| a.width))?;
     let v = integers(arcs.iter().flat_map(|a| [a.start, a.finish]))?;
     let mut len = 0i128;
@@ -110,33 +130,54 @@ fn integers_only(arcs: &[Arc]) -> Option<usize> {
         }
     };
     let mut centred = v.iter().copied().map(centre).collect::<Option<Vec<_>>>()?;
+    let (anchor, offset) = if integral == 0 {
+        (0., 0.)
+    } else {
+        let (j, &near) = centred
+            .iter()
+            .enumerate()
+            .min_by_key(|(_, x)| x.unsigned_abs())?;
+        let k = v.iter().position(|&x| x != 0)?;
+        let value = |i: usize| {
+            if i % 2 == 0 {
+                arcs[i / 2].start
+            } else {
+                arcs[i / 2].finish
+            }
+        };
+        let unit = value(k) / v[k] as f64;
+        let offset = (-(near as f64) / (2. * len as f64)) * unit;
+        if !offset.is_finite() || (near != 0 && offset == 0.) {
+            return None;
+        }
+        (value(j), offset)
+    };
     reduce(&mut centred)?;
     let mut height = 0i128;
-    let mut best: Option<(i128, i128)> = None;
+    let mut best: Option<(i128, i128, i128)> = None;
     let mut count = 0usize;
     for (&width, p) in w.iter().zip(centred.chunks_exact(2)) {
         let (a, b) = (p[0], p[1]);
         if a <= 0 && b >= 0 {
-            let (num, den) = if a == 0 {
-                (height, 1)
+            // Store an integer height minus a proper fraction.
+            // Multiplying the accumulated height by the local slope
+            // denominator can needlessly overflow at a tiny drift.
+            let (whole, rem, den) = if a == 0 {
+                (height, 0, 1)
             } else if b == 0 {
-                (height.checked_add(width.checked_mul(a)?)?, 1)
+                (height.checked_add(width.checked_mul(a)?)?, 0, 1)
             } else {
                 let d = b.checked_sub(a)?;
-                (
-                    height
-                        .checked_mul(d)?
-                        .checked_sub(width.checked_mul(a.checked_mul(a)?)?)?,
-                    d,
-                )
+                let n = width.checked_mul(a.checked_mul(a)?)?;
+                (height.checked_sub(n / d)?, n % d, d)
             };
             let order = match best {
                 None => Ordering::Less,
-                Some(p) => compare((num, den), p),
+                Some((h, r, d)) => whole.cmp(&h).then_with(|| compare((r, d), (rem, den))),
             };
             match order {
                 Ordering::Less => {
-                    best = Some((num, den));
+                    best = Some((whole, rem, den));
                     count = 1;
                 }
                 Ordering::Equal => count += 1,
@@ -145,7 +186,11 @@ fn integers_only(arcs: &[Arc]) -> Option<usize> {
         }
         height = height.checked_add(width.checked_mul(a.checked_add(b)?)?)?;
     }
-    (height == 0 && count > 0).then_some(count)
+    (height == 0 && count > 0).then_some(Certificate {
+        count,
+        anchor,
+        offset,
+    })
 }
 
 // When one common fixed-point scale is too wide, try a second,
@@ -214,7 +259,10 @@ mod tests {
         for profile in crate::Cascade::ALL {
             for k in 1..=12 {
                 let u = profile.truncate(k).unwrap();
-                assert_eq!(zero_mean(u.parts()), integers_only(u.parts()));
+                assert_eq!(
+                    zero_mean(u.parts()),
+                    integers_only(u.parts()).map(|x| x.count)
+                );
             }
         }
     }
