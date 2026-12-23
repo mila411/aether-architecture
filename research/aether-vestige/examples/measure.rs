@@ -5,9 +5,8 @@ mod bench;
 fn main() {
     let key = std::env::args().nth(1).expect("give a table name");
     match key.as_str() {
-        "paths" | "episodes" | "routes" | "cuts" | "sparks" | "elsewhere" | "tied" | "local" => {
-            bench::causes(&key)
-        }
+        "paths" | "episodes" | "intervene" | "routes" | "cuts" | "sparks" | "elsewhere"
+        | "tied" | "local" => bench::causes(&key),
         "ask" => bench::ask(),
         "coupled" | "controls" | "window" | "pair" => bench::joined(&key),
         "junction" | "draws" | "scale" | "switches" | "repeat" => bench::twins(&key),

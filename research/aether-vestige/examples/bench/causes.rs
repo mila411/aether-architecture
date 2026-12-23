@@ -138,6 +138,7 @@ fn trace(mut w: World, slots: usize, control: &str) -> Run {
 
 pub fn causes(table: &str) {
     match table{
+        "intervene"=>return intervene(),
         "tied"=>return tied(),
         "elsewhere"=>return elsewhere(),
         "sparks"=>return sparks(),
@@ -449,6 +450,36 @@ fn elsewhere() {
                     r.outputs,
                     r.remaining,
                     r.drift
+                );
+            }
+        }
+    }
+}
+
+/// Reproduce the full local paths behind the intervention summaries.
+/// Show the post-meeting values before any collection in this slot.
+fn intervene() {
+    println!("route,cut,t,a,b,out_a,out_b,q,p,energy,arc,crest,work,code");
+    let m = mat(1. / 64.);
+    for wiring in [Wiring::Ring, Wiring::Advance] {
+        for cut in ["free", "first", "home", "all"] {
+            let r = trace(World::uniform(Bonds::stack(wiring), m, start()), END, cut);
+            for (t, c) in r.a.iter().enumerate() {
+                use aether_vestige::reader::units;
+                let input = c.flash().map_or(0, units);
+                println!(
+                    "{},{cut},{t},{},{},{},{},{},{},{},{},{},{},{input}",
+                    route(wiring),
+                    c.rays.a,
+                    c.rays.b,
+                    c.out.a,
+                    c.out.b,
+                    c.after.q,
+                    c.after.p,
+                    m.law.energy(c.after),
+                    c.arc / TAU,
+                    c.crest,
+                    c.paid
                 );
             }
         }
