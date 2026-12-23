@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! Independent checks on 31 archived tables. Run from the repository root.
+//! Independent checks on 35 archived tables. Run from the repository root.
 //! A replay must also match the entire CSV archive, including failure rows.
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -38,6 +38,10 @@ const FILES:&[(&str,usize,&str)]=&[
 ("gauge",56,"exponent,bias,held_span,later_span,onset,work,heat,fixed_price"),
 ("slip",816,"exponent,leak,merge,pooled,lost,available,highest,first"),
 ("span",96,"shape,scale,material,first,work,heat"),
+("window",450,"exponent,bias,x,energy,before,after,quiet,late,direct,forward,raw_before,raw_after,status"),
+("union",18,"time,parts_a,parts_b,energy_a,energy_b,shocks_a,shocks_b,exact,probes,forward,direct,error"),
+("stamps",40,"launch,stress,price,energy,peak,turns,work,strokes,first,last,paid,released,heat"),
+("receipts",8,"launch,price,live,late,again,from_start,from_cut"),
 ];
 struct Table {
     header: Vec<String>,
@@ -780,6 +784,186 @@ fn fading(b: &Book) {
     }
 }
 
+fn plateaus(b: &Book) {
+    for (i, r) in b["window"].rows().enumerate() {
+        let k = (i / 9 + 3) as i32;
+        let d = 2f64.powi(-k);
+        let x = [-0.5, 0., 0.5][i / 3 % 3];
+        let bias = [-d, 0., d][i % 3];
+        assert_eq!(
+            (r.n("exponent"), r.f("x"), r.f("bias")),
+            (k as u64, x, bias)
+        );
+        assert_eq!(r.s("status"), "agree");
+        rel(r.f("energy"), 4. / 3.);
+        let t = (5f64 - x).powi(2) / (2. * d) - 1.;
+        rel(r.f("before"), t * 0.96875);
+        rel(r.f("after"), t * 1.03125);
+        for key in ["quiet", "raw_before"] {
+            rel(r.f(key), 0.);
+        }
+        for key in ["late", "raw_after"] {
+            rel(
+                r.f(key),
+                if bias < 0. {
+                    (x - 5.) / (1. + t * 1.03125)
+                } else {
+                    0.
+                },
+            );
+        }
+        for key in ["direct", "forward"] {
+            r.check(key, (bias < 0.).then_some(t));
+        }
+    }
+}
+
+fn meeting(b: &Book) {
+    let dates = [
+        0.125,
+        0.5,
+        0.75,
+        11. / 14.,
+        0.99,
+        1.,
+        49. / 46.,
+        1.25,
+        2.,
+        3.,
+        3.5,
+        3.99,
+        4.,
+        4.125,
+        5.,
+        10.,
+        256.,
+        1048576.,
+    ];
+    for (r, t) in b["union"].rows().zip(dates) {
+        assert_eq!(r.f("time"), t);
+        let tail = 125. / (3. * (1. + t).powi(2));
+        let a = if t < 0.5 {
+            41. / 3.
+        } else if t >= 11. / 14. {
+            tail
+        } else {
+            // Tie the two quadratics at the positive shock.
+            let (mut l, mut h) = (2.5 * (1. + t), 5.);
+            for _ in 0..60 {
+                let x = (l + h) * 0.5;
+                if x * x / (1. + t) + (5. - x).powi(2) / (1. - t) > 14. {
+                    h = x
+                } else {
+                    l = x
+                }
+            }
+            (l.powi(3) / (1. + t).powi(2) + (5. - l).powi(3) / (1. - t).powi(2)) / 3.
+        };
+        let v = 9. / (1. + 2. * t);
+        let z = if t < 1. {
+            41. / 3.
+        } else if t < 4. {
+            (1. + t + (4. - t) * (1. + v + v * v)) / 3.
+        } else {
+            tail
+        };
+        rel(r.f("energy_a"), a);
+        rel(r.f("energy_b"), z);
+        assert_eq!(r.n("probes"), 257);
+        assert!(r.f("error") >= 0. && r.f("error") < 1e-12);
+        near(r.f("forward"), r.f("direct"));
+        if t >= 4. {
+            assert!(r.f("forward") < 1e-12 && r.f("direct") < 1e-12);
+            assert_eq!(
+                (
+                    r.n("parts_a"),
+                    r.n("parts_b"),
+                    r.n("shocks_a"),
+                    r.n("shocks_b")
+                ),
+                (1, 1, 1, 1)
+            );
+        } else {
+            assert!(r.f("direct") > 1e-5);
+            assert_eq!(r.n("exact"), 0);
+        }
+        if t == 4. {
+            assert_eq!(r.n("exact"), 1);
+        }
+    }
+}
+
+fn paid(b: &Book) {
+    let edge = 35f64 / 512.;
+    for (i, r) in b["stamps"].rows().enumerate() {
+        let (date, m, j) = if i % 2 == 0 {
+            assert_eq!(r.s("launch"), "a");
+            (11. / 14., 14. / 25., 5.6)
+        } else {
+            assert_eq!(r.s("launch"), "b");
+            (1., 2. / 3., 6.)
+        };
+        let (g, p) = if i < 30 {
+            (5.25 + (i / 2) as f64 / 16., 1. / 16.)
+        } else {
+            (
+                5.75,
+                [edge.next_down(), edge, edge.next_up(), 0.01, 0.125][(i - 30) / 2],
+            )
+        };
+        assert_eq!((r.f("stress"), r.f("price")), (g, p));
+        rel(r.f("energy"), 41. / 3.);
+        rel(r.f("peak"), j);
+        let amount = (j - g).max(0.).powi(2) * (j + 2. * g) / (24. * m);
+        rel(r.f("work"), amount);
+        assert_eq!(r.n("turns"), u64::from(g < j));
+        let count = (amount / p).floor() as u64;
+        assert_eq!(r.n("strokes"), count);
+        near(r.f("released"), amount - count as f64 * p);
+        rel(r.f("paid"), count as f64 * p);
+        rel(r.sum("paid heat"), 41. / 3.);
+        if count == 0 {
+            r.check("first", None);
+            r.check("last", None);
+            continue;
+        }
+        let stop = date + (j / g - 1.) / m;
+        for (key, n) in [("first", 1), ("last", count)] {
+            let t = r.f(key);
+            assert!(t > date && t <= stop + 1e-12);
+            let s = t - date;
+            // Integrate pressure only up to the reported payment.
+            let gross = j.powi(3) / (24. * m) * (1. - 1. / (1. + s * m).powi(2));
+            near(gross - s * g.powi(3) / 12., p * n as f64);
+            if p == edge {
+                rel(t, stop);
+            }
+            if p == edge.next_down() {
+                assert!(t < stop - 1e-11);
+            }
+        }
+    }
+    for (i, r) in b["receipts"].rows().enumerate() {
+        let p = [0.01, 1. / 16., edge, 0.125][i / 2];
+        assert_eq!(r.f("price"), p);
+        assert_eq!(r.s("launch"), if i % 2 == 0 { "a" } else { "b" });
+        let n = if i % 2 == 0 { 0 } else { (edge / p) as usize };
+        for k in ["live", "again"] {
+            assert_eq!(r.s(k), if n == 0 { "-".into() } else { "W".repeat(n) });
+        }
+        assert_eq!(r.s("late"), "-");
+        let replies = |count: usize| {
+            if count == 0 {
+                "-".to_owned()
+            } else {
+                format!("original{}", ".duplicate".repeat(count - 1))
+            }
+        };
+        assert_eq!(r.s("from_start"), replies(2 * n));
+        assert_eq!(r.s("from_cut"), replies(n));
+    }
+}
+
 fn main() {
     let mut args = env::args().skip(1);
     let source = args.next();
@@ -792,6 +976,9 @@ fn main() {
     scales(&b);
     analogue(&b);
     fading(&b);
+    plateaus(&b);
+    meeting(&b);
+    paid(&b);
     println!(
         "Ebb — {} tables, {} rows verified{}",
         FILES.len(),
