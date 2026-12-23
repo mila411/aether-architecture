@@ -26,13 +26,13 @@ impl Arc {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct Field(Vec<Arc>);
+pub struct Field(Vec<Arc>, Option<usize>);
 
 impl Field {
     pub fn new(parts: Vec<Arc>) -> Result<Self> {
         let mut v = Vec::<Arc>::new();
         let same = |a: Arc, b: Arc| a.finish == b.start && a.slope() == b.slope();
-        for b in Self::checked(parts)?.0 {
+        for b in Self::checked(parts, None)?.0 {
             if let Some(a) = v.last_mut().filter(|x| same(**x, b)) {
                 a.finish = b.finish;
                 a.width += b.width;
@@ -45,10 +45,11 @@ impl Field {
             v[0].width += a.width;
             v[0].start = a.start;
         }
-        Self::checked(v)
+        let terminal = crate::minima::surviving(&v);
+        Self::checked(v, terminal)
     }
 
-    fn checked(parts: Vec<Arc>) -> Result<Self> {
+    fn checked(parts: Vec<Arc>, terminal: Option<usize>) -> Result<Self> {
         if parts.is_empty() {
             return Err("a phase period is required");
         }
@@ -65,7 +66,10 @@ impl Field {
                 return Err("upward jumps need a resolved rarefaction");
             }
         }
-        let f = Field(parts);
+        if terminal.is_some_and(|k| k > parts.len()) {
+            return Err("loss of a certified surviving piece");
+        }
+        let f = Field(parts, terminal);
         if !f.period().is_finite() || !f.energy().is_finite() || !f.momentum().is_finite() {
             return Err("field out of range");
         }
@@ -154,13 +158,27 @@ impl<'a> Flight<'a> {
         let bound = arcs.iter().map(|a| a.crush()).fold(f64::INFINITY, f64::min);
         let mut deadlines = vec![f64::INFINITY; n];
         for (i, at) in deadlines.iter_mut().enumerate() {
-            if n == 1 {
+            if n == 1 || initial.1 == Some(n) {
                 break;
             }
             let x = f.fluxes[i].jump;
             let y = f.fluxes[(i + 1) % n].jump;
             if x == 0. && y == 0. {
                 *at = arcs[i].crush();
+                continue;
+            }
+            // Parallel expanding lines keep the jump centred on a
+            // straight trajectory. Using the relative speed avoids a
+            // subtraction of almost equal limiting label widths.
+            let slope = arcs[i].slope();
+            if slope >= 0.
+                && (x == 0. || f.fluxes[i].left == slope)
+                && (y == 0. || f.fluxes[(i + 1) % n].right == slope)
+            {
+                let approach = (x + y) * 0.5 - (arcs[i].finish - arcs[i].start);
+                if approach > 0. {
+                    *at = arcs[i].width / approach;
+                }
                 continue;
             }
             let gone = |t| f.taken(i, t).iter().sum::<f64>() >= arcs[i].width;
@@ -176,6 +194,9 @@ impl<'a> Flight<'a> {
             }
         }
         let end = deadlines.iter().copied().fold(f64::INFINITY, f64::min);
+        if end.is_infinite() && n > 1 && !initial.uniform() && initial.1 != Some(n) {
+            return Err("uncertified terminal fan");
+        }
         if end.is_finite() {
             if end <= 0. {
                 return Err("unresolved simultaneous focus");
@@ -257,11 +278,34 @@ impl<'a> Flight<'a> {
         if let [a] = self.initial.parts() {
             let mid = 0.5 * (a.start + a.finish);
             let half = 0.5 * (a.finish - a.start) / (1. + t * a.slope());
-            return Field::checked(vec![Arc {
-                width: a.width,
-                start: mid - half,
-                finish: mid + half,
-            }]);
+            return Field::checked(
+                vec![Arc {
+                    width: a.width,
+                    start: mid - half,
+                    finish: mid + half,
+                }],
+                self.initial.1,
+            );
+        }
+        if self.end == Some(t) && self.kept.len() == 1 {
+            // The last survivor spans a full period. Recover its two
+            // traces from slope and momentum instead of subtracting
+            // two nearly exhausted label intervals.
+            let w = self.initial.period();
+            let mean = self.initial.momentum() / w;
+            let m = self.initial.0[self.kept[0]].slope();
+            let half = 0.5 * w * (m / (1. + m * t));
+            if m > 0. && mean + half == mean - half {
+                return Err("last jump outside resolution");
+            }
+            return Field::checked(
+                vec![Arc {
+                    width: w,
+                    start: mean - half,
+                    finish: mean + half,
+                }],
+                self.initial.1,
+            );
         }
         let mut out = vec![];
         let mut keep = self.kept.iter().copied().peekable();
@@ -281,7 +325,7 @@ impl<'a> Flight<'a> {
                 finish: a.finish - m * r,
             });
         }
-        Field::checked(out)
+        Field::checked(out, self.initial.1)
     }
     pub fn next(&self) -> Result<Option<Field>> {
         let Some(t) = self.end else {

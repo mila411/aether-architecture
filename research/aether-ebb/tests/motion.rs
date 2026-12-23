@@ -78,3 +78,42 @@ fn the_same_initial_extent_can_host_three_shocks_then_one() {
     assert_eq!(stages, [0, 1, 2, 3, 2, 2, 1]);
     near(spent, 4.5);
 }
+
+#[test]
+fn two_lifelong_fans_or_two_that_will_meet() {
+    use aether_ebb::preparation::fork;
+    for k in 1..=55 {
+        for sign in [-1., 1.] {
+            let d = 2f64.powi(-k);
+            let field = fork(sign * d).unwrap();
+            let first = field.flight().unwrap();
+            assert_eq!(first.duration(), Some(0.5));
+            let pair = first.next().unwrap().unwrap();
+            assert_eq!(pair.shocks(), 2);
+            let waiting = pair.flight().unwrap();
+            if k <= 51 {
+                assert_eq!(waiting.duration(), Some(3. / d - 1.));
+                let alone = waiting.next().unwrap().unwrap();
+                assert_eq!(alone.shocks(), 1);
+                near(alone.energy() / (d * d), 1.);
+            } else {
+                assert_eq!(field, fork(0.).unwrap());
+                assert_eq!(waiting.duration(), None);
+            }
+        }
+    }
+}
+#[test]
+fn tied_minima_outlast_all_finite_observations() {
+    for x in [
+        [0., -1., 0., 1., -1., -1., -1., -1.],
+        [0., -1., 0., 0., 0., -1., -1., -1.],
+    ] {
+        let mut u = Field::through(6., &x).unwrap();
+        while let Some(v) = u.flight().unwrap().next().unwrap() {
+            assert!(v.parts().len() < u.parts().len());
+            u = v;
+        }
+        assert_eq!(u.shocks(), 2);
+    }
+}

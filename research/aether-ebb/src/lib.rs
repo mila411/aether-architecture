@@ -3,6 +3,8 @@
 //! is a description of a continuum, never a participant in a draw.
 mod field;
 mod flux;
+mod minima;
+pub mod preparation;
 pub use field::{Arc, Field, Flight};
 pub use flux::Flux;
 
