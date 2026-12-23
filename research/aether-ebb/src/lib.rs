@@ -8,6 +8,8 @@ pub use client::Standby;
 mod energy;
 mod field;
 mod flux;
+mod gauge;
+pub use gauge::{gauge, Deformation};
 mod meter;
 mod mill;
 mod minima;

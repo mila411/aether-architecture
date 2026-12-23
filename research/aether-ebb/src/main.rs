@@ -31,6 +31,10 @@ fn run() -> Result<()> {
     let mut out = io::stdout().lock();
     let mut meter = Meter::default();
     let u = match args.first().map(String::as_str) {
+        Some("sense") if args.len() == 3 => {
+            let y = aether_ebb::gauge(fork(number(&args[1])?)?, number(&args[2])?)?;
+            return display(y.work, &mut out);
+        }
         Some("rough") if args.len() == 2 => {
             for _ in aether_ebb::rough::strokes(number(&args[1])?)? {
                 line(&mut out, "W")?;
@@ -60,11 +64,16 @@ fn run() -> Result<()> {
                 &mut out,
             );
         }
-        Some("mill") if args.len() >= 4 => {
+        Some("mill" | "gauge") if args.len() >= 4 => {
             let v = args[3..]
                 .iter()
                 .map(|s| number(s))
                 .collect::<Result<Vec<_>>>()?;
+            if args[0] == "gauge" {
+                let y =
+                    aether_ebb::gauge(Field::through(number(&args[2])?, &v)?, number(&args[1])?)?;
+                return display(y.work, &mut out);
+            }
             return turn(
                 Field::through(number(&args[2])?, &v)?,
                 number(&args[1])?,
@@ -113,7 +122,7 @@ fn run() -> Result<()> {
             return Err(concat!(
                 "ebb listen PERIOD U... | fork BIAS [SHARE TICK WORK pool|spill] | ",
                 "standby N|never | mill G PERIOD U... | wave SIGN AGE | pair GAP G | ",
-                "cascade PROFILE G | rough PRICE"
+                "cascade PROFILE G | rough PRICE | gauge SPAN PERIOD U... | sense BIAS SPAN"
             ))
         }
     };
