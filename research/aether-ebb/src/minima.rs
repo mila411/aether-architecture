@@ -98,7 +98,13 @@ pub(crate) fn surviving(arcs: &[Arc]) -> Option<usize> {
         len = len.checked_add(width)?;
         integral = integral.checked_add(width.checked_mul(p[0].checked_add(p[1])?)?)?;
     }
-    let centre = |x: i128| x.checked_mul(len)?.checked_mul(2)?.checked_sub(integral);
+    let centre = |x: i128| {
+        if integral == 0 {
+            Some(x)
+        } else {
+            x.checked_mul(len)?.checked_mul(2)?.checked_sub(integral)
+        }
+    };
     let mut centred = v.iter().copied().map(centre).collect::<Option<Vec<_>>>()?;
     reduce(&mut centred)?;
     let mut height = 0i128;
@@ -107,10 +113,19 @@ pub(crate) fn surviving(arcs: &[Arc]) -> Option<usize> {
     for (&width, p) in w.iter().zip(centred.chunks_exact(2)) {
         let (a, b) = (p[0], p[1]);
         if a <= 0 && b >= 0 {
-            let den = b.checked_sub(a)?.max(1);
-            let num = height
-                .checked_mul(den)?
-                .checked_sub(width.checked_mul(a.checked_mul(a)?)?)?;
+            let (num, den) = if a == 0 {
+                (height, 1)
+            } else if b == 0 {
+                (height.checked_add(width.checked_mul(a)?)?, 1)
+            } else {
+                let d = b.checked_sub(a)?;
+                (
+                    height
+                        .checked_mul(d)?
+                        .checked_sub(width.checked_mul(a.checked_mul(a)?)?)?,
+                    d,
+                )
+            };
             let order = match best {
                 None => Ordering::Less,
                 Some(p) => compare((num, den), p),
