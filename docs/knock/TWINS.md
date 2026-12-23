@@ -1,0 +1,9 @@
+# Paying for both pasts
+
+The [first plan](TESTS.md) used a selected live phase. A dark optical orbit suggests how to make both histories with earlier light. Use this proposal before looking at the two traces.
+
+Use one 14-bond loop with exposure 1, χ = 1/128, step one and unit stiffness. Each old preparation has components 16 cos α and 16 sin α, with α between zero and π/4. The total cost of either is 128. Arrange the encounter at contact 2 or 3 by the launch delay. In both cases make the observation start after two contacts of the resulting motion. Collect and price any old light still flying. Also leave it in place and report whether it exposes the preparation. The new instrument was absent at preparation. It has access to every port from its own first emission onward.
+
+For A fit α by bisection to make 3π in the first free interval. At the next meeting the upper phase gives cosine −1 and reverses the rate. It can return through 0, then −3π. This is a deliberately undersampled motion. For B fit α to an initial 5π/2. That lower value still allows a full turn. At the next optical contact expect large radiation loss. Verify that the motion ends below energy one, is nonzero, and its spontaneous emission can be read.
+
+Choose the new probe opposite to the left-going amplitude of B's next spontaneous emission. It should reach A at the reversing phase. In B the incident light and this emission should instead cross in a fresh contact with vanishing mean. Test the signed samples without quantization, at gain 4,096 and in darkness. Check the contact of the old motion with the later probe separately. Try controls with the first old amplitudes frozen, without collecting in-flight light, with reversed and slightly altered probe amplitude, and with a phase error in the past. A coincidence manufactured by choosing when to listen says nothing about how often such coincidences occur.
