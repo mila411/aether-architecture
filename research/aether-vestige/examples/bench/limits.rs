@@ -95,11 +95,10 @@ impl Trial {
             arm.see(t, self.g, hit, self.price);
         }
     }
-    fn report(&self) -> String {
+    fn interval(&self) -> (f64, f64, bool, bool) {
         let [l, r] = &self.arms;
         let lo = l.next.max(r.next);
         let hi = l.peak.min(r.peak);
-        let many = lo.max(l.peak.max(r.peak) / 2.);
         let colors = self.lab.signs();
         let common = self.lab.shared;
         let possible = self.unresolved.is_none()
@@ -115,6 +114,13 @@ impl Trial {
                 .arms
                 .iter()
                 .all(|q| q.completed.is_some() && q.direction == q.port);
+        (lo, hi, possible, completed)
+    }
+    fn report(&self) -> String {
+        let [l, r] = &self.arms;
+        let (lo, hi, possible, completed) = self.interval();
+        let many = lo.max(l.peak.max(r.peak) / 2.);
+        let common = self.lab.shared;
         let before = completed && self.arms.iter().all(|q| q.completed < q.at);
         let by = completed && self.arms.iter().all(|q| q.completed <= q.at);
         let fixed = possible && self.price > lo && self.price <= hi;
@@ -139,6 +145,12 @@ impl Trial {
 const DETAILS:&str="scale,draw,price,common,unequal,prepared,left_at,left_port,left_turn,left_dir,left_peak,right_at,right_port,right_turn,right_dir,right_peak,low,high,burst_low,possible,both,by,before,burst_both,fixed,fixed_both,left,right,error";
 
 pub fn limits(table: &str) {
+    if table == "refine" {
+        return refine();
+    }
+    if table == "routes_mesh" {
+        return routes_mesh();
+    }
     if matches!(table, "mesh" | "changes" | "soft") {
         return vary(table);
     }
@@ -304,5 +316,122 @@ fn vary(table: &str) {
         for (name, v, trial) in variants {
             println!("{name},{v},{width},{},{},{END},{},{pulses},{initial},{last},{unused},{exits},{balance},{}",m.law.subdivisions,trial.g.material.law.subdivisions,index(trial.unresolved),trial.report());
         }
+    }
+}
+
+fn refine() {
+    let mut results = vec![vec![]; 33 * 64];
+    for n in [8, 16, 32] {
+        let mut m = mat(1. / 16.);
+        m.law.subdivisions = n;
+        let mut w = twins::stack(m, Launch::twist(), WIDTH);
+        let mut trials = vec![];
+        for units in (3200..=4800).step_by(50) {
+            for j in 1..=64 {
+                let mut g = Glass {
+                    scale: 1. / f64::from(units),
+                    ..port::material(f64::from(j) / 64.)
+                };
+                g.material.law.subdivisions = n;
+                trials.push(Trial::new(g, PRICE));
+            }
+        }
+        for t in 0..END {
+            let feed = port::advance(&mut w);
+            for v in &mut trials {
+                v.visit(t, feed.pulses);
+            }
+        }
+        for (row, v) in results.iter_mut().zip(trials) {
+            let (lo, hi, a, b) = v.interval();
+            row.push((lo, hi, a, b, index(v.unresolved)));
+        }
+    }
+    println!("inverse_scale,j,low8,high8,possible8,both8,fail8,low16,high16,possible16,both16,fail16,low32,high32,possible32,both32,fail32,low,high,common,both,margin");
+    for (k, row) in results.iter().enumerate() {
+        print!("{},{}", 3200 + k / 64 * 50, 1 + k % 64);
+        let (mut lo, mut hi) = (0.0f64, f64::INFINITY);
+        let (mut pass, mut both) = (true, true);
+        for &(x, y, p, b, u) in row {
+            print!(",{x},{y},{},{},{u}", u8::from(p), u8::from(b));
+            lo = lo.max(x);
+            hi = hi.min(y);
+            pass &= p;
+            both &= b;
+        }
+        println!(
+            ",{lo},{hi},{},{},{}",
+            u8::from(pass && lo < hi),
+            u8::from(both && lo < hi),
+            hi - lo
+        );
+    }
+}
+
+fn routes_mesh() {
+    println!("sub,slots,local,lit,first_ring,first_advance,turn,stop,renewal,first,second,third,peak,work");
+    for sub in [1, 2, 4, 8, 12, 16, 24, 32, 48, 64, 96] {
+        let mut m = mat(1. / 64.);
+        m.law.subdivisions = sub;
+        let mut direct = ring(m);
+        let mut absent = direct.clone();
+        let mut other = World::uniform(Bonds::stack(Wiring::Advance), m, start());
+        let mut drop = other.clone();
+        let (mut early, mut late, mut change) = (None, None, None);
+        let mut hits = vec![];
+        for t in 0..100 {
+            let r = direct.rays()[0];
+            if !light(r, absent.rays()[0]) {
+                early.get_or_insert(t);
+            }
+            if !light(other.rays()[0], drop.rays()[0]) {
+                late.get_or_insert(t);
+            }
+            direct.inspect(false, |i, c| {
+                if i == 0 {
+                    hits.push(c)
+                }
+            });
+            other.inspect(false, |i, c| {
+                if i == 0 {
+                    let p = hits[t];
+                    if !light(p.rays, c.rays)
+                        || !same(p.after, c.after)
+                        || !light(p.out, c.out)
+                        || p.flash() != c.flash()
+                    {
+                        change.get_or_insert(t);
+                    }
+                }
+            });
+            absent.drift();
+            drop.drift();
+            if t == 0 {
+                absent.collect(0);
+                drop.collect(0);
+            }
+        }
+        let mut pulses = hits
+            .iter()
+            .enumerate()
+            .skip(WIDTH)
+            .filter(|(_, c)| c.paid > 0.)
+            .map(|(i, _)| i);
+        let end = episodes(m.law, &hits)[0].end;
+        println!(
+            "{sub},100,{},{},{},{},{},{},{},{},{},{},{},{}",
+            index(change),
+            hits.iter().filter(|c| c.rays != Light::DARK).count(),
+            index(early),
+            index(late),
+            turn(m.law, &hits[..WIDTH], 0),
+            index(end),
+            turn(m.law, &hits[..VIEW], WIDTH),
+            index(pulses.next()),
+            index(pulses.next()),
+            index(pulses.next()),
+            peak(m.law, &hits[WIDTH..VIEW]),
+            total(&hits[WIDTH..VIEW])
+        );
     }
 }
