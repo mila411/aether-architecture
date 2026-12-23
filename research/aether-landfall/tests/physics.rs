@@ -104,3 +104,21 @@ fn arbitrary_transport_slot_names_drop_out() {
 fn a_meeting_cannot_spend_a_front_twice() {
     Pool::new(vec![1.; 5]).collide(NORMAL, [0, 0, 2, 3]);
 }
+
+#[test]
+fn a_paid_report_costs_the_next_neighbourhood() {
+    let x = [-1.5, 1., 1., 1.];
+    for units in 0..=64 {
+        let fee = f64::from(units) / 64.;
+        let law = NORMAL.with_report(fee);
+        let first = law.meet(x);
+        close(energy(&x), energy(&first.light()) + first.work());
+        assert_eq!(first.0[0].report, fee);
+        assert_eq!(first.0[0].completion(), i8::from(units > 0));
+        let a = first.light()[0] / 2.;
+        let next = law.meet([-1.5, a, a, a]);
+        assert_eq!(next.0[0].stroke(), 1);
+        assert_eq!(next.0[0].revolved(), units <= 17);
+        assert_eq!(next.0[0].completion(), i8::from((1..=17).contains(&units)));
+    }
+}

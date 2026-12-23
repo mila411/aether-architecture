@@ -67,3 +67,19 @@ fn two_independent_processes_pass_only_light() {
         }
     }
 }
+
+#[test]
+fn a_second_client_can_wait_for_paid_completion() {
+    let e = fresh(&["report", "0.25"], "-1.5 1 1 1");
+    assert!(e.status.success());
+    assert_eq!(
+        String::from_utf8(e.stdout).unwrap().lines().nth(1),
+        Some("+")
+    );
+    for (price, x) in [("0.25", "0 1 1 1"), ("0", "-1.5 1 1 1")] {
+        let m = fresh(&["report", price], x);
+        assert!(m.status.success());
+        assert_eq!(String::from_utf8(m.stdout).unwrap().lines().count(), 1);
+    }
+    assert!(!fresh(&["report", "NaN"], "-1.5 1 1 1").status.success());
+}

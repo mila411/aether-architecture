@@ -10,7 +10,8 @@ use std::{
     process::ExitCode,
 };
 
-const USAGE: &str = "landfall demo | meet | serve | pour +/- | mix SEED OPPORTUNITIES";
+const USAGE: &str =
+    "landfall demo | meet | report PRICE | serve | pour +/- | mix SEED OPPORTUNITIES";
 
 fn input() -> Result<String, &'static str> {
     let mut text = String::new();
@@ -73,22 +74,40 @@ fn demo() {
     println!("Laboratory preparations. The old light is spread over 16 rays. The stranger is independently supplied.");
 }
 
+fn deliver(stroke: i8) {
+    match stroke {
+        1 => println!("+"),
+        -1 => println!("-"),
+        _ => {}
+    }
+}
+
+fn receive(report: Option<f64>) -> Result<(), &'static str> {
+    let x = waves()?
+        .try_into()
+        .map_err(|_| "one meeting takes four fronts")?;
+    let e = NORMAL.with_report(report.unwrap_or(0.)).meet(x);
+    send(e.light());
+    for m in e.0 {
+        deliver(if report.is_some() {
+            m.completion()
+        } else {
+            m.stroke()
+        });
+    }
+    Ok(())
+}
+
 fn run(args: &[String]) -> Result<(), &'static str> {
     match args {
         [cmd] if cmd == "demo" => demo(),
-        [cmd] if cmd == "meet" => {
-            let x = waves()?
-                .try_into()
-                .map_err(|_| "one meeting takes four fronts")?;
-            let e = NORMAL.meet(x);
-            send(e.light());
-            for s in e.strokes() {
-                match s {
-                    1 => println!("+"),
-                    -1 => println!("-"),
-                    _ => {}
-                }
+        [cmd] if cmd == "meet" => receive(None)?,
+        [cmd, price] if cmd == "report" => {
+            let price: f64 = price.parse().map_err(|_| "bad price")?;
+            if !(0.0..=NORMAL.price()).contains(&price) {
+                return Err("price outside material range");
             }
+            receive(Some(price))?;
         }
         [cmd] if cmd == "serve" => {
             // A deliberately fragile service. A single positive stroke settles.
@@ -116,11 +135,7 @@ fn run(args: &[String]) -> Result<(), &'static str> {
             }
             for _ in 0..n {
                 for act in pool.stir(NORMAL, &mut draw).strokes() {
-                    match act {
-                        1 => println!("+"),
-                        -1 => println!("-"),
-                        _ => {}
-                    }
+                    deliver(act);
                 }
             }
         }

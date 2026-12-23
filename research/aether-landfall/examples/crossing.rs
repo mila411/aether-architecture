@@ -14,6 +14,7 @@ struct Bench {
     trace: bool,
     count: usize,
     work: f64,
+    reports: f64,
     captured: f64,
     released: f64,
     acts: usize,
@@ -27,6 +28,7 @@ impl Bench {
             trace,
             count: 0,
             work: 0.,
+            reports: 0.,
             captured: 0.,
             released: 0.,
             acts: 0,
@@ -37,6 +39,7 @@ impl Bench {
         let e = self.kind.meet(x);
         self.count += 1;
         self.work += e.work();
+        self.reports += e.0.iter().map(|m| m.report).sum::<f64>();
         self.acts += e.acts();
         self.turns += e.bodies();
         close(energy(&x), energy(&e.light()) + e.work());
@@ -371,6 +374,53 @@ pub fn exchange() {
             let pos = e.strokes().iter().filter(|&&s| s == 1).count();
             let m = e.0[0];
             println!("{name},{i},{probe},{a},{c},{d},{},{},{:.17},{pos},{},{},{input:.17},{:.17},{:.17},{:.17}",m.stroke(),flag(m.revolved()),m.turns,e.acts()-pos,e.bodies(),b.work,b.captured,b.released);
+        }
+    }
+}
+
+pub fn report() {
+    println!("units,price,cycle,probe,a,b,c,exact,act,body,read,rotation,source,first_work,second_work,exit,flying,alias_equal,prior_turns");
+    for units in 0..=64 {
+        let price = f64::from(units) / 64.;
+        let mut b = Bench::new(NORMAL.with_report(price), false);
+        let mut x = START;
+        let mut source = energy(&x);
+        for n in 0..=32 {
+            let before = b.turns;
+            let e = b.meet("arrival", x);
+            let mode = e.0[0];
+            let flying = energy(&e.light());
+            close(source, b.work + b.released + flying);
+            // The first renewal also has a disjoint preparation that never
+            // paid for the original turn. Compare every output and stroke.
+            let alias = if n == 1 {
+                let r = (4. - price).sqrt() / 2.;
+                let independent = [-r, r, r, r].map(|v| {
+                    let item = b.kind.meet(split(v));
+                    assert_eq!(item.acts(), 0);
+                    item.light()
+                });
+                let other = transpose(independent).map(|v| {
+                    let item = b.kind.meet(v);
+                    assert_eq!(item.acts(), 0);
+                    item.light()[0]
+                });
+                let alien = [QUESTION, other[1], other[2], other[3]];
+                assert_eq!(alien, x);
+                assert_eq!(b.kind.meet(alien), e);
+                "1"
+            } else {
+                "-"
+            };
+            println!("{units},{price},{n},{:.17},{:.17},{:.17},{:.17},{},{},{},{},{:.17},{source:.17},{:.17},{:.17},{:.17},{flying:.17},{alias},{before}",
+                x[0],x[1],x[2],x[3],flag(x==START),mode.stroke(),flag(mode.revolved()),mode.completion(),mode.turns,
+                b.work-b.reports,b.reports,b.released);
+            if n < 32 {
+                let ([a, c, d], side) = b.recover(e.light());
+                let q = b.question(true, side, flash());
+                source += flash().powi(2);
+                x = [q, a, c, d];
+            }
         }
     }
 }

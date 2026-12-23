@@ -11,6 +11,7 @@ fn main() {
         Some("crossings") => crossing::crossings(),
         Some("names") => crossing::names(),
         Some("events") => crossing::events(),
+        Some("report") => crossing::report(),
         Some("cycles") => crossing::cycles(),
         Some("exchange") => crossing::exchange(),
         Some("focus") => mixing::focus(),
