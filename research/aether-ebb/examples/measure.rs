@@ -3,6 +3,7 @@
 //! in this target is linked to the running medium.
 mod action;
 mod clients;
+mod dilation;
 mod edge;
 mod limits;
 mod load;
@@ -44,6 +45,9 @@ fn main() {
         Some("controls") => order::controls(),
         Some("visits") => order::visits(),
         Some("edge") => edge::edge(),
+        Some("gauge") => dilation::gauge(),
+        Some("slip") => dilation::slip(),
+        Some("span") => dilation::span(),
         _ => panic!("unknown table"),
     }
     assert!(args.next().is_none());
