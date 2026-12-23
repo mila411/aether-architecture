@@ -145,6 +145,9 @@ impl Trial {
 const DETAILS:&str="scale,draw,price,common,unequal,prepared,left_at,left_port,left_turn,left_dir,left_peak,right_at,right_port,right_turn,right_dir,right_peak,low,high,burst_low,possible,both,by,before,burst_both,fixed,fixed_both,left,right,error";
 
 pub fn limits(table: &str) {
+    if table == "location" {
+        return location();
+    }
     if matches!(table, "hold" | "rebuild") {
         return hold(table);
     }
@@ -526,5 +529,85 @@ fn hold(table: &str) {
                 );
             }
         }
+    }
+}
+
+struct Intervention {
+    cut: usize,
+    control: &'static str,
+    trial: Trial,
+    before: Rotor,
+    flying: f64,
+    removed: f64,
+    balance: f64,
+}
+
+/// Parallel counterfactuals receive the same live feed. The contacts are
+/// below threshold throughout every cut, so no imposed phase change adds
+/// to any episode. A pulse on the last bond is never exchanged.
+fn location() {
+    let mut m = mat(1. / 16.);
+    m.law.subdivisions = 24;
+    let mut w = twins::stack(m, Launch::twist(), WIDTH);
+    let g = port::second(24);
+    let mut cases = vec![];
+    for cut in 3..=38 {
+        for label in ["intact", "exchange", "phase", "rate", "clear"] {
+            cases.push(Intervention {
+                cut,
+                control: label,
+                trial: Trial::new(g, port::SECOND_PRICE),
+                before: Rotor::default(),
+                flying: 0.,
+                removed: 0.,
+                balance: 0.,
+            });
+        }
+    }
+    let mut unused = 0.;
+    let initial = w.energy();
+    println!("after,control,q,p,flying,removed,slots,supply,final,unused,absorbed,output,stored,balance,{DETAILS}");
+    for t in 0..END {
+        let feed = port::advance(&mut w);
+        unused += feed.unused;
+        let energy = w.energy();
+        let mut reference = None;
+        for c in &mut cases {
+            let v = &mut c.trial;
+            let hits = v.lab.visit(t, feed.pulses);
+            let beams = hits.map(|h| h.rays);
+            assert_eq!(beams, *reference.get_or_insert(beams));
+            for (arm, h) in v.arms.iter_mut().zip(hits) {
+                arm.see(t, g, h, v.price);
+            }
+            if t == c.cut {
+                let [a, b] = hits.map(|h| h.after);
+                assert!(a == invert(b) && g.material.law.energy(a) < g.material.law.stiffness);
+                c.before = a;
+                let pending = v.lab.pending;
+                c.flying = pending - 2. * g.scale * g.material.law.energy(a);
+                c.removed = v.lab.disturb(c.control);
+                assert!((v.lab.pending + c.removed - pending).abs() < 1e-14);
+            }
+            c.balance = c.balance.max(
+                (energy + unused + v.lab.lost + v.lab.paid() + v.lab.pending + c.removed - initial)
+                    .abs(),
+            );
+            assert!(c.balance < 2e-10);
+        }
+    }
+    let final_energy = w.energy();
+    for Intervention {
+        cut,
+        control: label,
+        trial: v,
+        before: a,
+        flying,
+        removed,
+        balance,
+    } in cases
+    {
+        println!("{cut},{label},{},{},{flying},{removed},{END},{initial},{final_energy},{unused},{},{},{},{balance},{}",
+          a.q,a.p,v.lab.lost,v.lab.paid(),v.lab.pending,v.report());
     }
 }

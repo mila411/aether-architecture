@@ -139,3 +139,45 @@ fn no_counter_is_needed_to_operate_the_rebuilt_load() {
         ]
     );
 }
+
+#[test]
+fn exchanging_one_coordinate_preserves_the_flying_pair_and_the_instantaneous_energy() {
+    let mut w = stack();
+    w.material.law.subdivisions = 24;
+    let mut copies: [Pair; 5] = std::array::from_fn(|_| Pair::cold(second(24)));
+    let mut acts: [Vec<(usize, [i8; 2])>; 5] = std::array::from_fn(|_| vec![]);
+    for t in 0..112 {
+        let feed = advance(&mut w);
+        let mut incoming = None;
+        for (pair, log) in copies.iter_mut().zip(&mut acts) {
+            let ends = pair.step(feed.pulses).ends;
+            let rays = ends.each_ref().map(|e| e.hit.rays);
+            assert_eq!(rays, *incoming.get_or_insert(rays));
+            if t == 39 {
+                assert_eq!(rays[0], rays[1]);
+                assert!(rays[0].a < 0.);
+            }
+            let pulse = ends.map(|e| strike(e.flash, SECOND_PRICE));
+            if pulse != [0, 0] {
+                log.push((t, pulse));
+            }
+        }
+        if t == 38 {
+            let before = copies[0].energy();
+            copies[1].exchange();
+            copies[2].exchange_phases();
+            copies[3].exchange_rates();
+            for p in &copies[1..4] {
+                assert_eq!(p.energy(), before);
+            }
+            let removed = copies[4].clear();
+            assert!(removed > 0. && copies[4].energy() > 0.);
+            assert!((copies[4].energy() + removed - before).abs() < 1e-14);
+        }
+    }
+    assert_eq!(acts[0], [(40, [-1, 0]), (45, [0, 1])]);
+    assert_eq!(acts[1], [(40, [0, -1]), (45, [1, 0])]);
+    assert_eq!(acts[2], [(40, [-1, 0]), (45, [0, 1]), (72, [0, 1])]);
+    assert_eq!(acts[3], [(40, [0, -1]), (45, [1, 0]), (72, [1, 0])]);
+    assert_eq!(acts[4], [(104, [1, 1])]);
+}

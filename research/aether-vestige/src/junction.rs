@@ -53,13 +53,21 @@ impl Pair {
     pub fn energy(&self) -> f64 {
         self.ends[0].energy() + self.ends[1].energy()
     }
-    /// Bench controls. Both operations leave the flying light untouched.
+    /// Bench controls. All operations leave the flying light untouched.
     pub fn clear(&mut self) -> f64 {
         self.ends.iter_mut().map(Receiver::clear_motion).sum()
     }
     pub fn exchange(&mut self) {
+        self.exchange_phases();
+        self.exchange_rates();
+    }
+    pub fn exchange_phases(&mut self) {
         let [left, right] = &mut self.ends;
-        left.swap_motion(right);
+        left.swap_phase(right);
+    }
+    pub fn exchange_rates(&mut self) {
+        let [left, right] = &mut self.ends;
+        left.swap_rate(right);
     }
 }
 

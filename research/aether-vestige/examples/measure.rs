@@ -11,8 +11,8 @@ fn main() {
         "splice" => bench::splice(),
         "coupled" | "controls" | "window" | "pair" => bench::joined(&key),
         "junction" | "draws" | "scale" | "switches" | "repeat" => bench::twins(&key),
-        "hold" | "rebuild" | "refine" | "routes_mesh" | "frontier" | "both" | "mesh"
-        | "changes" | "soft" => bench::limits(&key),
+        "location" | "hold" | "rebuild" | "refine" | "routes_mesh" | "frontier" | "both"
+        | "mesh" | "changes" | "soft" => bench::limits(&key),
         "phase" | "readers" | "match" => bench::phase(&key),
         _ => panic!("unknown table {key}"),
     }

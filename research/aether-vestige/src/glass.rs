@@ -80,8 +80,11 @@ impl Receiver {
             lost_light: g.scale * hit.out.energy(),
         })
     }
-    pub(crate) fn swap_motion(&mut self, other: &mut Self) {
-        std::mem::swap(&mut self.motion, &mut other.motion)
+    pub(crate) fn swap_phase(&mut self, other: &mut Self) {
+        std::mem::swap(&mut self.motion.q, &mut other.motion.q)
+    }
+    pub(crate) fn swap_rate(&mut self, other: &mut Self) {
+        std::mem::swap(&mut self.motion.p, &mut other.motion.p)
     }
 
     /// External intervention. Even a queued pulse remains in flight.

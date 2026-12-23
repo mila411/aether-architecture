@@ -152,6 +152,18 @@ impl Test {
         }
         Some([x, y])
     }
+    pub(super) fn disturb(&mut self, control: &str) -> f64 {
+        match control {
+            "intact" => {}
+            "exchange" => self.pair.exchange(),
+            "phase" => self.pair.exchange_phases(),
+            "rate" => self.pair.exchange_rates(),
+            "clear" => self.extraction += self.pair.clear(),
+            _ => panic!("unknown motion control"),
+        }
+        self.pending = self.pair.energy();
+        self.extraction
+    }
     pub(super) fn paid(&self) -> f64 {
         self.arm[0].paid + self.arm[1].paid
     }
@@ -286,15 +298,8 @@ fn series(table: &str) {
                     }
                 }
                 let [l, r] = load.visit(t, feed.pulses);
-                if t == 23 {
-                    if case == "clear" {
-                        load.extraction = load.pair.clear();
-                        removed += load.extraction;
-                    }
-                    if case == "exchange" {
-                        load.pair.exchange();
-                    }
-                    load.pending = load.pair.energy();
+                if t == 23 && matches!(case, "clear" | "exchange") {
+                    removed += load.disturb(case);
                 }
                 let main = w.energy();
                 balance = balance.max(
