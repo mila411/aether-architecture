@@ -17,11 +17,20 @@ fn direct(u: &Field, x: f64, t: f64) -> f64 {
     for a in u.parts() {
         let v = a.start - mean;
         let m = (a.finish - a.start) / a.width;
+        let end = height + a.width * (v + 0.5 * m * a.width);
         for k in [-1., 0., 1.] {
             let offset = q - (origin + k * l);
             let mut consider = |b: f64| {
                 let distance = offset - b;
-                let cost = height + b * (v + 0.5 * b * m) + 0.5 * distance * distance / t;
+                // Use the nearer endpoint. Cancellation of a full lobe can
+                // obscure a primitive gap many orders below its height.
+                let level = if b < 0.5 * a.width {
+                    height + b * (v + 0.5 * b * m)
+                } else {
+                    let h = b - a.width;
+                    end + h * (a.finish - mean + 0.5 * h * m)
+                };
+                let cost = level + 0.5 * distance * distance / t;
                 if cost < best {
                     best = cost;
                     result = mean + distance / t;
@@ -37,7 +46,7 @@ fn direct(u: &Field, x: f64, t: f64) -> f64 {
             }
         }
         origin += a.width;
-        height += a.width * (v + 0.5 * m * a.width);
+        height = end;
     }
     assert!(result.is_finite());
     result
@@ -54,6 +63,7 @@ fn follow(mut u: Field, t: f64) -> Result<(Field, f64)> {
         let change = Some(dt) == f.duration();
         let i = if change { f.kept()[0] } else { 0 };
         let parts = u.parts();
+        let old = origin;
         origin += parts[..i].iter().map(|a| a.width).sum::<f64>();
         let r = parts[i];
         let l = parts[(i + parts.len() - 1) % parts.len()];
@@ -66,6 +76,21 @@ fn follow(mut u: Field, t: f64) -> Result<(Field, f64)> {
         };
         origin += dt * v;
         let next = f.at(dt)?;
+        // At a slowly moving shock a tiny error in its speed can move
+        // the cut by a whole phase. Prefer a surviving smooth seam.
+        if l.finish != r.start {
+            for (j, p) in next.parts().iter().enumerate() {
+                let k = if change { f.kept()[j] } else { j };
+                if parts[k].start == parts[(k + parts.len() - 1) % parts.len()].finish
+                    && p.start
+                        == next.parts()[(j + next.parts().len() - 1) % next.parts().len()].finish
+                {
+                    origin = old + parts[..k].iter().map(|a| a.width).sum::<f64>() + p.start * dt
+                        - next.parts()[..j].iter().map(|a| a.width).sum::<f64>();
+                    break;
+                }
+            }
+        }
         if dt == left {
             return Ok((next, origin));
         }
