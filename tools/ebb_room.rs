@@ -90,6 +90,22 @@ fn main() {
         table("order", 84, "parts work first_fold ticks jobs", 11, |r| {
             r[0] == "equal" && r[2] == "1"
         }),
+        table("window", 450, "exponent x forward", 150, |r| {
+            r[1].starts_with('-')
+        }),
+        table(
+            "union",
+            18,
+            "time energy_a energy_b shocks_a shocks_b forward",
+            16,
+            |r| r[0].parse::<f64>().unwrap() <= 10.,
+        ),
+        table("stamps", 40, "first", 1, |r| {
+            r[0] == "b" && r[1] == "5.75" && r[2] == "0.0625"
+        }),
+        table("receipts", 8, "live late from_start from_cut", 1, |r| {
+            r[0] == "b" && r[1] == "0.0625"
+        }),
         table("visits", 7, "time shocks energy rate", 7, |_| true),
         table("shapes", 44, "last cases", 44, |_| true),
     ];
