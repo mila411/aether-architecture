@@ -1,0 +1,10 @@
+#![forbid(unsafe_code)]
+//! Ebb. Piecewise affine light in cyclic phase order. A straight portion
+//! is a description of a continuum, never a participant in a draw.
+mod field;
+mod flux;
+pub use field::{Arc, Field, Flight};
+pub use flux::Flux;
+
+/// Failure to resolve an event is distinct from an unbounded flight.
+pub type Result<T> = std::result::Result<T, &'static str>;

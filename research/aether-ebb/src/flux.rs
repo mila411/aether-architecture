@@ -1,0 +1,113 @@
+use crate::Result;
+
+/// An entropy shock between two affine traces. Only valid until the
+/// first change in the adjacent pieces. No load feeds time into the law.
+#[derive(Clone, Copy, Debug)]
+pub struct Flux {
+    pub(crate) jump: f64,
+    pub(crate) left: f64,
+    pub(crate) right: f64,
+    pub(crate) tail: Option<f64>,
+}
+
+impl Flux {
+    pub fn jump(self) -> f64 {
+        self.jump
+    }
+    pub fn slopes(self) -> [f64; 2] {
+        [self.left, self.right]
+    }
+
+    pub fn gap(self, t: f64) -> f64 {
+        if self.jump == 0. {
+            return 0.;
+        }
+        self.jump / ((1. + self.left * t).sqrt() * (1. + self.right * t).sqrt())
+    }
+
+    pub fn power(self, t: f64) -> f64 {
+        self.gap(t).powi(3) / 12.
+    }
+
+    /// Integral of jump(t)^3 / 12. The symmetric form is regular at
+    /// equal slopes. The caller must stay inside the current flight.
+    pub fn loss(self, t: f64) -> f64 {
+        if self.jump == 0. || t == 0. {
+            return 0.;
+        }
+        let a = (1. + self.left * t).sqrt();
+        let b = (1. + self.right * t).sqrt();
+        self.jump.powi(3) / 6. * (t / (a + b).powi(2)) * (1. + 1. / (a * b))
+    }
+
+    pub(crate) fn limit(self) -> f64 {
+        if self.jump == 0. {
+            return 0.;
+        }
+        self.tail.unwrap_or_else(|| {
+            self.jump.powi(3) / (6. * (self.left.sqrt() + self.right.sqrt()).powi(2))
+        })
+    }
+
+    /// A finite endpoint can be reached. A positive asymptotic limit
+    /// approached from below cannot. Do not compare with a time cutoff.
+    pub(crate) fn hit(self, amount: f64, end: Option<f64>) -> Result<Option<f64>> {
+        if !amount.is_finite() || amount <= 0. {
+            return Err("positive finite price required");
+        }
+        if self.jump == 0. {
+            return Ok(None);
+        }
+        let top = end.map_or_else(|| self.limit(), |t| self.loss(t));
+        if !(top > 0. && top.is_finite()) {
+            return Err("unresolved loss");
+        }
+        if amount > top || (amount == top && end.is_none()) {
+            return Ok(None);
+        }
+        if amount == top {
+            return Ok(end);
+        }
+        if end.is_none() && self.left == self.right && self.left > 0. {
+            // Solve (1+m t)^-2 = (top-amount)/top. Keep a tiny
+            // remainder on the right and rationalize the small-time root.
+            let a = top.sqrt();
+            let b = (top - amount).sqrt();
+            let t = (amount / (b * (a + b))) / self.left;
+            if !t.is_finite() || t <= 0. {
+                return Err("time out of range");
+            }
+            return Ok(Some(t));
+        }
+        Ok(Some(root(end, |t| self.loss(t) >= amount)?))
+    }
+}
+
+/// Invert an increasing continuous quantity. Iteration is numerical
+/// precision work on one root. It introduces no intervening meetings.
+pub(crate) fn root(end: Option<f64>, reached: impl Fn(f64) -> bool) -> Result<f64> {
+    let (mut lo, mut hi) = (0., end.unwrap_or(1.));
+    if end.is_none() {
+        while !reached(hi) {
+            lo = hi;
+            hi *= 2.;
+            if !hi.is_finite() {
+                return Err("no finite bracket");
+            }
+        }
+    }
+    if hi <= 0. || !hi.is_finite() || !reached(hi) {
+        return Err("invalid bracket");
+    }
+    loop {
+        let mid = lo + (hi - lo) * 0.5;
+        if mid == lo || mid == hi {
+            return Ok(hi);
+        }
+        if reached(mid) {
+            hi = mid;
+        } else {
+            lo = mid;
+        }
+    }
+}
