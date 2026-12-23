@@ -2,6 +2,7 @@
 //! The laboratory. Nothing here is linked into the operating program.
 mod crossing;
 mod early;
+mod load;
 mod mixing;
 
 fn main() {
@@ -17,6 +18,10 @@ fn main() {
         Some("questions") => mixing::questions(),
         Some("gas") => mixing::gas(),
         Some("early") => early::early(),
+        Some("bounds") => load::bounds(),
+        Some("loads") => load::loads(),
+        Some("breaks") => load::breaks(),
+        Some("paths") => load::paths(),
         _ => panic!("unknown measurement"),
     }
     assert!(args.next().is_none());
