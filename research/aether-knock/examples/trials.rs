@@ -1,6 +1,8 @@
 //! One deterministic experiment per invocation. Labels never enter a sensor.
 #[path = "trials/probe.rs"]
 mod probe;
+#[path = "trials/twins.rs"]
+mod twins;
 use aether_knock::bench::{survey, Drive};
 use aether_knock::medium::{Law, Light};
 fn n(t: Option<usize>) -> i64 {
@@ -111,6 +113,8 @@ fn main() {
         Some("material") => material(),
         Some("beams") => beams(),
         Some("probe") => probe::probe(),
+        Some("twins") => twins::twins(),
+        Some("tune") => twins::tune(),
         _ => {
             eprintln!("select an experiment from docs/knock/README.md");
             std::process::exit(2);
