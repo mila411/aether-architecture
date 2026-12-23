@@ -80,6 +80,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **13 · [Span](ETHER_SPAN.md)** removes calibrated length and permanent stations. A contact reports the distance to a missing partner. Two present observers can also mistake a shrinking ruler for an increasing separation. [Observatory](../span/index.html) · [Archive](../span/README.md)
 
+**14 · [Knock](ETHER_KNOCK.md)** removes the presumed partner. A question can create the motion that answers it. One more question can exchange which of two histories will turn again. [Observatory](../knock/index.html) · [Evidence and replay](../knock/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

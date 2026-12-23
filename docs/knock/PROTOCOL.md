@@ -1,0 +1,22 @@
+# Knock · Before the first return
+
+Construction 14 · [The missing end of Span](../span/PROCESS.md#the-missing-end)
+
+Span reported 7.272 with a partner and 7.272 without one. Give up both appointed eyes, their reflected positions, the ruler and the observer's right to inspect its springs. Can a sender tell, from its own light and the light that comes back, whether something was already there? Can it cause the very presence it set out to check?
+
+## What to allow
+
+Use a loop of identical contacts cut at a single absorbing instrument. Send into either or both ends. Keep the two returning streams separate. A packet can travel all the way round without meeting anyone. Count that path too. Supply order, a discrete flight step, two directions at the instrument and the light offered by the sender. No address, interrogation bit, special reflector, identity, life variable, scheduled re-emission or presumed station in the line. The laboratory knows the contact and slot. The reader knows the complete signed light record at one aperture from the start of its observations, including zeros, in local order only. Compare weaker views separately.
+
+At each contact use one periodic motion with twist q and rate p. Set its energy to p² + (1 − cos q)/2. Between optical contacts take q̇ = p, ṗ = −sin(q)/4. A free pendulum can keep rotating above energy one. Track that boundary from the outside. A lone crossing of this boundary is weak evidence. Look for a whole turn while above it, with no further illumination, then a change in the return to a weak second light. A remnant is motion below the boundary following a documented episode above it. Prefer cases where the former motion made a full turn. Check whether another turn, the signal, or both survive. Such definitions describe this experiment only.
+
+At a contact the two signed arrivals a and b have energy (a² + b²)/2. Their mean u and half difference w have energy u² + w². Rotate (u,p) together, leave w alone. Use a rotation with cosine 1 − η(1 − cos q) and nonnegative sine. Compose with the angle 2 atan(χab) of the two overlapping streams. The same law acts in darkness, under one light and under two. At rest an isolated ray should travel freely. Two rays should be able to pay for the formation of a source. The hypothesized coupling is a substantial gift to the medium. Test removing it. The dynamics must never branch on a laboratory verdict.
+
+## Tests to retain
+
+1. Start with the entire line at rest. Try one beam, its two halves at equal total energy, opposite phases, omission, changes of the relative delay, overlap strength, stiffness and flight time. Record where work first goes, what can pay for a reply and whether a later weak probe changes the future. Retain a miss from the lattice, failed or marginal births and disturbances of the reader's evidence. Test a different treatment of crossing between contacts.
+2. Compare a pre-existing rotation, residual libration and free flight. Clone the same pre-send state. Omit the question, reverse its phase at equal cost, remove the old motion with an explicit debit and, if needed, collect old flying light separately. Distinguish the existence of a structure at launch, at interaction, at emission and at reception. A return changed by the question can still be powered by old motion. Preserve the signed interference terms. Do not label every echo a reply.
+3. Look for identical nonempty records requiring different accounts of a return. Compare all samples through an explicit deadline. Test longer listening, changed interrogation and resolution. Identify tuned preparations, their energetic cost and any history the instrument did not see. Distinguish a prepared initial motion from one attained through light. Distinguish exact arithmetic, measured equality and instrument rounding.
+4. Carry the ambiguity through ordinary Rust processes. Keep the solver, counterfactuals and labels outside. Test a decision with a cost, including unnecessary action and missed action. A rule should be able to abstain. If prior existence cannot be recovered, build a different operation around what the returned light can establish. Specify a failure case for it too.
+
+Check local and total energy, timing, reversal of the line and independence from contact traversal order. Track coarse temporal coincidences. Test integration refinement separately from changing the rate of physical interaction. Keep the archive finite, deterministic and reproducible. Follow-ups may use the observations here and must be labelled as such.

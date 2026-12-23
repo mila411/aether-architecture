@@ -15,6 +15,7 @@ members = [
     "research/aether-spindrift",
     "research/aether-fathom",
     "research/aether-span",
+    "research/aether-knock",
 ]
 exclude = ["prototype"]
 resolver = "2"
