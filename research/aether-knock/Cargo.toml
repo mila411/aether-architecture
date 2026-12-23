@@ -8,3 +8,7 @@ description = "What can a returning wave establish about its source?"
 
 [lints]
 workspace = true
+
+[[bin]]
+name = "knock"
+path = "src/main.rs"
