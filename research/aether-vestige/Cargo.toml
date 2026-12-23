@@ -11,3 +11,7 @@ aether-knock = { path = "../aether-knock" }
 
 [lints]
 workspace = true
+
+[[bin]]
+name = "vestige"
+path = "src/main.rs"
