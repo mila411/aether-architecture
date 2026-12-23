@@ -9,6 +9,8 @@ mod closed;
 mod delivery;
 #[path = "trials/grid.rs"]
 mod grid;
+#[path = "trials/precision.rs"]
+mod precision;
 #[path = "trials/probe.rs"]
 mod probe;
 #[path = "trials/train.rs"]
@@ -146,6 +148,8 @@ fn main() {
         Some("again") => again::again(),
         Some("rays") => again::rays(),
         Some("renewal") => again::renewal(),
+        Some("precision") => precision::precision(),
+        Some("flight") => precision::flight(),
         _ => {
             eprintln!("select an experiment from docs/knock/README.md");
             std::process::exit(2);
