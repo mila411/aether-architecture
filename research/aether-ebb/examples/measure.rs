@@ -4,6 +4,10 @@
 mod action;
 mod clients;
 mod survey;
+mod waits;
+fn date(t: Option<f64>) -> String {
+    t.map_or_else(|| "none".into(), |x| x.to_string())
+}
 fn main() {
     let mut args = std::env::args().skip(1);
     match args.next().as_deref() {
@@ -13,6 +17,11 @@ fn main() {
         Some("action") => action::action(),
         Some("stillness") => action::stillness(),
         Some("budgets") => action::budgets(),
+        Some("forks") => waits::forks(),
+        Some("price") => waits::price(),
+        Some("prefix") => waits::prefix(),
+        Some("critical") => waits::critical(),
+        Some("questions") => waits::questions(),
         _ => panic!("unknown table"),
     }
     assert!(args.next().is_none());
