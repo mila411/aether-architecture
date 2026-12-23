@@ -76,7 +76,8 @@ impl Sections {
             return None;
         }
         let width = a[j].width + a[k].width;
-        let excess = if left { area } else { -area } / width / width;
+        let signed = if left { area } else { -area };
+        let excess = signed / width / width;
         // Near a short leg's extinction the ordinary width test is
         // better conditioned. Use the integral for the long flight.
         if !excess.is_finite() || (area != 0. && excess == 0.) || excess.abs() > 0.5 * m.min(p) {

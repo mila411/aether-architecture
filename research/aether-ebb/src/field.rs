@@ -354,6 +354,23 @@ impl<'a> Flight<'a> {
     pub fn kept(&self) -> &[usize] {
         &self.kept
     }
+    /// Old shocks entering the boundary before the given survivor.
+    /// A drawing corner carries no load. A full period may collapse to
+    /// a single survivor in which case the range wraps exactly once.
+    pub(crate) fn incident(&self, slot: usize) -> impl Iterator<Item = usize> + '_ {
+        let k = self.kept.len();
+        let n = self.fluxes.len();
+        let last = self.kept[slot];
+        let prev = self.kept[(slot + k - 1) % k];
+        let count = if last > prev {
+            last - prev
+        } else {
+            n - prev + last
+        };
+        (1..=count)
+            .map(move |j| (prev + j) % n)
+            .filter(|&i| self.fluxes[i].jump > 0.)
+    }
     pub fn capacity(&self, i: usize) -> f64 {
         let g = self.fluxes[i];
         self.end.map_or_else(|| g.limit(), |t| g.loss(t))

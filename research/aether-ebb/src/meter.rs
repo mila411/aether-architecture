@@ -160,21 +160,14 @@ impl Meter {
         out: &mut Vec<Pulse>,
     ) -> Result<Vec<Balance>> {
         let end = f.duration().ok_or("no finite merger")?;
-        let mut prev = *f.kept().last().ok_or("no survivor")?;
         let mut next = vec![];
-        for &to in f.kept() {
+        for slot in 0..f.kept().len() {
             let mut p = [EMPTY; 2];
             let mut incident = 0;
-            loop {
-                prev = (prev + 1) % old.len();
-                if f.fluxes()[prev].jump() > 0. {
-                    incident += 1;
-                    p[0] = p[0].plus(old[prev][0]);
-                    p[1] = p[1].plus(old[prev][1]);
-                }
-                if prev == to {
-                    break;
-                }
+            for i in f.incident(slot) {
+                incident += 1;
+                p[0] = p[0].plus(old[i][0]);
+                p[1] = p[1].plus(old[i][1]);
             }
             if incident > 1 {
                 if self.join == Join::Spill {
