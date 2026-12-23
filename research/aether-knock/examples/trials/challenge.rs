@@ -160,8 +160,54 @@ fn show(kind: &str, gain: u32, x: f64, old: &Trial, trial: &Trial) {
     }
 }
 
-pub fn challenge(voices: bool) {
-    if voices {
+// A paired exchange is a comparison made outside the instrument.
+fn exchange(gain: u32, x: f64, aw: &Trial, bw: &Trial, a: &Trial, b: &Trial) {
+    if !(a.before() > 1.
+        && b.before() < 1.
+        && aw.later.complete.is_some()
+        && bw.later.complete.is_none()
+        && a.later.complete.is_none()
+        && b.later.complete.is_some())
+    {
+        return;
+    }
+    let first = a.first;
+    let from = first + 2 * a.h.site - 1;
+    let bins = [a, b].map(|z| z.trace[from].mark.0[2]);
+    let same = a.until(b);
+    let blind = usize::from(first + same > from && bins[0] != 0);
+    let signed = |v: &Trial| v.later.direction;
+    println!(
+        "{gain},{},{},{x},{},{},{},{},{first},{from},{},{same},{},{},{blind},{},{},{},{},{},{}",
+        a.h.site,
+        a.h.exposure,
+        a.h.amplitude,
+        a.h.age,
+        b.h.amplitude,
+        b.h.age,
+        aw.until(bw),
+        bins[0],
+        bins[1],
+        a.before(),
+        b.before(),
+        n(aw.later.complete),
+        signed(aw),
+        n(b.later.complete),
+        signed(b)
+    );
+}
+
+#[derive(PartialEq, Eq)]
+pub enum Report {
+    Counts,
+    Voices,
+    Exchange,
+}
+
+pub fn challenge(report: Report) {
+    if report == Report::Exchange {
+        println!("gain,site,exposure,dose,amp_a,age_a,amp_b,age_b,first,arrival,listen,ask,near_a,near_b,blind,energy_a,energy_b,turn_a,sign_a,turn_b,sign_b");
+    } else if report == Report::Voices {
         println!("change,mode,gain,site,exposure,amplitude,age,dose,initial,first,t,sent_a,sent_b,got_a,got_b,sa,sb,ra,rb,q,p,energy,flying,total,received,entry,turn,end,error");
     } else {
         println!("site,exposure,gain,dose,cost,pairs,same0,same1,same4,same8,same16,same32,same64,earlier,later,resolved,obscured,active,remnant,below,created,lost,error");
@@ -197,6 +243,9 @@ pub fn challenge(voices: bool) {
                         for p in &active {
                             for q in &residual {
                                 c.compare(p[0].until(&q[0]), p[j].until(&q[j]));
+                                if report == Report::Exchange {
+                                    exchange(gain, DOSES[j], &p[0], &q[0], &p[j], &q[j]);
+                                }
                             }
                         }
                         for (label, group) in [&active, &residual].into_iter().enumerate() {
@@ -219,7 +268,7 @@ pub fn challenge(voices: bool) {
                                     }
                                     _ => continue,
                                 };
-                                if voices && !printed[label] {
+                                if report == Report::Voices && !printed[label] {
                                     show(event, gain, DOSES[j], old, t);
                                     printed[label] = true;
                                 }
@@ -228,7 +277,7 @@ pub fn challenge(voices: bool) {
                     }
                 }
                 for (c, x) in counts.iter().zip(DOSES) {
-                    if c.pairs > 0 && !voices {
+                    if c.pairs > 0 && report == Report::Counts {
                         c.print(site, e, gain, x)
                     }
                 }
