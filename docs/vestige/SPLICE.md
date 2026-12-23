@@ -1,0 +1,9 @@
+# Can opposite answers coexist in one connected world?
+
+The [first test](PROTOCOL.md) held the local observations fixed and changed the wiring. The disconnected rings and the advancing layers could each have been a different universe. The [second test](OTHER.md) varied the preparations. Try to place all the contested claims in one medium with one permanent set of connections.
+
+Begin with the advancing bonds. Exchange the destinations of the two pairs of rays that would arrive at site zero in layers 0 and 24, including empty rays. This is a fixed permutation. Keep all 49 starts, the charge 1/64, four substeps and every other part of the first test unchanged. For each of the 49 original contacts count how many sites the directed graph reaches. A preliminary breadth-first search suggests that the shortest nonempty optical return has length 24 at twelve contacts and 74 at the other thirty-seven. A short path could require scattering by a cold contact which simply lets a wave through.
+
+Compare each contact with the intact ring for the first 112 meetings, including the paid response. In separate copies through 47, catch the first departure of each member of the column in turn. Also clear just one motion at the opposite longitude after 22, retaining every ray in flight. Inspect all 49 destinations under every intervention. Include failed attempts to change the later turn, the work before and after that turn, and the smallest optical travel time for each pair. These changes are external experiments. The intact world has no switch or exceptional material.
+
+A receipt should distinguish a previous question of its own from somebody else's light if it certifies a reply. Distinguish dependence on the departure, sensitivity to the distant motion, mere reachability, and dependence on the recipient's own mechanical state. An action can depend on several pasts. Do not assign a unique author on the basis of sensitivity alone.
