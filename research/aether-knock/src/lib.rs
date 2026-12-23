@@ -3,4 +3,5 @@
 pub mod bench;
 pub mod medium;
 pub mod record;
+pub mod search;
 pub mod twins;
