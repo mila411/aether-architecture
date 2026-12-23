@@ -10,6 +10,9 @@ pub enum Cut {
     KeepFirst,
     Quench,
     EraseFirst,
+    Intercept,
+    Discharge,
+    ReverseFirst,
 }
 #[derive(Clone, Debug)]
 pub struct Stage {
@@ -109,12 +112,19 @@ pub fn run(
             let line = &mut lines[j];
             st.offered += wire[j].energy();
             let mut centre = Default::default();
+            let clamp = (j == 1 && cut == Cut::Quench) || (j == 0 && cut == Cut::EraseFirst);
             let y = line.observe(wire[j], false, |i, c| {
                 if i == bonds[j] / 2 {
                     centre = c;
                 }
                 let w = &mut seen[j][i];
-                w.watch(law, t, c);
+                let mut seen_contact = c;
+                if clamp
+                    || (cut == Cut::Discharge && j == 1 && st.site.is_none() && c.deposit() > 0.)
+                {
+                    seen_contact.after = Default::default();
+                }
+                w.watch(law, t, seen_contact);
                 if c.deposit() > 0. {
                     st.site.get_or_insert(i);
                 }
@@ -129,7 +139,26 @@ pub fn run(
             if st.watch.paid == Some(t) {
                 st.at_payment = line.flying();
             }
-            if (j == 1 && cut == Cut::Quench) || (j == 0 && cut == Cut::EraseFirst) {
+            if j == 1 && st.watch.paid == Some(t) {
+                let i = st.site.unwrap();
+                match cut {
+                    Cut::Intercept => st.removed += line.collect_pair(i),
+                    Cut::Discharge => st.removed -= line.replace(i, Default::default()),
+                    _ => {}
+                }
+            }
+            if j == 0 && cut == Cut::ReverseFirst && st.watch.paid == Some(t) {
+                let i = st.site.unwrap();
+                let m = line.motion()[i - 1];
+                // Retain speed, reverse both angular coordinates.
+                assert_eq!(
+                    line.replace(i, crate::medium::Rotor { q: -m.q, p: -m.p }),
+                    0.
+                );
+                seen[j][i].rotation *= -1.;
+                st.watch = seen[j][i];
+            }
+            if clamp {
                 for i in 1..bonds[j] {
                     st.removed -= line.replace(i, Default::default());
                 }

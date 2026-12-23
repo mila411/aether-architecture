@@ -215,6 +215,14 @@ impl Line {
         let old = std::mem::replace(&mut self.rays[site - 2].b, value);
         0.5 * (value * value - old * old)
     }
+    /// Collect two outgoing rays before their next meeting. Only an
+    /// interior site has both neighbours in the simulated line.
+    pub fn collect_pair(&mut self, site: usize) -> f64 {
+        assert!(site > 1 && site + 1 < self.bonds());
+        let a = std::mem::take(&mut self.rays[site].a);
+        let b = std::mem::take(&mut self.rays[site - 2].b);
+        Light::new(a, b).energy()
+    }
     pub fn drain(&mut self) -> f64 {
         let paid = self.flying();
         self.rays.fill(Light::DARK);

@@ -131,6 +131,9 @@ fn main() {
         Some("faults") => delivery::faults(),
         Some("prior") => delivery::prior(),
         Some("relay") => delivery::relay(),
+        Some("sever") => train::sever(),
+        Some("train_path") => train::train_path(),
+        Some("balance") => train::balance(),
         Some("handoff") => train::handoff(),
         _ => {
             eprintln!("select an experiment from docs/knock/README.md");
