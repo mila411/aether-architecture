@@ -6,4 +6,5 @@ pub mod letter;
 pub mod medium;
 pub mod record;
 pub mod search;
+pub mod train;
 pub mod twins;

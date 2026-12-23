@@ -7,6 +7,8 @@ mod delivery;
 mod grid;
 #[path = "trials/probe.rs"]
 mod probe;
+#[path = "trials/train.rs"]
+mod train;
 #[path = "trials/twins.rs"]
 mod twins;
 use aether_knock::bench::{survey, Drive};
@@ -129,6 +131,7 @@ fn main() {
         Some("faults") => delivery::faults(),
         Some("prior") => delivery::prior(),
         Some("relay") => delivery::relay(),
+        Some("handoff") => train::handoff(),
         _ => {
             eprintln!("select an experiment from docs/knock/README.md");
             std::process::exit(2);
