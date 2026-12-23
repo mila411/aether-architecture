@@ -3,6 +3,8 @@ use super::*;
 struct Run {
     a: Vec<Meeting>,
     b: Vec<Meeting>,
+    returning_a: Vec<Meeting>,
+    returning_b: Vec<Meeting>,
     active: Vec<usize>,
     payers: Vec<usize>,
     cost: f64,
@@ -16,10 +18,17 @@ fn trace(mut w: World, slots: usize, control: &str) -> Run {
     let map = w.bonds;
     let across = map.index(0, WIDTH / 2);
     let upstream = map.index(DEPTH - WIDTH / 2, WIDTH / 2);
+    let (source_a, source_b) = match map.wiring {
+        Wiring::Ring => (across, across),
+        Wiring::Advance => (upstream, upstream),
+        Wiring::Reciprocal => (upstream, map.index(WIDTH / 2, WIDTH / 2)),
+    };
     let donor = map.index(DEPTH - WIDTH, 0);
     let mut r = Run {
         a: vec![],
         b: vec![],
+        returning_a: vec![],
+        returning_b: vec![],
         active: vec![],
         payers: vec![],
         cost: w.energy(),
@@ -37,6 +46,12 @@ fn trace(mut w: World, slots: usize, control: &str) -> Run {
             }
             if i == across {
                 r.b.push(c);
+            }
+            if i == source_a {
+                r.returning_a.push(c);
+            }
+            if i == source_b {
+                r.returning_b.push(c);
             }
             active += usize::from(law.energy(c.after) > law.stiffness);
             payers += usize::from(c.paid > 0.);
@@ -129,7 +144,7 @@ pub fn causes(table: &str) {
         "episodes"=>println!("load,place,entry,end,turn,extent,net,peak,payments,work"),
         "paths"=>println!("load,place,t,a,b,out_a,out_b,phase,rate,arc,energy,crest,paid,active,payers"),
         "routes"=>println!("load,route,slots,first_in,first_code,first_before,first_after,first_out,first_work,lit,paid,turn,undisturbed,reverse,supply,escape,final,error"),
-        "cuts"=>println!("load,route,cut,slots,first_in,first_code,first_after,first_out,first_work,peer,entry_turn,renewal,payment,work,peak,supply,removed,escape,final,error"),
+        "cuts"=>println!("load,route,cut,slots,first_in,first_code,first_after,first_out,first_work,same_layer_turn,a_side_turn,b_side_turn,entry_turn,renewal,payment,work,peak,supply,removed,escape,final,error"),
         _=>unreachable!()
     }
     for load in LOADS {
@@ -237,10 +252,10 @@ pub fn causes(table: &str) {
                         }
                         let r = trace(fork, END, if cut == "no_start" { "free" } else { cut });
                         let b = &r.a;
-                        println!("{load},{tag},{cut},{END},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+                        println!("{load},{tag},{cut},{END},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
                           first(a,b,|x,y|light(x.rays,y.rays)),first(a,b,|x,y|codes(x.rays,4096.)==codes(y.rays,4096.)),
                           first(a,b,|x,y|same(x.after,y.after)),first(a,b,|x,y|light(x.out,y.out)),first(a,b,|x,y|x.flash()==y.flash()),
-                          turn(m.law,&r.b[..WIDTH],0),turn(m.law,&b[..WIDTH],0),turn(m.law,&b[..VIEW],WIDTH),
+                          turn(m.law,&r.b[..WIDTH],0),turn(m.law,&r.returning_a[..WIDTH],0),turn(m.law,&r.returning_b[..WIDTH],0),turn(m.law,&b[..WIDTH],0),turn(m.law,&b[..VIEW],WIDTH),
                           ready(&b[..VIEW],WIDTH),total(&b[WIDTH..VIEW]),peak(m.law,&b[WIDTH..VIEW]),r.cost,r.removed,r.outputs,r.remaining,r.drift);
                     }
                 }
