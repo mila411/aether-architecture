@@ -2,6 +2,7 @@
 //! The laboratory. Nothing here is linked into the operating program.
 mod crossing;
 mod early;
+mod inherit;
 mod load;
 mod mixing;
 mod radiance;
@@ -32,6 +33,8 @@ fn main() {
         Some("trace") => witness::trace(),
         Some("inline") => witness::processes(false),
         Some("processes") => witness::processes(true),
+        Some("collector") => inherit::collector(),
+        Some("transfer") => inherit::transfer(),
         _ => panic!("unknown measurement"),
     }
     assert!(args.next().is_none());

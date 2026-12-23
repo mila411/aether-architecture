@@ -2,6 +2,7 @@
 //! A place lasts for one optical overlap. Only light leaves.
 //! Names, interventions and comparisons across meetings live in the laboratory.
 
+pub mod collector;
 mod encounter;
 pub mod optics;
 mod pool;

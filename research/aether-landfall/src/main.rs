@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 use aether_landfall::{
+    collector::{collect, Feed},
     energy,
     optics::{self, QUESTION, START},
     Draw, Pool, Radiance, NORMAL,
@@ -11,7 +12,7 @@ use std::{
 };
 
 const USAGE: &str =
-    "landfall demo | spray born|apart [PRICE] | meet | report PRICE | serve | pour +/- | mix|drift SEED OPPORTUNITIES";
+    "landfall demo | inherit +/- FEED PRICE | spray born|apart [PRICE] | meet | report PRICE | serve | pour +/- | mix|drift SEED OPPORTUNITIES";
 
 fn input() -> Result<String, &'static str> {
     let mut text = String::new();
@@ -109,6 +110,20 @@ fn fee(text: &str) -> Result<f64, &'static str> {
 fn run(args: &[String]) -> Result<(), &'static str> {
     match args {
         [cmd] if cmd == "demo" => demo(),
+        [cmd, sign, case, price] if cmd == "inherit" => {
+            let sign = match sign.as_str() {
+                "+" => 1.,
+                "-" => -1.,
+                _ => return Err("expected + or -"),
+            };
+            let feed = Feed::CASES
+                .into_iter()
+                .find(|s| s.name() == case)
+                .ok_or("unknown feed")?;
+            for v in collect(sign, fee(price)?, feed).admitted {
+                println!("{v}");
+            }
+        }
         [cmd, past, rest @ ..] if cmd == "spray" && rest.len() <= 1 => {
             let independent = match past.as_str() {
                 "born" => false,
