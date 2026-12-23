@@ -36,6 +36,8 @@ fn main() {
         Some("processes") => witness::processes(true),
         Some("collector") => inherit::collector(),
         Some("transfer") => inherit::transfer(),
+        Some("five") => closed::five(),
+        Some("company") => closed::company(),
         Some("closed") => closed::closed(),
         Some("trials") => closed::trials(),
         Some("tolerance") => closed::tolerance(),

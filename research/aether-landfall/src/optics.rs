@@ -73,17 +73,37 @@ pub fn spray(independent: bool, price: f64) -> Vec<f64> {
 pub fn launch(sign: f64) -> [f64; 4] {
     assert!(sign.abs() == 1.);
     let mut desired = [0.4_f64; 4];
-    for mask in [0b0001, 0b0001, 0b0111, 0b0001] {
-        desired.sort_unstable_by(f64::total_cmp);
-        for (i, v) in desired.iter_mut().enumerate() {
-            if mask & (8 >> i) != 0 {
-                *v = ((*v) * (*v) + NORMAL.price()).sqrt().copysign(*v);
-            } else {
-                assert!(v.abs() < NORMAL.threshold());
-            }
-        }
-        desired = NORMAL.meet(desired).0.map(|mode| mode.speed);
+    for mask in MASKS {
+        desired = prior(desired, mask);
     }
     desired.sort_unstable_by(f64::total_cmp);
     desired.map(|x| sign * x)
+}
+
+const MASKS: [usize; 4] = [1, 1, 7, 1];
+
+fn prior(mut v: [f64; 4], mask: usize) -> [f64; 4] {
+    v.sort_unstable_by(f64::total_cmp);
+    for (i, a) in v.iter_mut().enumerate() {
+        if mask & (8 >> i) != 0 {
+            *a = ((*a) * (*a) + NORMAL.price()).sqrt().copysign(*a);
+        } else {
+            assert!(a.abs() < NORMAL.threshold());
+        }
+    }
+    NORMAL.meet(v).0.map(|mode| mode.speed)
+}
+
+/// Optical design only. The five returned velocities carry no itinerary.
+/// The operating gas never receives these inverse ranks.
+pub fn five(held: [usize; 4]) -> [f64; 5] {
+    let mut v = [0.4; 5];
+    for (i, mask) in held.into_iter().zip(MASKS) {
+        v.swap(i, 4);
+        let [a, b, c, d, e] = v;
+        let [u, r, s, t] = prior([a, b, c, d], mask);
+        v = [u, r, s, t, e];
+        v.sort_unstable_by(f64::total_cmp);
+    }
+    v
 }

@@ -95,3 +95,40 @@ fn the_service_receives_the_preparation_too() {
         assert_eq!(result.stdout, b"+\n".repeat(count));
     }
 }
+
+#[test]
+fn the_five_front_witness_works_without_rank_instructions() {
+    let v = fresh(&["five"], "");
+    assert!(v.status.success());
+    let light = String::from_utf8(v.stdout).unwrap();
+    assert_eq!(light.lines().count(), 1);
+    assert_eq!(light.split_whitespace().count(), 5);
+    for (q, acts) in [("1", 6), ("-1", 7)] {
+        let batch = format!("{light}\n\n\n{q}{}", "\n".repeat(8));
+        let r = fresh(&["live", "873"], &batch);
+        assert!(r.status.success());
+        assert_eq!(r.stdout, b"+\n".repeat(acts));
+    }
+}
+
+#[test]
+fn fresh_sprays_are_distinct_orders_of_the_same_light() {
+    let mut bags = Vec::new();
+    for name in ["born", "apart"] {
+        let v = fresh(&["spray", name], "");
+        assert!(v.status.success());
+        let mut light = String::from_utf8(v.stdout).unwrap();
+        let mut values = light
+            .split_whitespace()
+            .map(|v| v.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        values.sort_unstable_by(f64::total_cmp);
+        bags.push(values);
+        light.push_str("-1.5\n");
+        let output = fresh(&["drift", "327661", "4"], &light);
+        assert!(output.status.success());
+        assert_eq!(output.stdout, b"+\n");
+    }
+    assert_eq!(bags[0].len(), 28);
+    assert_eq!(bags[0], bags[1]);
+}

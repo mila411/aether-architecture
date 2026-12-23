@@ -12,7 +12,7 @@ use std::{
 };
 
 const USAGE: &str =
-    "landfall demo | launch +/- | live SEED | inherit +/- FEED PRICE | spray born|apart [PRICE] | meet | report PRICE | serve | pour +/- | mix|drift SEED OPPORTUNITIES";
+    "landfall demo | launch +/- | five | live SEED | inherit +/- FEED PRICE | spray born|apart [PRICE] | meet | report PRICE | serve | pour +/- | mix|drift SEED OPPORTUNITIES";
 
 fn input() -> Result<String, &'static str> {
     let mut text = String::new();
@@ -36,6 +36,13 @@ fn waves() -> Result<Vec<f64>, &'static str> {
         return Err("expected 4 to 512 finite fronts");
     }
     Ok(v)
+}
+
+fn line(x: &[f64]) {
+    println!(
+        "{}",
+        x.iter().map(f64::to_string).collect::<Vec<_>>().join(" ")
+    );
 }
 
 fn send(x: [f64; 4]) {
@@ -110,6 +117,9 @@ fn fee(text: &str) -> Result<f64, &'static str> {
 fn run(args: &[String]) -> Result<(), &'static str> {
     match args {
         [cmd] if cmd == "demo" => demo(),
+        [cmd] if cmd == "five" => {
+            line(&optics::five([4, 0, 1, 3]));
+        }
         [cmd, sign] if cmd == "launch" => {
             let s = match sign.as_str() {
                 "+" => 1.,
@@ -149,9 +159,7 @@ fn run(args: &[String]) -> Result<(), &'static str> {
                 .into_iter()
                 .find(|s| s.name() == case)
                 .ok_or("unknown feed")?;
-            for v in collect(sign, fee(price)?, feed).admitted {
-                println!("{v}");
-            }
+            line(&collect(sign, fee(price)?, feed).admitted);
         }
         [cmd, past, rest @ ..] if cmd == "spray" && rest.len() <= 1 => {
             let independent = match past.as_str() {
@@ -160,9 +168,7 @@ fn run(args: &[String]) -> Result<(), &'static str> {
                 _ => return Err(USAGE),
             };
             let price = rest.first().map(|p| fee(p)).transpose()?.unwrap_or(0.);
-            for value in optics::spray(independent, price) {
-                println!("{value}");
-            }
+            line(&optics::spray(independent, price));
         }
         [cmd] if cmd == "meet" => receive(None)?,
         [cmd, price] if cmd == "report" => {

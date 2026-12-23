@@ -330,3 +330,123 @@ pub fn prices() {
         );
     }
 }
+
+// The fifth front. Exhaust all rank sequences. Identical omissions have
+// their own probability mass. No lookahead enters the meeting weights.
+fn launch_five(name: &str) -> Vec<f64> {
+    match name {
+        "added" => {
+            let mut v = launch(1.).to_vec();
+            v.push(0.4);
+            v
+        }
+        "held" => aether_landfall::optics::five([4, 0, 0, 0]).to_vec(),
+        "change" => aether_landfall::optics::five([4, 0, 1, 3]).to_vec(),
+        _ => unreachable!(),
+    }
+}
+
+pub fn five() {
+    println!(
+        "case,route,probability,turns,acts,changes,uncertain,least,aligned,opposed,total,certified"
+    );
+    for name in ["added", "held", "change"] {
+        let initial = Pool::new(launch_five(name));
+        close(initial.energy(), 5. * 0.16 + 6. * NORMAL.price());
+        let mut mass = 0.;
+        for path in 0..625 {
+            let mut gas = initial.clone();
+            let mut probability = 1.;
+            let (mut turns, mut acts, mut changes, mut uncertain) = (0, 0, 0, 0);
+            let mut previous = None;
+            let mut route = String::from("p");
+            for depth in (0..4).rev() {
+                let skip = (path / 5_usize.pow(depth)) % 5;
+                route.push_str(&skip.to_string());
+                let v = gas.light();
+                let held = v[skip];
+                if let Some(last) = previous {
+                    if held != last {
+                        changes += 1;
+                    } else if v.iter().filter(|&&a| a == held).count() > 1 {
+                        uncertain += 1;
+                    }
+                }
+                previous = Some(held);
+                // Product of all five energies cancels.
+                probability *=
+                    (held * held).recip() / v.iter().map(|x| (x * x).recip()).sum::<f64>();
+                let pick = std::array::from_fn(|i| i + flag(i >= skip));
+                let e = gas.collide(NORMAL, pick);
+                assert!(gas.light().iter().all(|&x| x != 0.));
+                turns += e.bodies();
+                acts += e.acts();
+            }
+            let p = certificate(gas.light());
+            close(
+                initial.energy(),
+                gas.energy() + acts as f64 * NORMAL.price(),
+            );
+            mass += probability;
+            println!("{name},{route},{probability:.17e},{turns},{acts},{changes},{uncertain},{:.17},{:.17},{:.17},{:.17},{}",p.least,p.aligned,p.opposed,p.total,flag(p.applies()));
+        }
+        close(mass, 1.);
+    }
+}
+
+fn history(seed: u64, print: bool) -> bool {
+    let mut draw = Draw::new(seed);
+    let mut gas = Radiance::new(launch_five("change"));
+    let mut previous = None;
+    let mut changed = true;
+    let mut turns = 0;
+    for step in 1..=4 {
+        let before = gas.light().to_vec();
+        let (x, e) = gas.stir(NORMAL, &mut draw).unwrap().unwrap();
+        let mut v = before;
+        for value in x {
+            v.remove(v.iter().position(|&x| x == value).unwrap());
+        }
+        let held = v[0];
+        if previous == Some(held) {
+            changed = false;
+        }
+        previous = Some(held);
+        turns += e.bodies();
+        if print {
+            let [a, b, c, d] = x;
+            println!(
+                "{seed},{step},prepare,{a:.17},{b:.17},{c:.17},{d:.17},{held:.17},{},{},{:.17}",
+                e.acts(),
+                e.bodies(),
+                energy(gas.light())
+            );
+        }
+    }
+    let qualifies = turns > 0 && changed && certificate(gas.light()).applies();
+    if qualifies && print {
+        for (name, q) in [("same", 1.), ("opposed", -1.)] {
+            let mut branch = gas.clone();
+            let mut dice = draw.clone();
+            branch.admit(q);
+            for n in 5..=12 {
+                let ([a, b, c, d], e) = branch.stir(NORMAL, &mut dice).unwrap().unwrap();
+                println!(
+                    "{seed},{n},{name},{a:.17},{b:.17},{c:.17},{d:.17},-,{},{},{:.17}",
+                    e.acts(),
+                    e.bodies(),
+                    energy(branch.light())
+                );
+            }
+        }
+    }
+    qualifies
+}
+
+pub fn company() {
+    println!("seed,step,case,a,b,c,d,held,acts,turns,remaining");
+    let seed = (0..65536)
+        .find(|&k| history(k, false))
+        .expect("no trajectory in search window");
+    assert!(history(seed, true));
+}
