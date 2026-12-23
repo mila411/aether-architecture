@@ -70,10 +70,12 @@ pub fn waves(n: usize, sign: f64, age: f64) -> Result<(Vec<f64>, Vec<f64>)> {
     }
     let mut old = vec![0.; n];
     let mut fresh = vec![0.; n];
-    for i in 1..n / 2 {
+    for i in 1..=n / 4 {
         let x = TAU * i as f64 / n as f64;
         fresh[i] = -x.sin();
         fresh[n - i] = -fresh[i];
+        fresh[n / 2 - i] = fresh[i];
+        fresh[n / 2 + i] = -fresh[i];
         if i < n / 4 {
             // Invert x=b+age*u(b) on the increasing characteristic map.
             let (mut lo, mut hi) = (0., TAU / 4.);

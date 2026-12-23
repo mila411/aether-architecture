@@ -4,6 +4,7 @@
 mod action;
 mod clients;
 mod limits;
+mod load;
 mod survey;
 mod waits;
 fn date(t: Option<f64>) -> String {
@@ -28,6 +29,12 @@ fn main() {
         Some("fray") => limits::fray(),
         Some("exposure") => limits::exposure(),
         Some("strokes") => limits::strokes(),
+        Some("separation") => load::separation(),
+        Some("spectrum") => load::spectrum(),
+        Some("smooth") => load::smooth(),
+        Some("memory") => load::memory(),
+        Some("phase") => load::phase(),
+        Some("stress") => load::stress(),
         _ => panic!("unknown table"),
     }
     assert!(args.next().is_none());

@@ -15,6 +15,9 @@ pub struct Yield {
     pub peak: f64,
     pub work: f64,
     pub heat: f64,
+    /// Part of heat accounted by decay after the sharp climb bound
+    /// excludes both any further output and a change of peak.
+    pub tail_heat: f64,
     pub first: Option<f64>,
     pub last: Option<f64>,
 }
@@ -94,7 +97,15 @@ pub fn mill(mut u: Field, g: f64, mut record: impl FnMut(Turn)) -> Result<Yield>
     let steady = 0.5 * u.momentum().powi(2) / u.period();
     let mut out = Yield::default();
     let mut now = 0.;
+    let period = u.period();
     loop {
+        // Remaining jumps can be no larger than L/t. Only the
+        // accountant may use this bound. It sends no event to the load.
+        if now > 0. && period / now < g.min(out.peak) {
+            out.tail_heat = (u.energy() - steady).max(0.);
+            out.heat += out.tail_heat;
+            break;
+        }
         let f = u.flight()?;
         for (i, &front) in f.fluxes().iter().enumerate() {
             if front.jump() == 0. {
