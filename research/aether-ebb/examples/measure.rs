@@ -3,6 +3,7 @@
 //! in this target is linked to the running medium.
 mod action;
 mod clients;
+mod edge;
 mod limits;
 mod load;
 mod order;
@@ -41,6 +42,7 @@ fn main() {
         Some("ripple") => order::ripple(),
         Some("controls") => order::controls(),
         Some("visits") => order::visits(),
+        Some("edge") => edge::edge(),
         _ => panic!("unknown table"),
     }
     assert!(args.next().is_none());
