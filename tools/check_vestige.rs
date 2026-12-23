@@ -38,6 +38,7 @@ const FILES: &[(&str, usize)] = &[
     ("scale", 560),
     ("soft", 152),
     ("sparks", 75),
+    ("splice", 2401),
     ("switches", 24),
     ("tied", 147),
     ("window", 40),
@@ -160,7 +161,8 @@ fn main() -> ExitCode {
     records(root);
     selections(root);
     independent(root);
-    println!("Verified local paths, interventions, accounts, receipts, price intervals and an independent replay.");
+    crossed(root);
+    println!("Verified local paths, crossed bonds, interventions, accounts, receipts, price intervals and an independent replay.");
     ExitCode::SUCCESS
 }
 
@@ -626,4 +628,180 @@ fn selections(root: &Path) {
         }
     }
     assert_eq!(failed, 15);
+}
+
+// Reconstruct the crossed bonds backwards from the receiving end. This
+// graph knows only wiring and permits every possible optical scattering.
+fn past(k: usize) -> [usize; 2] {
+    let target = match k {
+        0 => 24,
+        576 => 0,
+        _ => k / 24,
+    };
+    let from = (target + 48) % 49 * 24;
+    [from + (k + 23) % 24, from + (k + 1) % 24]
+}
+fn incoming_walks(to: usize) -> Vec<usize> {
+    let mut distance = vec![usize::MAX; 1176];
+    let mut frontier = vec![to];
+    for n in 1..=1176 {
+        let mut pre = vec![];
+        for &k in &frontier {
+            for j in past(k) {
+                if distance[j] == usize::MAX {
+                    distance[j] = n;
+                    pre.push(j);
+                }
+            }
+        }
+        frontier = pre;
+        if frontier.is_empty() {
+            break;
+        }
+    }
+    assert!(distance.iter().all(|&d| d < usize::MAX));
+    distance
+}
+
+#[derive(Default)]
+struct Observed {
+    first: Option<i32>,
+    turn: Option<i32>,
+    arc: f64,
+    payments: i32,
+    accepted: i32,
+    codes: [i32; 2],
+}
+fn crossed(root: &Path) {
+    let text = load(root, "splice");
+    let matrix = rows(&text);
+    let mut found = [0; 3];
+    for target in 0..49 {
+        let d = incoming_walks(target * 24);
+        let entry = match target {
+            0 => 24,
+            24 => 0,
+            y => y,
+        };
+        for y in 0..49 {
+            let r = &matrix[y * 49 + target];
+            assert_eq!((i(r, "donor"), i(r, "target")), (y as i32, target as i32));
+            assert_eq!(i(r, "reached"), 1176);
+            assert_eq!(i(r, "hops"), d[24 * y] as i32);
+            assert_eq!(i(r, "across"), d[24 * y + 12] as i32);
+            assert_eq!(
+                (
+                    i(r, "matched"),
+                    i(r, "renewal"),
+                    i(r, "code39"),
+                    i(r, "code44")
+                ),
+                (112, 43, -36, -62)
+            );
+            exact(n(r, "collected"), 0.9375);
+            assert!(n(r, "removed") > 1. && n(r, "all_collected") > n(r, "collected"));
+            assert_eq!(i(r, "turn") == -1, (entry + 49 - 24) % 49 == y);
+            assert_eq!(i(r, "far_turn") == -1, (entry + 49 - 12) % 49 == y);
+            if y == target {
+                let k = match (
+                    i(r, "hops"),
+                    i(r, "first_in"),
+                    i(r, "all_in"),
+                    i(r, "all_turn"),
+                ) {
+                    (24, 24, 24, -1) => 0,
+                    (24, -1, 26..=46, 43) => 1,
+                    (74, -1, -1, 43) => 2,
+                    _ => panic!("unexpected self influence"),
+                };
+                found[k] += 1;
+            }
+        }
+    }
+    assert_eq!(found, [1, 11, 37]);
+
+    // Unchanged contacts share the single-ring solution exactly, so
+    // solve only the affected portion of each trajectory again.
+    let mut reference = vec![specimen(1, false)];
+    for t in 0..48 {
+        reference.push(evolve(&reference[t], 1, 1. / 64., 4));
+    }
+    for (prefix, column) in [("", "first_in"), ("far_", "far_in"), ("all_", "all_in")] {
+        for y in 0..49 {
+            let mut w = specimen(49, false);
+            let mut obs: [Observed; 49] = std::array::from_fn(|_| Observed::default());
+            for t in 0..48 {
+                let mut next = Vec::with_capacity(1176);
+                for (k, p) in w.iter().enumerate() {
+                    let x = k % 24;
+                    let [left, right] = past(k);
+                    let (a, b) = (w[left].a, w[right].b);
+                    let old = reference[t][x];
+                    let same =
+                        a == reference[t][(x + 23) % 24].a && b == reference[t][(x + 1) % 24].b;
+                    let v = if same && p.q == old.q && p.p == old.p {
+                        reference[t + 1][x]
+                    } else {
+                        meet(*p, a, b, 1. / 64., 4)
+                    };
+                    next.push(v);
+                    if x != 0 {
+                        continue;
+                    }
+                    let m = &mut obs[k / 24];
+                    if !same {
+                        m.first.get_or_insert(t as i32);
+                    }
+                    if t < 24 {
+                        continue;
+                    }
+                    if v.p * v.p + (v.q / 2.).sin().powi(2) > 1. {
+                        m.arc += v.q - p.q;
+                        if m.arc.abs() >= TAU {
+                            m.turn.get_or_insert(t as i32);
+                        }
+                    } else {
+                        m.arc = 0.;
+                    }
+                    let code = (4096. * v.discharge) as i32;
+                    m.payments += i32::from(v.discharge != 0.);
+                    m.accepted += i32::from((32..=64).contains(&code.abs()));
+                    if t == 39 || t == 44 {
+                        m.codes[usize::from(t == 44)] = code;
+                    }
+                }
+                if prefix == "far_" && t == 22 {
+                    next[24 * y + 12].p = 0.;
+                    next[24 * y + 12].q = 0.;
+                }
+                if prefix == "all_" || prefix.is_empty() && t == 0 {
+                    next[24 * y].a = 0.;
+                    next[24 * y].b = 0.;
+                }
+                w = next;
+            }
+            for (u, m) in obs.iter().enumerate() {
+                let r = &matrix[y * 49 + u];
+                let label = prefix.trim_end_matches('_');
+                let code = if label.is_empty() { "at" } else { label };
+                assert_eq!(
+                    i(r, column),
+                    m.first.unwrap_or(-1),
+                    "{y} to {u} in {column}"
+                );
+                for (k, v) in [
+                    ("turn", m.turn.unwrap_or(-1)),
+                    ("paid", m.payments),
+                    ("accepted", m.accepted),
+                ] {
+                    assert_eq!(
+                        i(r, &format!("{prefix}{k}")),
+                        v,
+                        "{y} to {u} in {prefix}{k}"
+                    );
+                }
+                assert_eq!(m.codes, [39, 44].map(|t| i(r, &format!("{code}{t}"))));
+            }
+        }
+    }
 }
