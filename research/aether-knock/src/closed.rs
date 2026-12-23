@@ -31,6 +31,16 @@ impl Ring {
     pub fn energy(&self) -> f64 {
         self.rest.law().energy(self.origin) + self.rest.bound() + self.flying()
     }
+    /// Replace local motion only. No flying light is modified.
+    pub fn replace(&mut self, site: usize, rotor: Rotor) -> f64 {
+        if site == 0 {
+            let prev = std::mem::replace(&mut self.origin, rotor);
+            self.rest.law().energy(rotor) - self.rest.law().energy(prev)
+        } else {
+            self.rest.replace(site, rotor)
+        }
+    }
+
     /// External interventions for the closed-loop controls.
     pub fn discard_offer(&mut self) -> f64 {
         std::mem::take(&mut self.from).energy()

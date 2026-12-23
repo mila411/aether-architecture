@@ -1,4 +1,6 @@
 //! One deterministic experiment per invocation. Labels never enter a sensor.
+#[path = "trials/again.rs"]
+mod again;
 #[path = "trials/cause.rs"]
 mod cause;
 #[path = "trials/closed.rs"]
@@ -141,6 +143,9 @@ fn main() {
         Some("intercept") => closed::intercept(),
         Some("repeat") => closed::repeat(),
         Some("closed") => closed::closed(),
+        Some("again") => again::again(),
+        Some("rays") => again::rays(),
+        Some("renewal") => again::renewal(),
         _ => {
             eprintln!("select an experiment from docs/knock/README.md");
             std::process::exit(2);
