@@ -14,6 +14,27 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Where could an observer come back to?
+
+**[Landfall · Construction 16](docs/landfall/README.md)** &nbsp;·&nbsp; [Open the observatory](https://mila411.github.io/aether-architecture/landfall/) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_LANDFALL.md)
+
+A place exists for one meeting of four fronts of light. The first observer disperses over 28 fronts. Another observer forms and makes the same turn. Start over with seven separate sources and **no first observer**. All 28 amplitudes agree. So does every later observation under the same draws.
+
+[Bring the whole field back](docs/landfall/index.html#tide). In three of 65,536 trials with alternating illumination, the entire light returns after two opposite turns. [Charge a little to report each turn](docs/landfall/index.html#dark). Both reports are correct. Now the field keeps working after the flashes stop.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-landfall --bin landfall
+for port in first turn
+do
+    printf '%s\n' '-2 0.5 1 1' '0.25' '-1' '-0.25' '' '' '' '' '' '' '' '' '' '' '' '' '' '' '' '' |
+        target/release/landfall live 2130 "$port" 0.015625
+done
+```
+
+The first load hears six strokes. The observer paid at a full turn hears two. The seed was chosen for a return at zero cost.
+
+[The two pasts](docs/landfall/GAS.md) · [A load with no recipient](docs/landfall/LOAD.md) · [All the light](docs/landfall/HOME.md) · [Reproduce all 34 tables](docs/landfall/README.md#reproduce-all-34-tables)
+
 ## Who remembers asking?
 
 **[Vestige · Construction 15](docs/vestige/README.md)** &nbsp;·&nbsp; [Open the observatory](https://mila411.github.io/aether-architecture/vestige/) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_VESTIGE.md)
@@ -253,7 +274,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The twenty-four rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The twenty-five rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -281,6 +302,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Span](docs/span/README.md) | Remove the calibrated length and the two fixed taps | A reader measures in units set by the springs. It can keep reporting a separation after losing the other end. |
 | [Knock](docs/knock/README.md) | Remove the presumed partner | A rotation and a remnant give the same first return. A second question can prevent a later turn or pay for one. |
 | [Vestige](docs/vestige/README.md) | Remove the witness during the gap | The same receipt can depend on a different departure. Two old motions can spend identical new light in opposite directions. |
+| [Landfall](docs/landfall/README.md) | Dissolve even the receiving place | Identical light admits a past without an observer. Asking for proof of a return can leave four more jobs in the dark. |
 
 ## Who decides when to shine?
 
@@ -342,6 +364,7 @@ cargo test --offline --locked -p aether-fathom -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-span -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-knock -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-vestige -j 1 -- --test-threads=1
+cargo test --release --offline --locked -p aether-landfall -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -374,6 +397,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-span`](research/aether-span/) | Intermittent observation points, internal lengths, elastic records and two simultaneous measures on a moving line |
 | [`research/aether-knock`](research/aether-knock/) | Two travelling amplitudes, a local rotor, a light-only process boundary and an autonomous ring |
 | [`research/aether-vestige`](research/aether-vestige/) | A field with wrapped phase, paid crests, crossed bonds and a pair of directional loads |
+| [`research/aether-landfall`](research/aether-landfall/) | Disposable optical encounters, a load without an address and a search for the return of every moving front |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |
