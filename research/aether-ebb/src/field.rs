@@ -183,8 +183,15 @@ impl<'a> Flight<'a> {
             }
             let gone = |t| f.taken(i, t).iter().sum::<f64>() >= arcs[i].width;
             if bound.is_finite() {
-                if arcs[i].crush() == bound || gone(bound) {
-                    *at = root(Some(bound), |t| t == bound || gone(t))?;
+                // A shrinking corner can round a few ulps before a
+                // neighbouring collision. Search across the grouping
+                // window, or one of those roots would become infinity.
+                // Only the first date is used to move any material.
+                let crush = arcs[i].crush();
+                let hi = (bound + bound * (256. * f64::EPSILON)).min(crush);
+                let lost = |t| t >= crush || gone(t);
+                if lost(hi) {
+                    *at = root(Some(hi), lost)?;
                 }
             } else {
                 let limit = f.taken(i, f64::INFINITY).iter().sum::<f64>();

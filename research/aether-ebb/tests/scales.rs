@@ -88,3 +88,33 @@ fn countably_many_productive_folds_with_no_first_one() {
     assert!(strokes(0.05).unwrap().is_empty());
     assert!(strokes(0.).is_err());
 }
+
+#[test]
+fn common_compression_catches_eight_shocks_at_one_date() {
+    let mut u = Cascade::Before.truncate(8).unwrap();
+    let mut x = 0.;
+    let offset = |y: f64| -0.125 * (y.min(1. - y) - 0.25);
+    let tilted = u
+        .parts()
+        .iter()
+        .map(|a| {
+            let mut q = *a;
+            q.start += offset(x);
+            x += q.width;
+            q.finish += offset(x);
+            q
+        })
+        .collect();
+    u = aether_ebb::Field::new(tilted).unwrap();
+    let mut t = 0.;
+    let mut high = 0;
+    loop {
+        let f = u.flight().unwrap();
+        let Some(v) = f.next().unwrap() else { break };
+        t += f.duration().unwrap();
+        high = high.max(v.shocks());
+        u = v;
+    }
+    near(t, 8.);
+    assert_eq!((high, u.shocks()), (8, 2));
+}
