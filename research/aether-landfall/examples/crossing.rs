@@ -119,17 +119,35 @@ pub fn events() {
     b.check(energy(&START) + flash().powi(2));
 }
 
-fn donors(i: usize, crossed: bool) -> [usize; 3] {
-    if !crossed {
-        return [i; 3];
+#[derive(Copy, Clone, PartialEq)]
+enum Route {
+    Parallel,
+    Doubled,
+    Crossed,
+}
+const ROUTES: [Route; 3] = [Route::Parallel, Route::Doubled, Route::Crossed];
+impl Route {
+    fn word(self) -> &'static str {
+        match self {
+            Self::Parallel => "parallel",
+            Self::Doubled => "doubled",
+            Self::Crossed => "crossed",
+        }
     }
+}
+fn donors(i: usize, route: Route) -> [usize; 3] {
+    let shift = match route {
+        Route::Parallel => return [i; 3],
+        Route::Doubled => 2,
+        Route::Crossed => 5,
+    };
     [
         match i {
             0 => 0,
             6 => 1,
             _ => i + 1,
         },
-        (i + 2) % N,
+        (i + shift) % N,
         (i + 3) % N,
     ]
 }
@@ -148,6 +166,8 @@ fn cut(name: &str, target: usize, i: usize, k: usize) -> f64 {
         "remote" => offset != 0 && k == 0,
         "remote_all" => offset != 0,
         "far" => offset == 4 && k == 0,
+        "five" => offset == 5 && k == 0,
+        "six" => offset == 6 && k == 0,
         "flip" => return if own && k == 0 { -1. } else { 1. },
         "none" | "fresh" | "question" => false,
         _ => unreachable!(),
@@ -159,7 +179,7 @@ fn cut(name: &str, target: usize, i: usize, k: usize) -> f64 {
     }
 }
 
-fn trial(crossed: bool, powered: bool, target: usize, name: &str) {
+fn trial(route: Route, powered: bool, target: usize, name: &str, show: bool) -> [usize; 3] {
     let mut b = Bench::new(NORMAL, false);
     let mut u = [[0.; 3]; N];
     let mut q = [0.; N];
@@ -190,7 +210,10 @@ fn trial(crossed: bool, powered: bool, target: usize, name: &str) {
     let mut used = [[false; 3]; N];
     let mut answers = Vec::new();
     for (j, &probe) in q.iter().enumerate() {
-        let [x, y, z] = donors(j, crossed);
+        let [x, y, z] = donors(j, route);
+        if route == Route::Crossed {
+            assert!(x != y && x != z && y != z);
+        }
         for (k, i) in [x, y, z].into_iter().enumerate() {
             assert!(!used[i][k]);
             used[i][k] = true;
@@ -205,22 +228,25 @@ fn trial(crossed: bool, powered: bool, target: usize, name: &str) {
     b.check(input);
     let (light, result) = answers[target];
     let [probe, a, d, c] = light;
-    let [i, j, k] = donors(target, crossed);
+    let [i, j, k] = donors(target, route);
     let exact = flag(light == START);
     let env = flag(light[1..] == START[1..]);
     let matches = answers.iter().filter(|(l, _)| *l == START).count();
     let bodies: usize = answers.iter().map(|(_, e)| e.bodies()).sum();
     let paid: usize = answers.iter().map(|(_, e)| e.acts()).sum();
-    let route = if crossed { "crossed" } else { "parallel" };
+    let route = route.word();
     let source = if powered { "formed" } else { "direct" };
     let m = result.0[0];
-    println!("{route},{source},{target},{name},{i},{j},{k},{probe:.17},{a:.17},{d:.17},{c:.17},{env},{exact},{},{},{:.17},{},{},{matches},{paid},{bodies},{input:.17},{:.17},{:.17},{:.17},{},{},{}",
+    if show {
+        println!("{route},{source},{target},{name},{i},{j},{k},{probe:.17},{a:.17},{d:.17},{c:.17},{env},{exact},{},{},{:.17},{},{},{matches},{paid},{bodies},{input:.17},{:.17},{:.17},{:.17},{},{},{}",
         m.stroke(),flag(m.revolved()),m.turns,result.acts(),result.bodies(),b.work,b.captured,b.released,b.acts,b.turns,b.count);
+    }
+    [matches, paid, bodies]
 }
 
 pub fn crossings() {
     println!("route,question,pair,cut,a_from,b_from,c_from,probe,a,b,c,environment,exact,stroke,body,rotation,acts,bodies,copies,late_acts,late_bodies,input,work,catch,exit,all_acts,all_bodies,meetings");
-    for crossed in [false, true] {
+    for route in ROUTES {
         for powered in [false, true] {
             for target in 0..N {
                 for name in [
@@ -235,11 +261,13 @@ pub fn crossings() {
                     "remote",
                     "remote_all",
                     "far",
+                    "five",
+                    "six",
                     "fresh",
                     "question",
                     "flip",
                 ] {
-                    trial(crossed, powered, target, name);
+                    trial(route, powered, target, name, true);
                 }
             }
         }
@@ -247,29 +275,33 @@ pub fn crossings() {
 }
 
 pub fn names() {
-    fn count(p: &mut [usize; N], k: usize, hist: &mut [[usize; N + 1]; N + 1]) {
+    fn count(route: Route, p: &mut [usize; N], k: usize, hist: &mut [[usize; N + 1]; N + 1]) {
         if k == N {
             let same = p.iter().enumerate().filter(|(i, j)| *i == **j).count();
             let own = p
                 .iter()
                 .enumerate()
-                .filter(|(i, j)| donors(*i, true).contains(j))
+                .filter(|(i, j)| donors(*i, route).contains(j))
                 .count();
             hist[same][own] += 1;
         } else {
             for j in k..N {
                 p.swap(k, j);
-                count(p, k + 1, hist);
+                count(route, p, k + 1, hist);
                 p.swap(k, j);
             }
         }
     }
-    let mut hist = [[0; N + 1]; N + 1];
-    count(&mut std::array::from_fn(|i| i), 0, &mut hist);
-    println!("same_number,contains_paired_ray,pairings,exact,paid,turns");
-    for (i, row) in hist.iter().enumerate() {
-        for (j, n) in row.iter().enumerate() {
-            println!("{i},{j},{n},{N},{N},{N}");
+    println!("route,same_number,contains_paired_ray,pairings,exact,paid,turns");
+    for route in ROUTES {
+        let [matches, paid, bodies] = trial(route, false, 0, "none", false);
+        let mut hist = [[0; N + 1]; N + 1];
+        count(route, &mut std::array::from_fn(|i| i), 0, &mut hist);
+        assert_eq!(hist.iter().flatten().sum::<usize>(), 5040);
+        for (i, row) in hist.iter().enumerate() {
+            for (j, n) in row.iter().enumerate() {
+                println!("{},{i},{j},{n},{matches},{paid},{bodies}", route.word());
+            }
         }
     }
 }
