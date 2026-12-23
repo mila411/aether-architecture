@@ -51,7 +51,43 @@ pub struct Account {
     pub work_left: f64,
 }
 
-type Balance = [f64; 2];
+// The shortfall from an asymptotic price can be much smaller than
+// one ulp of the unfinished stroke. Carry a compensated low part until
+// contact. Neither component contains a time or a shock identifier.
+#[derive(Copy, Clone, Debug, PartialEq)]
+struct Credit(f64, f64);
+const EMPTY: Credit = Credit(0., 0.);
+impl Credit {
+    fn sum(a: f64, b: f64) -> Self {
+        let s = a + b;
+        let y = s - a;
+        Self(s, (a - (s - y)) + (b - y))
+    }
+    fn plus(self, b: Self) -> Self {
+        let Self(s, e) = Self::sum(self.0, b.0);
+        Self::sum(s, e + (self.1 + b.1))
+    }
+    fn times(self, b: f64) -> Self {
+        let hi = self.0 * b;
+        Self::sum(hi, self.0.mul_add(b, -hi) + self.1 * b)
+    }
+    fn debit(self, price: f64, n: usize) -> Self {
+        self.plus(Self(-price, 0.).times(n as f64))
+    }
+    fn in_flight(f: &Flight<'_>, i: usize) -> Self {
+        let g = f.fluxes()[i];
+        let [l, r] = g.slopes();
+        if let Some(t) = f.duration() {
+            if l == r && l * t >= 1. {
+                let a = g.limit();
+                return Self::sum(a, -a * (1. + l * t).recip().powi(2));
+            }
+        }
+        Self(f.capacity(i), 0.)
+    }
+}
+
+type Balance = [Credit; 2];
 
 // A resource guard for the numerical implementation. Exceeding it
 // invalidates the run. It cannot send a stroke or certify silence.
@@ -85,7 +121,7 @@ impl Meter {
             }
             let mut count = 0usize;
             loop {
-                let want = (((count + 1) as f64 * price) - p[j]) / share;
+                let want = -p[j].debit(price, count + 1).0 / share;
                 if want == f64::INFINITY {
                     break;
                 }
@@ -101,16 +137,15 @@ impl Meter {
                 push(out, t, stroke)?;
                 count += 1;
             }
-            let used = count as f64 * price;
-            let gross = p[j] + f.capacity(i) * share;
-            let left = gross - used;
-            if !left.is_finite()
-                || left < -128. * f64::EPSILON * gross
-                || left > price * (1. + 128. * f64::EPSILON)
+            let gross = p[j].plus(Credit::in_flight(f, i).times(share));
+            let left = gross.debit(price, count);
+            if !left.0.is_finite()
+                || left.0 < -128. * f64::EPSILON * gross.0
+                || left.0 > price * (1. + 128. * f64::EPSILON)
             {
                 return Err("unresolved stroke balance");
             }
-            p[j] = left.max(0.);
+            p[j] = if left.0 <= 0. { EMPTY } else { left };
         }
         Ok(())
     }
@@ -128,14 +163,14 @@ impl Meter {
         let mut prev = *f.kept().last().ok_or("no survivor")?;
         let mut next = vec![];
         for &to in f.kept() {
-            let mut p = [0.; 2];
+            let mut p = [EMPTY; 2];
             let mut incident = 0;
             loop {
                 prev = (prev + 1) % old.len();
                 if f.fluxes()[prev].jump() > 0. {
                     incident += 1;
-                    p[0] += old[prev][0];
-                    p[1] += old[prev][1];
+                    p[0] = p[0].plus(old[prev][0]);
+                    p[1] = p[1].plus(old[prev][1]);
                 }
                 if prev == to {
                     break;
@@ -143,13 +178,13 @@ impl Meter {
             }
             if incident > 1 {
                 if self.join == Join::Spill {
-                    ledger.spilled += p[0] + p[1];
-                    p = [0.; 2];
+                    ledger.spilled += p[0].plus(p[1]).0;
+                    p = [EMPTY; 2];
                 } else {
                     for (j, (_, price, stroke)) in self.arms().into_iter().enumerate() {
-                        while p[j] >= price {
+                        while p[j].debit(price, 1).0 >= 0. {
                             push(out, end, stroke)?;
-                            p[j] -= price;
+                            p[j] = p[j].debit(price, 1);
                         }
                     }
                 }
@@ -169,7 +204,7 @@ impl Meter {
         {
             return Err("invalid load");
         }
-        let mut pockets = vec![[0.; 2]; u.parts().len()];
+        let mut pockets = vec![[EMPTY; 2]; u.parts().len()];
         let mut ledger = Account::default();
         let mut now = 0.;
         let initial = u.energy();
@@ -190,7 +225,7 @@ impl Meter {
                 if f.fluxes()[i].jump() > 0. {
                     ledger.dissipated += f.capacity(i);
                     self.charge(&f, i, p, &mut due, tail)?;
-                } else if *p != [0.; 2] {
+                } else if *p != [EMPTY; 2] {
                     return Err("credit without a shock");
                 }
             }
@@ -215,8 +250,8 @@ impl Meter {
             u = v;
         }
         for p in pockets {
-            ledger.clock_left += p[0];
-            ledger.work_left += p[1];
+            ledger.clock_left += p[0].0;
+            ledger.work_left += p[1].0;
         }
         let paid = ledger.ticks as f64 * self.tick + ledger.work as f64 * self.work;
         let spent = paid + ledger.spilled + ledger.clock_left + ledger.work_left;

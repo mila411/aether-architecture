@@ -150,3 +150,21 @@ fn a_change_of_frame_cannot_fund_an_asymptotic_stroke() {
         }
     }
 }
+
+#[test]
+fn meeting_alone_need_not_pay_the_combined_asymptote() {
+    let m = Meter {
+        clock_share: 0.,
+        work: 2.25,
+        ..Meter::default()
+    };
+    for k in 1..=51 {
+        let d = 2f64.powi(-k);
+        let (p, _) = listen(fork(d).unwrap(), m);
+        let expected = 12f64.sqrt() / d - 0.5;
+        assert_eq!(p.len(), 1);
+        assert!(p[0].at > 3. / d - 0.5);
+        assert!((p[0].at / expected - 1.).abs() < 1e-12);
+    }
+    assert!(listen(fork(0.).unwrap(), m).0.is_empty());
+}
