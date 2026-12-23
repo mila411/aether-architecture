@@ -32,3 +32,70 @@ pub fn fork(delta: f64) -> Result<Field> {
         },
     ])
 }
+
+/// Two disjoint disturbances. The rising and falling limbs each
+/// have unit width. Neither can reach a jump above one on its own.
+pub fn pair(gap: f64) -> Result<Field> {
+    if !(0. ..=6.).contains(&gap) {
+        return Err("gap outside [0,6]");
+    }
+    Field::new(
+        [
+            (1., 0., 1.),
+            (1., 1., 0.),
+            (gap, 0., 0.),
+            (1., 0., -1.),
+            (1., -1., 0.),
+            (6. - gap, 0., 0.),
+        ]
+        .into_iter()
+        .filter(|p| p.0 > 0.)
+        .map(|(width, start, finish)| Arc {
+            width,
+            start,
+            finish,
+        })
+        .collect(),
+    )
+}
+
+/// Launch a signed second harmonic, allow it to move without crossing,
+/// then add the same fundamental in either case. Return only the two
+/// sampled profiles for external energy accounting. The solver receives
+/// their pointwise sum. Reflection and repetition preserve exact zeros.
+pub fn waves(n: usize, sign: f64, age: f64) -> Result<(Vec<f64>, Vec<f64>)> {
+    use std::f64::consts::TAU;
+    if !(8..=65536).contains(&n) || n % 4 != 0 || sign.abs() != 1. || !(0. ..0.5).contains(&age) {
+        return Err("need a multiple of four, a sign and age in [0,1/2)");
+    }
+    let mut old = vec![0.; n];
+    let mut fresh = vec![0.; n];
+    for i in 1..n / 2 {
+        let x = TAU * i as f64 / n as f64;
+        fresh[i] = -x.sin();
+        fresh[n - i] = -fresh[i];
+        if i < n / 4 {
+            // Invert x=b+age*u(b) on the increasing characteristic map.
+            let (mut lo, mut hi) = (0., TAU / 4.);
+            if age == 0. {
+                (lo, hi) = (x, x);
+            }
+            loop {
+                let b = (lo + hi) / 2.;
+                if b == lo || b == hi {
+                    old[i] = sign * (2. * b).sin();
+                    break;
+                }
+                if b + age * sign * (2. * b).sin() < x {
+                    lo = b;
+                } else {
+                    hi = b;
+                }
+            }
+            old[n / 2 - i] = -old[i];
+            old[n / 2 + i] = old[i];
+            old[n - i] = -old[i];
+        }
+    }
+    Ok((old, fresh))
+}

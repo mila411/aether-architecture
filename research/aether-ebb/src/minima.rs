@@ -30,7 +30,8 @@ fn integers(values: impl Iterator<Item = f64>) -> Option<Vec<i128>> {
         .map(|p| p.1)
         .min()
         .unwrap_or(0);
-    v.iter()
+    let mut scaled = v
+        .iter()
         .map(|&(i, e)| {
             if i == 0 {
                 return Some(0);
@@ -41,7 +42,49 @@ fn integers(values: impl Iterator<Item = f64>) -> Option<Vec<i128>> {
             }
             i.checked_mul(1i128 << shift)
         })
-        .collect()
+        .collect::<Option<Vec<_>>>()?;
+    reduce(&mut scaled)?;
+    Some(scaled)
+}
+
+// Equal sample spacings may have an odd common factor of 53 bits.
+// It has no effect on a comparison of actions.
+fn reduce(values: &mut [i128]) -> Option<()> {
+    let mut d = 0;
+    for &v in values.iter() {
+        let mut k = v.checked_abs()?;
+        while k != 0 {
+            (d, k) = (k, d % k);
+        }
+        if d == 1 {
+            return Some(());
+        }
+    }
+    if d > 1 {
+        for a in values {
+            *a /= d;
+        }
+    }
+    Some(())
+}
+
+// Compare rational heights with positive denominators without forming
+// either cross product. Remainders are nonnegative even below zero.
+fn compare((mut a, mut b): (i128, i128), (mut c, mut d): (i128, i128)) -> Ordering {
+    let mut reverse = false;
+    loop {
+        let mut order = a.div_euclid(b).cmp(&c.div_euclid(d));
+        let r = a.rem_euclid(b);
+        let s = c.rem_euclid(d);
+        if order == Ordering::Equal && (r == 0 || s == 0) {
+            order = r.cmp(&s);
+        }
+        if order != Ordering::Equal || r == 0 {
+            return if reverse { order.reverse() } else { order };
+        }
+        (a, b, c, d) = (b, r, d, s);
+        reverse = !reverse;
+    }
 }
 
 /// Count closed affine pieces touching an absolute minimum of the
@@ -56,11 +99,13 @@ pub(crate) fn surviving(arcs: &[Arc]) -> Option<usize> {
         integral = integral.checked_add(width.checked_mul(p[0].checked_add(p[1])?)?)?;
     }
     let centre = |x: i128| x.checked_mul(len)?.checked_mul(2)?.checked_sub(integral);
+    let mut centred = v.iter().copied().map(centre).collect::<Option<Vec<_>>>()?;
+    reduce(&mut centred)?;
     let mut height = 0i128;
     let mut best: Option<(i128, i128)> = None;
     let mut count = 0usize;
-    for (&width, p) in w.iter().zip(v.chunks_exact(2)) {
-        let (a, b) = (centre(p[0])?, centre(p[1])?);
+    for (&width, p) in w.iter().zip(centred.chunks_exact(2)) {
+        let (a, b) = (p[0], p[1]);
         if a <= 0 && b >= 0 {
             let den = b.checked_sub(a)?.max(1);
             let num = height
@@ -68,7 +113,7 @@ pub(crate) fn surviving(arcs: &[Arc]) -> Option<usize> {
                 .checked_sub(width.checked_mul(a.checked_mul(a)?)?)?;
             let order = match best {
                 None => Ordering::Less,
-                Some((u, d)) => num.checked_mul(d)?.cmp(&u.checked_mul(den)?),
+                Some(p) => compare((num, den), p),
             };
             match order {
                 Ordering::Less => {

@@ -1,5 +1,9 @@
 #![forbid(unsafe_code)]
-use aether_ebb::{preparation::fork, Field, Join, Meter, Result, Standby, Stroke};
+use aether_ebb::{
+    mill,
+    preparation::{fork, pair, waves},
+    Field, Join, Meter, Result, Standby, Stroke,
+};
 use std::io::{self, BufRead, Write};
 
 fn number(s: &str) -> Result<f64> {
@@ -10,12 +14,33 @@ fn line(out: &mut impl Write, text: &str) -> Result<()> {
         .and_then(|_| out.flush())
         .map_err(|_| "output failed")
 }
+// The final displacement can be measured outside. No readout drives
+// the motion. Zero displacement supplies no completion message.
+fn turn(u: Field, g: f64, out: &mut impl Write) -> Result<()> {
+    let y = mill(u, g, |_| {})?;
+    if y.work > 0. {
+        line(out, &y.work.to_string())?;
+    }
+    Ok(())
+}
 fn run() -> Result<()> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     let mut out = io::stdout().lock();
     let mut meter = Meter::default();
     let u =
         match args.first().map(String::as_str) {
+            Some("pair") if args.len()==3 => {
+                return turn(pair(number(&args[1])?)?,number(&args[2])?,&mut out);
+            }
+            Some("wave") if args.len()==3 => {
+                let (old,new)=waves(256,number(&args[1])?,number(&args[2])?)?;
+                let values=old.iter().zip(new).map(|(a,b)|a+b).collect::<Vec<_>>();
+                return turn(Field::through(std::f64::consts::TAU,&values)?,3.25,&mut out);
+            }
+            Some("mill") if args.len()>=4 => {
+                let v=args[3..].iter().map(|s| number(s)).collect::<Result<Vec<_>>>()?;
+                return turn(Field::through(number(&args[2])?,&v)?,number(&args[1])?,&mut out);
+            }
             Some("standby") if args.len() == 2 => {
                 let after = match args[1].as_str() {
                     "never" => None,
@@ -55,7 +80,7 @@ fn run() -> Result<()> {
                 Field::through(number(&args[1])?, &amplitudes)?
             }
             _ => return Err(
-                "ebb listen PERIOD U... | fork BIAS [SHARE TICK WORK pool|spill] | standby N|never",
+                "ebb listen PERIOD U... | fork BIAS [SHARE TICK WORK pool|spill] | standby N|never | mill G PERIOD U... | wave SIGN AGE | pair GAP G",
             ),
         };
     meter.run(u, |pulse| {
