@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The fifteen library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The sixteen library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -44,6 +44,7 @@ The fifteen library crates and their experiments form a family of models. The ro
 | [Spindrift](research/aether-spindrift/src/lib.rs) | Two internal modes, loose stock, opposed streams and passive heat | Periodic guide, alignment, binding price, collision and rotation law | Where does completion remain after a product dissolves? |
 | [Fathom](research/aether-fathom/src/lib.rs) | Twist and angular rate | Elastic neighbours, periodic wells, pinned ends, taper, first-use taps and calibrated lengths | Can a distance survive many intervals with no walls? |
 | [Span](research/aether-span/src/lib.rs) | Rotary polarizations, recording oscillations and optional axial motion | Local comparison at every contact, ordered neighbours, material law, a shared step and a tested mirror assumption | Can both points and their ruler form again with enough evidence to compare two lengths? |
+| [Knock](research/aether-knock/src/lib.rs) | Local angle and rate, two signed streams | Permanent contacts, order, phase, simultaneous flight, overlap coupling and a free laboratory tap | Can light create the very motion it is being used to detect? |
 
 ## Build a system from a consequence
 
@@ -88,6 +89,8 @@ In [Duet](research/aether-vigil/src/duet.rs) a routed beam goes to another ident
 [Fathom](docs/notes/ETHER_FATHOM.md) discards material inventory and free flight. [The local law](docs/fathom/FIELD.md) couples rotors, and [the bench](research/aether-fathom/src/observe.rs) separately detects islands in neighbouring wells. Optical work can prepare a rate field. The [two-station instrument](research/aether-fathom/src/ruler.rs) receives only signed local angles. It intersects calibrated intervals. No count of disappearances enters that calculation. Doubling both length and speed with a matching change of source gives an [absolute-scale ambiguity](docs/fathom/scale.csv).
 
 [Span](docs/notes/ETHER_SPAN.md) removes the calibrated taps. [Contact dynamics](research/aether-span/src/field.rs) carry no physical pitch. The [local gate and recording motion](research/aether-span/src/witness.rs) supply two triples to the [reader](research/aether-span/src/readout.rs). Only the [bench](research/aether-span/src/bench.rs) has a global view of island edges. Two [observing polarizations](research/aether-span/src/shared.rs) can write to the same four modes. [Axial motion](research/aether-span/src/stretch.rs) lets the ruler and both observers stress the springs defining their own scale.
+
+[Knock](docs/notes/ETHER_KNOCK.md) gives up the other end of the measurement. At each meeting the [medium](research/aether-knock/src/medium.rs) rotates the even optical amplitude with a local angular rate. It never asks whether a partner exists. The [writer and reader](research/aether-knock/src/aperture.rs) operate at one cut. In the [closed world](research/aether-knock/src/closed.rs) another contact replaces that cut. All later activity then comes from a single initial store of motion.
 
 ## Follow one observation through the code
 
@@ -155,6 +158,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - In [Spindrift](docs/spindrift/PROCESS.md) three processes exchange travelling amplitudes, directed mass counts and fractional deposits. The [router](research/aether-spindrift/src/process.rs) checks the actual replies against an unsplit sheet. A new worker on an untouched strip can spend the returned material without inheriting a record of the launches.
 - In [Fathom](docs/fathom/PROCESS.md) a child receives one sign per eligible local entry. Replacing the child while every wall is gone can double the paid work. The same sign stream can also arise from a second independent drive.
 - In [Span](docs/span/PROCESS.md) both persistent and freshly started children can exchange every local record they have. The first six exchanges match across two geometries. A different test gives one reader the same six inputs with a partner present or late.
+- In [Knock](docs/knock/PROCESS.md) the parent keeps both history labels and all mechanical state. A [child judge](research/aether-knock/src/protocol.rs) receives four optical codes at a time. Replacement can create 42 slots of overlap. A fresh reader on an independent dark line can also recover a sign after the writer exits and every travelling ray disappears.
 
 ## Transport
 

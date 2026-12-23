@@ -6,7 +6,20 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the fifteen research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the sixteen research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 14 · A question makes its listener
+
+[Knock](../docs/notes/ETHER_KNOCK.md) removes the other end of the measurement. In an open line try to distinguish reflection from radiation by an old motion. In a closed ring change only the motion across the ring after it completes a turn. The light already travelling home is left alone. The effect on the near end is delayed.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-knock --bin knock --examples
+target/release/knock demo
+target/release/knock record 1 question 4 | target/release/knock watch listen
+target/release/examples/trials silence
+```
+
+[Observatory](../docs/knock/index.html) · [Initial prediction](../docs/knock/PROTOCOL.md) · [Mechanics](../docs/knock/FIELD.md) · [Evidence](../docs/knock/READING.md) · [Processes](../docs/knock/PROCESS.md) · [Ring](../docs/knock/RING.md) · [Reproduce](../docs/knock/README.md)
 
 ## Construction 13 · A distance to no one
 
