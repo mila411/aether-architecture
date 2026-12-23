@@ -1,6 +1,8 @@
 //! One deterministic experiment per invocation. Labels never enter a sensor.
 #[path = "trials/cause.rs"]
 mod cause;
+#[path = "trials/delivery.rs"]
+mod delivery;
 #[path = "trials/grid.rs"]
 mod grid;
 #[path = "trials/probe.rs"]
@@ -123,6 +125,10 @@ fn main() {
         Some("inverse") => grid::inverse(),
         Some("grid") => grid::grid(),
         Some("examples") => grid::examples(),
+        Some("letters") => delivery::letters(),
+        Some("faults") => delivery::faults(),
+        Some("prior") => delivery::prior(),
+        Some("relay") => delivery::relay(),
         _ => {
             eprintln!("select an experiment from docs/knock/README.md");
             std::process::exit(2);
