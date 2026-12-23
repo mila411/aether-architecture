@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 //! Ebb. Piecewise affine light in cyclic phase order. A straight portion
 //! is a description of a continuum, never a participant in a draw.
+mod client;
+pub use client::Standby;
 mod field;
 mod flux;
 mod meter;
