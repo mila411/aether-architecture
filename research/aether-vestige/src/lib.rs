@@ -3,4 +3,6 @@
 //! The only connection to a consumer is a paid crossing of the barrier.
 pub mod field;
 pub use aether_knock::medium::{Law, Light, Rotor};
+pub mod glass;
+pub mod launch;
 pub mod shutter;

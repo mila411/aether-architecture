@@ -9,6 +9,7 @@ fn main() {
             bench::causes(&key)
         }
         "ask" => bench::ask(),
+        "coupled" | "controls" | "window" | "pair" => bench::joined(&key),
         _ => panic!("unknown table {key}"),
     }
 }

@@ -133,3 +133,5 @@ fn watch(w: &mut World, steps: usize) -> Vec<Meeting> {
     }
     v
 }
+mod joined;
+pub use joined::joined;
