@@ -82,6 +82,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **14 · [Knock](ETHER_KNOCK.md)** removes the presumed partner. A question can create the motion that answers it. One more question can exchange which of two histories will turn again. [Observatory](../knock/index.html) · [Evidence and replay](../knock/README.md)
 
+**15 · [Vestige](ETHER_VESTIGE.md)** removes the continuous witness. Forty-nine sites receive the same light. Only one needs its own first departure to turn again. Old motion can still direct new work. [Observatory](../vestige/index.html) · [One connected world](../vestige/index.html#crossed) · [Evidence and replay](../vestige/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

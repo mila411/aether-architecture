@@ -6,7 +6,20 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the sixteen research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the seventeen research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 15 · A reply with no surviving witness
+
+[Cross two optical paths](../docs/notes/ETHER_VESTIGE.md) and let 49 earlier senders disappear together. Give each new reader just the work released at a single crest. Remove the first departure at one place. Which of the 49 turns disappears? Connect a pair of passive loads to the field and trade just their rates before the shared light arrives.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-vestige --bin vestige --example measure
+target/release/vestige demo
+target/release/vestige rebuild
+target/release/examples/measure splice
+```
+
+[Observatory](../docs/vestige/index.html) · [Initial question](../docs/vestige/PROTOCOL.md) · [Motion and transport](aether-vestige/src/field.rs) · [One receipt](../docs/vestige/PROCESS.md) · [Two loads](aether-vestige/src/junction.rs) · [Evidence and replay](../docs/vestige/README.md)
 
 ## Construction 14 · A question makes its listener
 
