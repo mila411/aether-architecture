@@ -196,3 +196,87 @@ pub fn stress() {
         );
     }
 }
+
+/// Compare adding rounded components and rounding each component to
+/// a common unit *before* adding. This instrument has the launch.
+pub fn corners() {
+    println!("shift,bits,mean,corner,offset,observed,predicted,peak,work,shocks");
+    for k in 0..64 {
+        for bits in [0, 26] {
+            let (mut a, b) = waves(128, -1., 0.).unwrap();
+            a.rotate_left(k);
+            let scale = 2f64.powi(bits);
+            let convert = |v: f64| {
+                if bits == 0 {
+                    v
+                } else {
+                    (v * scale).round() / scale
+                }
+            };
+            let v = a
+                .into_iter()
+                .zip(b)
+                .map(|(x, y)| convert(x) + convert(y))
+                .collect::<Vec<_>>();
+            let input = Field::through(TAU, &v).unwrap();
+            let y = mill(input.clone(), 3.25, |_| {}).unwrap();
+            // All 128 samples lift exactly to this independent ruler.
+            let integer = |x: f64| {
+                let a = x * 2f64.powi(64);
+                assert_eq!(a, a as i128 as f64);
+                a as i128
+            };
+            let total = v.iter().map(|&x| integer(x)).sum::<i128>();
+            let mean = total as f64 / 2f64.powi(71);
+            let mut u = input;
+            let mut date = 0.;
+            let mut info = String::from("na,na,na,na");
+            loop {
+                let f = u.flight().unwrap();
+                if u.parts().len() == 2
+                    && u.shocks() == 1
+                    && u.parts().iter().all(|p| p.slope() > 0.)
+                {
+                    let right = usize::from(f.fluxes()[0].jump() > 0.);
+                    let c = u.parts()[right].start;
+                    let diff = (total - 128 * integer(c)) as f64 / 2f64.powi(71);
+                    if diff == 0. {
+                        assert!(f.duration().is_none());
+                        info = format!("{c},0,none,none");
+                    } else {
+                        // Check an initial slope at the untouched knot
+                        // in the launch against the final forward date.
+                        let slopes = (0..128)
+                            .filter(|&i| v[i] == c)
+                            .map(|i| {
+                                let (a, b) = if diff > 0. {
+                                    (i, (i + 1) % 128)
+                                } else {
+                                    ((i + 127) % 128, i)
+                                };
+                                (v[b] - v[a]) * 128. / TAU
+                            })
+                            .filter(|m| *m > 0.)
+                            .collect::<Vec<_>>();
+                        let expected = PI / diff.abs() - 1. / slopes[0];
+                        let observed = date + f.duration().unwrap();
+                        assert!(slopes
+                            .iter()
+                            .all(|s| ((PI / diff.abs() - 1. / s) / expected - 1.).abs() < 1e-8));
+                        assert!((observed / expected - 1.).abs() < 1e-8);
+                        info = format!("{c},{diff},{observed},{expected}");
+                    }
+                }
+                let Some(next) = f.next().unwrap() else { break };
+                date += f.duration().unwrap();
+                u = next;
+            }
+            println!(
+                "{k},{bits},{mean},{info},{},{},{}",
+                y.peak,
+                y.work,
+                u.shocks()
+            );
+        }
+    }
+}

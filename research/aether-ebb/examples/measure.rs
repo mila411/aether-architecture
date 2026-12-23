@@ -33,6 +33,7 @@ fn main() {
         Some("spectrum") => load::spectrum(),
         Some("smooth") => load::smooth(),
         Some("memory") => load::memory(),
+        Some("corners") => load::corners(),
         Some("phase") => load::phase(),
         Some("stress") => load::stress(),
         _ => panic!("unknown table"),
