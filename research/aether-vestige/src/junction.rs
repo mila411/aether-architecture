@@ -34,14 +34,21 @@ impl Pair {
         }
     }
     pub fn step(&mut self, offers: [Option<Flash>; 4]) -> Delivery {
+        self.try_step(offers).expect("unresolved arm")
+    }
+    /// An under-resolved arm prevents either update from taking effect.
+    pub fn try_step(&mut self, offers: [Option<Flash>; 4]) -> Option<Delivery> {
         let out = mix(offers.map(amplitude));
-        Delivery {
-            ends: [
-                self.ends[0].step(pulse(out[0])),
-                self.ends[1].step(pulse(out[1])),
-            ],
+        let mut trial = self.ends;
+        let ends = [
+            trial[0].try_step(pulse(out[0]))?,
+            trial[1].try_step(pulse(out[1]))?,
+        ];
+        self.ends = trial;
+        Some(Delivery {
+            ends,
             rejected: out[2] * out[2] + out[3] * out[3],
-        }
+        })
     }
     pub fn energy(&self) -> f64 {
         self.ends[0].energy() + self.ends[1].energy()

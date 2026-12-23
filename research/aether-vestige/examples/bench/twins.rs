@@ -113,8 +113,11 @@ impl Test {
     }
 
     pub(super) fn visit(&mut self, t: usize, f: [Option<Flash>; 4]) -> [Meeting; 2] {
+        self.try_visit(t, f).expect("unresolved trial")
+    }
+    pub(super) fn try_visit(&mut self, t: usize, f: [Option<Flash>; 4]) -> Option<[Meeting; 2]> {
+        let result = self.pair.try_step(f)?;
         self.supplied += f.iter().flatten().map(|v| v.work).sum::<f64>();
-        let result = self.pair.step(f);
         self.lost += result.rejected;
         for (k, x) in result.ends.iter().enumerate() {
             self.arm[k].rotate(t, self.law, x.hit);
@@ -147,7 +150,7 @@ impl Test {
                 .max(self.law.energy(x.after))
                 .max(self.law.energy(y.after));
         }
-        [x, y]
+        Some([x, y])
     }
     pub(super) fn paid(&self) -> f64 {
         self.arm[0].paid + self.arm[1].paid

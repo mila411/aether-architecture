@@ -67,10 +67,17 @@ impl Material {
     }
 
     pub fn meet(self, m: Rotor, rays: Light) -> Meeting {
+        self.resolved(m, rays).expect("unresolved turn")
+    }
+
+    /// Reject any flight that might contain a complete turn.
+    pub fn resolved(self, m: Rotor, rays: Light) -> Option<Meeting> {
         let c = self.law.meet(m, rays);
         let mut after = c.after;
         let arc = after.q - m.q;
-        assert!(arc.abs() < TAU, "unresolved turn");
+        if !arc.is_finite() || arc.abs() >= TAU {
+            return None;
+        }
         let crest = if after.q >= PI {
             1
         } else if after.q < -PI {
@@ -91,7 +98,7 @@ impl Material {
                 after.p = remains.max(0.).sqrt().copysign(after.p);
             }
         }
-        Meeting {
+        Some(Meeting {
             before: m,
             rays,
             out: c.out,
@@ -99,7 +106,7 @@ impl Material {
             arc,
             crest,
             paid,
-        }
+        })
     }
 }
 

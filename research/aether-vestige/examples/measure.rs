@@ -11,7 +11,7 @@ fn main() {
         "ask" => bench::ask(),
         "coupled" | "controls" | "window" | "pair" => bench::joined(&key),
         "junction" | "draws" | "scale" | "switches" | "repeat" => bench::twins(&key),
-        "frontier" | "both" => bench::limits(&key),
+        "frontier" | "both" | "mesh" | "changes" | "soft" => bench::limits(&key),
         "phase" | "readers" | "match" => bench::phase(&key),
         _ => panic!("unknown table {key}"),
     }

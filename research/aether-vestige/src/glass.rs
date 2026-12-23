@@ -56,8 +56,11 @@ impl Receiver {
         self.glass.scale * (self.glass.material.law.energy(self.motion) + self.incoming.energy())
     }
     pub fn step(&mut self, pulse: Option<Flash>) -> Release {
+        self.try_step(pulse).expect("unresolved receiver")
+    }
+    pub fn try_step(&mut self, pulse: Option<Flash>) -> Option<Release> {
         let g = self.glass;
-        let hit = g.material.meet(self.motion, self.incoming);
+        let hit = g.material.resolved(self.motion, self.incoming)?;
         self.motion = hit.after;
         self.incoming = match pulse {
             None => Light::DARK,
@@ -68,14 +71,14 @@ impl Receiver {
                 Light::new(x * (1. + g.imbalance).sqrt(), y * (1. - g.imbalance).sqrt())
             }
         };
-        Release {
+        Some(Release {
             hit,
             flash: hit.flash().map(|mut f| {
                 f.work *= g.scale;
                 f
             }),
             lost_light: g.scale * hit.out.energy(),
-        }
+        })
     }
     pub(crate) fn swap_motion(&mut self, other: &mut Self) {
         std::mem::swap(&mut self.motion, &mut other.motion)

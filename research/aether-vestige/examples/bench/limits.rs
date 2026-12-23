@@ -71,6 +71,7 @@ struct Trial {
     price: f64,
     lab: Test,
     arms: [End; 2],
+    unresolved: Option<usize>,
 }
 impl Trial {
     fn new(g: Glass, price: f64) -> Self {
@@ -79,10 +80,18 @@ impl Trial {
             price,
             lab: Test::new(g),
             arms: Default::default(),
+            unresolved: None,
         }
     }
     fn visit(&mut self, t: usize, f: [Option<Flash>; 4]) {
-        for (arm, hit) in self.arms.iter_mut().zip(self.lab.visit(t, f)) {
+        if self.unresolved.is_some() {
+            return;
+        }
+        let Some(hits) = self.lab.try_visit(t, f) else {
+            self.unresolved = Some(t);
+            return;
+        };
+        for (arm, hit) in self.arms.iter_mut().zip(hits) {
             arm.see(t, self.g, hit, self.price);
         }
     }
@@ -93,7 +102,8 @@ impl Trial {
         let many = lo.max(l.peak.max(r.peak) / 2.);
         let colors = self.lab.signs();
         let common = self.lab.shared;
-        let possible = self.lab.prepared()
+        let possible = self.unresolved.is_none()
+            && self.lab.prepared()
             && lo < hi
             && self
                 .arms
@@ -129,6 +139,9 @@ impl Trial {
 const DETAILS:&str="scale,draw,price,common,unequal,prepared,left_at,left_port,left_turn,left_dir,left_peak,right_at,right_port,right_turn,right_dir,right_peak,low,high,burst_low,possible,both,by,before,burst_both,fixed,fixed_both,left,right,error";
 
 pub fn limits(table: &str) {
+    if matches!(table, "mesh" | "changes" | "soft") {
+        return vary(table);
+    }
     let scan = table == "frontier";
     let mut w = twins::stack(mat(1. / 16.), Launch::twist(), WIDTH);
     let mut trials = vec![];
@@ -160,8 +173,136 @@ pub fn limits(table: &str) {
             || !scan && [47, 71, 97, 111, 112, 113, 114, 115, 116, 117, 127, 255].contains(&t)
         {
             for v in &trials {
+                assert!(v.unresolved.is_none());
                 println!("{},{}", t + 1, v.report());
             }
+        }
+    }
+}
+
+fn vary(table: &str) {
+    println!("case,value,width,source_steps,receiver_steps,slots,unresolved,inputs,initial,final,unused,exits,balance,{DETAILS}");
+    let mut rows = vec![];
+    match table {
+        "mesh" => {
+            for sub in [1, 2, 4, 8, 16, 32, 64] {
+                rows.push(("mesh", f64::from(sub)));
+            }
+        }
+        "changes" => {
+            for name in ["all", "here", "donor", "arm", "time", "stiffness", "load"] {
+                for e in [-0.01, -0.001, -0.0001, 0.0001, 0.001, 0.01] {
+                    rows.push((name, e));
+                }
+            }
+            for width in [20, 21, 22, 23, 24, 25, 26, 27, 28] {
+                rows.push(("width", f64::from(width)));
+            }
+        }
+        "soft" => rows.push(("receiver", 0.)),
+        _ => unreachable!(),
+    }
+    for (case, x) in rows {
+        let mut m = mat(1. / 16.);
+        let mut width = WIDTH;
+        let mut rotor = start();
+        match case {
+            "mesh" => m.law.subdivisions = x as u32,
+            "width" => width = x as usize,
+            "time" => m.law.flight = 1. + x,
+            "stiffness" => m.law.stiffness = 1. + x,
+            "load" => m.load *= 1. + x,
+            "all" => rotor.p += x,
+            _ => {}
+        }
+        let mut w = twins::stack(m, Launch::Motion(rotor), width);
+        let changed = match case {
+            "donor" => Some(DEPTH - WIDTH),
+            "arm" => Some(3),
+            "here" => Some(0),
+            _ => None,
+        };
+        if let Some(y) = changed {
+            let i = w.bonds.index(y, 0);
+            let mut value = w.motion()[i];
+            value.p += x;
+            w.replace(i, value);
+        }
+        let mut variants = vec![];
+        for (draw, price, mass) in [
+            (DRAW, PRICE, 4096.),
+            (17. / 32., SECOND, 4096.),
+            (0.5, PRICE, 4050.),
+            (1. / 8., PRICE, 4096.),
+        ] {
+            let mut g = Glass {
+                scale: 1. / mass,
+                ..port::material(draw)
+            };
+            g.material.law.flight = m.law.flight;
+            let mut add =
+                |name: &'static str, x: f64, g| variants.push((name, x, Trial::new(g, price)));
+            match table {
+                "mesh" => {
+                    add("source", x, g);
+                    g.material.law.subdivisions = m.law.subdivisions;
+                    add("both", x, g);
+                    if x == 4. {
+                        for n in [1, 2, 4, 8, 16, 32, 64] {
+                            g.material.law.subdivisions = n;
+                            add("receiver", f64::from(n), g);
+                        }
+                    }
+                }
+                "soft" => {
+                    for e in [-0.1, -0.01, -0.001, -0.0001, 0., 0.0001, 0.001, 0.01, 0.1] {
+                        let mut v = g;
+                        v.scale *= 1. + e;
+                        add("mass", e, v);
+                        let mut v = g;
+                        v.material.load = (draw * (1. + e)).min(1.);
+                        add("draw", e, v);
+                        let mut v = g;
+                        v.material.law.stiffness *= 1. + e;
+                        add("barrier", e, v);
+                        let mut v = g;
+                        v.imbalance = e;
+                        add("split", e, v);
+                    }
+                    add(
+                        "opposed",
+                        1.,
+                        Glass {
+                            reverse_second: true,
+                            ..g
+                        },
+                    );
+                    add("single", 1., Glass { imbalance: 1., ..g });
+                }
+                _ => add(case, x, g),
+            }
+        }
+        let initial = w.energy();
+        let mut unused = 0.;
+        let mut exits = 0.;
+        let mut balance = 0.0f64;
+        let mut pulses = 0;
+        for t in 0..END {
+            let feed = port::advance(&mut w);
+            unused += feed.unused;
+            for f in feed.pulses.iter().flatten() {
+                exits += f.work;
+                pulses += 1;
+            }
+            balance = balance.max((initial - unused - exits - w.energy()).abs());
+            for (_, _, v) in &mut variants {
+                v.visit(t, feed.pulses);
+            }
+        }
+        assert!(balance < 2e-10);
+        let last = w.energy();
+        for (name, v, trial) in variants {
+            println!("{name},{v},{width},{},{},{END},{},{pulses},{initial},{last},{unused},{exits},{balance},{}",m.law.subdivisions,trial.g.material.law.subdivisions,index(trial.unresolved),trial.report());
         }
     }
 }

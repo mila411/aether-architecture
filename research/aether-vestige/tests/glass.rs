@@ -81,3 +81,33 @@ fn dependence_on_old_motion_is_not_a_label_on_the_late_light() {
         }
     }
 }
+
+#[test]
+fn unresolved_turn_cannot_make_a_payment() {
+    use aether_vestige::Rotor;
+    let m = Material {
+        load: 1. / 16.,
+        ..Material::default()
+    };
+    assert!(m
+        .resolved(Rotor { q: 0., p: 8. }, aether_vestige::Light::DARK)
+        .is_none());
+    let mut glass = Receiver::cold(Glass {
+        scale: 1. / 4096.,
+        material: Material {
+            law: aether_vestige::Law {
+                overlap: 1. / 64.,
+                ..m.law
+            },
+            ..m
+        },
+        ..Glass::default()
+    });
+    glass.step(Some(Flash {
+        port: 1,
+        work: 64. / 4096.,
+    }));
+    let old = glass.energy();
+    assert!(glass.try_step(None).is_none());
+    assert_eq!(glass.energy(), old);
+}
