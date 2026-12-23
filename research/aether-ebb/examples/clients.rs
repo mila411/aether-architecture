@@ -112,3 +112,39 @@ pub fn compare(external: bool) {
         }
     }
 }
+
+pub fn receipts(external: bool) {
+    println!("launch,price,live,late,again,from_start,from_cut");
+    let show = |s: String| if s.is_empty() { "-".to_string() } else { s };
+    for price in [0.01, 1. / 16., 35. / 512., 0.125] {
+        for (label, flip) in [("a", false), ("b", true)] {
+            let u = aether_ebb::preparation::reordered(flip).unwrap();
+            let (after, _) = super::action::follow(u.clone(), 4.).unwrap();
+            let project = |field| {
+                let mut w = String::new();
+                aether_ebb::press(field, 5.75, price, |_| {
+                    w.push('W');
+                    Ok(())
+                })
+                .unwrap();
+                w
+            };
+            let reply = if external { service } else { local };
+            let live = project(u);
+            let late = project(after);
+            // The replay is an outside intervention. Both recipients
+            // hear it over a pipe already open for their earlier inputs.
+            let replay = project(aether_ebb::preparation::reordered(flip).unwrap());
+            let all = reply("never", &format!("{live}{replay}"));
+            let cut = reply("never", &format!("{late}{replay}"));
+            println!(
+                "{label},{price},{},{},{},{},{}",
+                show(live),
+                show(late),
+                show(replay),
+                show(all),
+                show(cut)
+            );
+        }
+    }
+}

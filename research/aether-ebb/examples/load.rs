@@ -280,3 +280,36 @@ pub fn corners() {
         }
     }
 }
+
+pub fn stamps() {
+    println!("launch,stress,price,energy,peak,turns,work,strokes,first,last,paid,released,heat");
+    let edge = 35f64 / 512.;
+    let cases = (84..=98)
+        .map(|k| (k as f64 / 16., 1. / 16.))
+        .chain([edge.next_down(), edge, edge.next_up(), 0.01, 0.125].map(|p| (5.75, p)));
+    for (g, p) in cases {
+        for (name, flip) in [("a", false), ("b", true)] {
+            let u = aether_ebb::preparation::reordered(flip).unwrap();
+            let mut sections = 0;
+            let y = mill(u.clone(), g, |_| sections += 1).unwrap();
+            let mut events = vec![];
+            let z = aether_ebb::press(u.clone(), g, p, |t| {
+                events.push(t);
+                Ok(())
+            })
+            .unwrap();
+            println!(
+                "{name},{g},{p},{},{},{sections},{},{},{},{},{},{},{}",
+                u.energy(),
+                y.peak,
+                y.work,
+                z.strokes,
+                date(events.first().copied()),
+                date(events.last().copied()),
+                z.work,
+                z.released,
+                z.heat
+            );
+        }
+    }
+}
