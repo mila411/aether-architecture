@@ -79,3 +79,52 @@ fn a_second_old_preparation_can_pay_twice() {
     assert_eq!(acts, [1, 0, 0, 0, 1]);
     assert!(pool.energy() < NORMAL.price());
 }
+
+#[test]
+fn no_hidden_drain_in_either_preparation() {
+    use aether_landfall::{
+        collector::{collect, Feed},
+        Radiance,
+    };
+    for s in [1., -1.] {
+        let mut gas = Radiance::new(optics::launch(s).to_vec());
+        let mut draw = Draw::new(3);
+        let mut history = Vec::new();
+        for _ in 0..8 {
+            let (_, e) = gas.stir(NORMAL, &mut draw).unwrap().unwrap();
+            history.push((e.acts(), e.bodies()));
+        }
+        assert_eq!(
+            history,
+            [
+                (1, 1),
+                (3, 0),
+                (1, 0),
+                (1, 0),
+                (0, 0),
+                (0, 0),
+                (0, 0),
+                (0, 0)
+            ]
+        );
+        assert!(gas.light().iter().all(|u| (u - 0.4 * s).abs() < 1e-12));
+        for price in [0., 0.25, 0.5, 1.] {
+            for feed in Feed::CASES {
+                let r = collect(s, price, feed);
+                assert!(
+                    (r.input
+                        - r.first
+                        - r.report
+                        - r.captured
+                        - energy(&r.admitted)
+                        - energy(&r.outside))
+                    .abs()
+                        < 1e-12
+                );
+                if feed == Feed::All {
+                    assert!(r.outside.is_empty());
+                }
+            }
+        }
+    }
+}

@@ -67,3 +67,23 @@ pub fn spray(independent: bool, price: f64) -> Vec<f64> {
     }
     moving
 }
+
+/// A deliberately chosen four-front preparation. The four inverse steps
+/// are an optical design calculation. Only the returned light enters the gas.
+pub fn launch(sign: f64) -> [f64; 4] {
+    assert!(sign.abs() == 1.);
+    let mut desired = [0.4_f64; 4];
+    for mask in [0b0001, 0b0001, 0b0111, 0b0001] {
+        desired.sort_unstable_by(f64::total_cmp);
+        for (i, v) in desired.iter_mut().enumerate() {
+            if mask & (8 >> i) != 0 {
+                *v = ((*v) * (*v) + NORMAL.price()).sqrt().copysign(*v);
+            } else {
+                assert!(v.abs() < NORMAL.threshold());
+            }
+        }
+        desired = NORMAL.meet(desired).0.map(|mode| mode.speed);
+    }
+    desired.sort_unstable_by(f64::total_cmp);
+    desired.map(|x| sign * x)
+}

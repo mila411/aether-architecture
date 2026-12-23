@@ -7,12 +7,12 @@ use aether_landfall::{
 };
 use std::{
     env,
-    io::{self, Read},
+    io::{self, BufRead, Read},
     process::ExitCode,
 };
 
 const USAGE: &str =
-    "landfall demo | inherit +/- FEED PRICE | spray born|apart [PRICE] | meet | report PRICE | serve | pour +/- | mix|drift SEED OPPORTUNITIES";
+    "landfall demo | launch +/- | live SEED | inherit +/- FEED PRICE | spray born|apart [PRICE] | meet | report PRICE | serve | pour +/- | mix|drift SEED OPPORTUNITIES";
 
 fn input() -> Result<String, &'static str> {
     let mut text = String::new();
@@ -110,6 +110,35 @@ fn fee(text: &str) -> Result<f64, &'static str> {
 fn run(args: &[String]) -> Result<(), &'static str> {
     match args {
         [cmd] if cmd == "demo" => demo(),
+        [cmd, sign] if cmd == "launch" => {
+            let s = match sign.as_str() {
+                "+" => 1.,
+                "-" => -1.,
+                _ => return Err("expected + or -"),
+            };
+            send(optics::launch(s));
+        }
+        [cmd, seed] if cmd == "live" => {
+            let mut gas = Radiance::new(Vec::new());
+            let mut rng = Draw::new(seed.parse().map_err(|_| "bad seed")?);
+            // Each line offers more light (possibly none) and one opportunity.
+            // There is no change to the law when the next flash arrives.
+            for line in io::stdin().lock().lines() {
+                let line = line.map_err(|_| "cannot read fronts")?;
+                for token in line.split_whitespace() {
+                    let v: f64 = token.parse().map_err(|_| "expected signed light")?;
+                    if gas.light().len() >= 512 || !(energy(gas.light()) + v * v).is_finite() {
+                        return Err("expected at most 512 finite fronts");
+                    }
+                    gas.admit(v);
+                }
+                if let Some((_, e)) = gas.stir(NORMAL, &mut rng)? {
+                    for stroke in e.strokes() {
+                        deliver(stroke);
+                    }
+                }
+            }
+        }
         [cmd, sign, case, price] if cmd == "inherit" => {
             let sign = match sign.as_str() {
                 "+" => 1.,

@@ -62,6 +62,7 @@ pub fn peak_bound(light: &[f64]) -> f64 {
 
 /// Reproducible, external sampling of opportunities (SplitMix64).
 /// No state of this sampler passes to a meeting.
+#[derive(Clone)]
 pub struct Draw(u64);
 
 impl Draw {

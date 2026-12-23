@@ -83,3 +83,15 @@ fn a_second_client_can_wait_for_paid_completion() {
     }
     assert!(!fresh(&["report", "NaN"], "-1.5 1 1 1").status.success());
 }
+
+#[test]
+fn the_service_receives_the_preparation_too() {
+    let seed = fresh(&["launch", "+"], "");
+    let input = String::from_utf8(seed.stdout).unwrap();
+    for (later, count) in [("1", 6), ("-1", 7)] {
+        let feed = format!("{input}{}{}{}", "\n".repeat(7), later, "\n".repeat(8));
+        let result = fresh(&["live", "3"], &feed);
+        assert!(result.status.success());
+        assert_eq!(result.stdout, b"+\n".repeat(count));
+    }
+}
