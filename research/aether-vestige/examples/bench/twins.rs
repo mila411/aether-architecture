@@ -84,10 +84,10 @@ pub(super) struct Test {
     extraction: f64,
     law: Law,
     prior_peak: f64,
-    error: f64,
+    pub(super) error: f64,
     old: Option<[f64; 2]>,
-    shared: Option<usize>,
-    mismatch: Option<usize>,
+    pub(super) shared: Option<usize>,
+    pub(super) mismatch: Option<usize>,
     same_count: usize,
     residual: Option<[Rotor; 2]>,
 }
@@ -156,7 +156,7 @@ impl Test {
         let [l, r] = &self.arm;
         (l.first_work.min(r.first_work), l.more.max(r.more))
     }
-    fn signs(&self) -> [i8; 2] {
+    pub(super) fn signs(&self) -> [i8; 2] {
         self.old
             .unwrap_or([0.; 2])
             .map(|x| if x == 0. { 0 } else { x.signum() as i8 })
