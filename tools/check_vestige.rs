@@ -23,6 +23,7 @@ const FILES: &[(&str, usize)] = &[
     ("intervene", 896),
     ("junction", 1024),
     ("local", 336),
+    ("location", 180),
     ("match", 18),
     ("mesh", 84),
     ("pair", 16),
@@ -162,6 +163,7 @@ fn main() -> ExitCode {
     selections(root);
     independent(root);
     crossed(root);
+    location(root);
     println!("Verified local paths, crossed bonds, interventions, accounts, receipts, price intervals and an independent replay.");
     ExitCode::SUCCESS
 }
@@ -803,5 +805,85 @@ fn crossed(root: &Path) {
                 assert_eq!(m.codes, [39, 44].map(|t| i(r, &format!("{code}{t}"))));
             }
         }
+    }
+}
+
+// Drive two independent contacts with the measured incident amplitudes.
+// Check the energy that is still on the last bond at the time of a cut.
+fn location(root: &Path) {
+    let history = load(root, "rebuild");
+    let h = rows(&history);
+    let table = load(root, "location");
+    for (j, group) in rows(&table).chunks_exact(5).enumerate() {
+        let cut = 3 + j;
+        for (row, control) in group
+            .iter()
+            .zip(["intact", "exchange", "phase", "rate", "clear"])
+        {
+            assert_eq!(i(row, "after"), cut as i32);
+            assert_eq!(row["control"], control);
+            assert_eq!(i(row, "slots"), 112);
+            assert_eq!(i(row, "common"), 39);
+            assert_eq!(i(row, "unequal"), -1);
+            exact(n(row, "price"), 0.0005115466706683543);
+            exact(n(row, "scale"), 1. / 3500.);
+            exact(n(row, "draw"), 51. / 64.);
+            let left = &h[cut];
+            exact(n(row, "q"), n(left, "left_q"));
+            exact(n(row, "p"), n(left, "left_rate"));
+            let light =
+                (n(&h[cut + 1], "left_in").powi(2) + n(&h[cut + 1], "right_in").powi(2)) / 3500.;
+            exact(n(row, "flying"), light);
+            let motion = (n(left, "left_e") + n(left, "right_e")) / 3500.;
+            exact(
+                n(row, "removed"),
+                if control == "clear" { motion } else { 0. },
+            );
+            near(
+                n(row, "supply"),
+                ["final", "unused", "absorbed", "output", "stored", "removed"]
+                    .map(|k| n(row, k))
+                    .iter()
+                    .sum(),
+            );
+            let mut a = [Point::default(); 2];
+            let mut scripts = [vec![], vec![]];
+            for (t, r) in h.iter().take(112).enumerate() {
+                for (k, key) in ["left_in", "right_in"].into_iter().enumerate() {
+                    let x = n(r, key);
+                    a[k] = meet(a[k], x, x, 51. / 64., 24);
+                    if a[k].discharge.abs() / 3500. >= n(row, "price") {
+                        scripts[k].push(format!("{}@{t}", a[k].discharge.signum() as i32));
+                    }
+                }
+                if t == cut {
+                    let [l, r] = &mut a;
+                    if matches!(control, "phase" | "exchange") {
+                        std::mem::swap(&mut l.q, &mut r.q);
+                    }
+                    if matches!(control, "rate" | "exchange") {
+                        std::mem::swap(&mut l.p, &mut r.p);
+                    }
+                    if control == "clear" {
+                        a = [Point::default(); 2];
+                    }
+                }
+            }
+            for (key, log) in ["left", "right"].into_iter().zip(scripts) {
+                let expected = if log.is_empty() {
+                    "-".to_string()
+                } else {
+                    log.join("|")
+                };
+                assert_eq!(row[key], expected, "{cut} {control} {key}");
+            }
+        }
+        let pair = |k: usize| (group[k]["left"], group[k]["right"]);
+        assert_eq!(pair(0), ("-1@40", "1@45"));
+        assert_eq!(pair(1), ("1@45", "-1@40"));
+        assert_ne!(pair(2), pair(0));
+        assert_ne!(pair(2), pair(1));
+        assert_eq!(pair(3), (pair(2).1, pair(2).0));
+        assert_eq!(pair(4), ("1@104", "1@104"));
     }
 }
