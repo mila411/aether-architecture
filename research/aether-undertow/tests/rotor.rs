@@ -135,3 +135,28 @@ fn unsupported_grids_fail_before_allocation() {
     )
     .is_err());
 }
+
+#[test]
+fn an_underresolved_mesh_can_supply_a_second_light_of_its_own() {
+    for n in 4..=9 {
+        let mat = Material {
+            gain: 0.,
+            ..Material::default()
+        };
+        let mut plus = Medium::new(1, n, 16, mat).unwrap();
+        let mut minus = Medium::new(-1, n, 16, mat).unwrap();
+        for _ in 0..16 {
+            plus.advance().unwrap();
+            minus.advance().unwrap()
+        }
+        let gap = (0..plus.width())
+            .map(|i| (plus.density(i) - minus.density(i)).abs())
+            .fold(0., f64::max);
+        assert!((gap - if n == 4 { ETA } else { 0. }).abs() < 1e-14);
+        for _ in 0..16 {
+            plus.advance().unwrap()
+        }
+        let expected = if n == 4 || n == 6 { ETA } else { 0. };
+        assert!((plus.budget().max_light - expected).abs() < 1e-14)
+    }
+}

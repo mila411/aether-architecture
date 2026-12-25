@@ -151,6 +151,16 @@ impl Medium {
         &self.rotors
     }
 
+    /// Total directional energy density, without subtracting local light.
+    pub fn density(&self, site: usize) -> f64 {
+        assert!(site < self.width);
+        self.motion
+            .chunks_exact(self.width)
+            .map(|row| row[site] * row[site])
+            .sum::<f64>()
+            / (2. * self.directions as f64)
+    }
+
     fn project(&mut self) {
         self.light.fill(0.);
         self.angular.fill(0.);
