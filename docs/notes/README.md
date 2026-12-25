@@ -90,6 +90,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **18 · [Undertow](ETHER_UNDERTOW.md)** removes the outside heat sink. Light returns from a field that was dark everywhere. A clock can prevent a second payment by taking part of it. In a separate material even agreement of all moving directions leaves room for opposite energy currents. [Observatory](../undertow/index.html) · [The stationary sign](../undertow/EXCHANGE.md) · [Evidence and replay](../undertow/README.md)
 
+**19 · [Riffle](ETHER_RIFFLE.md)** erases the association between motion and direction. The same light reappears with or without the same past. An invariant keeps exactly one lamp on until the two observers read at different times. [Observatory](../riffle/index.html) · [What an observer can infer](../riffle/READING.md) · [Evidence and replay](../riffle/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

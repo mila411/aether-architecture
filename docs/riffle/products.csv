@@ -1,0 +1,17 @@
+rule,from,launch_hits,ways,none,one,two,three,old_plus,old_minus,other,source,reverse
+Three,launch,0,1,1,0,0,0,0,0,0,0,0
+Three,holes,0,20736,19440,1296,0,0,648,648,0,1,1
+Three,thin,0,144,144,0,0,0,0,0,0,0,0
+Three,full,0,46656,46656,0,0,0,0,0,0,0,0
+Two,launch,0,1,1,0,0,0,0,0,0,0,0
+Two,holes,0,20736,12372,7656,708,0,1944,1944,5184,1,1
+Two,thin,0,144,108,36,0,0,9,9,18,0,0
+Two,full,0,46656,46656,0,0,0,0,0,0,0,0
+EitherThree,launch,0,1,1,0,0,0,0,0,0,0,0
+EitherThree,holes,0,20736,18256,2368,112,0,1296,1296,0,1,1
+EitherThree,thin,0,144,144,0,0,0,0,0,0,0,0
+EitherThree,full,0,46656,46656,0,0,0,0,0,0,0,0
+Four,launch,1,1,1,0,0,0,0,0,0,0,0
+Four,holes,0,20736,20574,162,0,0,81,81,0,1,1
+Four,thin,0,144,144,0,0,0,0,0,0,0,0
+Four,full,0,46656,30232,15360,1056,8,2916,2916,11664,0,0

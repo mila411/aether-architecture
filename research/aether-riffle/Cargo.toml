@@ -1,0 +1,23 @@
+[package]
+name = "aether-riffle"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+autoexamples = false
+description = "Closed local mixing, optical fluctuations and the histories a reader can infer"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "riffle"
+path = "src/main.rs"
+
+[[example]]
+name = "riffle_measure"
+path = "examples/measure.rs"
+
+[dev-dependencies]
+aether-ebb = { path = "../aether-ebb" }
+aether-undertow = { path = "../aether-undertow" }
