@@ -19,3 +19,6 @@ mod directions;
 pub use directions::{central_wave, compound_wave};
 
 pub mod rotor;
+
+mod curve;
+pub use curve::Bend;

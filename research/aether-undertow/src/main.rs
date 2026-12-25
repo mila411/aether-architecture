@@ -1,10 +1,20 @@
 #![forbid(unsafe_code)]
 use aether_undertow::rotor::{Material, Medium};
-use aether_undertow::{Launch, Mouth, Profile, Reading, Sheet};
+use aether_undertow::{Bend, Launch, Mouth, Profile, Reading, Sheet};
 use std::io::{self, Read};
 use std::process::ExitCode;
 
-const USAGE:&str="undertow demo | frame A|B|P|Q|S|D X T | draw X T U... | capture A|B|P|Q|S|D | resume X FLIGHT [COLUMN] | port LABEL X TICK|off WORK | send LABEL X TICK|off WORK PRICE | rotor SIGN DIRECTIONS RATE FREQUENCY";
+const USAGE: &str = "undertow commands
+    demo
+    frame LABEL X T
+    draw X T U...
+    capture LABEL
+    resume X FLIGHT [COLUMN]
+    bend LABEL X T RATE
+    port LABEL X TICK|off WORK
+    send LABEL X TICK|off WORK PRICE
+    rotor SIGN DIRECTIONS RATE FREQUENCY
+LABEL is A, B, P, Q, S or D";
 
 fn number(s: &str) -> Result<f64, &'static str> {
     s.parse::<f64>()
@@ -113,6 +123,14 @@ fn run(args: &[&str]) -> Result<(), &'static str> {
                     b.peak_radius
                 )
             }
+        }
+        ["bend", label, x, t, w] => {
+            let t = number(t)?;
+            if t < 0. {
+                return Err("use a non-negative age");
+            }
+            let b = Bend { rate: number(w)? };
+            display(b.read(&launch(label)?, number(x)?, t));
         }
         ["demo"] => {
             println!("launch,time,site,light,all_optical,all_internal,all_energy");
