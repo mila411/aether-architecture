@@ -96,6 +96,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **21 · [Swell](ETHER_SWELL.md)** lets arrival and re-emission overlap. The mass that joins a ring sees identical motion under one and two crests. The light from a turning shaft can remove another turn already in progress. [Observatory](../swell/index.html) · [The price of reading](../swell/READING.md) · [A bounded transfer](../swell/WORK.md) · [Evidence and replay](../swell/README.md)
 
+**22 · [Crease](ETHER_CREASE.md)** lets the light change its own return path. One launch can look like two. A third shaft can finish after the second loses its turn. Two stationary paths can copy the final positions and reverse an earlier order. [Observatory](../crease/index.html) · [The guide](../crease/ROAD.md) · [The observer](../crease/READER.md) · [Three loads](../crease/WORK.md) · [Evidence and replay](../crease/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
