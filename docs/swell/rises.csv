@@ -1,0 +1,9 @@
+case,samples,zeros,prelit,rises,delivered,verdict
+one,193,0,false,2,2,possible
+two,193,0,false,2,2,possible
+prelit,193,0,true,none,none,none
+shallow,3,0,false,2,2,possible
+zero,3,1,false,2 2,2 2,possible ruled-out
+omitted_zero,2,0,false,2,2,possible
+repeat,193,0,false,2,2 2,possible ruled-out
+drop,193,0,false,2,none,none

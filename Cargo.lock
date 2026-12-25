@@ -86,6 +86,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-swell"
+version = "0.1.0"
+dependencies = [
+ "aether-ebb",
+ "aether-weft",
+]
+
+[[package]]
 name = "aether-undertone"
 version = "0.1.0"
 dependencies = [
