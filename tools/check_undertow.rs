@@ -7,6 +7,7 @@ use std::{
     path::Path,
 };
 const FILES:&[(&str,usize,&str,u64)]=&[
+("exchange",645,"case,coupling,ratio,age,light,flux,variance,odd,local,total,standing,stream_gap,local_gap,density_gap,quad_error",0x29ea11a8373503a9),
 ("aliases",30,"directions,rate,sites,age,light_gap,density_gap,radius_gap,free_peak,free_difference,positive_peak,negative_peak",0xe99997044260f971),
 ("separation",54,"halvings,flight,age,ideal_gap,corner_gap,direct_gap,sign,distinct_age,port_gap,local_gap",0xea8c9ebbe52d6228),
 ("aperture",125,"order,length,age,flight,blind_through,light_a,light_b,flux_a,flux_b,record_error,extra_error,histogram_error",0x831c271e1f11ac97),
@@ -556,6 +557,71 @@ fn mechanics(b: &Book) {
     }
 }
 
+// The solver integrates streams. Here the product of two cosines reduces
+// to their sum and difference frequencies, including the prepared run.
+fn exchange(book: &Book) {
+    let s = |x: f64| if x.abs() < 1e-8 { 1. } else { x.sin() / x };
+    let ds = |x: f64| {
+        if x.abs() < 1e-8 {
+            -x / 3.
+        } else {
+            (x.cos() - s(x)) / x
+        }
+    };
+    let z0 = 4.493409457909064;
+    let q = -s(z0);
+    near(ds(z0), 0.);
+    for (i, row) in book["exchange"].rows().enumerate() {
+        let k = row.f("coupling");
+        let j = i / 129;
+        assert_eq!(
+            row.s("case"),
+            ["free", "weak", "touch", "strong", "prepared"][j]
+        );
+        near(k, [0., 0.25, q.sqrt(), 0.5, q.sqrt()][j]);
+        let r = (i % 129) as f64 / 32.;
+        near(row.f("ratio"), r);
+        let w = (1. + k * k).sqrt();
+        let d = k * k / (w * w);
+        let h = 1. - d;
+        let z = r * z0;
+        near(row.f("age"), z / w);
+        near(row.f("total"), 1.);
+        near(row.f("light").powi(2) + row.sum("variance odd local"), 1.);
+        assert!(row.f("quad_error") < 2.1e-11);
+        let mut wave = d + h * s(z);
+        let mut slope = h * ds(z);
+        if j == 4 {
+            let y = z - z0;
+            wave -= 2. * h * d * (1. - s(z0) - s(y) + (s(z0 + y) + s(z0 - y)) * 0.5);
+            slope -= 2. * h * d * (-ds(y) + (ds(z0 + y) - ds(z0 - y)) * 0.5);
+            near(row.f("standing"), -d);
+            if r == 1. {
+                near(row.f("stream_gap"), 0.);
+                near(row.f("density_gap"), 0.);
+                near(row.f("flux"), 0.);
+                near(row.f("local"), q * (3. + q) / (2. * (1. + q)));
+                assert!(row.f("local_gap") > 1.5);
+            }
+            if r == 2. {
+                near(row.f("light"), -2. * d);
+            }
+        } else {
+            let c2 = (1. + s(2. * z)) * 0.5;
+            near(row.f("variance"), h * h * (c2 - s(z).powi(2)));
+            near(row.f("odd"), h * (1. - c2));
+            near(row.f("local"), h * d * (1. - 2. * s(z) + c2));
+            near(row.f("standing"), d);
+            near(row.f("stream_gap"), 0.);
+            if j == 2 && r == 2. {
+                near(row.f("light"), q)
+            }
+        }
+        near(row.f("light"), wave);
+        near(row.f("flux"), -w * slope);
+    }
+}
+
 fn main() {
     let mut args = env::args().skip(1);
     let fresh = args.next();
@@ -567,6 +633,7 @@ fn main() {
     states(&b);
     ports(&b);
     mechanics(&b);
+    exchange(&b);
     println!(
         "Undertow — {} tables, {} rows verified{}",
         b.len(),

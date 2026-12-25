@@ -2,6 +2,7 @@
 mod bend;
 mod clients;
 mod contact;
+mod exchange;
 mod optics;
 mod rotations;
 mod weights;
@@ -33,11 +34,12 @@ fn main() {
         Some("convergence") => rotations::convergence(),
         Some("locations") => rotations::locations(),
         Some("aliases") => rotations::aliases(),
+        Some("exchange") => exchange::measure(),
         Some("curves") => bend::curves(),
         Some("spread") => bend::spread(),
         Some("sphere") => bend::sphere(),
         _ => {
-            eprintln!("choose launches, field, bridge, restart, histogram, finite, aperture, powers, weight, flows, contact, coherent, geometry, clock, surface, wires, inline, passages, direct, twins, routed, separation, rotors, convergence, locations, aliases, curves, spread, sphere");
+            eprintln!("choose launches, field, bridge, restart, histogram, finite, aperture, powers, weight, flows, contact, coherent, geometry, clock, surface, wires, inline, passages, direct, twins, routed, separation, rotors, convergence, locations, aliases, curves, spread, sphere, exchange");
             std::process::exit(2)
         }
     }
