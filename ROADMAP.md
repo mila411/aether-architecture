@@ -108,9 +108,15 @@ The [clock](docs/undertow/TWINS.md) can be physically identical in two histories
 
 An [alternating invariant](docs/riffle/SHELL.md) runs two complementary indicators, even with one contact at a time. A one-step delay in one reader breaks their agreement. Allow slow motions to wait and the invariant itself disappears. In another material a positive transfer can [record its own completion](docs/riffle/BED.md) in the remaining signed light. An observer who reads the sites in sequence can miss it or report it too soon.
 
-### Next construction · Who supplies the next choice?
+### Construction 20 · Who chose the next light?
 
-1. **Remove the supply of independent draws.** Give a local encounter only the degrees of freedom the previous one left. Count any finite store used to generate a choice, including its preparation and correlations. Can a deterministic, reflection-symmetric material give a [moving light](docs/riffle/dipoles.csv) without a surviving sign order or a permanent hand? Include a fully sign-symmetric fixed state as the negative control. Test whether a paid reader can tell the difference between a finite recurrence and an independent fluctuation using its own motion alone. Try to build with the surviving invariant, then change the geometry that made it possible.
+[Weft](docs/weft/README.md) removes fresh choices. A fully sign-symmetric state stays dark. Equal-energy triples with opposite third moments can shine and return. [One reader](docs/weft/CONTACT.md) allows a circuit, two can stop it, and replacing one with a hole preserves the entire signed movie. Even infinite observation leaves an [exact classification ceiling](docs/weft/EVIDENCE.md) on four sites. A [continuous counterexample](docs/weft/ELASTIC.md) separates optical recurrence from recurrence of the whole state.
+
+The old [two lamps](docs/weft/MOTION.md) reject their inputs together on every other full flight. A [travelling crest](docs/weft/SWEEP.md) gives the first receptive worker one expenditure in 3,556 placements. The opportunity disappears after the debit. Other preparations can pay more than once. A missing transition and a repeated message defeat different readers.
+
+### Next construction · How does a collision know it is over?
+
+1. **Remove the supplied end of a meeting.** In [Weft](docs/weft/MOTION.md) a site gets an exact count, a simultaneous grouping of triples and an instantaneous remainder. Give the encounter a duration and let arrival, binding and release overlap. Test whether local motion can separate two flashes without a supplied zero, threshold crossing or tick. Preserve exact sign and reflection controls. Compare a real second rise, a split pulse and the same notice heard twice. Charge any material that keeps the distinction. Ask whether a first withdrawal can still remove the next opportunity when one packet is already in flight.
 2. **Charge the comparison itself.** A free position in Vane stores a difference without potential energy. Limit [the response](docs/vane/saturation.csv), then let the position relax and give the waste heat somewhere to go. Can the second body act without the laboratory naming two episodes, summing outlets or supplying an inquiry? Compare [overlapping reads](docs/vane/wear.csv) and [an older light reference](docs/ember/tap_delay.csv).
 3. **Bring the two constructions into contact.** Wake dispenses with heat. Whether an isolated thermal patch can give usable correlated motion without a work account remains open. Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
 4. **Remove the common meeting step.** The [crossed spacing and delay trial](docs/foam/lattice.csv) exposes a preference for integer intersections. Preserve arrival energy and transport distance as far as possible while changing step size, update order and the treatment of crossings between samples. Test whether any [work after exit](docs/foam/index.html#survivor) survives those changes. Preserve failures to distinguish a [hidden worker](docs/kindling/services.csv) from a vanished one.
@@ -170,6 +176,9 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | Seeing the exact old pattern identifies an old source. | Once the [complete state agrees](docs/riffle/READING.md), the entire future has the same law with or without a launch. |
 | A receipt that survives every later flight survives a walk around the field. | A [sequential scan](docs/riffle/scans.csv) can give the wrong answer in either direction. |
 | More mixing always brings the first blackout closer. | In the [two-stream control](docs/riffle/trough.csv) sufficiently strong exchange prevents every finite zero of the cold cosine. |
+| The return of every light implies the return of the whole medium. | [Two elastic preparations](docs/weft/ELASTIC.md) agree optically forever. An incommensurate internal frequency prevents a full return in one. |
+| Two identical reports prove two switch-ons. | A [replayed notification](docs/weft/rises.csv) and a physical second flash can give the very same input. |
+| Equal division between neighbours rules out directional travel. | The [prepared motion](docs/weft/scales.csv) can lack reflection symmetry. At seven sites all 28 such words drift. At eight none do. |
 
 ## What changed with paid observation?
 

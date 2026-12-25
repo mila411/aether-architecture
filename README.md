@@ -14,6 +14,22 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Who chose the next light?
+
+**[Weft · Construction 20](docs/weft/README.md)** &nbsp;·&nbsp; [Enter the ring](https://mila411.github.io/aether-architecture/weft/) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_WEFT.md)
+
+Replace one reader with a hole. Every site reports the same signed light forever. Give the ring two readers and the light stays on, with no further contact possible. No encounter receives a fresh choice. Each departure sends exactly the same motion to either side.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-weft --bin weft
+bin=target/release/weft
+"$bin" contact clasp ahqqqqq 14
+"$bin" contact clasp a.qqqqq 14
+"$bin" contact clasp ahqqqqh 14
+```
+
+[What happened between two flashes?](docs/weft/index.html#gaps) A replayed notice defeats a reader that trusts every rise. [Try paying for work](docs/weft/index.html#pool) with the wave itself. In 3,556 placements one transfer removes all later opportunities. Change the starting motion and even three transfers are possible. In [two continuous worlds](docs/weft/index.html#twins) all optical history agrees although only one world ever returns.
+
 ## Has this light been here before?
 
 **[Riffle · Construction 19](docs/riffle/README.md)** &nbsp;·&nbsp; [Open both pasts](https://mila411.github.io/aether-architecture/riffle/) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_RIFFLE.md)
@@ -328,7 +344,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The twenty-eight rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The twenty-nine rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -360,6 +376,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Ebb](docs/ebb/README.md) | Remove the light count and the appointment to meet | A clock can finish before the job. The optical field can forget it was ever done. |
 | [Undertow](docs/undertow/README.md) | Keep all the motion in the medium | A dark field can shine again. The sign of a stationary motion can change the future even when all moving directions agree. |
 | [Riffle](docs/riffle/README.md) | Let motion forget its direction | A drawing returns without evidence that it is old. A pair of lamps exploits the information the lattice kept. |
+| [Weft](docs/weft/README.md) | Give the collision only the motion already present | One reader lets a wave circulate. Its replacement by a hole is optically invisible. A second reader can stop the world. |
 
 ## Who decides when to shine?
 
@@ -425,6 +442,7 @@ cargo test --release --offline --locked -p aether-landfall -j 1 -- --test-thread
 cargo test --release --offline --locked -p aether-ebb -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-undertow -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-riffle -j 1 -- --test-threads=1
+cargo test --release --offline --locked -p aether-weft -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -461,6 +479,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-ebb`](research/aether-ebb/) | A continuous phase field, clocks driven by loss and local pressure that pays for work |
 | [`research/aether-undertow`](research/aether-undertow/) | A closed field of directions, an internal return, a costly clock and a load with no receipt |
 | [`research/aether-riffle`](research/aether-riffle/) | Local collisions, signed optical returns, two complementary lamps and a walk around a receipt |
+| [`research/aether-weft`](research/aether-weft/) | Symmetric triple exchange, a charged reader, undated evidence and the worker that spends the wave |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

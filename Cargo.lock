@@ -123,3 +123,11 @@ dependencies = [
 [[package]]
 name = "aether-wake"
 version = "0.1.0"
+
+[[package]]
+name = "aether-weft"
+version = "0.1.0"
+dependencies = [
+ "aether-ebb",
+ "aether-riffle",
+]

@@ -1,0 +1,9 @@
+case,initial,mask,physical,delivered,reply,original_calls
+all,aaabbab,1111111,1,1,original,1
+absent,aaabbab,1111101,1,1,original,1
+last,aaabbab,0000100,1,1,original,1
+none,aaabbab,0000000,0,0,silent,0
+lost,aaabbab,1111111,1,0,silent,0
+twice,abababa,1111111,2,2,original duplicate,1
+restart,abababa,1111111,2,2,original original,2
+replay,aaabbab,1111111,1,2,original duplicate,1

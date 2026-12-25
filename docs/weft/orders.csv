@@ -1,0 +1,13 @@
+sites,case,states,deliveries,max_packets,halts,repeat_sign_edges,first_latest,shortest_gap,longest_gap
+3,one,51,127,4,0,0,3,3,10
+3,mirror,51,127,4,0,0,3,3,10
+3,two,4,4,2,1,2,1,none,none
+4,one,263,915,6,0,0,5,3,16
+4,mirror,263,915,6,0,0,5,3,16
+4,two,4,4,2,1,2,1,none,none
+5,one,1295,5807,8,0,0,7,3,22
+5,mirror,1295,5807,8,0,0,7,3,22
+5,two,4,4,2,1,2,1,none,none
+6,one,6175,33903,10,0,0,9,3,28
+6,mirror,6175,33903,10,0,0,9,3,28
+6,two,4,4,2,1,2,1,none,none
