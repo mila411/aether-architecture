@@ -20,10 +20,64 @@ fn curves() {
         }
     }
 }
+mod dark;
+use aether_weft::{Ring, A};
+fn name(s: &Ring) -> String {
+    s.sites()
+        .iter()
+        .map(|p| if p.mobile() == A { 'a' } else { 'b' })
+        .collect()
+}
+fn list<T: ToString>(v: impl IntoIterator<Item = T>) -> String {
+    v.into_iter()
+        .map(|x| x.to_string())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+fn cells(s: &Ring) -> String {
+    list(s.sites().iter().map(|p| p.mobile()))
+}
+
+mod circuit;
+mod inference;
+mod pairs;
+mod peers;
+mod serving;
 fn main() {
     let name = std::env::args().nth(1).unwrap();
     match name.as_str() {
         "curves" => curves(),
+        "bridge" => dark::bridge(),
+        "division" => dark::division(),
+        "scales" => dark::scales(),
+        "tracks" => dark::tracks(),
+        "circuit" => circuit::circuit(),
+        "audition" => circuit::audition(),
+        "sizes" => circuit::sizes(),
+        "locations" => circuit::locations(),
+        "orders" => circuit::reordering(),
+        "costs" => circuit::costs(),
+        "signs" => circuit::signs(),
+        "forever" => inference::forever(),
+        "graph" => inference::graph(),
+        "incoming" => inference::incoming(),
+        "twins" => inference::twins(),
+        "perturb" => inference::perturb(),
+        "echoes" => inference::echoes(),
+        "echo_counts" => inference::echo_counts(),
+        "sevens" => serving::sevens(),
+        "masks" => serving::masks(),
+        "panels" => serving::panels(),
+        "walks" => serving::walks(),
+        "waited" => serving::waited(),
+        "wires" => peers::wires(false),
+        "wires-native" => peers::wires(true),
+        "judges" => peers::judges(false),
+        "judges-native" => peers::judges(true),
+        "standby" => peers::standby(false),
+        "standby-native" => peers::standby(true),
+        "lamps" => pairs::lamps(),
+        "dial" => pairs::dial(),
         _ => panic!("unknown record"),
     }
 }
