@@ -200,3 +200,20 @@ fn all_balanced_orders_of_eight_unit_hats_pass_the_local_comparison() {
     let b = Profile::new(vec![1., -1., 1., -1.]).unwrap();
     assert!(a.gap_after_dark(&b, 0.25).is_err())
 }
+
+// A negative distance of one ulp can round to the length on reduction
+// modulo the period. This must not create an extra period's integral.
+#[test]
+fn an_offset_launch_crossing_the_seam_does_not_gain_a_turn() {
+    for p in [
+        Profile::new(vec![1.; 4]).unwrap(),
+        Profile::new(vec![0., 2., 3., 1., -2.]).unwrap(),
+    ] {
+        for t in [0.25_f64, 0.5, 1., 1.5, 3.5] {
+            for d in [-1_i64, 0, 1] {
+                let x = f64::from_bits(t.to_bits().wrapping_add_signed(d));
+                close(p.light(x, t), p.read(x, t).light);
+            }
+        }
+    }
+}

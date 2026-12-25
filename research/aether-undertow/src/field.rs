@@ -155,7 +155,13 @@ impl Profile {
         if rest == 0. {
             return self.mean();
         }
-        let start = (x - t).rem_euclid(self.length());
+        // A tiny negative remainder plus the length can round to the
+        // length itself. area() sees zero there, so the turn test must
+        // use the same representative even when the mean is nonzero.
+        let mut start = (x - t).rem_euclid(self.length());
+        if start == self.length() {
+            start = 0.;
+        }
         let area = if start + rest >= self.length() {
             self.integral()
         } else {

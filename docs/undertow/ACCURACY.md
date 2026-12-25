@@ -23,6 +23,12 @@ There is no way for this calculation to recover s from a clock that has already 
 
 The primitive calculation and independent angular section integration use different partitions. Optical energy and distance split at each translated corner and use a degree-four exact rule. The centrally weighted control also splits at unshifted corners and uses six-point Gauss integration. These degree arguments apply in exact arithmetic. Total internal energy in a frame is the complement of optical energy. Independent local energy and energy flux integrals, the transport tests and the rotor balances check more than that subtraction.
 
+### A turn the code added at the seam
+
+A constant unit wave of period four should have light one everywhere. Set t = ¼ and choose the binary64 position immediately below ¼. The tiny negative left endpoint reduced modulo four rounded up to four. The primitive treated it as zero while the wrap test charged an extra turn. The observed amplitude was **9**. Representing both ends of the seam by zero restores one. The [regression test](../../research/aether-undertow/tests/flight.rs) checks both sides of five dates on a constant and a nonconstant launch against the independent angular integral. The balanced reference launches would hide a spurious complete turn. All 28 archived tables reproduced byte for byte after the change.
+
+### Independent readings
+
 The [restart](restart.csv) uses 97 sites per row and 13 angular probes per site. The largest raw amplitude discrepancy is below 2.2 × 10⁻¹⁴. The largest light discrepancy is below 1.4 × 10⁻¹⁵. The constant-column intervention remains dark by spatial uniformity. A [fresh process](passages.csv) verifies that the representation crosses a process boundary.
 
 The sphere check failed at the first attempted resolution of 160 axial rows with 320 azimuths. For straight travel at t = 4π on P at x = 1.375, direct quadrature and projection differ in light by 0.00126936. The tolerance was 0.0006. The same tolerance admits all fifteen cases at 320 rows. [Retain the five resolutions](sphere.csv). Most of the comparison measures quadrature error of an independently sampled, piecewise linear shape. No recurrence is inferred from the grid. The [rate spread](spread.csv) compares 512 and 1,024 integration panels.
