@@ -8,3 +8,9 @@ mod sheet;
 
 pub use field::{Launch, Profile, Reading};
 pub use sheet::Sheet;
+
+mod mouth;
+pub use mouth::{Channel, Mouth, Opening, Run, Transfer};
+
+mod current;
+pub use current::Current;

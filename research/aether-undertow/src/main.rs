@@ -1,9 +1,9 @@
 #![forbid(unsafe_code)]
-use aether_undertow::{Launch, Profile, Reading, Sheet};
+use aether_undertow::{Launch, Mouth, Profile, Reading, Sheet};
 use std::io::{self, Read};
 use std::process::ExitCode;
 
-const USAGE:&str="undertow demo | frame A|B|P|Q X T | draw X T U... | capture A|B|P|Q | resume X FLIGHT [COLUMN]";
+const USAGE:&str="undertow demo | frame A|B|P|Q X T | draw X T U... | capture A|B|P|Q | resume X FLIGHT [COLUMN] | port LABEL X TICK|off WORK | send LABEL X TICK|off WORK PRICE";
 
 fn number(s: &str) -> Result<f64, &'static str> {
     s.parse::<f64>()
@@ -44,6 +44,40 @@ fn show(p: Profile, x: &str, t: &str) -> Result<(), &'static str> {
 
 fn run(args: &[&str]) -> Result<(), &'static str> {
     match args {
+        ["port", l, x, t, g] | ["send", l, x, t, g, _] => {
+            let p = launch(l)?;
+            let m = Mouth {
+                x: number(x)?,
+                tick: if *t == "off" { None } else { Some(number(t)?) },
+                work: number(g)?,
+            };
+            let r = m.run(&p)?;
+            if args[0] == "send" {
+                for c in r.wire(number(args[5])?)?.chars() {
+                    println!("{c}")
+                }
+            } else {
+                println!("start,end,channel,incoming,returned,net");
+                for e in &r.transfers {
+                    println!(
+                        "{:.15},{:.15},{},{:.15},{:.15},{:.15}",
+                        e.window.from,
+                        e.window.to,
+                        e.window.channel.letter(),
+                        e.into,
+                        e.back,
+                        e.net()
+                    );
+                }
+                eprintln!(
+                    "clear {:.12}  clock {:.12}  load {:.12}  total {:.12}",
+                    r.clear,
+                    r.clock,
+                    r.load,
+                    r.energy()
+                );
+            }
+        }
         ["demo"] => {
             println!("launch,time,site,light,all_optical,all_internal,all_energy");
             for (l, x, times) in [
