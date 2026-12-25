@@ -45,6 +45,11 @@ pub struct Cut {
     pub variance: f64,
     pub odd: f64,
     pub local: f64,
+    /// Time derivative of the stationary energy fraction. Positive for
+    /// absorption from the odd component, negative on return to it.
+    pub local_rate: f64,
+    pub signed_local: f64,
+    pub curvature: f64,
     pub total: f64,
     pub standing: f64,
     pub stream_gap: f64,
@@ -157,6 +162,9 @@ impl Material {
                     r.flux += w * c * v.b;
                     r.odd += w * v.b.powi(2);
                     r.local += w * v.g.powi(2);
+                    r.signed_local += w * v.g;
+                    r.local_rate += w * 2. * u * c * v.b * v.g;
+                    r.curvature -= w * c * c * (v.a - u * v.g);
                     r.total += w * v.energy();
                     r.standing += w * u * (u * v.a + v.g) / self.rate.powi(2);
                     r.stream_gap = r.stream_gap.max((v.a - cold.a).hypot(v.b - cold.b));

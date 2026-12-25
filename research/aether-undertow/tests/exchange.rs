@@ -151,3 +151,50 @@ fn a_local_differential_solve_uses_only_the_start_and_the_elapsed_time() {
         }
     }
 }
+
+// Ask for one more scalar at the cut. This calculation uses the
+// instantaneous generator and a separate composite Simpson rule.
+#[test]
+fn which_one_extra_reading_breaks_the_tie() {
+    let m = Material::critical();
+    let k = m.coupling();
+    let q = k * k;
+    const N: usize = 2048;
+    for past in [Past::Cold, Past::Prepared] {
+        let mut local = 0.;
+        let mut curvature = 0.;
+        for j in 0..=N {
+            let c = j as f64 / N as f64;
+            let w = if j == 0 || j == N {
+                1.
+            } else if j % 2 == 1 {
+                4.
+            } else {
+                2.
+            };
+            let v = m.advance(m.launch(c, past), c, m.trough());
+            local += w * v.g;
+            curvature -= w * c * c * (v.a - k * v.g);
+        }
+        let norm = 3. * N as f64;
+        let cut = m.cut(past, m.trough(), 64);
+        close(cut.signed_local, local / norm);
+        close(cut.curvature, curvature / norm);
+        let z = m.trough() * (1. + q).sqrt();
+        let rate = q * (q * q - 1.) / (2. * z * (1. + q).powf(1.5));
+        close(
+            cut.local_rate,
+            if past == Past::Cold { rate } else { -rate },
+        );
+        let prepared = past == Past::Prepared;
+        close(local / norm, if prepared { -k } else { k });
+        close(
+            curvature / norm,
+            if prepared {
+                q * (1. / 3. - q) / (1. + q)
+            } else {
+                q
+            },
+        );
+    }
+}

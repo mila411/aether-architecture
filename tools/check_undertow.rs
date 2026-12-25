@@ -7,7 +7,7 @@ use std::{
     path::Path,
 };
 const FILES:&[(&str,usize,&str,u64)]=&[
-("exchange",645,"case,coupling,ratio,age,light,flux,variance,odd,local,total,standing,stream_gap,local_gap,density_gap,quad_error",0x29ea11a8373503a9),
+("exchange",645,"case,coupling,ratio,age,light,flux,variance,odd,local,local_rate,signed_local,curvature,total,standing,stream_gap,local_gap,density_gap,quad_error",0xf9a973cd297b95f0),
 ("aliases",30,"directions,rate,sites,age,light_gap,density_gap,radius_gap,free_peak,free_difference,positive_peak,negative_peak",0xe99997044260f971),
 ("separation",54,"halvings,flight,age,ideal_gap,corner_gap,direct_gap,sign,distinct_age,port_gap,local_gap",0xea8c9ebbe52d6228),
 ("aperture",125,"order,length,age,flight,blind_through,light_a,light_b,flux_a,flux_b,record_error,extra_error,histogram_error",0x831c271e1f11ac97),
@@ -568,6 +568,26 @@ fn exchange(book: &Book) {
             (x.cos() - s(x)) / x
         }
     };
+    let dds = |x: f64| {
+        if x.abs() < 1e-8 {
+            -1. / 3.
+        } else {
+            -s(x) - 2. * ds(x) / x
+        }
+    };
+    // Each entry is a cosine's weight, argument at speed one and
+    // derivative of that argument. Integrate its square by pair products.
+    let moments = |terms: &[(f64, f64, f64)]| {
+        let mut square = 0.;
+        let mut rate = 0.;
+        for &(a, x, v) in terms {
+            for &(b, y, u) in terms {
+                square += a * b * (s(x - y) + s(x + y)) * 0.5;
+                rate += a * b * ((v - u) * ds(x - y) + (v + u) * ds(x + y)) * 0.5;
+            }
+        }
+        (square, rate)
+    };
     let z0 = 4.493409457909064;
     let q = -s(z0);
     near(ds(z0), 0.);
@@ -591,10 +611,28 @@ fn exchange(book: &Book) {
         assert!(row.f("quad_error") < 2.1e-11);
         let mut wave = d + h * s(z);
         let mut slope = h * ds(z);
+        let mut curve = h * dds(z);
+        let mut g = vec![(1., 0., 0.), (-1., z, w)];
+        let mut a = vec![(d, 0., 0.), (h, z, w)];
         if j == 4 {
             let y = z - z0;
             wave -= 2. * h * d * (1. - s(z0) - s(y) + (s(z0 + y) + s(z0 - y)) * 0.5);
             slope -= 2. * h * d * (-ds(y) + (ds(z0 + y) - ds(z0 - y)) * 0.5);
+            curve -= 2. * h * d * (-dds(y) + (dds(z0 + y) + dds(z0 - y)) * 0.5);
+            g = vec![
+                (1. - 2. * h, 0., 0.),
+                (2. * h, z0, 0.),
+                (-h, z, w),
+                (-2. * d, y, w),
+                (d, y - z0, w),
+            ];
+            a = vec![
+                (d - 2. * h * d, 0., 0.),
+                (2. * h * d, z0, 0.),
+                (h * h, z, w),
+                (2. * h * d, y, w),
+                (-h * d, y - z0, w),
+            ];
             near(row.f("standing"), -d);
             if r == 1. {
                 near(row.f("stream_gap"), 0.);
@@ -619,6 +657,17 @@ fn exchange(book: &Book) {
         }
         near(row.f("light"), wave);
         near(row.f("flux"), -w * slope);
+        near(row.f("curvature"), w * w * curve);
+        near(
+            row.f("signed_local"),
+            k * h * g.iter().map(|(b, x, _)| b * s(*x)).sum::<f64>(),
+        );
+        let (g2, rate) = moments(&g);
+        let (a2, _) = moments(&a);
+        near(row.f("local_rate"), d * h * rate);
+        near(row.f("local"), d * h * g2);
+        near(row.f("variance"), a2 - wave * wave);
+        near(row.f("odd"), 1. - a2 - d * h * g2);
     }
 }
 

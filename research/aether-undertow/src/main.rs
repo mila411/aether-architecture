@@ -109,9 +109,9 @@ fn run(args: &[&str]) -> Result<(), &'static str> {
             }
             let t = m.trough() * ratio;
             let v = m.cut(p, t, 128);
-            println!("coupling,age,light,flux,variance,odd,local,total,standing,stream_gap,local_gap,density_gap");
-            println!("{:.15},{:.15},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e}",
-             m.coupling(),t,v.light,v.flux,v.variance,v.odd,v.local,v.total,v.standing,v.stream_gap,v.local_gap,v.density_gap);
+            println!("coupling,age,light,flux,variance,odd,local,local_rate,signed_local,curvature,total,standing,stream_gap,local_gap,density_gap");
+            println!("{:.15},{:.15},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e}",
+             m.coupling(),t,v.light,v.flux,v.variance,v.odd,v.local,v.local_rate,v.signed_local,v.curvature,v.total,v.standing,v.stream_gap,v.local_gap,v.density_gap);
         }
         ["rotor", s, n, r, w] => {
             let r = r.parse::<usize>().map_err(|_| "invalid step count")?;
