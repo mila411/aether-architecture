@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 mod populations;
+mod ports;
 mod reactions;
+mod sectors;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("states") => populations::states(),
@@ -14,6 +16,17 @@ fn main() {
         Some("products") => reactions::products(),
         Some("locations") => reactions::locations(),
         Some("windows") => reactions::windows(),
+        Some("paths") => ports::paths(),
+        Some("wires") => ports::wires(false),
+        Some("wires-native") => ports::wires(true),
+        Some("readers") => ports::readers(false),
+        Some("readers-native") => ports::readers(true),
+        Some("shells") => sectors::shells(),
+        Some("widths") => sectors::widths(),
+        Some("pairing") => sectors::pairing(),
+        Some("drawings") => sectors::drawings(),
+        Some("lamps") => ports::lamps(false),
+        Some("lamps-native") => ports::lamps(true),
         _ => {
             eprintln!("unknown measurement");
             std::process::exit(2);

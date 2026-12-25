@@ -3,12 +3,15 @@ use aether_riffle::{
     bed::{spent, Bed, Reaction},
     four::{Eye, Mirror, Ring, A, DARK, MAX_STEPS},
     hand::{Hand, Pool},
+    shell::{lamp, Frame, Layout},
     Field, Mixer, FOUR, SIX,
 };
 use std::io::{self, BufRead, Write};
 use std::process::ExitCode;
 
 const USAGE: &str = "riffle commands
+  collisions flight|pause QQQQ [INDEX ...]
+  lamp
   field a|b|dark
   scatter STATE
   fly STATE INDEX
@@ -170,8 +173,51 @@ fn read() -> Result<(), &'static str> {
     Ok(())
 }
 
+fn collisions(layout: &str, frame: &str, ordinals: &[&str]) -> Result<(), &'static str> {
+    let law = match layout {
+        "flight" => Layout::Flight,
+        "pause" => Layout::Pause,
+        _ => return Err(USAGE),
+    };
+    let mut s = frame.parse::<Frame>()?;
+    let show = |t: usize, s: Frame, n: u32| {
+        let [a, b, c, d] = s.light();
+        println!("{t},{s},{a},{b},{c},{d},{n}");
+    };
+    println!("step,frame,a,b,c,d,ways");
+    if ordinals.is_empty() {
+        for (next, n) in law.distribute(s) {
+            show(1, next, n)
+        }
+    } else {
+        show(0, s, 1);
+        for (i, k) in ordinals.iter().enumerate() {
+            s = law.branch(s, k.parse().map_err(|_| "use a choice number")?)?;
+            show(i + 1, s, 1);
+        }
+    }
+    Ok(())
+}
+
+fn listen() -> Result<(), &'static str> {
+    let mut out = io::stdout().lock();
+    for line in io::stdin().lock().lines() {
+        let m = line
+            .map_err(|_| "read failed")?
+            .trim()
+            .parse()
+            .map_err(|_| "use one signed level")?;
+        writeln!(out, "{}", if lamp(m)? { "lit" } else { "dark" })
+            .and_then(|_| out.flush())
+            .map_err(|_| "wire failed")?;
+    }
+    Ok(())
+}
+
 fn run(args: &[&str]) -> Result<(), &'static str> {
     match args {
+        ["collisions", layout, s, ordinals @ ..] => collisions(layout, s, ordinals)?,
+        ["lamp"] => listen()?,
         ["field", launch] => {
             let outgoing = match *launch {
                 "a" => A,

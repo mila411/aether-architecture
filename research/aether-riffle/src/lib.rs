@@ -9,3 +9,4 @@ pub mod bed;
 pub mod four;
 pub mod hand;
 pub mod passage;
+pub mod shell;
