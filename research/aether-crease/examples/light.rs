@@ -118,14 +118,14 @@ pub fn masses() {
     }
 }
 pub fn echo() {
-    println!("history,fraction,steps,front,extension_path,dose,recirculated,drag,primary,echo,motor,balance");
+    println!("history,fraction,steps,front,path,dose,recirculated,drag,primary,echo,motor,balance,feed_gap");
     for h in History::ALL {
         for f in [0., 0.125, 0.25, 0.5, 0.75, 1.] {
             for n in [128, 512] {
                 let a = Echo::new(h, f, n).unwrap();
                 let q = a.last();
                 println!(
-                    "{},{f},{n},{},{:.10},{:.10},{:.10},{:.10},{:.10},{:.10},{:.10},{:.3e}",
+                    "{},{f},{n},{},{:.10},{:.10},{:.10},{:.10},{:.10},{:.10},{:.10},{:.3e},{:.12}",
                     label(h),
                     super::mark(a.first_echo()),
                     q.length,
@@ -135,7 +135,8 @@ pub fn echo() {
                     q.first_out * (1. - f),
                     q.echo_out,
                     q.motor,
-                    q.residual()
+                    q.residual(),
+                    f * q.first_out - q.sent_back
                 )
             }
         }
