@@ -254,3 +254,17 @@ fn channel_resolved_measurements_sum_back_to_free_transport() {
         }
     }
 }
+
+#[test]
+fn a_directional_meter_can_beat_the_clock() {
+    let (s, d) = (S.profile(), D.profile());
+    close(s.moment(0., 8., 2, 1) - d.moment(0., 8., 2, 1), 1. / 16.);
+    close(s.read(4., 8.).flux - d.read(4., 8.).flux, -0.25);
+    for j in 1..=16 {
+        let h = j as f64 / 32.;
+        let t = 8. + h;
+        close(d.optical(t) - s.optical(t), 8. * h.powi(5) / (15. * t * t));
+        close(s.light(3., t) - d.light(3., t), 2. * h * (1. - h / 2.) / t);
+        close(s.light(0., t), d.light(0., t))
+    }
+}

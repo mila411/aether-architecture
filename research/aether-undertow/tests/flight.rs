@@ -162,3 +162,41 @@ fn malformed_sheets_are_not_worlds() {
     assert!(Sheet::from_samples(vec![f64::INFINITY; 12]).is_err());
     assert!(Sheet::from_samples(vec![]).is_err());
 }
+
+#[test]
+fn all_balanced_orders_of_eight_unit_hats_pass_the_local_comparison() {
+    let s = S.profile();
+    let mut seen = 0;
+    for mask in 0_u32..256 {
+        if mask.count_ones() != 4 {
+            continue;
+        }
+        let p = Profile::new(
+            (0..8)
+                .flat_map(|i| [0., if mask & (1 << i) == 0 { 1. } else { -1. }])
+                .collect(),
+        )
+        .unwrap();
+        for h in [0.125, 0.25, 0.375, 0.5] {
+            close(
+                p.gap_after_dark(&s, h).unwrap(),
+                p.optical(8. + h) - s.optical(8. + h),
+            );
+        }
+        seen += 1;
+    }
+    assert_eq!(seen, 70);
+    let d = D.profile();
+    for k in 1..=54 {
+        let h = 2f64.powi(-k);
+        let val = d.gap_after_dark(&s, h).unwrap();
+        assert!(val > 0. && val == -s.gap_after_dark(&d, h).unwrap())
+    }
+    assert!(d.gap_after_dark(&s, 1e-130).is_err());
+    assert!(d.gap_after_dark(&s, 0.51).is_err());
+    assert!(A.profile().gap_after_dark(&B.profile(), 0.1).is_err());
+    assert!(s.gap_after_dark(&A.profile(), 0.25).is_err());
+    let a = Profile::new(vec![1., 1., -1., -1.]).unwrap();
+    let b = Profile::new(vec![1., -1., 1., -1.]).unwrap();
+    assert!(a.gap_after_dark(&b, 0.25).is_err())
+}

@@ -207,6 +207,39 @@ impl Profile {
         sum
     }
 
+    /// Signed optical energy difference (self minus reference) at the first
+    /// blackout plus s. This instrument takes a local elapsed time. It needs
+    /// two balanced integer drawings of identical pointwise magnitude.
+    /// For s <= 1/2, the only unequal contributions are in disjoint
+    /// neighbourhoods of zeroes. Each involves just two adjacent slopes.
+    pub fn gap_after_dark(&self, reference: &Self, s: f64) -> Result<f64, &'static str> {
+        if self.length() != reference.length()
+            || self.integral() != 0.
+            || reference.integral() != 0.
+            || !(0. ..=0.5).contains(&s)
+        {
+            return Err("equal periods, balanced motion and flight in [0,1/2] required");
+        }
+        let n = self.knots.len();
+        let mut sum = 0.;
+        for i in 0..n {
+            let (a, b) = (&self.knots, &reference.knots);
+            let l = (i + n - 1) % n;
+            let r = (i + 1) % n;
+            if a[i].abs() != b[i].abs() || a[i].fract() != 0. || a[i] * a[r] != b[i] * b[r] {
+                return Err("pointwise magnitude or integer constraint violated");
+            }
+            if a[i] == 0. {
+                sum += a[l] * a[r] - b[l] * b[r]
+            }
+        }
+        let gap = sum * s.powi(5) / (15. * (self.half() + s).powi(2));
+        if s > 0. && sum != 0. && !gap.is_normal() {
+            return Err("gap outside normal range");
+        }
+        Ok(gap)
+    }
+
     /// A deliberately discrete velocity control.
     pub fn comb(&self, x: f64, t: f64, n: usize) -> f64 {
         assert!(n > 0);
