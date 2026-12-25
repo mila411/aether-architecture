@@ -1,0 +1,23 @@
+[package]
+name = "aether-swell"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish = false
+autoexamples = false
+description = "Continuous light, overlapping emission and a return wave that can prevent work in flight"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "swell"
+path = "src/main.rs"
+
+[[example]]
+name = "swell_measure"
+path = "examples/measure.rs"
+
+[dev-dependencies]
+aether-ebb = { path = "../aether-ebb" }
+aether-weft = { path = "../aether-weft" }
