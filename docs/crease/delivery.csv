@@ -1,0 +1,109 @@
+region,route,channel,a,b,c,physical,received,reply
+nominal,shared,faithful,1,0,1,W W,W W,original duplicate
+nominal,shared,repeat,1,0,1,W W,W W W W,original duplicate duplicate duplicate
+nominal,shared,drop,1,0,1,W W,W,original
+nominal,twins,faithful,1,0,0,W,W,original
+nominal,twins,repeat,1,0,0,W,W W,original duplicate
+nominal,twins,drop,1,0,0,W,none,none
+nominal,pinned,faithful,1,0,0,W,W,original
+nominal,pinned,repeat,1,0,0,W,W W,original duplicate
+nominal,pinned,drop,1,0,0,W,none,none
+nominal,matched,faithful,1,0,0,W,W,original
+nominal,matched,repeat,1,0,0,W,W W,original duplicate
+nominal,matched,drop,1,0,0,W,none,none
+nominal,diverted,faithful,1,1,1,W W W,W W W,original duplicate duplicate
+nominal,diverted,repeat,1,1,1,W W W,W W W W W W,original duplicate duplicate duplicate duplicate duplicate
+nominal,diverted,drop,1,1,1,W W W,W W,original duplicate
+nominal,locked,faithful,0,1,1,W W,W W,original duplicate
+nominal,locked,repeat,0,1,1,W W,W W W W,original duplicate duplicate duplicate
+nominal,locked,drop,0,1,1,W W,W,original
+box,shared,faithful,1,0,1,W W,W W,original duplicate
+box,shared,repeat,1,0,1,W W,W W W W,original duplicate duplicate duplicate
+box,shared,drop,1,0,1,W W,W,original
+box,twins,faithful,1,0,0,W,W,original
+box,twins,repeat,1,0,0,W,W W,original duplicate
+box,twins,drop,1,0,0,W,none,none
+box,pinned,faithful,1,0,0,W,W,original
+box,pinned,repeat,1,0,0,W,W W,original duplicate
+box,pinned,drop,1,0,0,W,none,none
+box,matched,faithful,1,0,0,W,W,original
+box,matched,repeat,1,0,0,W,W W,original duplicate
+box,matched,drop,1,0,0,W,none,none
+box,diverted,faithful,1,1,1,W W W,W W W,original duplicate duplicate
+box,diverted,repeat,1,1,1,W W W,W W W W W W,original duplicate duplicate duplicate duplicate duplicate
+box,diverted,drop,1,1,1,W W W,W W,original duplicate
+box,locked,faithful,0,1,1,W W,W W,original duplicate
+box,locked,repeat,0,1,1,W W,W W W W,original duplicate duplicate duplicate
+box,locked,drop,0,1,1,W W,W,original
+meter,shared,faithful,1,0,0,W,W,original
+meter,shared,repeat,1,0,0,W,W W,original duplicate
+meter,shared,drop,1,0,0,W,none,none
+meter,twins,faithful,1,0,0,W,W,original
+meter,twins,repeat,1,0,0,W,W W,original duplicate
+meter,twins,drop,1,0,0,W,none,none
+meter,pinned,faithful,1,0,0,W,W,original
+meter,pinned,repeat,1,0,0,W,W W,original duplicate
+meter,pinned,drop,1,0,0,W,none,none
+meter,matched,faithful,1,0,0,W,W,original
+meter,matched,repeat,1,0,0,W,W W,original duplicate
+meter,matched,drop,1,0,0,W,none,none
+meter,diverted,faithful,1,1,1,W W W,W W W,original duplicate duplicate
+meter,diverted,repeat,1,1,1,W W W,W W W W W W,original duplicate duplicate duplicate duplicate duplicate
+meter,diverted,drop,1,1,1,W W W,W W,original duplicate
+meter,locked,faithful,0,1,1,W W,W W,original duplicate
+meter,locked,repeat,0,1,1,W W,W W W W,original duplicate duplicate duplicate
+meter,locked,drop,0,1,1,W W,W,original
+positive,shared,faithful,1,0,1,W W,W W,original duplicate
+positive,shared,repeat,1,0,1,W W,W W W W,original duplicate duplicate duplicate
+positive,shared,drop,1,0,1,W W,W,original
+positive,twins,faithful,1,0,0,W,W,original
+positive,twins,repeat,1,0,0,W,W W,original duplicate
+positive,twins,drop,1,0,0,W,none,none
+positive,pinned,faithful,1,0,0,W,W,original
+positive,pinned,repeat,1,0,0,W,W W,original duplicate
+positive,pinned,drop,1,0,0,W,none,none
+positive,matched,faithful,1,0,0,W,W,original
+positive,matched,repeat,1,0,0,W,W W,original duplicate
+positive,matched,drop,1,0,0,W,none,none
+positive,diverted,faithful,1,0,0,W,W,original
+positive,diverted,repeat,1,0,0,W,W W,original duplicate
+positive,diverted,drop,1,0,0,W,none,none
+positive,locked,faithful,0,0,0,none,none,none
+positive,locked,repeat,0,0,0,none,none,none
+positive,locked,drop,0,0,0,none,none,none
+negative,shared,faithful,1,1,0,W W,W W,original duplicate
+negative,shared,repeat,1,1,0,W W,W W W W,original duplicate duplicate duplicate
+negative,shared,drop,1,1,0,W W,W,original
+negative,twins,faithful,1,1,1,W W W,W W W,original duplicate duplicate
+negative,twins,repeat,1,1,1,W W W,W W W W W W,original duplicate duplicate duplicate duplicate duplicate
+negative,twins,drop,1,1,1,W W W,W W,original duplicate
+negative,pinned,faithful,1,1,1,W W W,W W W,original duplicate duplicate
+negative,pinned,repeat,1,1,1,W W W,W W W W W W,original duplicate duplicate duplicate duplicate duplicate
+negative,pinned,drop,1,1,1,W W W,W W,original duplicate
+negative,matched,faithful,1,1,1,W W W,W W W,original duplicate duplicate
+negative,matched,repeat,1,1,1,W W W,W W W W W W,original duplicate duplicate duplicate duplicate duplicate
+negative,matched,drop,1,1,1,W W W,W W,original duplicate
+negative,diverted,faithful,1,0,0,W,W,original
+negative,diverted,repeat,1,0,0,W,W W,original duplicate
+negative,diverted,drop,1,0,0,W,none,none
+negative,locked,faithful,0,0,0,none,none,none
+negative,locked,repeat,0,0,0,none,none,none
+negative,locked,drop,0,0,0,none,none,none
+neutral,shared,faithful,1,0,0,W,W,original
+neutral,shared,repeat,1,0,0,W,W W,original duplicate
+neutral,shared,drop,1,0,0,W,none,none
+neutral,twins,faithful,1,0,1,W W,W W,original duplicate
+neutral,twins,repeat,1,0,1,W W,W W W W,original duplicate duplicate duplicate
+neutral,twins,drop,1,0,1,W W,W,original
+neutral,pinned,faithful,1,1,1,W W W,W W W,original duplicate duplicate
+neutral,pinned,repeat,1,1,1,W W W,W W W W W W,original duplicate duplicate duplicate duplicate duplicate
+neutral,pinned,drop,1,1,1,W W W,W W,original duplicate
+neutral,matched,faithful,1,0,0,W,W,original
+neutral,matched,repeat,1,0,0,W,W W,original duplicate
+neutral,matched,drop,1,0,0,W,none,none
+neutral,diverted,faithful,1,0,0,W,W,original
+neutral,diverted,repeat,1,0,0,W,W W,original duplicate
+neutral,diverted,drop,1,0,0,W,none,none
+neutral,locked,faithful,0,0,0,none,none,none
+neutral,locked,repeat,0,0,0,none,none,none
+neutral,locked,drop,0,0,0,none,none,none
