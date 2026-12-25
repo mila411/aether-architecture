@@ -14,6 +14,26 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## The third shaft turns
+
+**[Crease · Construction 22](docs/crease/README.md)** &nbsp;·&nbsp; [Move the end](https://mila411.github.io/aether-architecture/crease/) &nbsp;·&nbsp; [Race two copies](https://mila411.github.io/aether-architecture/crease/#race) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_CREASE.md)
+
+The first shaft radiates as it turns. Its light pushes the end of its own guide away. By the time the first ray comes back, the second and third shafts are already turning. The second will never finish. The third will. Pin the end and both fall short.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-crease --bin crease
+bin=target/release/crease
+"$bin" shaft shared 4
+"$bin" shaft shared 64
+"$bin" shaft pinned 64
+"$bin" race moving
+"$bin" race fixed
+```
+
+A stationary copy with two lengths of guide can finish with [exactly the same rotations](docs/crease/WORK.md#when-even-fractions-agree), down to the fractions left on each shaft. Paint a mark at nine tenths of a turn. The moving guide gives B then C. The copy gives C then B. Wait for one full turn and only C passes it on either downstream pair.
+
+In [another instrument](https://mila411.github.io/aether-architecture/crease/#reader) a single crest pushes the end away so fast it comes home as two. Two real emitters can supply the very same return.
+
 ## The second shaft is already turning
 
 **[Swell · Construction 21](docs/swell/README.md)** &nbsp;·&nbsp; [Connect the shafts](https://mila411.github.io/aether-architecture/swell/) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_SWELL.md)
@@ -361,7 +381,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The thirty rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The thirty-one rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -395,6 +415,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Riffle](docs/riffle/README.md) | Let motion forget its direction | A drawing returns without evidence that it is old. A pair of lamps exploits the information the lattice kept. |
 | [Weft](docs/weft/README.md) | Give the collision only the motion already present | One reader lets a wave circulate. Its replacement by a hole is optically invisible. A second reader can stop the world. |
 | [Swell](docs/swell/README.md) | Let arrival, absorption and re-emission overlap continuously | Two optical histories can move a body identically. The reaction from one shaft can prevent a turn already under way. |
+| [Crease](docs/crease/README.md) | Let light push the end of its own path | One crest can return as two. A stationary copy can match three final rotations and reverse the order along the way. |
 
 ## Who decides when to shine?
 
@@ -462,6 +483,7 @@ cargo test --release --offline --locked -p aether-undertow -j 1 -- --test-thread
 cargo test --release --offline --locked -p aether-riffle -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-weft -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-swell -j 1 -- --test-threads=1
+cargo test --release --offline --locked -p aether-crease -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -500,6 +522,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-riffle`](research/aether-riffle/) | Local collisions, signed optical returns, two complementary lamps and a walk around a receipt |
 | [`research/aether-weft`](research/aether-weft/) | Symmetric triple exchange, a charged reader, undated evidence and the worker that spends the wave |
 | [`research/aether-swell`](research/aether-swell/) | Continuous contacts, charged optical comparisons, delayed shaft radiation and integer bounds on work |
+| [`research/aether-crease`](research/aether-crease/) | Moving guides, recycled light, three shafts, fixed-length controls and bounds on the order of passage |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

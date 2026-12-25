@@ -6,7 +6,25 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-three research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-four research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 22 · What the road remembers
+
+[Let the light change its own path](../docs/notes/ETHER_CREASE.md). At the entrance to a moving guide a complete signed record can agree for [one crest and two](../docs/crease/READER.md). Make a second measurement with a share of the drag. Try a second trip with half the returning power. Then reverse the order of the two pasts.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-crease --bin crease --example crease_measure
+bin=target/release/crease
+"$bin" arms 2 2
+"$bin" echo one 0.5
+"$bin" echo two 0.5
+"$bin" prove shared box
+"$bin" constant
+"$bin" race moving
+"$bin" race fixed
+```
+
+Three shafts start in the same preparation. Release the end and the reaction from A [costs B a turn and spares C](../docs/crease/WORK.md#the-first-installation). In a second installation change [only the mounting](../docs/crease/index.html#choice) to change the sole downstream recipient. Try a [stationary copy](../docs/crease/index.html#race) at equal total loss. [Reproduce the 24 tables and process readings](../docs/crease/README.md#replay-the-evidence).
 
 ## Construction 21 · The second shaft is already turning
 
