@@ -220,3 +220,62 @@ fn integer_bounds_support_the_work_stream_and_enclose_each_nominal_result() {
     assert!(prove(Region::Box, Locked, 128).is_err());
     assert!(prove(Region::Box, Shared, 8).is_err())
 }
+
+#[test]
+fn a_common_delay_never_reproduces_the_two_downstream_marks_with_the_same_loss() {
+    let stationary = aether_crease::proof::stationary();
+    let (short_c, long_b) = stationary.exclusion();
+    assert!(short_c.high < 987 * SCALE / 1000);
+    assert!(long_b.low > 101 * SCALE / 100);
+    let b4 = stationary.at_quarters(16).unwrap()[0];
+    let c7 = stationary.at_quarters(28).unwrap()[1];
+    assert!(b4.high < SCALE && c7.low > SCALE);
+    assert!(stationary.at_quarters(97).is_err());
+    let loss = run("shared").end().heat;
+    for k in [1, 4, 16, 21, 22, 23, 28, 64, 96] {
+        let delay = k as f64 / 4.;
+        let [b, c] = stationary.at_quarters(k).unwrap();
+        let y = Setup {
+            delay,
+            ..Setup::on(Matched)
+        }
+        .run(64)
+        .unwrap()
+        .end();
+        close(y.heat, loss, 1e-8);
+        for (a, bound) in [(y.turns[1], b), (y.turns[2], c)] {
+            let scaled = a * SCALE as f64;
+            assert!((bound.low as f64) < scaled && scaled < bound.high as f64);
+        }
+        if k <= 22 {
+            assert!(c.high < SCALE)
+        }
+        if k >= 22 {
+            assert!(b.low > SCALE)
+        }
+    }
+}
+
+#[test]
+fn the_delay_enclosure_includes_all_material_corners() {
+    let fixed = aether_crease::proof::stationary();
+    for j in 0_u32..16 {
+        let side = |bit: u32| if j & (1u32 << bit) == 0 { -1. } else { 1. };
+        for k in [1, 16, 22, 28, 63] {
+            let s = Setup {
+                delay: k as f64 / 4.,
+                share: 0.41 + 0.001 * side(0),
+                storage: [0., 0.75 + 0.001 * side(1)],
+                drag: 0.15 + 0.0005 * side(2),
+                overlap: 0.9 + 0.001 * side(3),
+                ..Setup::on(Matched)
+            };
+            let y = s.run(32).unwrap().end();
+            let limits = fixed.at_quarters(k).unwrap();
+            for (limit, u) in limits.iter().zip(&y.turns[1..]) {
+                let v = u * SCALE as f64;
+                assert!((limit.low as f64..=limit.high as f64).contains(&v));
+            }
+        }
+    }
+}

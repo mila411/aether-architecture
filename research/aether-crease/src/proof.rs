@@ -233,31 +233,27 @@ fn distortion(i: I, drag: I) -> (I, I) {
     (g, ONE / (ONE + g))
 }
 
-pub fn prove(region: Region, route: Route, units: u32) -> Result<Certificate> {
-    if !matches!(
-        route,
-        Route::Shared | Route::Twins | Route::Pinned | Route::Matched
-    ) || !matches!(units, 64 | 128 | 256 | 512 | 1024 | 2048 | 4096)
-    {
-        return Err("choose a supported route and proof resolution");
-    }
-    let Setting {
-        lag,
-        drag,
-        storage,
-        share,
-        overlap,
-    } = region.setting();
-    let n = i128::from(units);
+struct Dose {
+    total: I,
+    at_four: I,
+    late: [I; 2],
+}
+
+struct Panel {
+    left: I,
+    right: I,
+    f: I,
+    y: I,
+    power: [I; 2],
+}
+
+fn source(n: i128, storage: I, mut visit: impl FnMut(Panel)) -> Dose {
     let dt = rational(1, n);
     let c = (RATE * dt).decay();
     let step = dt.decay();
     let inv = TWO.root() / TWO;
-    let mut d = [lag; 2];
     let (mut x, mut previous, mut exp) = (ZERO, ZERO, ONE);
     let (mut a, mut a_at_four) = (ZERO, ZERO);
-    let mut returns = [ZERO; 2];
-    let mut crossed = [ZERO; 2];
     for j in 0..n * T {
         let left = rational(j, n);
         let right = rational(j + 1, n);
@@ -279,6 +275,50 @@ pub fn prove(region: Region, route: Route, units: u32) -> Result<Certificate> {
             f.square(),
             (ONE - storage) * f.square() + storage * y.square(),
         ];
+        visit(Panel {
+            left,
+            right,
+            f,
+            y,
+            power,
+        });
+    }
+    let tail = exp.square() * rational(2 * (T.pow(4) + 2 * T.pow(3) + 3 * T * T + 3 * T) + 3, 2);
+    // The tail of H f includes the entire charge still in X.
+    Dose {
+        total: a.tail(tail),
+        at_four: a_at_four,
+        late: [tail.over(2), tail.over(2) + storage * x.square().scaled(5)],
+    }
+}
+
+pub fn prove(region: Region, route: Route, units: u32) -> Result<Certificate> {
+    if !matches!(
+        route,
+        Route::Shared | Route::Twins | Route::Pinned | Route::Matched
+    ) || !matches!(units, 64 | 128 | 256 | 512 | 1024 | 2048 | 4096)
+    {
+        return Err("choose a supported route and proof resolution");
+    }
+    let Setting {
+        lag,
+        drag,
+        storage,
+        share,
+        overlap,
+    } = region.setting();
+    let n = i128::from(units);
+    let mut d = [lag; 2];
+    let mut returns = [ZERO; 2];
+    let mut crossed = [ZERO; 2];
+    let dose = source(n, storage, |p| {
+        let Panel {
+            left,
+            right,
+            f,
+            y,
+            power,
+        } = p;
         for i in 0..2 {
             let incident = if route == Route::Twins {
                 power[i]
@@ -305,20 +345,13 @@ pub fn prove(region: Region, route: Route, units: u32) -> Result<Certificate> {
             crossed[i] = crossed[i] + cross.over(n);
             returns[i] = returns[i] + (power[i] * k).over(n);
         }
-    }
-    let tail = exp.square() * rational(2 * (T.pow(4) + 2 * T.pow(3) + 3 * T * T + 3 * T) + 3, 2);
+    });
     let b_life = rational(2797, 640) * RATE.decay();
     let no_return = share * b_life;
     let weight = overlap.scaled(2) * (share * (ONE - share)).root();
-    let mut travel = [a.tail(tail), ZERO, ZERO];
+    let mut travel = [dose.total, ZERO, ZERO];
     for i in 0..2 {
-        // The tail of H f includes the entire charge still in X.
-        // dr/du >= 1 so the other factor costs at most all of b.
-        let e = if i == 0 {
-            tail.over(2)
-        } else {
-            tail.over(2) + storage * x.square().scaled(5)
-        };
+        let e = dose.late[i];
         let c_tail = (e * b_life).root().high;
         let correlation = crossed[i]
             + I {
@@ -328,8 +361,108 @@ pub fn prove(region: Region, route: Route, units: u32) -> Result<Certificate> {
         travel[i + 1] = no_return + (ONE - share) * returns[i].tail(e) - weight * correlation;
     }
     Ok(Certificate {
-        a_at_four,
+        a_at_four: dose.at_four,
         travel,
         no_return,
     })
+}
+
+/// A fixed common flight time with the very same energy removed from
+/// each ray as on the moving road. All other parameters range over Box.
+/// The lifetime integrals are an exponential times a cubic in the delay,
+/// plus a constant. A uniform tail allowance is in the constant term.
+pub struct Stationary {
+    base: [Bound; 2],
+    weight: Bound,
+    moments: [[Bound; 4]; 2],
+}
+
+pub fn stationary() -> Stationary {
+    let Setting {
+        storage,
+        share,
+        overlap,
+        drag,
+        ..
+    } = Region::Box.setting();
+    let n = 1024;
+    let mut moments = [[ZERO; 4]; 2];
+    let mut returns = [ZERO; 2];
+    let dose = source(n, storage, |p| {
+        let Panel {
+            left,
+            right,
+            f,
+            y,
+            power,
+        } = p;
+        let (_, k) = distortion(power[0] + power[1], drag);
+        // Remove exp(−0.4d) from b(u+d) and Hb(u+d). Collect
+        // coefficients in ascending powers of d, with z = u + 1/2.
+        let z = left.hull(right) + rational(1, 2);
+        let direct = [z.square(), z.scaled(2), ONE, ZERO];
+        let memory = [
+            (z.square() * z - rational(1, 8)) * rational(4, 15),
+            z.square() * rational(4, 5),
+            z * rational(4, 5),
+            rational(4, 15),
+        ];
+        let gain = k.root() * (RATE * z).decay().over(5);
+        for i in 0..2 {
+            let w = if i == 0 { ZERO } else { storage };
+            returns[i] = returns[i] + (power[i] * k).over(n);
+            for j in 0..4 {
+                let dot = (ONE - w) * f * direct[j] + w * y * (memory[j] - direct[j]);
+                moments[i][j] = moments[i][j] + (gain * dot).over(n);
+            }
+        }
+    });
+    let lamp = rational(2797, 640) * RATE.decay();
+    let weight = overlap.scaled(2) * (share * (ONE - share)).root();
+    let base = std::array::from_fn(|i| {
+        let bound = (dose.late[i] * lamp).root().high;
+        share * lamp
+            + (ONE - share) * returns[i].tail(dose.late[i])
+            + weight
+                * I {
+                    low: -bound,
+                    high: bound,
+                }
+    });
+    Stationary {
+        base,
+        weight,
+        moments,
+    }
+}
+
+impl Stationary {
+    fn at(&self, d: I) -> [Bound; 2] {
+        let mult = self.weight * (RATE * d).decay();
+        std::array::from_fn(|i| {
+            let [a, b, c, e] = self.moments[i];
+            self.base[i] - mult * (a + d * (b + d * (c + d * e)))
+        })
+    }
+    /// Return bounds for B and C at d = quarters / 4.
+    pub fn at_quarters(&self, quarters: u32) -> Result<[Bound; 2]> {
+        if quarters > 96 {
+            return Err("sample through delay 24");
+        }
+        Ok(self.at(rational(quarters.into(), 4)))
+    }
+    /// All possible C travel for 0 <= d <= 11/2 and all possible B
+    /// travel for d >= 11/2. Adjacent closed intervals cover the first
+    /// range. On the second, b(u+d) decreases for every u >= 0 and
+    /// sqrt(K) F is nonnegative. B increases to its unopposed term
+    /// plus the power received in the reaction alone.
+    pub fn exclusion(&self) -> (Bound, Bound) {
+        let cut = rational(11, 2);
+        let b = self.at(cut)[0].hull(self.base[0]);
+        let c = (0..(11 * 256 / 2)).fold(self.at(ZERO)[1], |enclosure, i| {
+            let d = rational(i, 256).hull(rational(i + 1, 256));
+            enclosure.hull(self.at(d)[1])
+        });
+        (c, b)
+    }
 }

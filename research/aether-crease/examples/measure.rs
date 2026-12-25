@@ -53,6 +53,7 @@ fn main() {
         "bounds" => work::bounds(),
         "map" => work::map(),
         "projection" => work::projection(),
+        "constant" => work::constant(),
         "response" => work::response(),
         "delivery" => work::delivery(false),
         "ports-native" => light::ports(true),

@@ -12,6 +12,7 @@ use std::{
 const FILES:&[(&str,usize,&str,u64)]=&[
     ("arrivals",2052,"history,age,primary,echo",0x558e15e82a9a619c),
     ("bounds",96,"region,case,steps,scale,early_lo,early_hi,a_lo,a_hi,b_lo,b_hi,c_lo,c_hi,bare_lo,bare_hi",0x27ca898f7575b8b4),
+    ("constant",64,"delay,b,c,loss,scale,b_lo,b_hi,c_lo,c_hi,short_c_hi,long_b_lo",0xe68bd31f7637e0a8),
     ("corners",128,"route,delay,drag,storage,share,overlap,a,b,c",0x46ed4d7d3953fdf7),
     ("delivery",108,"region,route,channel,a,b,c,physical,received,reply",0x2d5ea5473e15ec31),
     ("drag",96,"drag,short,long,lag_at_front,one,two,heat",0xb88c941ae9f80f0),
@@ -91,7 +92,7 @@ fn collect(root: &Path, fresh: Option<&Path>) -> Tables {
         out.insert(key.to_owned(), body);
     }
     let rows = out.values().map(Vec::len).sum::<usize>();
-    assert_eq!(rows, 10713);
+    assert_eq!(rows, 10777);
     println!(
         "{} tables, {rows} rows. {}",
         FILES.len(),
@@ -305,6 +306,46 @@ fn independent(z: Rig, n: usize) -> [f64; 5] {
         }
     }
     [a, work[0], work[1], clock[0] - 36., clock[1] - 36.]
+}
+
+fn constant(t: &Tables) {
+    let moving = t["ends"]
+        .iter()
+        .find(|r| r[0] == "shared" && r[1] == "512")
+        .unwrap();
+    let rows = &t["constant"];
+    for (index, r) in rows.iter().enumerate() {
+        let delay = get(r, 0);
+        close(delay, (index + 1) as f64 / 4., 0.);
+        close(get(r, 3), get(moving, 10), 2e-9);
+        let q = Rig {
+            delay,
+            ..normal("matched")
+        };
+        let [_, b, c, ..] = independent(q, 256);
+        close(b, get(r, 1), 2e-5);
+        close(c, get(r, 2), 2e-5);
+        let bound = |j| get(r, j) / get(r, 4);
+        assert!(b > bound(5) && b < bound(6));
+        assert!(c > bound(7) && c < bound(8));
+        assert!(bound(9) < 1. && bound(10) > 1.);
+        assert_eq!(r[9..], rows[0][9..]);
+        if delay <= 5.5 {
+            assert!(bound(8) <= bound(9))
+        }
+        if delay >= 5.5 {
+            assert!(b >= bound(10))
+        }
+        if delay == 4. {
+            assert!(bound(6) < 1.)
+        }
+        if delay == 7. {
+            assert!(bound(7) > 1.)
+        }
+    }
+    // The two outputs can use different extra delays downstream of
+    // the same absorber. Reproduce the two marks with a stationary pair.
+    assert!(get(&rows[15], 1) < 1. && get(&rows[27], 2) > 1.);
 }
 
 fn shafts(t: &Tables) {
@@ -554,6 +595,7 @@ fn main() {
     light(&tables);
     arms(&tables);
     shafts(&tables);
+    constant(&tables);
     reports(&tables);
-    println!("Checked optical pairs, feedback, arm motion, receiving loads, corner trials and physical receipts.");
+    println!("Checked optical pairs, feedback, arm motion, receiving loads, fixed delays, corner trials and physical receipts.");
 }

@@ -6,7 +6,7 @@ use aether_crease::{
     echo::Echo,
     inertia,
     instruments::{audited, history, installation, powers, region},
-    proof::{prove, SCALE},
+    proof::{prove, stationary, SCALE},
     Result,
 };
 use std::{env, process::ExitCode, str::FromStr};
@@ -18,6 +18,7 @@ const HELP: &str = "Crease · a path changed by its own light
   crease arms short-drag long-drag          use pinned to lock either end
   crease shaft NAME age
   crease sweep drag storage initial-delay
+  crease constant                          test every common fixed delay
   crease prove ROUTE REGION
   crease work ROUTE REGION
 HISTORY   one, two, one-two, two-one
@@ -117,6 +118,21 @@ fn run(args: &[&str]) -> Result<()> {
             },
             64.,
         )?,
+        ["constant"] => {
+            let control = stationary();
+            let (c, b) = control.exclusion();
+            let [short, _] = control.at_quarters(16)?;
+            let [_, long] = control.at_quarters(28)?;
+            println!("measure,lower,upper,scale");
+            for (key, bound) in [
+                ("C_up_to_5.5", c),
+                ("B_from_5.5", b),
+                ("B_at_4", short),
+                ("C_at_7", long),
+            ] {
+                println!("{key},{},{},{SCALE}", bound.low, bound.high)
+            }
+        }
         ["prove", path, b] => {
             let c = prove(region(b)?, installation(path)?, 512)?;
             let [x, y, z] = c.travel;

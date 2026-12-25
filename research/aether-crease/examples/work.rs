@@ -2,7 +2,7 @@ use super::mark;
 use aether_crease::{
     drive::{prepared, Route, Setup},
     instruments::audited,
-    proof::{prove, Region, SCALE},
+    proof::{prove, stationary, Region, SCALE},
 };
 use Route::*;
 const NAMES: [&str; 15] = [
@@ -153,6 +153,30 @@ pub fn map() {
         }
     }
 }
+
+/// An energy-matched common line. Each possible common delay is
+/// constrained separately by Stationary::exclusion, beyond these samples.
+pub fn constant() {
+    let fixed = stationary();
+    let (short, long) = fixed.exclusion();
+    println!("delay,b,c,loss,scale,b_lo,b_hi,c_lo,c_hi,short_c_hi,long_b_lo");
+    for quarters in 1..=64 {
+        let delay = quarters as f64 / 4.;
+        let [b, c] = fixed.at_quarters(quarters).unwrap();
+        let y = Setup {
+            delay,
+            ..Setup::on(Matched)
+        }
+        .run(64)
+        .unwrap()
+        .end();
+        println!(
+            "{delay:.2},{:.10},{:.10},{:.10},{SCALE},{},{},{},{},{},{}",
+            y.turns[1], y.turns[2], y.heat, b.low, b.high, c.low, c.high, short.high, long.low
+        )
+    }
+}
+
 pub fn response() {
     println!("parameter,value,steps,b,c,path,peak_path,drag_work,taken,remainder");
     for k in ["mass", "spring", "added", "matched"] {
