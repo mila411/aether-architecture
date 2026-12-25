@@ -1,0 +1,23 @@
+[package]
+name = "aether-weft"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish = false
+autoexamples = false
+description = "Directionless encounters, reappearing light and the cost of recognizing a return"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "weft"
+path = "src/main.rs"
+
+[[example]]
+name = "weft_measure"
+path = "examples/measure.rs"
+
+[dev-dependencies]
+aether-ebb = { path = "../aether-ebb" }
+aether-riffle = { path = "../aether-riffle" }
