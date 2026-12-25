@@ -165,7 +165,10 @@ impl Layout {
         for a in 0..9 {
             for b in 0..9 {
                 for c in 0..9 {
-                    if let Ok(s) = Frame::new([a, b, c, 16u8.wrapping_sub(a + b + c)]) {
+                    if let Some(s) = 16u8
+                        .checked_sub(a + b + c)
+                        .and_then(|d| Frame::new([a, b, c, d]).ok())
+                    {
                         out.insert(s, self.distribute(s));
                     }
                 }

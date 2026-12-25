@@ -1,9 +1,11 @@
 #![forbid(unsafe_code)]
+mod local;
 mod populations;
 mod ports;
 mod reactions;
 mod readings;
 mod sectors;
+mod transport;
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("states") => populations::states(),
@@ -34,6 +36,12 @@ fn main() {
         Some("travel") => sectors::travel(),
         Some("dipoles") => sectors::dipoles(),
         Some("scans") => reactions::scans(),
+        Some("bridge") => transport::bridge(),
+        Some("encounters") => transport::encounters(),
+        Some("continuous") => transport::continuous(),
+        Some("trough") => transport::trough(),
+        Some("contacts") => local::contacts(),
+        Some("asynchronous") => local::asynchronous(),
         _ => {
             eprintln!("unknown measurement");
             std::process::exit(2);

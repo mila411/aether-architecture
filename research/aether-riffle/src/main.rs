@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 use aether_riffle::{
     bed::{spent, Bed, Reaction},
+    contact::Encounters,
+    continuous::Streams,
     four::{Eye, Mirror, Ring, A, DARK, MAX_STEPS},
     hand::{Hand, Pool},
     shell::{lamp, Frame, Layout},
@@ -12,6 +14,8 @@ use std::process::ExitCode;
 const USAGE: &str = "riffle commands
   collisions flight|pause QQQQ [INDEX ...]
   lamp
+  contact QQQQ [CENTER]
+  streams RATE TIME [RETAINED_AT_DARK]
   field a|b|dark
   scatter STATE
   fly STATE INDEX
@@ -68,6 +72,9 @@ fn movie(eye: &str, n: &str) -> Result<(), &'static str> {
     Ok(())
 }
 fn stream(kind: &str, n: &str) -> Result<(), &'static str> {
+    if !matches!(kind, "mirror" | "match" | "quiet") {
+        return Err(USAGE);
+    }
     let mut mirror = Mirror::cold().step();
     let mut field = DARK;
     let gas = Mixer::new(FOUR);
@@ -218,6 +225,35 @@ fn run(args: &[&str]) -> Result<(), &'static str> {
     match args {
         ["collisions", layout, s, ordinals @ ..] => collisions(layout, s, ordinals)?,
         ["lamp"] => listen()?,
+        ["contact", code, more @ ..] if more.len() <= 1 => {
+            let f = code.parse()?;
+            let law = Encounters::default();
+            let row = if let Some(site) = more.first() {
+                law.at(f, steps(site, 3)?)?
+            } else {
+                law.row(f)
+            };
+            let total = row.values().sum::<u32>();
+            println!("frame,a,b,c,d,ways,total");
+            for (s, n) in row {
+                let [a, b, c, d] = s.light();
+                println!("{s},{a},{b},{c},{d},{n},{total}");
+            }
+        }
+        ["streams", rate, age, more @ ..] if more.len() <= 1 => {
+            let gas = Streams::new(rate.parse().map_err(|_| USAGE)?)?;
+            let t = age.parse().map_err(|_| USAGE)?;
+            let s = if let Some(r) = more.first() {
+                gas.dark(t, r.parse().map_err(|_| USAGE)?)?
+            } else {
+                gas.cold(t)?
+            };
+            println!("light,flux,energy_mode,energy_flux");
+            println!(
+                "{:.15e},{:.15e},{:.15e},{:.15e}",
+                s.light, s.flux, s.ripple, s.transport
+            );
+        }
         ["field", launch] => {
             let outgoing = match *launch {
                 "a" => A,
