@@ -149,3 +149,70 @@ pub fn locations() {
         }
     }
 }
+
+fn gap(a: &[f64], b: &[f64]) -> f64 {
+    assert_eq!(a.len(), b.len());
+    a.iter()
+        .zip(b)
+        .map(|(x, y)| (x - y).abs())
+        .fold(0., f64::max)
+}
+
+pub fn aliases() {
+    println!("directions,rate,sites,age,light_gap,density_gap,radius_gap,free_peak,free_difference,positive_peak,negative_peak");
+    for (n, rate) in [
+        (4, 32),
+        (5, 32),
+        (6, 32),
+        (7, 32),
+        (8, 32),
+        (12, 32),
+        (16, 32),
+        (16, 64),
+        (24, 32),
+        (32, 64),
+    ] {
+        let mut a = Medium::new(1, n, rate, Material::default()).unwrap();
+        let mut b = Medium::new(-1, n, rate, Material::default()).unwrap();
+        let mut f = Medium::new(
+            1,
+            n,
+            rate,
+            Material {
+                gain: 0.,
+                ..Material::default()
+            },
+        )
+        .unwrap();
+        for j in 1..=2 * rate {
+            a.advance().unwrap();
+            b.advance().unwrap();
+            f.advance().unwrap();
+            if ![rate, rate * 5 / 4, rate * 2].contains(&j) {
+                continue;
+            }
+            let h = (0..a.width())
+                .map(|i| (a.density(i) - b.density(i)).abs())
+                .fold(0., f64::max);
+            let r = a
+                .rotors()
+                .iter()
+                .zip(b.rotors())
+                .map(|(x, y)| (x.radius() - y.radius()).abs())
+                .fold(0., f64::max);
+            print!("{n},{rate},{},{}", a.width(), j as f64 / rate as f64);
+            for v in [
+                gap(a.light(), b.light()),
+                h,
+                r,
+                f.budget().max_light,
+                gap(f.light(), a.light()),
+                a.budget().max_light,
+                b.budget().max_light,
+            ] {
+                print!(",{v:.12e}")
+            }
+            println!()
+        }
+    }
+}

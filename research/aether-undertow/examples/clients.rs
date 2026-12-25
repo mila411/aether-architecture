@@ -227,3 +227,30 @@ pub fn routed() {
         }
     }
 }
+
+pub fn separation() {
+    println!(
+        "halvings,flight,age,ideal_gap,corner_gap,direct_gap,sign,distinct_age,port_gap,local_gap"
+    );
+    let [s, d] = [S.profile(), D.profile()];
+    for k in 1..=54 {
+        let h = 2_f64.powi(-k);
+        let t = 8. + h;
+        let expect = 8. * h.powi(5) / (15. * t * t);
+        let value = d.optical(t) - s.optical(t);
+        let sign = if value > 0. {
+            "positive"
+        } else if value < 0. {
+            "negative"
+        } else {
+            "zero"
+        };
+        println!(
+            "{k},{h:.14e},{t:.17},{expect:.14e},{:.14e},{value:.14e},{sign},{},{:.15e},{:.15e}",
+            d.gap_after_dark(&s, h).unwrap(),
+            u8::from(t > 8.),
+            s.light(0., t) - d.light(0., t),
+            s.light(3., t) - d.light(3., t)
+        )
+    }
+}

@@ -28,14 +28,16 @@ fn main() {
         Some("direct") => clients::passages(false),
         Some("twins") => clients::twins(),
         Some("routed") => clients::routed(),
+        Some("separation") => clients::separation(),
         Some("rotors") => rotations::rotors(),
         Some("convergence") => rotations::convergence(),
         Some("locations") => rotations::locations(),
+        Some("aliases") => rotations::aliases(),
         Some("curves") => bend::curves(),
         Some("spread") => bend::spread(),
         Some("sphere") => bend::sphere(),
         _ => {
-            eprintln!("choose launches, field, bridge, restart, histogram, finite, aperture, powers, weight, flows, contact, coherent, geometry, clock, surface, wires, inline, passages, direct, twins, routed, rotors, convergence, locations, curves, spread, sphere");
+            eprintln!("choose launches, field, bridge, restart, histogram, finite, aperture, powers, weight, flows, contact, coherent, geometry, clock, surface, wires, inline, passages, direct, twins, routed, separation, rotors, convergence, locations, aliases, curves, spread, sphere");
             std::process::exit(2)
         }
     }
