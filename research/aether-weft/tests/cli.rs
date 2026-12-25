@@ -41,6 +41,7 @@ fn bad_commands_leave_no_batch_output() {
         vec!["twins", "NaN", "0"],
         vec!["judge", "9", "field"],
         vec!["peer", "65535.1.0.0"],
+        vec!["peer", "1.0.0.0"],
     ] {
         let r = run(&a, "");
         assert!(!r.status.success(), "{a:?}");

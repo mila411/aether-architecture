@@ -98,79 +98,141 @@ fn run() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let args: Vec<_> = args.iter().map(String::as_str).collect();
     let mut out = io::stdout().lock();
-    match args.as_slice(){
-        [cmd @ ("flight"|"contact"),law,word,n]=>{
-            show(Ring::prepare(word,law.parse()?)?,count(n)?,*cmd=="contact",false,&mut out)
-        }
-        [cmd @ ("take"|"work"),word,mask,n]=>{
-            show(Ring::take(word,mask)?,count(n)?,false,*cmd=="work",&mut out)
-        }
-        ["shine",word,view,n]=>{
-            let mut x=Ring::prepare(word,Material::Free)?;
-            let eye:Eye=view.parse()?;
-            for _ in 0..count(n)?{
-                x=x.step();
-                reply(&mut out,&list(eye.see(&x)))?;
+    match args.as_slice() {
+        [cmd @ ("flight" | "contact"), law, word, n] => show(
+            Ring::prepare(word, law.parse()?)?,
+            count(n)?,
+            *cmd == "contact",
+            false,
+            &mut out,
+        ),
+        [cmd @ ("take" | "work"), word, mask, n] => show(
+            Ring::take(word, mask)?,
+            count(n)?,
+            false,
+            *cmd == "work",
+            &mut out,
+        ),
+        ["shine", word, view, n] => {
+            let mut x = Ring::prepare(word, Material::Free)?;
+            let eye: Eye = view.parse()?;
+            for _ in 0..count(n)? {
+                x = x.step();
+                reply(&mut out, &list(eye.see(&x)))?;
             }
             Ok(())
         }
-        ["judge",n,view]=>{
-            let eye:Eye=view.parse()?;
-            let lab=Lab::new(count(n)?)?;
-            let mut state=lab.start();
-            listen(|text|{
-                state=lab.observe(&state,eye,&level(text)?)?;
-                let (p,q)=state.masses();
-                let label=if p==0{"fresh-only"}else if p==q{"tie"}else if p>q{"leans-closed"}else{"leans-fresh"};
-                reply(&mut out,&format!("{label} {p} {q} {}",state.total()))
+        ["judge", n, view] => {
+            let eye: Eye = view.parse()?;
+            let lab = Lab::new(count(n)?)?;
+            let mut state = lab.start();
+            listen(|text| {
+                state = lab.observe(&state, eye, &level(text)?)?;
+                let (p, q) = state.masses();
+                let label = if p == 0 {
+                    "fresh-only"
+                } else if p == q {
+                    "tie"
+                } else if p > q {
+                    "leans-closed"
+                } else {
+                    "leans-fresh"
+                };
+                reply(&mut out, &format!("{label} {p} {q} {}", state.total()))
             })
         }
-        ["receipt"]=>listen(|text|{
-            let r=harvest::read(&level(text)?)?;
-            reply(&mut out,&format!("{} {}",r.payments,r.residue))
+        ["receipt"] => listen(|text| {
+            let r = harvest::read(&level(text)?)?;
+            reply(&mut out, &format!("{} {}", r.payments, r.residue))
         }),
-        ["peer",c]=>{
-            let mut node=Site::new(c.parse()?,Material::Clasp);
-            let mut emit=|v:Cell|{
-                let p=relay::node(node,v)?;
-                node=p.site;
-                reply(&mut out,&format!("{} {} {} {} {}",p.side,p.capture,u8::from(p.release),node.mobile(),node.pocket().code()))
+        ["peer", c] => {
+            let initial: Cell = c.parse()?;
+            if initial.light() != 0 {
+                return Err("a peer starts from a dark cell");
+            }
+            let mut node = Site::new(initial, Material::Clasp);
+            let mut emit = |v: Cell| {
+                let p = relay::node(node, v)?;
+                node = p.site;
+                reply(
+                    &mut out,
+                    &format!(
+                        "{} {} {} {} {}",
+                        p.side,
+                        p.capture,
+                        u8::from(p.release),
+                        node.mobile(),
+                        node.pocket().code()
+                    ),
+                )
             };
             emit(EMPTY)?;
-            listen(|text|{
-                let v:Cell=text.parse()?;
-                if v==EMPTY{return Err("empty packet")}
+            listen(|text| {
+                let v: Cell = text.parse()?;
+                if v == EMPTY {
+                    return Err("empty packet");
+                }
                 emit(v)
             })
         }
-        ["twins",x,t]=>{
-            let x=x.parse().map_err(|_|"invalid position")?;
-            let t=t.parse().map_err(|_|"invalid time")?;
-            for branch in [Branch::First,Branch::Second]{
-                let f=twin(branch,x,t)?;
-                reply(&mut out,&format!("{branch:?} light {:.12} energy {:.12} current {:.12}",f.light(),f.energy(),f.flux()))?;
+        ["twins", x, t] => {
+            let x = x.parse().map_err(|_| "invalid position")?;
+            let t = t.parse().map_err(|_| "invalid time")?;
+            for branch in [Branch::First, Branch::Second] {
+                let f = twin(branch, x, t)?;
+                reply(
+                    &mut out,
+                    &format!(
+                        "{branch:?} light {:.12} energy {:.12} current {:.12}",
+                        f.light(),
+                        f.energy(),
+                        f.flux()
+                    ),
+                )?;
             }
             Ok(())
         }
-        ["string",word,n]=>{
-            let v=word.chars().map(|b|match b{'a'=>Ok(1),'b'=>Ok(-1),_=>Err("expected a or b")}).collect::<Result<Vec<_>>>()?;
-            let string=StringField::new(&v)?;
-            reply(&mut out,&list((1..=count(n)?).map(|i|string.light(i))))
+        ["string", word, n] => {
+            let v = word
+                .chars()
+                .map(|b| match b {
+                    'a' => Ok(1),
+                    'b' => Ok(-1),
+                    _ => Err("expected a or b"),
+                })
+                .collect::<Result<Vec<_>>>()?;
+            let string = StringField::new(&v)?;
+            reply(&mut out, &list((1..=count(n)?).map(|i| string.light(i))))
         }
-        ["drift",n]=>{
-            let width=count(n)?;
-            if width>10{return Err("drift audit through ten sites")}
-            let worlds=initial(width)?;
-            reply(&mut out,"word,entry,period,delay,shift")?;
-            for s in worlds{
-                let orbit=s.orbit(2048)?;
-                let (d,k)=orbit.drift().unwrap_or_default();
-                let name:String=s.sites().iter().map(|a|if a.mobile()==aether_weft::A{'a'}else{'b'}).collect();
-                reply(&mut out,&format!("{name},{},{},{d},{k}",orbit.entry(),orbit.period()))?;
+        ["drift", n] => {
+            let width = count(n)?;
+            if width > 10 {
+                return Err("drift audit through ten sites");
+            }
+            let worlds = initial(width)?;
+            reply(&mut out, "word,entry,period,delay,shift")?;
+            for s in worlds {
+                let orbit = s.orbit(2048)?;
+                let (d, k) = orbit.drift().unwrap_or_default();
+                let name: String = s
+                    .sites()
+                    .iter()
+                    .map(|a| {
+                        if a.mobile() == aether_weft::A {
+                            'a'
+                        } else {
+                            'b'
+                        }
+                    })
+                    .collect();
+                reply(
+                    &mut out,
+                    &format!("{name},{},{},{d},{k}", orbit.entry(), orbit.period()),
+                )?;
             }
             Ok(())
         }
-        _=>Err("use flight, contact, take, work, shine, judge, receipt, peer, twins, string or drift. See docs/weft/README.md"),
+        _ => Err("unknown command or arguments, see docs/weft/README.md"),
     }
 }
 fn main() {

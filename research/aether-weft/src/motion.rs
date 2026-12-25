@@ -156,16 +156,16 @@ impl Pocket {
     pub fn parallel(self) -> bool {
         matches!(self,Self::Both{heavy,slow} if heavy==slow)
     }
-    pub fn code(self) -> i8 {
+    pub fn code(self) -> i16 {
         match self {
             Self::Bare => 0,
-            Self::Tied(s) => s,
-            Self::Heavy(s) => 2 * s,
+            Self::Tied(s) => i16::from(s),
+            Self::Heavy(s) => 2 * i16::from(s),
             Self::Both { heavy, slow } => {
                 if heavy == slow {
-                    4 * slow
+                    4 * i16::from(slow)
                 } else {
-                    3 * slow
+                    3 * i16::from(slow)
                 }
             }
         }
