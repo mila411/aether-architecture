@@ -20,6 +20,7 @@ members = [
     "research/aether-landfall",
     "research/aether-ebb",
     "research/aether-undertow",
+    "research/aether-riffle",
 ]
 exclude = ["prototype"]
 resolver = "2"

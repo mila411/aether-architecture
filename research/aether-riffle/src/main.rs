@@ -1,0 +1,192 @@
+#![forbid(unsafe_code)]
+use aether_riffle::{
+    four::{Eye, Mirror, Ring, A, DARK, MAX_STEPS},
+    hand::{Hand, Pool},
+    Field, Mixer, FOUR, SIX,
+};
+use std::io::{self, BufRead, Write};
+use std::process::ExitCode;
+
+const USAGE: &str = "riffle commands
+  field a|b|dark
+  scatter STATE
+  fly STATE INDEX
+  movie frame|energy|site|intensity STEPS
+  stream mirror|match|quiet STEPS
+  watch
+  hand old|other|inverse|dark right|left|still STEPS [BACKGROUND]
+A state has four or six pairs of decimal counts. Each pair is plus then minus.";
+
+fn steps(s: &str, max: usize) -> Result<usize, &'static str> {
+    s.parse::<usize>()
+        .ok()
+        .filter(|&v| v <= max)
+        .ok_or("step count outside bounds")
+}
+fn show<const N: usize>(
+    s: &str,
+    branch: Option<&str>,
+    layout: [isize; 4],
+) -> Result<(), &'static str> {
+    let field = s.parse::<Field<N>>()?;
+    let mixer = Mixer::new(layout);
+    if let Some(index) = branch {
+        println!(
+            "{}",
+            mixer.branch(field, index.parse().map_err(|_| "use a branch number")?)?
+        );
+    } else {
+        let outcomes = mixer.scatter(field);
+        println!("field,ways,total,light_eighths,hidden_eighths");
+        for (s, n) in outcomes.rows {
+            let [k, h, _] = s.energy();
+            println!("{s},{n},{},{k},{h}", outcomes.denominator);
+        }
+    }
+    Ok(())
+}
+fn movie(eye: &str, n: &str) -> Result<(), &'static str> {
+    let eye = match eye {
+        "frame" => Eye::Frame,
+        "energy" => Eye::Energy,
+        "site" => Eye::Site,
+        "intensity" => Eye::Intensity,
+        _ => return Err(USAGE),
+    };
+    let law = Ring::default();
+    println!("step,numerator,denominator,probability");
+    for j in 0..=steps(n, MAX_STEPS)? {
+        let r = law.mimic(eye, j)?;
+        println!("{j},{},{},{:.12e}", r.0, r.1, r.value());
+    }
+    Ok(())
+}
+fn stream(kind: &str, n: &str) -> Result<(), &'static str> {
+    let mut mirror = Mirror::cold().step();
+    let mut field = DARK;
+    let gas = Mixer::new(FOUR);
+    for t in 1..=steps(n, MAX_STEPS)? {
+        mirror = mirror.step();
+        match kind {
+            "mirror" => field = mirror.field(),
+            "match" | "quiet" => {
+                // Deliberate witnesses of support, not random samples.
+                let next = if kind == "match" && t % 2 == 1 {
+                    A
+                } else {
+                    DARK
+                };
+                if gas.scatter(field).count(next) == 0 {
+                    return Err("impossible observation");
+                }
+                field = next;
+            }
+            _ => return Err(USAGE),
+        }
+        println!("{}", field.0[0].sum());
+    }
+    Ok(())
+}
+
+// The child gets one signed observation at a time and knows the phase of
+// the cut. The compatible mirror and the mixed histories play different
+// roles. A reader may reject the mirror but never identify a past at D.
+fn watch() -> Result<(), &'static str> {
+    let chain = Ring::default();
+    let mut law = chain.at(DARK)?;
+    let mut mirror = Mirror::cold().step();
+    let mut consistent = true;
+    let mut writer = io::stdout().lock();
+    for input in io::stdin().lock().lines() {
+        let level = input
+            .map_err(|_| "observation failed")?
+            .trim()
+            .parse::<i8>()
+            .map_err(|_| "use a signed observation")?;
+        mirror = mirror.step();
+        consistent &= level == mirror.field().0[0].sum();
+        chain.advance(&mut law, |s| s.0[0].sum() == level)?;
+        let like = law.total();
+        if like.0 == 0 {
+            return Err("impossible observation");
+        }
+        let decision = if consistent { "both" } else { "mixed" };
+        writeln!(writer, "{decision} {like}")
+            .and_then(|_| writer.flush())
+            .map_err(|_| "report failed")?;
+    }
+    Ok(())
+}
+
+fn run(args: &[&str]) -> Result<(), &'static str> {
+    match args {
+        ["field", launch] => {
+            let outgoing = match *launch {
+                "a" => A,
+                "b" => A.inverted(),
+                "dark" => DARK,
+                _ => return Err(USAGE),
+            };
+            let state = if *launch == "dark" {
+                outgoing
+            } else {
+                let out = Mixer::new(FOUR).scatter(outgoing);
+                if out.rows.len() != 1 {
+                    return Err("launch has several successors");
+                }
+                out.rows[0].0
+            };
+            println!("{state}");
+        }
+        ["scatter", s] | ["fly", s, _] => {
+            let ord = args.get(2).copied();
+            match s.len() {
+                8 => show::<4>(s, ord, FOUR)?,
+                12 => show::<6>(s, ord, SIX)?,
+                _ => return Err(USAGE),
+            }
+        }
+        ["movie", eye, n] => movie(eye, n)?,
+        ["stream", kind, n] => stream(kind, n)?,
+        ["watch"] => watch()?,
+        ["hand", start, law, n, more @ ..] if more.len() <= 1 => {
+            let hand = match *law {
+                "right" => Hand::Right,
+                "left" => Hand::Left,
+                "still" => Hand::Still,
+                _ => return Err(USAGE),
+            };
+            let mut state = match *start {
+                "old" => Pool::RETURN,
+                "other" => Pool::OTHER,
+                "inverse" => Pool::OTHER.inverted(),
+                "dark" => Pool::DARK,
+                _ => return Err(USAGE),
+            }
+            .background(steps(more.first().copied().unwrap_or("0"), 10000)? as u16)?;
+            println!("age,population,u0,u1,u2,optical");
+            for j in 0..=steps(n, 128)? {
+                let [x, y, z] = state.light();
+                println!("{j},{state},{x},{y},{z},{:.12}", state.optical());
+                state = state.step(hand)?;
+            }
+        }
+        _ => return Err(USAGE),
+    }
+    Ok(())
+}
+fn main() -> ExitCode {
+    match run(&std::env::args()
+        .skip(1)
+        .collect::<Vec<_>>()
+        .iter()
+        .map(String::as_str)
+        .collect::<Vec<_>>())
+    {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}

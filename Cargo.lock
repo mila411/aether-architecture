@@ -55,6 +55,14 @@ name = "aether-refrain"
 version = "0.1.0"
 
 [[package]]
+name = "aether-riffle"
+version = "0.1.0"
+dependencies = [
+ "aether-ebb",
+ "aether-undertow",
+]
+
+[[package]]
 name = "aether-sea"
 version = "0.1.0"
 
