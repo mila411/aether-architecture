@@ -5,5 +5,7 @@
 
 mod gas;
 pub use gas::{Cell, Field, Mixer, Outcomes, FOUR, SIX};
+pub mod bed;
 pub mod four;
 pub mod hand;
+pub mod passage;

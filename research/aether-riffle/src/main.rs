@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 use aether_riffle::{
+    bed::{spent, Bed, Reaction},
     four::{Eye, Mirror, Ring, A, DARK, MAX_STEPS},
     hand::{Hand, Pool},
     Field, Mixer, FOUR, SIX,
@@ -14,6 +15,8 @@ const USAGE: &str = "riffle commands
   movie frame|energy|site|intensity STEPS
   stream mirror|match|quiet STEPS
   watch
+  bind|glow three|either|two|four STATE [INDEX ...]
+  read
   hand old|other|inverse|dark right|left|still STEPS [BACKGROUND]
 A state has four or six pairs of decimal counts. Each pair is plus then minus.";
 
@@ -118,6 +121,55 @@ fn watch() -> Result<(), &'static str> {
     Ok(())
 }
 
+fn react(mode: &str, law: &str, state: &str, branches: &[&str]) -> Result<(), &'static str> {
+    let reaction = match law {
+        "three" => Reaction::Three,
+        "two" => Reaction::Two,
+        "either" => Reaction::EitherThree,
+        "four" => Reaction::Four,
+        _ => return Err(USAGE),
+    };
+    let mixer = Mixer::new(SIX);
+    let (mut bed, first) = Bed::new(state.parse()?, reaction);
+    let mut out = io::stdout().lock();
+    let mut send = |mask: u8| -> Result<(), &'static str> {
+        if mode == "bind" {
+            for _ in 0..mask.count_ones() {
+                writeln!(out, "W")
+                    .and_then(|_| out.flush())
+                    .map_err(|_| "wire failed")?;
+            }
+        }
+        Ok(())
+    };
+    send(first)?;
+    for &j in branches {
+        send(bed.step(&mixer, j.parse().map_err(|_| "use a branch number")?)?)?;
+    }
+    if mode == "glow" {
+        let [a, b, c, d, e, f] = bed.active().light();
+        writeln!(out, "{a} {b} {c} {d} {e} {f}").map_err(|_| "wire failed")?;
+    }
+    Ok(())
+}
+
+fn read() -> Result<(), &'static str> {
+    let mut out = io::stdout().lock();
+    for line in io::stdin().lock().lines() {
+        let frame = line
+            .map_err(|_| "read failed")?
+            .split_ascii_whitespace()
+            .map(str::parse)
+            .collect::<Result<Vec<i8>, _>>()
+            .map_err(|_| "use signed levels")?;
+        let done = spent(frame.try_into().map_err(|_| "expected six sites")?)?;
+        writeln!(out, "{}", if done { "spent" } else { "open" })
+            .and_then(|_| out.flush())
+            .map_err(|_| "wire failed")?;
+    }
+    Ok(())
+}
+
 fn run(args: &[&str]) -> Result<(), &'static str> {
     match args {
         ["field", launch] => {
@@ -149,6 +201,8 @@ fn run(args: &[&str]) -> Result<(), &'static str> {
         ["movie", eye, n] => movie(eye, n)?,
         ["stream", kind, n] => stream(kind, n)?,
         ["watch"] => watch()?,
+        [mode @ ("bind" | "glow"), law, state, branches @ ..] => react(mode, law, state, branches)?,
+        ["read"] => read()?,
         ["hand", start, law, n, more @ ..] if more.len() <= 1 => {
             let hand = match *law {
                 "right" => Hand::Right,
