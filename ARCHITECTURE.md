@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The nineteen library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The twenty library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -48,6 +48,7 @@ The nineteen library crates and their experiments form a family of models. The r
 | [Vestige](research/aether-vestige/src/lib.rs) | Wrapped phase, rate, two travelling amplitudes and any paid light still in flight | Fixed ordered channels and layer permutations, a synchronous flight, material draws and an imposed energy scale at the loads | Does a returning motion know whose earlier light was necessary? |
 | [Landfall](research/aether-landfall/src/lib.rs) | A multiset of signed amplitudes survives each optical overlap | Four-way scattering, a finite overlap, paid loads, separable fronts, mixing law and external opportunities | Can a whole field recur after the place of observation disappears? |
 | [Ebb](research/aether-ebb/src/lib.rs) | One continuous velocity field steepens, dissipates and can erase distinctions between pasts | Ordered phase, extent, external evolution parameter, entropy law and passive loads | When will light next meet itself and who can afford to wait? |
+| [Undertow](research/aether-undertow/src/lib.rs) | A signed field over position and direction. Some materials also retain stationary motion | Periodic axis, evolution parameter, speed measure, preparation, optical average and response law | What difference can survive one identical optical present? |
 
 ## Build a system from a consequence
 
@@ -100,6 +101,8 @@ In [Duet](research/aether-vigil/src/duet.rs) a routed beam goes to another ident
 [Landfall](docs/notes/ETHER_LANDFALL.md) removes the receiving site. The [material](research/aether-landfall/src/encounter.rs) gets four amplitudes. Every overlap ends. The [active gas](research/aether-landfall/src/radiance.rs) returns only moving exits and chooses four participants by their energies. Its [fixed-capacity control](research/aether-landfall/src/pool.rs) can spend a vacant channel. Optical collectors, supplied light and any draw generator have explicit roles. Only the [laboratory](research/aether-landfall/examples/tide.rs) searches backwards, associates old and new encounters and compares whole worlds. The [five-front instrument](docs/landfall/SURPLUS.md) runs on the same forward material.
 
 [Ebb](docs/notes/ETHER_EBB.md) replaces the quartet and the draw. The [field](research/aether-ebb/src/field.rs) fits moving shocks between affine pieces. [Fluxes](research/aether-ebb/src/flux.rs) spend energy continuously. A [clock](research/aether-ebb/src/meter.rs) holds a partial stroke. The [mill](research/aether-ebb/src/mill.rs) takes excess power. The [press](research/aether-ebb/src/press.rs) retains that excess only under pressure. A [second material](research/aether-ebb/src/gauge.rs) follows expansion. Neither the [laboratory cut](research/aether-ebb/examples/action.rs) nor a numerical search for a root delivers a pulse. [Analytic families](docs/ebb/SCALES.md) bypass the finite drawing’s need for a first event. [Numerical invariants](docs/ebb/ACCURACY.md) belong to the implementation.
+
+[Undertow](docs/notes/ETHER_UNDERTOW.md) returns to the same launches and changes the law of motion. The [moving field](research/aether-undertow/src/field.rs) supplies light as an angular average. Its variance counts the unresolved excitation. The [dark sheet](research/aether-undertow/src/sheet.rs) can start a new calculation. A [point contact](research/aether-undertow/src/mouth.rs) permutes three travelling polarizations without changing their sum. [Distributed rotors](research/aether-undertow/src/rotor.rs) can change their own driving signal. A separate [local exchange](research/aether-undertow/src/exchange.rs) couples the imbalance of opposite directions to stationary motion. Only the laboratory can compare the complete histories or assign the meaning of a duplicate.
 
 ## Follow one observation through the code
 
@@ -171,6 +174,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - [Vestige](docs/vestige/PROCESS.md) invokes a [new process](research/aether-vestige/src/main.rs) on every payment at a tapped site. Each receives one signed count. Neither silence nor an earlier action is transmitted. A separate [physical load](docs/vestige/LOAD.md) acts on each eligible pulse directly. The bench alone can distinguish a reply from a coincident arrival by interrupting a past departure in another run.
 - [Landfall](docs/landfall/PROCESS.md) launches a fresh encounter with four numbers and a separate service with one paid sign. The [continuous instrument](research/aether-landfall/src/main.rs) accepts a line of additional light per opportunity. Its two outputs hear different work when [a turn is charged for reporting](docs/landfall/HOME.md#two-small-departures).
 - In [Ebb](docs/ebb/CLOCKS.md) the [harness](research/aether-ebb/examples/clients.rs) sends one `T` or `W` to a separate [standby](research/aether-ebb/src/client.rs) and waits for its answer with the pipe open. [Replaying a press](docs/ebb/STAMP.md) can deliver the same job to a receiver with a memory and one without. Only the receiver is a separate process. Field evolution, the laboratory clock and the choice to replay live in the parent.
+- [Undertow](docs/undertow/TWINS.md) reuses Ebb’s process unmodified. One launch can pay both jobs. The [harness](research/aether-undertow/examples/clients.rs) can also start a new evolution process from a table of signed motions alone. That process receives the angular order. The standby receives only the sequence of paid closings.
 
 ## Transport
 

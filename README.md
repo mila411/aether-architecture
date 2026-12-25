@@ -14,6 +14,26 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Which way is the dark going?
+
+**[Undertow · Construction 18](docs/undertow/README.md)** &nbsp;·&nbsp; [Open the dark frame](https://mila411.github.io/aether-architecture/undertow/#exchange) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_UNDERTOW.md)
+
+Two worlds go dark. Inspect every moving direction at every point. They agree. Measure the share of energy in the stationary motion. Both give **28.7082%**. One world is already giving motion back. The other is still taking it in.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-undertow --bin undertow
+bin=target/release/undertow
+for past in cold prepared
+do
+  "$bin" exchange "$past" critical 1
+  "$bin" exchange "$past" critical 2
+done
+```
+
+At the first reading compare `local_rate`. At the second compare `light`. The amplitudes are **+0.217234** and **−0.356930**. The sign of a local motion survived the common dark frame. The second launch [requires a particular preparation](docs/undertow/EXCHANGE.md).
+
+In [another material](docs/undertow/FIELD.md) both worlds can start entirely as light. A single launch can pay for the same job twice. [Connect a clock](docs/undertow/index.html#work) and its first tick takes enough motion to prevent the second delivery. [Make a takeover decision](https://mila411.github.io/aether-architecture/undertow/#clock) · [Reproduce all 28 tables](docs/undertow/README.md#reproduce-all-28-tables)
+
 ## Has the clock been waiting long enough?
 
 **[Ebb · Construction 17](docs/ebb/README.md)** &nbsp;·&nbsp; [Take the standby’s seat](https://mila411.github.io/aether-architecture/ebb/) &nbsp;·&nbsp; [Read the experiment](docs/notes/ETHER_EBB.md)
@@ -293,7 +313,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The twenty-six rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The twenty-seven rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -323,6 +343,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Vestige](docs/vestige/README.md) | Remove the witness during the gap | The same receipt can depend on a different departure. Two old motions can spend identical new light in opposite directions. |
 | [Landfall](docs/landfall/README.md) | Dissolve even the receiving place | Identical light admits a past without an observer. Asking for proof of a return can leave four more jobs in the dark. |
 | [Ebb](docs/ebb/README.md) | Remove the light count and the appointment to meet | A clock can finish before the job. The optical field can forget it was ever done. |
+| [Undertow](docs/undertow/README.md) | Keep all the motion in the medium | A dark field can shine again. The sign of a stationary motion can change the future even when all moving directions agree. |
 
 ## Who decides when to shine?
 
@@ -386,6 +407,7 @@ cargo test --release --offline --locked -p aether-knock -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-vestige -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-landfall -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-ebb -j 1 -- --test-threads=1
+cargo test --release --offline --locked -p aether-undertow -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -420,6 +442,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-vestige`](research/aether-vestige/) | A field with wrapped phase, paid crests, crossed bonds and a pair of directional loads |
 | [`research/aether-landfall`](research/aether-landfall/) | Disposable optical encounters, a load without an address and a search for the return of every moving front |
 | [`research/aether-ebb`](research/aether-ebb/) | A continuous phase field, clocks driven by loss and local pressure that pays for work |
+| [`research/aether-undertow`](research/aether-undertow/) | A closed field of directions, an internal return, a costly clock and a load with no receipt |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |
