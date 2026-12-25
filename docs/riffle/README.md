@@ -29,7 +29,7 @@ bin=target/release/riffle
 "$bin" contact 4444 1
 ```
 
-In this model a digit q encodes the signed sum 2q−8. The first two commands have different pasts and identical last two lines. Without indices, `collisions` lists the full next law and its multiplicities. With indices it replays one path, so each line counts one selected outcome. Ordinals are zero based and local to the current state. In the six-outlet sum each local packet is ordered by its six-bit mask among compatible packets. Site zero is the least significant digit of the mixed-radix choice. `contact` lists one centre's law, or the mixture of all centres when no centre is given.
+Batch replay commands validate the supplied choices before writing any record or work stroke. Streaming readers respond to each line as it arrives. In this model a digit q encodes the signed sum 2q−8. The first two commands have different pasts and identical last two lines. Without indices, `collisions` lists the full next law and its multiplicities. With indices it replays one path, so each line counts one selected outcome. Ordinals are zero based and local to the current state. In the six-outlet sum each local packet is ordered by its six-bit mask among compatible packets. Site zero is the least significant digit of the mixed-radix choice. `contact` lists one centre's law, or the mixture of all centres when no centre is given.
 
 ```sh
 "$bin" collisions flight 4444 224 2702 6 72 1008
@@ -76,7 +76,7 @@ The first two receivers both reply `original`. Only the first preparation had a 
 
 ## Reproduce all 31 tables
 
-The archive has **9,917 data rows**. The offline reader embeds 13 of the tables verbatim. The [measured source](https://github.com/mila411/aether-architecture/tree/848c4b7068981dbcc900d918c383b689e9628c44/research/aether-riffle/) precedes the [archived data and checker](https://github.com/mila411/aether-architecture/commit/84290d0a6d9228b23d727de435a764fe34f19f33). The original build used Rust 1.89.0 on `aarch64-apple-darwin`. Math library rounding and formatting can affect the floating rows on another platform. Preserve any discrepancy for analysis.
+The archive has **9,917 data rows**. The offline reader embeds 13 of the tables verbatim. The [measured physical solver](https://github.com/mila411/aether-architecture/tree/848c4b7068981dbcc900d918c383b689e9628c44/research/aether-riffle/) precedes the [archived data and checker](https://github.com/mila411/aether-architecture/commit/84290d0a6d9228b23d727de435a764fe34f19f33). The original build used Rust 1.89.0 on `aarch64-apple-darwin`. Math library rounding and formatting can affect the floating rows on another platform. Preserve any discrepancy for analysis.
 
 Build the binaries and example above. The child-process checks use executables beside the `examples` directory. Run the following from the workspace root.
 

@@ -25,7 +25,7 @@ const USAGE: &str = "riffle commands
   bind|glow three|either|two|four STATE [INDEX ...]
   read
   hand old|other|inverse|dark right|left|still STEPS [BACKGROUND]
-A state has four or six pairs of decimal counts. Each pair is plus then minus.";
+QQQQ encodes four local sums. STATE holds four or six pairs of plus and minus counts.";
 
 fn steps(s: &str, max: usize) -> Result<usize, &'static str> {
     s.parse::<usize>()
@@ -63,9 +63,10 @@ fn movie(eye: &str, n: &str) -> Result<(), &'static str> {
         "intensity" => Eye::Intensity,
         _ => return Err(USAGE),
     };
+    let limit = steps(n, MAX_STEPS)?;
     let law = Ring::default();
     println!("step,numerator,denominator,probability");
-    for j in 0..=steps(n, MAX_STEPS)? {
+    for j in 0..=limit {
         let r = law.mimic(eye, j)?;
         println!("{j},{},{},{:.12e}", r.0, r.1, r.value());
     }
@@ -141,22 +142,22 @@ fn react(mode: &str, law: &str, state: &str, branches: &[&str]) -> Result<(), &'
     };
     let mixer = Mixer::new(SIX);
     let (mut bed, first) = Bed::new(state.parse()?, reaction);
-    let mut out = io::stdout().lock();
-    let mut send = |mask: u8| -> Result<(), &'static str> {
-        if mode == "bind" {
-            for _ in 0..mask.count_ones() {
-                writeln!(out, "W")
-                    .and_then(|_| out.flush())
-                    .map_err(|_| "wire failed")?;
-            }
-        }
-        Ok(())
-    };
-    send(first)?;
+    // A batch replay has all its choices up front. Check the entire
+    // path before a downstream client can act on its first transfer.
+    let mut events = first.count_ones();
     for &j in branches {
-        send(bed.step(&mixer, j.parse().map_err(|_| "use a branch number")?)?)?;
+        events += bed
+            .step(&mixer, j.parse().map_err(|_| "use a branch number")?)?
+            .count_ones();
     }
-    if mode == "glow" {
+    let mut out = io::stdout().lock();
+    if mode == "bind" {
+        for _ in 0..events {
+            writeln!(out, "W")
+                .and_then(|_| out.flush())
+                .map_err(|_| "wire failed")?;
+        }
+    } else {
         let [a, b, c, d, e, f] = bed.active().light();
         writeln!(out, "{a} {b} {c} {d} {e} {f}").map_err(|_| "wire failed")?;
     }
@@ -187,6 +188,11 @@ fn collisions(layout: &str, frame: &str, ordinals: &[&str]) -> Result<(), &'stat
         _ => return Err(USAGE),
     };
     let mut s = frame.parse::<Frame>()?;
+    let mut path = vec![s];
+    for k in ordinals {
+        s = law.branch(s, k.parse().map_err(|_| "use a choice number")?)?;
+        path.push(s);
+    }
     let show = |t: usize, s: Frame, n: u32| {
         let [a, b, c, d] = s.light();
         println!("{t},{s},{a},{b},{c},{d},{n}");
@@ -197,10 +203,8 @@ fn collisions(layout: &str, frame: &str, ordinals: &[&str]) -> Result<(), &'stat
             show(1, next, n)
         }
     } else {
-        show(0, s, 1);
-        for (i, k) in ordinals.iter().enumerate() {
-            s = law.branch(s, k.parse().map_err(|_| "use a choice number")?)?;
-            show(i + 1, s, 1);
+        for (i, t) in path.into_iter().enumerate() {
+            show(i, t, 1);
         }
     }
     Ok(())
@@ -300,8 +304,9 @@ fn run(args: &[&str]) -> Result<(), &'static str> {
                 _ => return Err(USAGE),
             }
             .background(steps(more.first().copied().unwrap_or("0"), 10000)? as u16)?;
+            let limit = steps(n, 128)?;
             println!("age,population,u0,u1,u2,optical");
-            for j in 0..=steps(n, 128)? {
+            for j in 0..=limit {
                 let [x, y, z] = state.light();
                 println!("{j},{state},{x},{y},{z},{:.12}", state.optical());
                 state = state.step(hand)?;
