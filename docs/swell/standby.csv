@@ -1,0 +1,46 @@
+region,route,transport,first,second,physical,delivered,reply
+nominal,coupled,faithful,1,0,W,W,original
+nominal,coupled,repeat,1,0,W,W W,original duplicate
+nominal,coupled,drop_last,1,0,W,none,none
+nominal,locked,faithful,0,1,W,W,original
+nominal,locked,repeat,0,1,W,W W,original duplicate
+nominal,locked,drop_last,0,1,W,none,none
+nominal,diverted,faithful,1,1,W W,W W,original duplicate
+nominal,diverted,repeat,1,1,W W,W W W W,original duplicate duplicate duplicate
+nominal,diverted,drop_last,1,1,W W,W,original
+box,coupled,faithful,1,0,W,W,original
+box,coupled,repeat,1,0,W,W W,original duplicate
+box,coupled,drop_last,1,0,W,none,none
+box,locked,faithful,0,1,W,W,original
+box,locked,repeat,0,1,W,W W,original duplicate
+box,locked,drop_last,0,1,W,none,none
+box,diverted,faithful,1,1,W W,W W,original duplicate
+box,diverted,repeat,1,1,W W,W W W W,original duplicate duplicate duplicate
+box,diverted,drop_last,1,1,W W,W,original
+weak,coupled,faithful,1,1,W W,W W,original duplicate
+weak,coupled,repeat,1,1,W W,W W W W,original duplicate duplicate duplicate
+weak,coupled,drop_last,1,1,W W,W,original
+weak,locked,faithful,0,1,W,W,original
+weak,locked,repeat,0,1,W,W W,original duplicate
+weak,locked,drop_last,0,1,W,none,none
+weak,diverted,faithful,1,1,W W,W W,original duplicate
+weak,diverted,repeat,1,1,W W,W W W W,original duplicate duplicate duplicate
+weak,diverted,drop_last,1,1,W W,W,original
+heavy,coupled,faithful,0,0,none,none,none
+heavy,coupled,repeat,0,0,none,none,none
+heavy,coupled,drop_last,0,0,none,none,none
+heavy,locked,faithful,0,1,W,W,original
+heavy,locked,repeat,0,1,W,W W,original duplicate
+heavy,locked,drop_last,0,1,W,none,none
+heavy,diverted,faithful,0,1,W,W,original
+heavy,diverted,repeat,0,1,W,W W,original duplicate
+heavy,diverted,drop_last,0,1,W,none,none
+long,coupled,faithful,1,1,W W,W W,original duplicate
+long,coupled,repeat,1,1,W W,W W W W,original duplicate duplicate duplicate
+long,coupled,drop_last,1,1,W W,W,original
+long,locked,faithful,0,1,W,W,original
+long,locked,repeat,0,1,W,W W,original duplicate
+long,locked,drop_last,0,1,W,none,none
+long,diverted,faithful,1,1,W W,W W,original duplicate
+long,diverted,repeat,1,1,W W,W W W W,original duplicate duplicate duplicate
+long,diverted,drop_last,1,1,W W,W,original
