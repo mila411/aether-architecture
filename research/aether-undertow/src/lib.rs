@@ -14,3 +14,6 @@ pub use mouth::{Channel, Mouth, Opening, Run, Transfer};
 
 mod current;
 pub use current::Current;
+
+mod directions;
+pub use directions::{central_wave, compound_wave};
