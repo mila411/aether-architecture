@@ -150,3 +150,50 @@ pub fn windows() {
         );
     }
 }
+
+/// Visit one site at each encounter. Read immediately after capture.
+/// Only the stronger instrument gets boundary currents. The laboratory
+/// also knows where a capture occurred for the continuity audit.
+pub fn scans() {
+    let gas = Mixer::new(SIX);
+    println!("case,step,branch,arrival,site,mobile,observed,current,cumulative,corrected,true_sum,behind");
+    let run = |label: &str, start: u32, cycle: [u32; 6], repeats: bool| {
+        let (mut b, _) = Bed::new(HOLES, Reaction::Three);
+        let mut m = b.step(&gas, start).unwrap();
+        let origin = b;
+        let (mut scan, mut flow, mut missed) = (0, 0, 0);
+        let mut branch = start;
+        for (i, choice) in cycle.into_iter().enumerate() {
+            let f = b.active();
+            let at = f.light()[i];
+            scan += i16::from(at);
+            let actual: i16 = f.light().into_iter().map(i16::from).sum();
+            let current = if i < 5 {
+                gas.flux(f, choice, std::array::from_fn(|j| j <= i))
+                    .unwrap()
+            } else {
+                0
+            };
+            println!(
+                "{label},{i},{branch},{m},{i},{f},{at},{current},{scan},{},{actual},{missed}",
+                scan + flow
+            );
+            if i == 5 {
+                assert_eq!(scan + flow, actual + 3 * missed);
+            }
+            branch = choice;
+            m = b.step(&gas, branch).unwrap();
+            missed += i16::from(m & ((1 << (i + 1)) - 1) != 0);
+            flow += current;
+        }
+        if repeats {
+            assert_eq!(origin, b)
+        }
+    };
+    run("open_black", 12470, [12470; 6], true);
+    run("spent_black", 154, [89, 89, 225, 225, 133, 327], true);
+    run("open_bars", 111, [149, 767, 149, 767, 149, 767], true);
+    run("spent_bars", 561, [153, 305, 153, 305, 153, 305], true);
+    run("behind", 12470, [8929, 0, 0, 0, 0, 0], false);
+    run("ahead", 12470, [496, 0, 0, 0, 0, 0], false);
+}

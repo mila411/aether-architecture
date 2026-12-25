@@ -111,3 +111,65 @@ fn misaligned_heads_can_each_see_their_turn_or_both_miss_it() {
     assert!(s.lit()[0] && t.lit()[2]);
     assert!(!t.lit()[0] && !s.lit()[2]);
 }
+
+#[test]
+fn reflection_only_helps_if_the_material_can_remember() {
+    use aether_riffle::retention::Incoming;
+    let a = Incoming::receive(A).unwrap();
+    let b = Incoming::receive(A.inverted()).unwrap();
+    assert!(Incoming::receive(DARK).is_err());
+    assert!(a.redraw(1, 0).is_err());
+    let expected = Flight
+        .distribute(DARK)
+        .into_iter()
+        .map(|(k, w)| (k, u128::from(w)))
+        .collect();
+    assert_eq!(a.redraw(0, 1).unwrap(), expected);
+    assert_eq!(b.redraw(0, 1).unwrap(), expected);
+    assert_eq!(
+        a.redraw(1, 1).unwrap(),
+        BTreeMap::from([(A, 14u128.pow(4))])
+    );
+    for (k, n) in [(1, 10), (1, 2), (99, 100)] {
+        let x = a.redraw(k, n).unwrap();
+        let y = b.redraw(k, n).unwrap();
+        assert_eq!(x[&A], u128::from(n + 13 * k).pow(4));
+        assert_eq!(y[&A], u128::from(n - k).pow(4));
+        for (s, m) in x {
+            assert_eq!(y[&s.inverted()], m)
+        }
+    }
+}
+
+#[test]
+fn a_circuit_can_have_either_direction_at_the_same_brightness() {
+    use aether_riffle::shell::transfer;
+    let mut s = DARK;
+    let mut t = DARK;
+    for (i, j) in [224, 2702, 6, 72, 1008]
+        .into_iter()
+        .zip([224, 12, 1, 2016, 168])
+    {
+        s = Flight.branch(s, i).unwrap();
+        t = Flight.branch(t, j).unwrap();
+        assert_eq!(s.light().map(i8::abs), t.light().map(i8::abs));
+    }
+    assert_eq!(s.light(), [2, 0, -2, 0]);
+    assert_eq!(s, t);
+    for layout in [Flight, Pause] {
+        for source in [DARK, s, A] {
+            let digits = |v: Frame| v.light().map(|m| ((m + 8) / 2) as u8);
+            for (target, n) in layout.distribute(source) {
+                assert_eq!(
+                    transfer(layout, &digits(source), &digits(target)),
+                    Ok((u128::from(n), u128::from(source.weight())))
+                );
+            }
+        }
+    }
+    let a = [5, 4, 3, 4, 4, 4];
+    let b = [4, 5, 4, 3, 4, 4];
+    assert_eq!(transfer(Flight, &[4; 6], &a), Ok((11340, 7529536)));
+    assert_eq!(transfer(Flight, &a, &b), Ok((9216, 5531904)));
+    assert!(transfer(Flight, &a, &[1; 4]).is_err());
+}

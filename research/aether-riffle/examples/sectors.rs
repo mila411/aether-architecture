@@ -115,9 +115,91 @@ pub fn drawings() {
             }
         }
     };
+    trace("right", Flight, DARK, &[224, 2702, 6, 72, 1008]);
+    trace("left", Flight, DARK, &[224, 12, 1, 2016, 168]);
     trace("return", Flight, A, &[0, 2561, 0, 2561]);
     trace("new", Flight, A.inverted(), &[0, 2561, 0, 2561]);
     trace("neither", Flight, DARK, &[2561, 0, 2561]);
     trace("switch", Flight, "5344".parse().unwrap(), &[0, 58, 0, 58]);
     trace("pause", Pause, DARK, &[1, 0, 0, 0]);
+}
+
+/// Demand translation of the entire signed frame. Exclude periods one
+/// and two, where the two directions have identical signed movies.
+pub fn travel() {
+    let g = Flight.graph();
+    let mut scale = 1;
+    for &s in g[&DARK].keys() {
+        let mut rotated = s.light();
+        if rotated[0] == rotated[2] && rotated[1] == rotated[3] {
+            continue;
+        }
+        rotated.rotate_right(1);
+        let same = g[&s]
+            .iter()
+            .find(|(t, _)| t.light() == rotated)
+            .map_or(0, |(_, w)| *w);
+        let den = Ratio::new(u128::from(same), u128::from(s.weight())).1;
+        scale *= Ratio::new(den, scale).0;
+    }
+    println!("translations,all,aliased,total,probability,brightness_error");
+    assert_eq!(scale, 4_064_256);
+    for k in 0..=5 {
+        let (mut all, mut alias) = (0, 0);
+        for (&s, &w) in &g[&DARK] {
+            let [a, b, c, d] = s.light();
+            if (a, b) == (c, d) {
+                continue;
+            }
+            let get = |wanted| {
+                g[&s]
+                    .iter()
+                    .find(|(t, _)| t.light() == wanted)
+                    .map_or(0, |(_, w)| *w)
+            };
+            let right = get([d, a, b, c]);
+            assert_eq!(right, get([b, c, d, a]));
+            let p = Ratio::new(u128::from(right), u128::from(s.weight()));
+            let term = u128::from(w) * (p.0 * (scale / p.1)).pow(k) * if k > 0 { 2 } else { 1 };
+            all += term;
+            if (a.abs(), b.abs()) == (c.abs(), d.abs()) {
+                alias += term
+            }
+        }
+        let total = u128::from(DARK.weight())
+            .checked_mul(scale.checked_pow(k).unwrap())
+            .unwrap();
+        assert!(alias <= all && all <= total);
+        let error = if k == 0 {
+            "na".to_owned()
+        } else {
+            format!("{:.12}", 0.5 * alias as f64 / all as f64)
+        };
+        println!(
+            "{k},{all},{alias},{total},{:.12e},{error}",
+            all as f64 / total as f64
+        );
+    }
+}
+pub fn dipoles() {
+    use aether_riffle::shell::transfer;
+    println!("sites,layout,birth,draws,step,choices,circuit,prob_birth,prob_shift");
+    for n in [4, 5, 6, 7, 8, 12, 16, 20] {
+        let dark = vec![4; n];
+        let mut pulse = dark.clone();
+        pulse[0] = 5;
+        pulse[2] = 3;
+        let mut target = pulse.clone();
+        target.rotate_right(1);
+        for layout in [Flight, Pause] {
+            let (birth, draws) = transfer(layout, &dark, &pulse).unwrap();
+            let (step, choices) = transfer(layout, &pulse, &target).unwrap();
+            let p = Ratio::new(birth, draws).value();
+            let r = Ratio::new(step, choices).value();
+            println!(
+                "{n},{layout:?},{birth},{draws},{step},{choices},{:.12e},{p:.12e},{r:.12e}",
+                2. * p * r.powi(n as i32)
+            );
+        }
+    }
 }

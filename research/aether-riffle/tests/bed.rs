@@ -116,3 +116,35 @@ fn first_binding_has_no_durable_address() {
     assert!(upper < 37_472_484 * u128::from(UNIT));
     assert!(p.rounding() < UNIT / 10_000_000_000);
 }
+
+#[test]
+fn visiting_every_site_can_give_the_wrong_balance_both_ways() {
+    let gas = Mixer::new(SIX);
+    for (first, cycle, truth, expect) in [
+        (12470, [12470; 6], false, false),
+        (154, [89, 89, 225, 225, 133, 327], true, false),
+        (111, [149, 767, 149, 767, 149, 767], false, true),
+        (561, [153, 305, 153, 305, 153, 305], true, true),
+    ] {
+        let (mut bed, _) = Bed::new(HOLES, Reaction::Three);
+        assert_eq!(bed.step(&gas, first).unwrap() != 0, truth);
+        let start = bed;
+        let mut sampled = [0; 6];
+        let mut inward = 0;
+        for (i, j) in cycle.into_iter().enumerate() {
+            let f = bed.active();
+            sampled[i] = f.light()[i];
+            let change = gas.flux(f, j, std::array::from_fn(|k| k <= i)).unwrap();
+            assert_eq!(bed.step(&gas, j), Ok(0));
+            let prefix = |v: Field<6>| v.light()[..=i].iter().map(|&u| i16::from(u)).sum::<i16>();
+            assert_eq!(prefix(bed.active()) - prefix(f), change);
+            inward += change;
+        }
+        assert_eq!(bed, start);
+        assert_eq!(spent(sampled), Ok(expect));
+        assert_eq!(
+            sampled.map(i16::from).iter().sum::<i16>() + inward,
+            -3 * i16::from(truth)
+        );
+    }
+}

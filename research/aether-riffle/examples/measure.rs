@@ -2,6 +2,7 @@
 mod populations;
 mod ports;
 mod reactions;
+mod readings;
 mod sectors;
 fn main() {
     match std::env::args().nth(1).as_deref() {
@@ -27,6 +28,12 @@ fn main() {
         Some("drawings") => sectors::drawings(),
         Some("lamps") => ports::lamps(false),
         Some("lamps-native") => ports::lamps(true),
+        Some("retention") => readings::retention(),
+        Some("delay") => readings::delay(),
+        Some("selection") => readings::selection(),
+        Some("travel") => sectors::travel(),
+        Some("dipoles") => sectors::dipoles(),
+        Some("scans") => reactions::scans(),
         _ => {
             eprintln!("unknown measurement");
             std::process::exit(2);

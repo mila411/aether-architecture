@@ -155,18 +155,36 @@ impl<const N: usize> Mixer<N> {
     fn unpack(x: u64) -> Field<N> {
         Field(std::array::from_fn(|i| Cell(((x >> (6 * i)) & 63) as u8)))
     }
-    /// Resolve a specified branch for inspection. The ordinal supplies
-    /// choices, never excitation. It is not retained for the next draw.
-    pub fn branch(&self, s: Field<N>, mut index: u32) -> Result<Field<N>, &'static str> {
-        let mut total = 0;
-        for draws in self.draws(s) {
-            total += draws[index as usize % draws.len()];
+    fn selected(&self, s: Field<N>, mut index: u32) -> Result<[u64; N], &'static str> {
+        let terms = self.draws(s).map(|draws| {
+            let packed = draws[index as usize % draws.len()];
             index /= draws.len() as u32;
-        }
+            packed
+        });
         if index != 0 {
             return Err("branch outside the current distribution");
         }
-        Ok(Self::unpack(total))
+        Ok(terms)
+    }
+    /// Resolve a specified branch for inspection. The ordinal supplies
+    /// choices, never excitation. It is not retained for the next draw.
+    pub fn branch(&self, s: Field<N>, index: u32) -> Result<Field<N>, &'static str> {
+        Ok(Self::unpack(self.selected(s, index)?.iter().sum()))
+    }
+
+    /// Stronger instrument. Measure net inward signed current across
+    /// the boundary of a given set during a single flight, before any
+    /// reaction. No link survives in the received population.
+    pub fn flux(&self, s: Field<N>, index: u32, inside: [bool; N]) -> Result<i16, &'static str> {
+        let mut balance = 0;
+        for (here, packed) in inside.into_iter().zip(self.selected(s, index)?) {
+            for (there, m) in inside.into_iter().zip(Self::unpack(packed).light()) {
+                if here != there {
+                    balance += if there { i16::from(m) } else { -i16::from(m) }
+                }
+            }
+        }
+        Ok(balance)
     }
     /// Enumerate the product measure exactly by summing temporary arrivals.
     pub fn scatter(&self, s: Field<N>) -> Outcomes<N> {

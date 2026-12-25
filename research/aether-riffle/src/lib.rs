@@ -9,4 +9,5 @@ pub mod bed;
 pub mod four;
 pub mod hand;
 pub mod passage;
+pub mod retention;
 pub mod shell;

@@ -241,3 +241,53 @@ pub fn census(n: usize, weighted: bool) -> Result<[u128; 2], &'static str> {
     }
     Ok(v[4 * n])
 }
+
+/// Count all assignments from one specified frame to another, keeping
+/// partial arrival vectors only while they can still reach the target.
+/// This is an independent, wider-ring audit of the four-site sum.
+pub fn transfer(layout: Layout, from: &[u8], to: &[u8]) -> Result<(u128, u128), &'static str> {
+    let n = from.len();
+    if !(4..=20).contains(&n) || to.len() != n || from.iter().chain(to).any(|&v| v > 8) {
+        return Err("need equal lengths in 4..20 and digits 0..8");
+    }
+    let mut partial = BTreeMap::from([([0u8; 20], 1u128)]);
+    let mut room = [8; 20];
+    let mut den = 1;
+    for (i, &q) in from.iter().enumerate() {
+        let dest = layout
+            .offsets()
+            .map(|dx| (i as isize + dx).rem_euclid(n as isize) as usize);
+        let mut packets = vec![];
+        for bits in 0..64 {
+            let pieces: [u8; 6] =
+                std::array::from_fn(|k| if bits & (1 << k) != 0 { COST[k] } else { 0 });
+            if pieces.iter().sum::<u8>() == q {
+                packets.push(pieces)
+            }
+        }
+        den *= packets.len() as u128;
+        for (j, k) in dest.into_iter().zip(COST) {
+            room[j] -= k
+        }
+        let mut next = BTreeMap::new();
+        for (v, w) in partial {
+            for &p in &packets {
+                let mut candidate = v;
+                for (j, amount) in dest.into_iter().zip(p) {
+                    candidate[j] += amount
+                }
+                if dest
+                    .iter()
+                    .all(|&j| candidate[j] <= to[j] && candidate[j] + room[j] >= to[j])
+                {
+                    *next.entry(candidate).or_insert(0) += w;
+                }
+            }
+        }
+        partial = next;
+    }
+    let mut goal = [0; 20];
+    goal[..n].copy_from_slice(to);
+    assert!(partial.len() <= 1);
+    Ok((partial.get(&goal).copied().unwrap_or(0), den))
+}
