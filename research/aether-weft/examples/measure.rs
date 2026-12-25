@@ -39,6 +39,7 @@ fn cells(s: &Ring) -> String {
 }
 
 mod circuit;
+mod gaps;
 mod inference;
 mod pairs;
 mod peers;
@@ -76,6 +77,9 @@ fn main() {
         "judges-native" => peers::judges(true),
         "standby" => peers::standby(false),
         "standby-native" => peers::standby(true),
+        "gaps" => gaps::records(),
+        "rises" => peers::rises(false),
+        "rises-native" => peers::rises(true),
         "lamps" => pairs::lamps(),
         "dial" => pairs::dial(),
         _ => panic!("unknown record"),

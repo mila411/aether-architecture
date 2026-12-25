@@ -263,3 +263,91 @@ pub fn standby(native: bool) {
         );
     }
 }
+
+fn stream(args: &[&str], input: &[i32]) -> Vec<String> {
+    let mut child = command("weft", args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut writer = child.stdin.take().unwrap();
+    for v in input {
+        writeln!(writer, "{v}").unwrap();
+    }
+    drop(writer);
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+    String::from_utf8(out.stdout)
+        .unwrap()
+        .lines()
+        .map(String::from)
+        .collect()
+}
+pub fn rises(native: bool) {
+    use aether_weft::gaps::{Memory, Onset, Record};
+    println!("case,rule,frames,light,physical,delivered,levels,rises");
+    let lab = Lab::new(4).unwrap();
+    for (case, start, path) in [
+        ("fixed", 3, vec![]),
+        ("replay", 3, vec![]),
+        ("natural", 0, vec![23, 36, 23]),
+        ("cross", 0, vec![28, 10, 23]),
+        ("late", 0, vec![28, 10, 17, 5, 23]),
+        ("lost", 0, vec![28, 10, 17, 5, 23]),
+        ("return", 5, vec![]),
+    ] {
+        let mut frames = vec![start];
+        let closed = path.is_empty();
+        if closed {
+            for _ in 0..5 {
+                frames.push(lab.closed(*frames.last().unwrap()))
+            }
+        } else {
+            frames.extend(path)
+        }
+        assert!(frames
+            .windows(2)
+            .all(|v| lab.row(v[0]).iter().any(|&(j, w)| j == v[1] && w > 0)));
+        let light = frames[1..]
+            .iter()
+            .map(|&i| lab.frames()[i].light()[0])
+            .collect::<Vec<_>>();
+        let mut detector = Onset::default();
+        let physical = light
+            .iter()
+            .filter_map(|&v| detector.sample(v).unwrap())
+            .collect::<Vec<_>>();
+        if native {
+            assert_eq!(list(stream(&["rises"], &light)), list(&physical));
+        }
+        let mut arrivals = physical.clone();
+        if case == "replay" {
+            arrivals.push(arrivals[0])
+        }
+        if case == "lost" {
+            arrivals.remove(1);
+        }
+        let judge = |kind, flag| {
+            let mut memory = Memory::Empty;
+            let mut answers = vec![];
+            for &v in &arrivals {
+                memory = memory.hear(kind, v).unwrap();
+                answers.push(memory.verdict())
+            }
+            if native {
+                assert_eq!(stream(&["gaps", flag], &arrivals), answers)
+            }
+            list(answers)
+        };
+        println!(
+            "{case},{},{},{},{},{},{},{}",
+            if closed { "closed" } else { "fresh" },
+            list(frames),
+            list(light),
+            list(physical),
+            list(&arrivals),
+            judge(Record::Level, "levels"),
+            judge(Record::Rise, "rises")
+        );
+    }
+}

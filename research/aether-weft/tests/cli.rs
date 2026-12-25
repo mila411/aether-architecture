@@ -48,3 +48,15 @@ fn bad_commands_leave_no_batch_output() {
         assert!(r.stdout.is_empty());
     }
 }
+
+#[test]
+fn the_same_two_levels_carry_different_evidence_if_a_dark_interval_is_known() {
+    let x = ok(&["rises"], "2\n0\n2\n");
+    assert_eq!(x, "2\n2\n");
+    assert_eq!(ok(&["gaps", "levels"], &x), "possible\npossible\n");
+    assert_eq!(ok(&["gaps", "rises"], &x), "possible\nruled-out\n");
+    assert_eq!(ok(&["rises"], "2\n2\n2\n"), "2\n");
+    assert!(ok(&["rises"], "0\n0\n").is_empty());
+    assert!(ok(&["gaps", "rises"], "").is_empty());
+    assert!(!run(&["gaps", "rises"], "0\n").status.success());
+}

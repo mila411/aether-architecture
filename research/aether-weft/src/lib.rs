@@ -4,6 +4,7 @@
 //! The instruments and comparison with fresh choices are separate.
 pub mod elastic;
 pub mod evidence;
+pub mod gaps;
 mod motion;
 pub mod string;
 pub use motion::{Cell, Material, Pocket, Site, A, B, EMPTY, HEAD, PAIR, UNIT};

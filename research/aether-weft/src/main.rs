@@ -2,6 +2,7 @@
 use aether_weft::{
     elastic::{twin, Branch},
     evidence::{initial, Eye, Lab},
+    gaps::{Memory, Onset, Record},
     harvest, relay,
     string::StringField,
     Cell, Material, Result, Ring, Site, EMPTY,
@@ -19,6 +20,9 @@ fn level(s: &str) -> Result<Vec<i32>> {
     s.split_whitespace()
         .map(|x| x.parse().map_err(|_| "invalid reading"))
         .collect()
+}
+fn point(s: &str) -> Result<i32> {
+    s.trim().parse().map_err(|_| "expected one level")
 }
 fn list<T: ToString>(items: impl IntoIterator<Item = T>) -> String {
     items
@@ -139,6 +143,27 @@ fn run() -> Result<()> {
                     "leans-fresh"
                 };
                 reply(&mut out, &format!("{label} {p} {q} {}", state.total()))
+            })
+        }
+        ["rises"] => {
+            let mut edge = Onset::default();
+            listen(|text| {
+                if let Some(v) = edge.sample(point(text)?)? {
+                    reply(&mut out, &v.to_string())?;
+                }
+                Ok(())
+            })
+        }
+        ["gaps", kind @ ("levels" | "rises")] => {
+            let record = if *kind == "levels" {
+                Record::Level
+            } else {
+                Record::Rise
+            };
+            let mut memory = Memory::Empty;
+            listen(|text| {
+                memory = memory.hear(record, point(text)?)?;
+                reply(&mut out, memory.verdict())
             })
         }
         ["receipt"] => listen(|text| {

@@ -1,0 +1,8 @@
+case,rule,frames,light,physical,delivered,levels,rises
+fixed,closed,3 26 26 26 26 26,2 2 2 2 2,2,2,possible,possible
+replay,closed,3 26 26 26 26 26,2 2 2 2 2,2,2 2,possible possible,possible ruled-out
+natural,fresh,0 23 36 23,2 0 2,2 2,2 2,possible possible,possible ruled-out
+cross,fresh,0 28 10 23,4 0 2,4 2,4 2,possible possible,possible ruled-out
+late,fresh,0 28 10 17 5 23,4 0 -4 0 2,4 -4 2,4 -4 2,possible possible ruled-out,possible possible ruled-out
+lost,fresh,0 28 10 17 5 23,4 0 -4 0 2,4 -4 2,4 2,possible possible,possible ruled-out
+return,closed,5 28 10 17 5 28,4 0 -4 0 4,4 -4 4,4 -4 4,possible possible possible,possible possible possible

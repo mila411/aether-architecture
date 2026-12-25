@@ -18,6 +18,8 @@ const FILES:&[(&str,usize,&str,u64)]=&[
 ("echo_counts",63,"sites,steps,distinct,preparations,p_supported,p_total,q_supported,q_total",0xaf1afe4f21306e41),
 ("echoes",660,"half,sites,steps,unsigned,energy,preparations,compatible,denominator,accuracy",0xa7ac562351247c5),
 ("forever",5,"eye,words,overlap,mimic,total,accuracy,compatible",0x8d1246451a2f3d25),
+("gaps",300,"supply,frame,memory,immediate,numerator,denominator,eventual",0x1756c77f22dcc9ce),
+("rises",7,"case,rule,frames,light,physical,delivered,levels,rises",0xea285c1573cadcf7),
 ("graph",46,"id,cells,light,closed,fixed,population,field,point,magnitude,presence",0xd8e566a89796559e),
 ("incoming",342,"source,destination,ways,closed",0x7d94bcf1c188ed72),
 ("judges",28,"case,sample,reading,verdict,closed,fresh,total",0xa49290a772c8f88d),
@@ -77,7 +79,7 @@ fn inventory() {
         }
         rows += count;
     }
-    assert_eq!(rows, 9481);
+    assert_eq!(rows, 9788);
     println!(
         "{} tables, {rows} rows. {}",
         FILES.len(),
@@ -437,6 +439,153 @@ fn take() {
 
 /// Rebuild each conditional transition by 16 assignments, verify all
 /// integer boundary equations and sum the common infinite traces.
+// Check every hitting probability by summing the sixteen explicit
+// assignments. Record the history category separately from the observer.
+fn gaps(states: &[Row], edges: &[Vec<usize>], closed: &[usize]) {
+    let light: Vec<_> = states.iter().map(|r| field(&r[2])[0]).collect();
+    let data = rows("gaps");
+    let mut total = 0;
+    for (supply, want, den) in [
+        ("all", 113, 192),
+        ("lit", 103, 637),
+        ("unmarked", 23, 735),
+        ("marked", 8, 15),
+    ] {
+        let mut q = Map::new();
+        for r in data.iter().filter(|r| r[0] == supply) {
+            assert_eq!(number(&r[5]), den);
+            let a = number(&r[4]);
+            assert!(a <= den && (a as f64 / den as f64 - real(&r[6])).abs() < 1e-12);
+            assert!(q
+                .insert((number(&r[1]), r[2].as_str()), (a, number(&r[3])))
+                .is_none());
+        }
+        let mut seen = Set::new();
+        let mut stack = vec![];
+        for i in 0..16 {
+            assert_eq!(q[&(i, "Empty")].0, want);
+            stack.push((i, "Empty"));
+        }
+        let mut back = Map::new();
+        let mut path = Set::new();
+        while let Some(key @ (i, m)) = stack.pop() {
+            if !seen.insert(key) {
+                continue;
+            }
+            let mut sum = 0;
+            let mut hits = 0;
+            for &j in &edges[i] {
+                let y = light[j].abs();
+                let sampled = match supply {
+                    "all" => true,
+                    "lit" => y != 0,
+                    _ => light[i] == 0 && y != 0,
+                };
+                let next = if !sampled {
+                    m
+                } else if supply == "marked" {
+                    match (m, y) {
+                        ("Empty", 2) => "Single",
+                        ("Empty" | "Many", 4) => "Many",
+                        _ => "out",
+                    }
+                } else if y == 2 {
+                    if m == "Many" {
+                        "out"
+                    } else {
+                        "Twos"
+                    }
+                } else {
+                    match m {
+                        "Empty" => "First",
+                        "Twos" => "out",
+                        _ => "Many",
+                    }
+                };
+                if next == "out" {
+                    sum += den;
+                    hits += 1;
+                    path.insert(key);
+                } else {
+                    let k = (j, next);
+                    sum += q[&k].0;
+                    stack.push(k);
+                    back.entry(k).or_insert_with(Set::new).insert(key);
+                }
+            }
+            assert_eq!((sum, hits), (16 * q[&key].0, q[&key].1))
+        }
+        assert_eq!(seen.len(), q.len());
+        let mut work: Vec<_> = path.iter().copied().collect();
+        while let Some(k) = work.pop() {
+            if let Some(s) = back.get(&k) {
+                for &p in s {
+                    if path.insert(p) {
+                        work.push(p)
+                    }
+                }
+            }
+        }
+        for (k, (x, _)) in &q {
+            assert_eq!(*x != 0, path.contains(k))
+        }
+        total += seen.len();
+    }
+    assert_eq!(total, data.len());
+    let trials = rows("rises");
+    for row in &trials {
+        let ids: Vec<_> = row[2].split_whitespace().map(number).collect();
+        assert!(ids[0] < 16);
+        for v in ids.windows(2) {
+            assert!(edges[v[0]].contains(&v[1]));
+            if row[1] == "closed" {
+                assert_eq!(closed[v[0]], v[1])
+            }
+        }
+        let values = ids.iter().map(|&i| light[i]).collect::<Vec<_>>();
+        assert_eq!(values[1..], field(&row[3]));
+        let peaks = values
+            .windows(2)
+            .filter(|w| w[0] == 0 && w[1] != 0)
+            .map(|w| w[1])
+            .collect::<Vec<_>>();
+        assert_eq!(peaks, field(&row[4]));
+        let received = field(&row[5]);
+        match row[0].as_str() {
+            "lost" => assert_eq!(received, [peaks[0], peaks[2]]),
+            "replay" => assert_eq!(received, [peaks[0], peaks[0]]),
+            _ => assert_eq!(received, peaks),
+        }
+        // Directly match the messages against all closed cycles with
+        // arbitrary omissions. This check knows no reader states.
+        for col in [6, 7] {
+            let mut current: Set<_> = (0..16).collect();
+            let mut answers = vec![];
+            for &v in &received {
+                let mut visited = Set::new();
+                let mut next = Set::new();
+                for mut i in current {
+                    while visited.insert(i) {
+                        let j = closed[i];
+                        if light[j] == v && (col == 6 || light[i] == 0) {
+                            next.insert(j);
+                        }
+                        i = j;
+                    }
+                }
+                current = next;
+                answers.push(if current.is_empty() {
+                    "ruled-out"
+                } else {
+                    "possible"
+                });
+            }
+            assert_eq!(row[col], answers.join(" "));
+        }
+    }
+    assert_eq!(trials[1][5..], trials[2][5..]);
+    assert_ne!(trials[1][4], trials[2][4])
+}
 fn verdict() {
     let states = rows("graph");
     let raw = states.iter().map(|r| cells(&r[1])).collect::<Vec<_>>();
@@ -477,6 +626,7 @@ fn verdict() {
         can = edges.iter().map(|r| r.iter().any(|&i| can[i])).collect()
     }
     assert!(can.into_iter().all(|x| x));
+    gaps(&states, &edges, &closes);
     let curves = rows("curves");
     for (sensor, record) in rows("forever").iter().enumerate() {
         let label: Vec<Vec<i16>> = raw
@@ -655,5 +805,5 @@ fn main() {
     verdict();
     eyes();
     elasticity();
-    println!("Recounted the old packets, both lamp phases, 3,556 masks, 46 hidden states, five inference ceilings, reader contacts and optical twins.");
+    println!("Recounted the old packets, both lamp phases, 3,556 masks, 46 hidden states, five inference ceilings, missed observations, reader contacts and optical twins.");
 }
