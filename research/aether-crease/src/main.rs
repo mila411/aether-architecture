@@ -18,6 +18,7 @@ const HELP: &str = "Crease · a path changed by its own light
   crease arms short-drag long-drag          use pinned to lock either end
   crease shaft NAME age
   crease sweep drag storage initial-delay
+  crease race moving|fixed                 order at nine tenths of a turn
   crease constant                          test every common fixed delay
   crease prove ROUTE REGION
   crease work ROUTE REGION
@@ -26,7 +27,7 @@ ROUTE     shared, twins, pinned, matched, diverted, locked
 NAME      a route or swap, direct, soft, stiff, elastic, massive, meter, positive, negative, neutral
 REGION    nominal, box, meter, positive, negative, neutral
 Proof is defined on the first four routes. Work also handles the last two.
-The only work record is one W per certified complete turn.";
+Work emits one W per certified full turn. Race emits shaft names in passing order.";
 fn value<T: FromStr>(arg: &str) -> Result<T> {
     arg.parse().map_err(|_| "invalid number")
 }
@@ -118,6 +119,11 @@ fn run(args: &[&str]) -> Result<()> {
             },
             64.,
         )?,
+        ["race", mode @ ("moving" | "fixed")] => {
+            for label in aether_crease::proof::race()?.order(*mode == "fixed")? {
+                println!("{label}")
+            }
+        }
         ["constant"] => {
             let control = stationary();
             let (c, b) = control.exclusion();

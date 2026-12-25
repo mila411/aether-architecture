@@ -474,16 +474,24 @@ impl Run {
     }
     /// Diagnostic. Unit turns have no feedback into propagation.
     pub fn crossing(&self, i: usize) -> Result<Option<f64>> {
+        self.passage(i, 1.)
+    }
+    /// First passage of a positive mark on the interpolated trace.
+    /// An absent mark only describes this trace through HORIZON.
+    pub fn passage(&self, i: usize, mark: f64) -> Result<Option<f64>> {
+        if !mark.is_finite() || mark <= 0. {
+            return Err("require a positive work mark");
+        }
         if i >= 3 {
             return Err("unknown load");
         }
-        if self.end().turns[i] < 1. {
+        if self.end().turns[i] < mark {
             return Ok(None);
         }
         let (mut lo, mut hi) = (0., HORIZON);
         for _ in 0..48 {
             let m = (lo + hi) / 2.;
-            if self.at(m)?.turns[i] < 1. {
+            if self.at(m)?.turns[i] < mark {
                 lo = m
             } else {
                 hi = m

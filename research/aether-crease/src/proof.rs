@@ -378,14 +378,17 @@ pub struct Stationary {
 }
 
 pub fn stationary() -> Stationary {
+    stationary_for(Region::Box.setting(), 1024)
+}
+
+fn stationary_for(spec: Setting, n: i128) -> Stationary {
     let Setting {
         storage,
         share,
         overlap,
         drag,
         ..
-    } = Region::Box.setting();
-    let n = 1024;
+    } = spec;
     let mut moments = [[ZERO; 4]; 2];
     let mut returns = [ZERO; 2];
     let dose = source(n, storage, |p| {
@@ -464,5 +467,140 @@ impl Stationary {
             enclosure.hull(self.at(d)[1])
         });
         (c, b)
+    }
+}
+
+/// Integrate work through a finite cut. In the fixed case an absorber
+/// acts on the whole bundle and the two branches have independent delays.
+/// The cut belongs to the proof. Neither mechanical drive encounters it.
+fn prefix<const N: usize>(cut: I, mut trials: [[I; 2]; N], moving: bool) -> [Bound; 2] {
+    let Setting {
+        storage,
+        share,
+        drag,
+        overlap,
+        ..
+    } = Region::Nominal.setting();
+    let weight = overlap.scaled(2) * (share * (ONE - share)).root();
+    let mut totals = [[ZERO; 2]; N];
+    let n = 1024;
+    source(n, storage, |p| {
+        if p.left.low >= cut.high {
+            return;
+        }
+        let (growth, k) = distortion(p.power[0] + p.power[1], drag);
+        let factor = if moving { ONE } else { k.root() };
+        for (delays, work) in trials.iter_mut().zip(&mut totals) {
+            for i in 0..2 {
+                let start = p.left + delays[i];
+                if start.low >= cut.high {
+                    continue;
+                }
+                if moving {
+                    delays[i] = delays[i] + growth.over(n)
+                }
+                let stop = p.right + delays[i];
+                let [b, hb] = direct_and_filtered(start.hull(stop));
+                let w = if i == 0 { ZERO } else { storage };
+                let cross = (ONE - w) * p.f * b + w * p.y * hb;
+                let rate = (ONE - share) * k * p.power[i] - weight * factor * cross;
+                // A panel straddling the last received ray may contribute
+                // any fraction. The signed cross term can dominate the rate.
+                let increment = if stop.high <= cut.low {
+                    rate
+                } else {
+                    rate.hull(ZERO)
+                };
+                work[i] = work[i] + increment.over(n);
+            }
+        }
+    });
+    let work = totals
+        .into_iter()
+        .reduce(|a, b| [a[0].hull(b[0]), a[1].hull(b[1])])
+        .unwrap();
+    // Integrate the local lamps through the same cut. Subtract the
+    // exact tail of b² and the stored 2X²/λ in the filtered branch.
+    let y = RATE.scaled(2) * (cut + rational(1, 2));
+    let series = (1..=4).rev().fold(ONE, |s, m| ONE + (s * y).over(m));
+    let tail = y.decay() * series * rational(24 * 5_i128.pow(5), 25 * 4_i128.pow(5));
+    let lamp = rational(2797, 640) * RATE.decay() - tail;
+    let [b, hb] = direct_and_filtered(cut);
+    [
+        work[0] + share * lamp,
+        work[1] + share * (lamp - storage * (b + hb).square() * rational(5, 4)),
+    ]
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Race {
+    pub moving: [Bound; 2],
+    pub delays: [Bound; 2],
+    pub left: [Bound; 2],
+    pub right: [Bound; 2],
+    pub moving_prefix: [Bound; 2],
+    pub fixed_prefix: [Bound; 2],
+}
+
+/// Do any two stationary paths give exactly the same lifetime travel
+/// as the nominal moving arm, even when fractions of turns are retained?
+/// At a 9/10 mark, which drive gets there first in each installation?
+pub fn race() -> Result<Race> {
+    let nominal = Region::Nominal.setting();
+    let [_, b, c] = prove(Region::Nominal, Route::Shared, 4096)?.travel;
+    let moving = [b, c];
+    let moving_prefix = prefix(rational(21, 2), [[nominal.lag; 2]], true);
+    let fixed = stationary_for(nominal, 4096);
+    let endpoints = [[323, 330], [719, 727]];
+    let endpoint = |i: usize, j: usize| rational(endpoints[i][j], 100);
+    let left = std::array::from_fn(|i| fixed.at(endpoint(i, 0))[i]);
+    let right = std::array::from_fn(|i| fixed.at(endpoint(i, 1))[i]);
+    let delays = std::array::from_fn(|i| endpoint(i, 0).hull(endpoint(i, 1)));
+    // Only the absorber is common. It sees the light before either
+    // delay. Cover each coordinate independently, then take the hull.
+    const PIECES: usize = 32;
+    let panels = std::array::from_fn(|j| {
+        std::array::from_fn(|i| {
+            let [l, h] = endpoints[i];
+            let pieces = PIECES as i128;
+            let at = |k: usize| rational(l * pieces + (h - l) * k as i128, 100 * pieces);
+            at(j).hull(at(j + 1))
+        })
+    });
+    let fixed_prefix = prefix::<PIECES>(rational(181, 16), panels, false);
+    // Disjoint bounds bracket an exact match for each continuous
+    // response. Only after that check is the reversed order meaningful.
+    for i in 0..2 {
+        if !(left[i].high < moving[i].low && moving[i].high < right[i].low) {
+            return Err("the static paths do not bracket both targets");
+        }
+    }
+    Ok(Race {
+        moving,
+        delays,
+        left,
+        right,
+        moving_prefix,
+        fixed_prefix,
+    })
+}
+
+impl Race {
+    /// Use only the order in which two calibrated work marks are
+    /// reached. Positive power makes both travels monotone.
+    pub fn order(&self, fixed: bool) -> Result<[&'static str; 2]> {
+        let [b, c] = if fixed {
+            self.fixed_prefix
+        } else {
+            self.moving_prefix
+        };
+        let mark = 9 * SCALE / 10;
+        if b.low > mark && c.high < mark && self.moving[1].low > mark {
+            Ok(["B", "C"])
+        } else if c.low > mark && b.high < mark && self.moving[0].low > mark {
+            Ok(["C", "B"])
+        } else {
+            Err("order not certified")
+        }
     }
 }

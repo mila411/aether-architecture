@@ -28,6 +28,8 @@ const FILES:&[(&str,usize,&str,u64)]=&[
     ("ports",12,"history,matched,primary,signal,reply",0xf69e2b9f2955535),
     ("profiles",1028,"history,x,launch,incident,arrival,primary,length,speed,witness,charge1,charge2,positive,negative",0xfc1752668a744c14),
     ("projection",205,"route,projection,a,b,c,path_b,path_c,drag_work",0xaa4c3d1bd013f295),
+    ("race",6,"metric,b_lo,b_hi,c_lo,c_hi,scale",0x98b843ad5f6f0472),
+    ("replica",315,"steps,mark,delay_b,delay_c,moving_b,moving_c,fixed_b,fixed_c,pass_b,pass_c,static_b,static_c",0xd52a4e15803705e5),
     ("response",132,"parameter,value,steps,b,c,path,peak_path,drag_work,taken,remainder",0xbdca79fb6b006b6c),
     ("responses",960,"case,age,lag,short,long,power_one,power_two,store_one,store_two,turn_one,turn_two,heat,absorbed,pending",0x492120df4adb8239),
     ("turns",2895,"case,age,a,b,c,path_b,path_c,launch_b,launch_c,drag_work,spring,kinetic,outbound,inbound,stores,source,escaped",0x4546d13615768939),
@@ -92,7 +94,7 @@ fn collect(root: &Path, fresh: Option<&Path>) -> Tables {
         out.insert(key.to_owned(), body);
     }
     let rows = out.values().map(Vec::len).sum::<usize>();
-    assert_eq!(rows, 10777);
+    assert_eq!(rows, 11098);
     println!(
         "{} tables, {rows} rows. {}",
         FILES.len(),
@@ -251,6 +253,9 @@ fn lamp(t: f64) -> [f64; 2] {
     ]
 }
 fn independent(z: Rig, n: usize) -> [f64; 5] {
+    by_age(z, n, f64::INFINITY)
+}
+fn by_age(z: Rig, n: usize, cut: f64) -> [f64; 5] {
     let h = 1. / n as f64;
     let mix = |i: usize, left: f64, right: f64| {
         if i == 0 {
@@ -260,8 +265,9 @@ fn independent(z: Rig, n: usize) -> [f64; 5] {
         }
     };
     let mut work = [0.; 2];
-    for j in 0..(z.delay * n as f64).ceil() as usize {
-        let width = h.min(z.delay - j as f64 * h);
+    let before = cut.min(z.delay);
+    for j in 0..(before * n as f64).ceil() as usize {
+        let width = h.min(before - j as f64 * h);
         let [b, c] = lamp(j as f64 * h + width / 2.);
         for (i, w) in work.iter_mut().enumerate() {
             *w += width * z.share * mix(i, b * b, c * c)
@@ -272,6 +278,9 @@ fn independent(z: Rig, n: usize) -> [f64; 5] {
     let mut a = 0.;
     let keep = (-0.4 * h).exp();
     for j in 0..36 * n {
+        if clock[0] >= cut && clock[1] >= cut {
+            break;
+        }
         let u = (j as f64 + 0.5) * h;
         let va = 0.5 * ((1. + 8. * u.powi(4) * (-2. * u).exp()).sqrt() - 1.);
         let f = va / std::f64::consts::SQRT_2;
@@ -294,14 +303,15 @@ fn independent(z: Rig, n: usize) -> [f64; 5] {
                 "diverted" => (h, 0.),
                 _ => (h / k, k),
             };
-            let [b, c] = lamp(clock[i] + step * 0.5);
+            let span = step.min((cut - clock[i]).max(0.));
+            let [b, c] = lamp(clock[i] + span * 0.5);
             let drive = |l: f64, r: f64| {
                 let primary = z.share.sqrt() * l;
                 let reaction = (1. - z.share).sqrt() * attenuation * r;
                 (primary - z.cosine * reaction).powi(2)
                     + (1. - z.cosine * z.cosine) * reaction * reaction
             };
-            work[i] += step * mix(i, drive(b, f), drive(c, hf));
+            work[i] += span * mix(i, drive(b, f), drive(c, hf));
             clock[i] += step;
         }
     }
@@ -346,6 +356,64 @@ fn constant(t: &Tables) {
     // The two outputs can use different extra delays downstream of
     // the same absorber. Reproduce the two marks with a stationary pair.
     assert!(get(&rows[15], 1) < 1. && get(&rows[27], 2) > 1.);
+}
+
+// Independent integrations of all four histories at the reported
+// crossings. Times are laboratory checks. The observable is order.
+fn race(t: &Tables) {
+    let rows = &t["race"];
+    let edge = |i: usize, j: usize| get(&rows[i], j) / get(&rows[i], 5);
+    for (i, name) in ["moving", "delay", "left", "right", "at_10.5", "at_11.3125"]
+        .iter()
+        .enumerate()
+    {
+        assert_eq!(rows[i][0], *name);
+    }
+    let line = |delay| Rig {
+        delay,
+        ..normal("matched")
+    };
+    let inside = |i, j, x: f64| assert!((edge(i, j)..=edge(i, j + 1)).contains(&x));
+    let shared = normal("shared");
+    let base = independent(shared, 512);
+    let early = by_age(shared, 512, 10.5);
+    for k in 0..2 {
+        let j = 2 * k + 1;
+        assert!(edge(2, j + 1) < edge(0, j) && edge(0, j + 1) < edge(3, j));
+        inside(0, j, base[k + 1]);
+        inside(4, j, early[k + 1]);
+        for l in 0..=8 {
+            let d = edge(1, j) + (edge(1, j + 1) - edge(1, j)) * (l as f64 / 8.);
+            let z = line(d);
+            if l == 0 || l == 8 {
+                inside(if l == 0 { 2 } else { 3 }, j, independent(z, 512)[k + 1]);
+            }
+            inside(5, j, by_age(z, 512, 11.3125)[k + 1]);
+        }
+    }
+    assert!(edge(4, 1) > 0.9 && edge(4, 4) < 0.9 && edge(5, 2) < 0.9 && edge(5, 3) > 0.9);
+    for r in &t["replica"] {
+        let q = get(r, 1);
+        inside(1, 1, get(r, 2));
+        inside(1, 3, get(r, 3));
+        for k in 0..2 {
+            close(get(r, 4 + k), get(r, 6 + k), 2e-10);
+            close(get(r, 4 + k), base[k + 1], 2e-6);
+            for j in [8 + k, 10 + k] {
+                if r[j] == "none" {
+                    assert!(q > get(r, 4 + k));
+                } else {
+                    let z = if j < 10 { shared } else { line(get(r, k + 2)) };
+                    let t = get(r, j);
+                    let y = by_age(z, 256, t);
+                    close(y[k + 1], q, 5e-5);
+                }
+            }
+        }
+        if q == 0.9 {
+            assert!(get(r, 8) < get(r, 9) && get(r, 10) > get(r, 11))
+        }
+    }
 }
 
 fn shafts(t: &Tables) {
@@ -596,6 +664,7 @@ fn main() {
     arms(&tables);
     shafts(&tables);
     constant(&tables);
+    race(&tables);
     reports(&tables);
-    println!("Checked optical pairs, feedback, arm motion, receiving loads, fixed delays, corner trials and physical receipts.");
+    println!("Checked optical pairs, feedback, arm motion, receiving loads, fixed delays, races, corner trials and physical receipts.");
 }

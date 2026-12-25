@@ -279,3 +279,35 @@ fn the_delay_enclosure_includes_all_material_corners() {
         }
     }
 }
+
+#[test]
+fn identical_fractional_totals_can_hide_a_reversal_in_the_order_of_passage() {
+    let r = aether_crease::proof::race().unwrap();
+    assert_eq!(r.order(false), Ok(["B", "C"]));
+    assert_eq!(r.order(true), Ok(["C", "B"]));
+    let moving = run("shared");
+    let b = Setup {
+        delay: 3.266904386,
+        ..Setup::on(Matched)
+    }
+    .run(128)
+    .unwrap();
+    let c = Setup {
+        delay: 7.229725275,
+        ..Setup::on(Matched)
+    }
+    .run(128)
+    .unwrap();
+    close(b.end().turns[1], moving.end().turns[1], 1e-9);
+    close(c.end().turns[2], moving.end().turns[2], 1e-9);
+    close(b.end().heat, moving.end().heat, 1e-10);
+    close(c.end().heat, moving.end().heat, 1e-10);
+    assert!(moving.passage(1, 0.9).unwrap().unwrap() < moving.passage(2, 0.9).unwrap().unwrap());
+    assert!(b.passage(1, 0.9).unwrap().unwrap() > c.passage(2, 0.9).unwrap().unwrap());
+    for i in 1..=2 {
+        assert_eq!(moving.passage(i, 1.).unwrap(), moving.crossing(i).unwrap());
+    }
+    for mark in [f64::NAN, -1., 0., f64::INFINITY] {
+        assert!(b.passage(1, mark).is_err())
+    }
+}

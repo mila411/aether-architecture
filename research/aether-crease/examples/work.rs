@@ -271,3 +271,67 @@ pub fn delivery(native: bool) {
         }
     }
 }
+
+/// Each pair of columns at the two prefix cuts can certify order without
+/// exposing the cut or traversal times to the receiver.
+pub fn race() {
+    let r = aether_crease::proof::race().unwrap();
+    println!("metric,b_lo,b_hi,c_lo,c_hi,scale");
+    for (label, [b, c]) in [
+        ("moving", r.moving),
+        ("delay", r.delays),
+        ("left", r.left),
+        ("right", r.right),
+        ("at_10.5", r.moving_prefix),
+        ("at_11.3125", r.fixed_prefix),
+    ] {
+        println!("{label},{},{},{},{},{SCALE}", b.low, b.high, c.low, c.high);
+    }
+}
+
+fn fitted(
+    steps: u32,
+    target: f64,
+    mut lo: f64,
+    mut hi: f64,
+    i: usize,
+) -> (f64, aether_crease::drive::Run) {
+    let line = |delay| {
+        Setup {
+            delay,
+            ..Setup::on(Matched)
+        }
+        .run(steps)
+        .unwrap()
+    };
+    assert!(line(lo).end().turns[i] < target && line(hi).end().turns[i] > target);
+    for _ in 0..36 {
+        let mid = (lo + hi) / 2.;
+        if line(mid).end().turns[i] < target {
+            lo = mid
+        } else {
+            hi = mid
+        }
+    }
+    let delay = (lo + hi) / 2.;
+    (delay, line(delay))
+}
+
+/// A numerical representative of the exact pair. Delays are fitted
+/// outside both trials. Each run has a fixed, independent preparation.
+pub fn replica() {
+    println!("steps,mark,delay_b,delay_c,moving_b,moving_c,fixed_b,fixed_c,pass_b,pass_c,static_b,static_c");
+    for n in [32, 64, 128] {
+        let moving = Setup::default().run(n).unwrap();
+        let [_, b, c] = moving.end().turns;
+        let (db, bline) = fitted(n, b, 3.23, 3.30, 1);
+        let (dc, cline) = fitted(n, c, 7.19, 7.27, 2);
+        let fixed_b = bline.end().turns[1];
+        let fixed_c = cline.end().turns[2];
+        for i in 1..=105 {
+            let q = i as f64 / 100.;
+            let pass = |r: &aether_crease::drive::Run, j| mark(r.passage(j, q).unwrap());
+            println!("{n},{q:.2},{db:.12},{dc:.12},{b:.12},{c:.12},{fixed_b:.12},{fixed_c:.12},{},{},{},{}",pass(&moving,1),pass(&moving,2),pass(&bline,1),pass(&cline,2));
+        }
+    }
+}

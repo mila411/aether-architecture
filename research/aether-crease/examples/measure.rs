@@ -54,6 +54,8 @@ fn main() {
         "map" => work::map(),
         "projection" => work::projection(),
         "constant" => work::constant(),
+        "race" => work::race(),
+        "replica" => work::replica(),
         "response" => work::response(),
         "delivery" => work::delivery(false),
         "ports-native" => light::ports(true),

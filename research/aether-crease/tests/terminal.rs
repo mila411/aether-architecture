@@ -83,6 +83,7 @@ fn malformed_requests_cannot_be_interpreted_as_no_work() {
     for args in [
         &["work", "unknown", "box"],
         &["work", "pinned", "bad"],
+        &["race", "unknown"],
         &["shaft", "meter", "NaN"],
         &["arms", "0", "1"],
         &["line", "two", "2"],
