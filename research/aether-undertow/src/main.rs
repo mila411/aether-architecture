@@ -1,9 +1,10 @@
 #![forbid(unsafe_code)]
+use aether_undertow::rotor::{Material, Medium};
 use aether_undertow::{Launch, Mouth, Profile, Reading, Sheet};
 use std::io::{self, Read};
 use std::process::ExitCode;
 
-const USAGE:&str="undertow demo | frame A|B|P|Q X T | draw X T U... | capture A|B|P|Q | resume X FLIGHT [COLUMN] | port LABEL X TICK|off WORK | send LABEL X TICK|off WORK PRICE";
+const USAGE:&str="undertow demo | frame A|B|P|Q X T | draw X T U... | capture A|B|P|Q | resume X FLIGHT [COLUMN] | port LABEL X TICK|off WORK | send LABEL X TICK|off WORK PRICE | rotor SIGN DIRECTIONS RATE FREQUENCY";
 
 fn number(s: &str) -> Result<f64, &'static str> {
     s.parse::<f64>()
@@ -76,6 +77,39 @@ fn run(args: &[&str]) -> Result<(), &'static str> {
                     r.load,
                     r.energy()
                 );
+            }
+        }
+        ["rotor", s, n, r, w] => {
+            let r = r.parse::<usize>().map_err(|_| "invalid step count")?;
+            let mut world = Medium::new(
+                s.parse().map_err(|_| "invalid sign")?,
+                n.parse().map_err(|_| "invalid directions")?,
+                r,
+                Material {
+                    frequency: number(w)?,
+                    ..Material::default()
+                },
+            )?;
+            println!("age,optical,internal,mechanical,total,radius_zero,radius_one,peak");
+            for j in 0..=2 * r {
+                if j > 0 {
+                    world.advance()?
+                }
+                if (j * 16) % r != 0 && j % r != 0 {
+                    continue;
+                }
+                let b = world.budget();
+                println!(
+                    "{:.8},{:.12},{:.12},{:.12},{:.12},{:.12},{:.12},{:.12}",
+                    j as f64 / r as f64,
+                    b.optical,
+                    b.internal,
+                    b.mechanical,
+                    b.total(),
+                    world.rotors()[0].radius(),
+                    world.rotors()[world.width() / 2].radius(),
+                    b.peak_radius
+                )
             }
         }
         ["demo"] => {
