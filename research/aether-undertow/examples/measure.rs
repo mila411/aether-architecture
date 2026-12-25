@@ -1,18 +1,42 @@
 #![forbid(unsafe_code)]
-use aether_undertow::Launch;
-
+mod bend;
+mod clients;
+mod contact;
+mod optics;
+mod rotations;
+mod weights;
 fn main() {
-    println!("launch,t,light,internal,energy");
-    for launch in Launch::ALL {
-        let p = launch.profile();
-        for j in 0..=128 {
-            let t = j as f64 / 8.;
-            let k = p.optical(t);
-            println!(
-                "{launch:?},{t},{k:.15},{:.15},{:.15}",
-                p.energy() - k,
-                p.energy()
-            );
+    match std::env::args().nth(1).as_deref() {
+        Some("launches") => optics::launches(),
+        Some("field") => optics::field(),
+        Some("bridge") => optics::bridge(),
+        Some("restart") => optics::restart(),
+        Some("histogram") => optics::histogram(),
+        Some("finite") => optics::finite(),
+        Some("aperture") => optics::aperture(),
+        Some("powers") => weights::powers(),
+        Some("weight") => weights::weight(),
+        Some("flows") => contact::flows(),
+        Some("contact") => contact::contact(),
+        Some("coherent") => contact::coherent(),
+        Some("geometry") => contact::geometry(),
+        Some("clock") => contact::clock(),
+        Some("surface") => contact::surface(),
+        Some("wires") => clients::wires(true),
+        Some("inline") => clients::wires(false),
+        Some("passages") => clients::passages(true),
+        Some("direct") => clients::passages(false),
+        Some("twins") => clients::twins(),
+        Some("routed") => clients::routed(),
+        Some("rotors") => rotations::rotors(),
+        Some("convergence") => rotations::convergence(),
+        Some("locations") => rotations::locations(),
+        Some("curves") => bend::curves(),
+        Some("spread") => bend::spread(),
+        Some("sphere") => bend::sphere(),
+        _ => {
+            eprintln!("choose launches, field, bridge, restart, histogram, finite, aperture, powers, weight, flows, contact, coherent, geometry, clock, surface, wires, inline, passages, direct, twins, routed, rotors, convergence, locations, curves, spread, sphere");
+            std::process::exit(2)
         }
     }
 }
