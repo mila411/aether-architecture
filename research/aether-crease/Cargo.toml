@@ -1,0 +1,23 @@
+[package]
+name = "aether-crease"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "Light changes its own return path. What can a reader and three shafts inherit?"
+publish = false
+autoexamples = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "crease"
+path = "src/main.rs"
+
+[[example]]
+name = "crease_measure"
+path = "examples/measure.rs"
+
+[dev-dependencies]
+aether-ebb = { path = "../aether-ebb" }
+aether-swell = { path = "../aether-swell" }
