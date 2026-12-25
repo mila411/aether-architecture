@@ -300,3 +300,58 @@ impl Line {
         self.offset + self.slope * y
     }
 }
+
+impl Mouth {
+    /// Read the three polarizations separately at x. At the mouth itself,
+    /// read outgoing rays. The only memory carried by a ray is its motion.
+    pub fn channels(
+        self,
+        p: &Profile,
+        x: f64,
+        t: f64,
+    ) -> Result<[crate::Reading; 3], &'static str> {
+        if !(x.abs() <= 4096. && t >= 0. && t <= p.length() * 12.) {
+            return Err("outside the channel probe");
+        }
+        let period = p.length();
+        let windows = self.openings(p)?;
+        let mut result = [crate::Reading::default(); 3];
+        let mut cuts = vec![-1., 0., 1.];
+        crate::field::crossings(&mut cuts, x, t);
+        let contact = |direction: f64| ((x - self.x) * direction).rem_euclid(period);
+        for dir in [-1., 1.] {
+            let mut distance = contact(dir);
+            while distance < t {
+                for w in &windows {
+                    for age in [w.from, w.to] {
+                        if t - age > distance {
+                            cuts.push(dir * distance / (t - age))
+                        }
+                    }
+                }
+                distance += period
+            }
+        }
+        sections(&mut cuts, |a, b| {
+            let c = (a + b) / 2.;
+            let d = contact(c.signum());
+            let mut i = 0;
+            // Follow this characteristic in chronological order. Between
+            // adjacent cuts all rays have the same sequence of exchanges.
+            for n in (0..=(t / period).floor() as usize).rev() {
+                let age = t - (d + period * n as f64) / c.abs();
+                if age < 0. {
+                    continue;
+                }
+                let u = p.light(self.x.rem_euclid(period), age);
+                if u < -self.work && i != 1 {
+                    i = 2 - i
+                } else if self.tick.is_some_and(|g| u > g) && i != 2 {
+                    i = 1 - i
+                }
+            }
+            result[i].add(a, b, p.at(x - a * t), p.at(x - b * t))
+        });
+        Ok(result)
+    }
+}

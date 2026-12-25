@@ -175,3 +175,82 @@ fn no_silent_truncation() {
     assert!(port(0.2).run(&p).unwrap().wire(0.).is_err());
     assert!(Current::pulse(&p, 2., 1., 11., 32).is_err());
 }
+
+#[test]
+fn no_difference_even_in_the_first_clock_itself() {
+    let m = Mouth {
+        x: 0.,
+        tick: Some(0.55),
+        work: 0.125,
+    };
+    let [s, d] = [S.profile(), D.profile()];
+    let a = m.run(&s).unwrap();
+    let b = m.run(&d).unwrap();
+    assert_eq!(a.wire(1. / 16.).unwrap(), "T");
+    assert_eq!(b.wire(1. / 16.).unwrap(), "TW");
+    close(a.clock, b.clock);
+    for (i, sign) in [-1., 1.].into_iter().enumerate() {
+        let w = a.transfers[0].window;
+        let t = (29. + sign * 41_f64.sqrt()) / 20.;
+        close(t, [w.from, w.to][i]);
+        for j in 0..100 {
+            let x = sign * t * j as f64 / 100.;
+            assert_eq!(s.at(x), d.at(x))
+        }
+    }
+    let w = b.transfers[1].window;
+    close(w.from, 10. + (1. + 33_f64.sqrt()) / 8.);
+    close(w.to, 12. + (65_f64.sqrt() - 1.) / 8.);
+    for i in 0..137 {
+        let x = 16. * i as f64 / 137.;
+        let a = m.channels(&s, x, 8.).unwrap();
+        let b = m.channels(&d, x, 8.).unwrap();
+        for j in 0..3 {
+            close(a[j].light, b[j].light);
+            close(a[j].energy, b[j].energy);
+            if j != 0 {
+                close(a[j].flux, b[j].flux)
+            }
+        }
+        close(a.iter().map(|r| r.light).sum(), 0.);
+        close(a.iter().map(|r| r.energy).sum(), 1. / 6.);
+    }
+    close(s.light(0., 12.), 0.);
+    close(d.light(0., 12.), -1. / 6.);
+}
+
+#[test]
+fn channel_resolved_measurements_sum_back_to_free_transport() {
+    for (p, m) in [
+        (
+            P.profile(),
+            Mouth {
+                tick: Some(0.4),
+                ..port(1. / 16.)
+            },
+        ),
+        (
+            A.profile(),
+            Mouth {
+                x: 4.5,
+                tick: Some(0.4),
+                work: 0.18,
+            },
+        ),
+    ] {
+        for t in [0., 1.3, 7., 12., 14., 20., 29.75] {
+            for i in -2..24 {
+                let x = m.x + i as f64 / 3.;
+                let expected = p.read(x, t);
+                let channels = m.channels(&p, x, t).unwrap();
+                close(channels.iter().map(|r| r.light).sum(), expected.light);
+                close(channels.iter().map(|r| r.energy).sum(), expected.energy);
+                close(channels.iter().map(|r| r.flux).sum(), expected.flux);
+                close(
+                    channels.iter().map(|r| r.energy_flux).sum(),
+                    expected.energy_flux,
+                );
+            }
+        }
+    }
+}

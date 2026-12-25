@@ -4,7 +4,7 @@ use aether_undertow::{Launch, Mouth, Profile, Reading, Sheet};
 use std::io::{self, Read};
 use std::process::ExitCode;
 
-const USAGE:&str="undertow demo | frame A|B|P|Q X T | draw X T U... | capture A|B|P|Q | resume X FLIGHT [COLUMN] | port LABEL X TICK|off WORK | send LABEL X TICK|off WORK PRICE | rotor SIGN DIRECTIONS RATE FREQUENCY";
+const USAGE:&str="undertow demo | frame A|B|P|Q|S|D X T | draw X T U... | capture A|B|P|Q|S|D | resume X FLIGHT [COLUMN] | port LABEL X TICK|off WORK | send LABEL X TICK|off WORK PRICE | rotor SIGN DIRECTIONS RATE FREQUENCY";
 
 fn number(s: &str) -> Result<f64, &'static str> {
     s.parse::<f64>()
@@ -18,6 +18,8 @@ fn launch(s: &str) -> Result<Profile, &'static str> {
         "B" => Launch::B,
         "P" => Launch::P,
         "Q" => Launch::Q,
+        "S" => Launch::S,
+        "D" => Launch::D,
         _ => return Err("unknown launch"),
     }
     .profile())

@@ -7,10 +7,12 @@ pub enum Launch {
     B,
     P,
     Q,
+    S,
+    D,
 }
 
 impl Launch {
-    pub const ALL: [Self; 4] = [Self::A, Self::B, Self::P, Self::Q];
+    pub const ALL: [Self; 6] = [Self::A, Self::B, Self::P, Self::Q, Self::S, Self::D];
 
     pub fn profile(self) -> Profile {
         let knots: &[i32] = match self {
@@ -19,6 +21,9 @@ impl Launch {
             Self::B => &[0, 1, 3, 2, 1, 0, -1, -2, -3, -1],
             Self::P => &[0, 1, 0, 1, 0, -1, 0, -1],
             Self::Q => &[0, 1, 0, -1, 0, 1, 0, -1],
+            // Equal incoming motion throughout the first turn of the clock.
+            Self::S => &[0, 1, 0, -1, 0, 1, 0, -1, 0, -1, 0, 1, 0, -1, 0, 1],
+            Self::D => &[0, 1, 0, 1, 0, -1, 0, -1, 0, -1, 0, -1, 0, 1, 0, 1],
         };
         Profile::new(knots.iter().copied().map(f64::from).collect()).unwrap()
     }
