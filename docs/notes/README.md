@@ -94,6 +94,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **20 · [Weft](ETHER_WEFT.md)** removes fresh choices at a collision. A reader and a hole give the same optical history. A second reader stops the motion while the light stays on. [Observatory](../weft/index.html) · [What survives missing dates](../weft/EVIDENCE.md) · [One expenditure](../weft/SWEEP.md) · [Evidence and replay](../weft/README.md)
 
+**21 · [Swell](ETHER_SWELL.md)** lets arrival and re-emission overlap. The mass that joins a ring sees identical motion under one and two crests. The light from a turning shaft can remove another turn already in progress. [Observatory](../swell/index.html) · [The price of reading](../swell/READING.md) · [A bounded transfer](../swell/WORK.md) · [Evidence and replay](../swell/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

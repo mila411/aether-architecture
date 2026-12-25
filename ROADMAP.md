@@ -114,9 +114,15 @@ An [alternating invariant](docs/riffle/SHELL.md) runs two complementary indicato
 
 The old [two lamps](docs/weft/MOTION.md) reject their inputs together on every other full flight. A [travelling crest](docs/weft/SWEEP.md) gives the first receptive worker one expenditure in 3,556 placements. The opportunity disappears after the debit. Other preparations can pay more than once. A missing transition and a repeated message defeat different readers.
 
-### Next construction · How does a collision know it is over?
+### Construction 21 · The second shaft is already turning
 
-1. **Remove the supplied end of a meeting.** In [Weft](docs/weft/MOTION.md) a site gets an exact count, a simultaneous grouping of triples and an instantaneous remainder. Give the encounter a duration and let arrival, binding and release overlap. Test whether local motion can separate two flashes without a supplied zero, threshold crossing or tick. Preserve exact sign and reflection controls. Compare a real second rise, a split pulse and the same notice heard twice. Charge any material that keeps the distinction. Ask whether a first withdrawal can still remove the next opportunity when one packet is already in flight.
+[Swell](docs/swell/README.md) removes the shared end of a collision. In a [bright ring](docs/swell/READING.md) a junction has the same entire velocity history under one crest and two. A comparison that spends the relative motion can steer opposite ways. After sustained reading, [both preparations](docs/swell/late.csv) show ten weak crests. One split source and two coherent sources can give [the same two outputs](docs/swell/LIGHT.md).
+
+[One system](docs/swell/WORK.md#a-whole-region-of-single-turns) uses the first shaft’s radiation to foreclose a second turn already in motion. Lock A from birth and B finishes. Light and heavy loads can let both finish or neither finish. The same [outside process](docs/swell/standby.csv) can hear a real second turn and a replay as the same event.
+
+### Next construction · Who keeps the long path long?
+
+1. **Remove the fixed delay.** In [Swell](docs/swell/READING.md#give-the-difference-to-a-reader) the long arm retains its length and the two drives retain their handedness. Let stored motion and the pressure of the waves change both paths continuously. Compare a drifting reader with a changed source, then couple that reader to the [return guide](docs/swell/WORK.md#make-the-shaft-itself-radiate). Test whether a worker that stalls partway through its turn can pass on an opportunity without a clock, a reset or a completion message. Charge any stable length, restoring force and lost motion.
 2. **Charge the comparison itself.** A free position in Vane stores a difference without potential energy. Limit [the response](docs/vane/saturation.csv), then let the position relax and give the waste heat somewhere to go. Can the second body act without the laboratory naming two episodes, summing outlets or supplying an inquiry? Compare [overlapping reads](docs/vane/wear.csv) and [an older light reference](docs/ember/tap_delay.csv).
 3. **Bring the two constructions into contact.** Wake dispenses with heat. Whether an isolated thermal patch can give usable correlated motion without a work account remains open. Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
 4. **Remove the common meeting step.** The [crossed spacing and delay trial](docs/foam/lattice.csv) exposes a preference for integer intersections. Preserve arrival energy and transport distance as far as possible while changing step size, update order and the treatment of crossings between samples. Test whether any [work after exit](docs/foam/index.html#survivor) survives those changes. Preserve failures to distinguish a [hidden worker](docs/kindling/services.csv) from a vanished one.
@@ -179,6 +185,8 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | The return of every light implies the return of the whole medium. | [Two elastic preparations](docs/weft/ELASTIC.md) agree optically forever. An incommensurate internal frequency prevents a full return in one. |
 | Two identical reports prove two switch-ons. | A [replayed notification](docs/weft/rises.csv) and a physical second flash can give the very same input. |
 | Equal division between neighbours rules out directional travel. | The [prepared motion](docs/weft/scales.csv) can lack reflection symmetry. At seven sites all 28 such words drift. At eight none do. |
+| The number of maxima counts the emissions. | [A split path](docs/swell/LIGHT.md) produces the same two outputs as two prepared sources. A resonator can give three maxima at no additional lifetime work downstream. |
+| Losing the next turn proves that the first worker succeeded. | [Heavy radiation](docs/swell/WORK.md) can stop both turns. Pure reflection can stop one without any useful work at the first site. |
 
 ## What changed with paid observation?
 

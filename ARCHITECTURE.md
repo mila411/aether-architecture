@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The twenty-two library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The twenty-three library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -51,6 +51,7 @@ The twenty-two library crates and their experiments form a family of models. The
 | [Undertow](research/aether-undertow/src/lib.rs) | A signed field over position and direction. Some materials also retain stationary motion | Periodic axis, evolution parameter, speed measure, preparation, optical average and response law | What difference can survive one identical optical present? |
 | [Riffle](research/aether-riffle/src/lib.rs) | Local signed sums, or unordered populations and a bound product in a separate material | Slot sizes, ring, fresh local draws, contact law, prepared budget and the instrument’s aperture | Can the same drawing reappear when no one remembers its direction? |
 | [Weft](research/aether-weft/src/lib.rs) | Counts of four transverse velocities, ordered bound pairs and immobilized products | Ring, rule for forming triples, equal splitting, occupancy test, instrument and preparation | What can a returning light tell us about who made the next choice? |
+| [Swell](research/aether-swell/src/lib.rs) | Continuous concentrations, transverse fields, junction velocities, optical stores and useful travel | Material couplings, prepared guides, geometry and the laboratory definition of a turn | Can a reader separate two flashes while the first reaction is still on its way? |
 
 ## Build a system from a consequence
 
@@ -109,6 +110,8 @@ In [Duet](research/aether-vigil/src/duet.rs) a routed beam goes to another ident
 [Riffle](docs/notes/ETHER_RIFFLE.md) discards direction at every [collision](research/aether-riffle/src/shell.rs). The next law receives just the sums. A separate [control](research/aether-riffle/src/retention.rs) retains the incoming slots to test how much evidence that buys. A parity of alternating sites survives even [one local contact at a time](research/aether-riffle/src/contact.rs). The [continuous controls](docs/riffle/CONTINUUM.md) distinguish the loss of a recovery from the absence of the initial blackout. In a [second population law](research/aether-riffle/src/bed.rs), the product records the site of a transfer while the mobile field records only the signed balance. [First-passage bounds](research/aether-riffle/src/passage.rs) use the old sites in the laboratory alone.
 
 [Weft](docs/notes/ETHER_WEFT.md) exchanges [local triples](research/aether-weft/src/motion.rs) and divides each species equally. The [ring](research/aether-weft/src/ring.rs) retains remainders and distinguishes simultaneous updates from a unique contact. It never supplies a draw. [One instrument](research/aether-weft/src/reading.rs) binds neutral motion. [Another](research/aether-weft/src/harvest.rs) immobilizes a positive unit. The [fresh-choice graph](research/aether-weft/src/evidence.rs) supplies a comparison outside the collision. Its observer can lose [even the dates of the readings](research/aether-weft/src/gaps.rs). Separate [elastic twins](research/aether-weft/src/elastic.rs) test whether the entire optical field certifies a return. A [periodic string](research/aether-weft/src/string.rs) prices a finite record that looks independent.
+
+[Swell](docs/notes/ETHER_SWELL.md) takes away the boundary of a collision. A [continuous reaction](research/aether-swell/src/melt.rs) tests the earlier ring. [Scalar](research/aether-swell/src/loop_line.rs) and [two-component](research/aether-swell/src/ellipse.rs) rings separate a body's motion from the light arriving on either side. The latter spends the difference on two drives. A [source fork](research/aether-swell/src/fork.rs) and a [resonator](research/aether-swell/src/resonator.rs) distinguish emissions, peaks and integrated energy. A [shaft](research/aether-swell/src/shaft.rs) radiates into the next job. A [separate integer calculation](research/aether-swell/src/enclosure.rs) encloses useful travel over a parameter region. The [inertial track](research/aether-swell/src/rack.rs) asks the same question of one body.
 
 ## Follow one observation through the code
 
@@ -183,6 +186,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - [Undertow](docs/undertow/TWINS.md) reuses Ebb’s process unmodified. One launch can pay both jobs. The [harness](research/aether-undertow/examples/clients.rs) can also start a new evolution process from a table of signed motions alone. That process receives the angular order. The standby receives only the sequence of paid closings.
 - [Riffle](docs/riffle/BED.md) uses a [process harness](research/aether-riffle/examples/ports.rs) to send individual signed samples to readers, six simultaneous levels to a different reader and W events to an unchanged Ebb standby. No reader gets the branch ordinals. The parent pairs two lamp outputs at equal or unequal dates. Replaying a chosen path demonstrates support. The [independent checker](tools/check_riffle.rs) recounts the distributions.
 - [Weft](docs/weft/CONTACT.md) splits each equal departure into two packets. The [driver](research/aether-weft/examples/peers.rs) routes counts between peers through local pipes. Separate processes receive only levels, undated rises or work notifications. The [order census](research/aether-weft/src/relay.rs) explores every reliable delivery order through six sites. The [checker](tools/check_weft.rs) recounts the closed orbits and verifies the evidence certificates without importing the crate.
+- [Swell](docs/swell/WORK.md#the-outside-process) projects continuously illuminated motion onto Weft’s old presence interface, sends paired powers to separate readers, and sends only certified whole turns to Ebb. The [driver](research/aether-swell/examples/peers.rs) compares each process with its in-memory counterpart. The [standalone checker](tools/check_swell.rs) recomputes optical and mechanical observations without calling the solver.
 
 ## Transport
 

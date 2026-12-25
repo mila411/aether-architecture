@@ -6,7 +6,23 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-two research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-three research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 21 · The second shaft is already turning
+
+[Remove the end of an encounter](../docs/notes/ETHER_SWELL.md). In a bright ring the contact exchanges power but cannot distinguish a one-crest world from a two-crest world. Give a second port access to the relative motion. Its two leaking stores can drive a [physical comparison](../docs/swell/index.html#steer).
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-swell --bin swell --example swell_measure
+bin=target/release/swell
+"$bin" steer one 0.75 1.0471975511965976 empty 4 | "$bin" read order
+"$bin" steer two 0.75 1.0471975511965976 empty 4 | "$bin" read order
+"$bin" lobes 31
+"$bin" shaft coupled 1 4 0.9 0.45 4
+"$bin" prove box
+```
+
+The first reading favours the right, the second the left. At the resonator two incident crests produce three forward ones for zero extra net forward work. At the [shaft](../docs/swell/index.html#handoff) the reaction can stop an unfinished job. Try a locked first shaft and a diverted return, then give the same reports to Ebb. [Replay all 27 tables and the processes](../docs/swell/README.md#replay-the-evidence).
 
 ## Construction 20 · Who chose the next light?
 
