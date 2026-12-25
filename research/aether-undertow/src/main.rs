@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+use aether_undertow::exchange::{self, Past};
 use aether_undertow::rotor::{Material, Medium};
 use aether_undertow::{Bend, Launch, Mouth, Profile, Reading, Sheet};
 use std::io::{self, Read};
@@ -13,6 +14,7 @@ const USAGE: &str = "undertow commands
     bend LABEL X T RATE
     port LABEL X TICK|off WORK
     send LABEL X TICK|off WORK PRICE
+    exchange cold|prepared COUPLING|critical TROUGH_MULTIPLE
     rotor SIGN DIRECTIONS RATE FREQUENCY
 LABEL is A, B, P, Q, S or D";
 
@@ -90,6 +92,26 @@ fn run(args: &[&str]) -> Result<(), &'static str> {
                     r.energy()
                 );
             }
+        }
+        ["exchange", past, coupling, flight] => {
+            let m = match *coupling {
+                "critical" => exchange::Material::critical(),
+                s => exchange::Material::new(number(s)?)?,
+            };
+            let p = match *past {
+                "cold" => Past::Cold,
+                "prepared" => Past::Prepared,
+                _ => return Err("use cold or prepared"),
+            };
+            let ratio = number(flight)?;
+            if !(0. ..=8.).contains(&ratio) {
+                return Err("expected a multiple in [0,8]");
+            }
+            let t = m.trough() * ratio;
+            let v = m.cut(p, t, 128);
+            println!("coupling,age,light,flux,variance,odd,local,total,standing,stream_gap,local_gap,density_gap");
+            println!("{:.15},{:.15},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e},{:.12e}",
+             m.coupling(),t,v.light,v.flux,v.variance,v.odd,v.local,v.total,v.standing,v.stream_gap,v.local_gap,v.density_gap);
         }
         ["rotor", s, n, r, w] => {
             let r = r.parse::<usize>().map_err(|_| "invalid step count")?;

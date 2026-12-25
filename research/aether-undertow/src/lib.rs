@@ -18,6 +18,7 @@ pub use current::Current;
 mod directions;
 pub use directions::{central_wave, compound_wave};
 
+pub mod exchange;
 pub mod rotor;
 
 mod curve;
