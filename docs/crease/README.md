@@ -45,10 +45,10 @@ bin=target/release/crease
 "$bin" arms pinned pinned
 "$bin" arms 2 2
 "$bin" inertia one 0.25
-for history in one two one-two two-one
+for launch_case in one two one-two two-one
 do
-  "$bin" echo "$history" 0.5
-  "$bin" powers "$history" 0.5 | target/release/swell read order
+  "$bin" echo "$launch_case" 0.5
+  "$bin" powers "$launch_case" 0.5 | target/release/swell read order
 done
 "$bin" line one 0.5
 ```
