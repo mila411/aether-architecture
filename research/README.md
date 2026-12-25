@@ -6,7 +6,23 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the nineteen research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 18 · What did the dark keep?
+
+[Remove the outside heat sink](../docs/notes/ETHER_UNDERTOW.md). Compare the old entropy solution with a reversible field of directions. Pass the dark present to another process, then let Ebb’s receiver hear a clock from the new medium.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-ebb --bin ebb
+cargo build --release --offline --locked -j 1 -p aether-undertow --bin undertow --example undertow_measure
+bin=target/release/undertow
+"$bin" capture A | "$bin" resume 7 0.5
+"$bin" capture A | "$bin" resume 7 0.5 0
+"$bin" send S 0 0.55 0.125 0.0625 | target/release/ebb standby 1
+"$bin" send D 0 0.55 0.125 0.0625 | target/release/ebb standby 1
+```
+
+The same local distribution permits a recovery or permanent darkness. The same tick can lead to a unique copy or a duplicate. [Observatory](../docs/undertow/index.html) · [Free flight](aether-undertow/src/field.rs) · [Clock and load](aether-undertow/src/mouth.rs) · [Local return](aether-undertow/src/exchange.rs) · [Reproduce the archive](../docs/undertow/README.md)
 
 ## Construction 17 · The next meeting has no appointment
 

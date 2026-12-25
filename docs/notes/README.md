@@ -88,6 +88,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **17 · [Ebb](ETHER_EBB.md)** removes the count of incident fronts and the schedule of meetings. Four ticks can be followed by no job or a job long after the last tick. A material with a positive threshold can act even in a field with no first shock. [Observatory](../ebb/index.html) · [A missing receipt](../ebb/STAMP.md) · [Evidence and replay](../ebb/README.md)
 
+**18 · [Undertow](ETHER_UNDERTOW.md)** removes the outside heat sink. Light returns from a field that was dark everywhere. A clock can prevent a second payment by taking part of it. In a separate material even agreement of all moving directions leaves room for opposite energy currents. [Observatory](../undertow/index.html) · [The stationary sign](../undertow/EXCHANGE.md) · [Evidence and replay](../undertow/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

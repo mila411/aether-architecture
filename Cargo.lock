@@ -85,6 +85,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-undertow"
+version = "0.1.0"
+dependencies = [
+ "aether-ebb",
+]
+
+[[package]]
 name = "aether-vane"
 version = "0.1.0"
 dependencies = [

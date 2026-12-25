@@ -1,0 +1,22 @@
+[package]
+name = "aether-undertow"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+autoexamples = false
+description = "Light and unresolved motion on a closed continuum of directions"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "undertow"
+path = "src/main.rs"
+
+[[example]]
+name = "undertow_measure"
+path = "examples/measure.rs"
+
+[dev-dependencies]
+aether-ebb = { path = "../aether-ebb" }
