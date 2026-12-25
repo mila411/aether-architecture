@@ -6,7 +6,23 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-one research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 19 · Has this light been here before?
+
+[Remove the memory of direction](../docs/notes/ETHER_RIFFLE.md). In the main material four digits are a complete state. Send a selected pulse around the ring both ways, then let a single local encounter replace the flight. Only the six-site control has a stationary product.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-ebb --bin ebb
+cargo build --release --offline --locked -j 1 -p aether-riffle --bin riffle --example riffle_measure
+bin=target/release/riffle
+"$bin" collisions flight 4444 224 2702 6 72 1008
+"$bin" collisions flight 4444 224 12 1 2016 168
+"$bin" contact 4444
+"$bin" bind either 400000040000 0 1297 11 | target/release/ebb standby never
+```
+
+Compare the signs and then the magnitudes. Inspect the two readings of a [lamp](../docs/riffle/index.html#lamps) and try the [walk](../docs/riffle/index.html#receipt). [Counting every flight](aether-riffle/src/shell.rs) · [Continuous controls](aether-riffle/src/continuous.rs) · [Reproduce 31 tables](../docs/riffle/README.md#reproduce-all-31-tables)
 
 ## Construction 18 · What did the dark keep?
 
