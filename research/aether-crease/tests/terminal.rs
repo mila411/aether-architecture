@@ -79,9 +79,15 @@ fn a_matched_port_supplies_information_without_a_label() {
     assert_eq!(single.split_whitespace().count(), 2);
 }
 #[test]
+fn a_mark_observer_gets_only_the_shaft_names_in_order() {
+    assert_eq!(reply(&["race", "moving"]), "B\nC\n");
+    assert_eq!(reply(&["race", "fixed"]), "C\nB\n");
+}
+
+#[test]
 fn malformed_requests_cannot_be_interpreted_as_no_work() {
     for args in [
-        &["work", "unknown", "box"],
+        &["work", "unknown", "box"][..],
         &["work", "pinned", "bad"],
         &["race", "unknown"],
         &["shaft", "meter", "NaN"],
