@@ -92,6 +92,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **19 · [Riffle](ETHER_RIFFLE.md)** erases the association between motion and direction. The same light reappears with or without the same past. An invariant keeps exactly one lamp on until the two observers read at different times. [Observatory](../riffle/index.html) · [What an observer can infer](../riffle/READING.md) · [Evidence and replay](../riffle/README.md)
 
+**20 · [Weft](ETHER_WEFT.md)** removes fresh choices at a collision. A reader and a hole give the same optical history. A second reader stops the motion while the light stays on. [Observatory](../weft/index.html) · [What survives missing dates](../weft/EVIDENCE.md) · [One expenditure](../weft/SWEEP.md) · [Evidence and replay](../weft/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

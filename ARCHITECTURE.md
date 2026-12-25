@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The twenty-one library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The twenty-two library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -50,6 +50,7 @@ The twenty-one library crates and their experiments form a family of models. The
 | [Ebb](research/aether-ebb/src/lib.rs) | One continuous velocity field steepens, dissipates and can erase distinctions between pasts | Ordered phase, extent, external evolution parameter, entropy law and passive loads | When will light next meet itself and who can afford to wait? |
 | [Undertow](research/aether-undertow/src/lib.rs) | A signed field over position and direction. Some materials also retain stationary motion | Periodic axis, evolution parameter, speed measure, preparation, optical average and response law | What difference can survive one identical optical present? |
 | [Riffle](research/aether-riffle/src/lib.rs) | Local signed sums, or unordered populations and a bound product in a separate material | Slot sizes, ring, fresh local draws, contact law, prepared budget and the instrument’s aperture | Can the same drawing reappear when no one remembers its direction? |
+| [Weft](research/aether-weft/src/lib.rs) | Counts of four transverse velocities, ordered bound pairs and immobilized products | Ring, rule for forming triples, equal splitting, occupancy test, instrument and preparation | What can a returning light tell us about who made the next choice? |
 
 ## Build a system from a consequence
 
@@ -106,6 +107,8 @@ In [Duet](research/aether-vigil/src/duet.rs) a routed beam goes to another ident
 [Undertow](docs/notes/ETHER_UNDERTOW.md) returns to the same launches and changes the law of motion. The [moving field](research/aether-undertow/src/field.rs) supplies light as an angular average. Its variance counts the unresolved excitation. The [dark sheet](research/aether-undertow/src/sheet.rs) can start a new calculation. A [point contact](research/aether-undertow/src/mouth.rs) permutes three travelling polarizations without changing their sum. [Distributed rotors](research/aether-undertow/src/rotor.rs) can change their own driving signal. A separate [local exchange](research/aether-undertow/src/exchange.rs) couples the imbalance of opposite directions to stationary motion. Only the laboratory can compare the complete histories or assign the meaning of a duplicate.
 
 [Riffle](docs/notes/ETHER_RIFFLE.md) discards direction at every [collision](research/aether-riffle/src/shell.rs). The next law receives just the sums. A separate [control](research/aether-riffle/src/retention.rs) retains the incoming slots to test how much evidence that buys. A parity of alternating sites survives even [one local contact at a time](research/aether-riffle/src/contact.rs). The [continuous controls](docs/riffle/CONTINUUM.md) distinguish the loss of a recovery from the absence of the initial blackout. In a [second population law](research/aether-riffle/src/bed.rs), the product records the site of a transfer while the mobile field records only the signed balance. [First-passage bounds](research/aether-riffle/src/passage.rs) use the old sites in the laboratory alone.
+
+[Weft](docs/notes/ETHER_WEFT.md) exchanges [local triples](research/aether-weft/src/motion.rs) and divides each species equally. The [ring](research/aether-weft/src/ring.rs) retains remainders and distinguishes simultaneous updates from a unique contact. It never supplies a draw. [One instrument](research/aether-weft/src/reading.rs) binds neutral motion. [Another](research/aether-weft/src/harvest.rs) immobilizes a positive unit. The [fresh-choice graph](research/aether-weft/src/evidence.rs) supplies a comparison outside the collision. Its observer can lose [even the dates of the readings](research/aether-weft/src/gaps.rs). Separate [elastic twins](research/aether-weft/src/elastic.rs) test whether the entire optical field certifies a return. A [periodic string](research/aether-weft/src/string.rs) prices a finite record that looks independent.
 
 ## Follow one observation through the code
 
@@ -179,6 +182,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - In [Ebb](docs/ebb/CLOCKS.md) the [harness](research/aether-ebb/examples/clients.rs) sends one `T` or `W` to a separate [standby](research/aether-ebb/src/client.rs) and waits for its answer with the pipe open. [Replaying a press](docs/ebb/STAMP.md) can deliver the same job to a receiver with a memory and one without. Only the receiver is a separate process. Field evolution, the laboratory clock and the choice to replay live in the parent.
 - [Undertow](docs/undertow/TWINS.md) reuses Ebb’s process unmodified. One launch can pay both jobs. The [harness](research/aether-undertow/examples/clients.rs) can also start a new evolution process from a table of signed motions alone. That process receives the angular order. The standby receives only the sequence of paid closings.
 - [Riffle](docs/riffle/BED.md) uses a [process harness](research/aether-riffle/examples/ports.rs) to send individual signed samples to readers, six simultaneous levels to a different reader and W events to an unchanged Ebb standby. No reader gets the branch ordinals. The parent pairs two lamp outputs at equal or unequal dates. Replaying a chosen path demonstrates support. The [independent checker](tools/check_riffle.rs) recounts the distributions.
+- [Weft](docs/weft/CONTACT.md) splits each equal departure into two packets. The [driver](research/aether-weft/examples/peers.rs) routes counts between peers through local pipes. Separate processes receive only levels, undated rises or work notifications. The [order census](research/aether-weft/src/relay.rs) explores every reliable delivery order through six sites. The [checker](tools/check_weft.rs) recounts the closed orbits and verifies the evidence certificates without importing the crate.
 
 ## Transport
 

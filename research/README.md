@@ -6,7 +6,24 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-one research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-two research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 20 · Who chose the next light?
+
+[Remove the fresh decision](../docs/notes/ETHER_WEFT.md) at every collision. Count transverse velocities with no direction of arrival. An equal division sends one packet each way and leaves the indivisible motion where it was. [Inspect the dark](../docs/weft/index.html#clasp) after a lap. The entire signed light agrees with the start. The third moment does not.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-weft --bin weft --example weft_measure
+bin=target/release/weft
+"$bin" flight free abab 4
+"$bin" contact clasp ahqqqqq 14
+"$bin" contact compare ahqqqqq 14
+printf '2\n0\n2\n' | "$bin" rises | "$bin" gaps levels
+printf '2\n0\n2\n' | "$bin" rises | "$bin" gaps rises
+"$bin" take aaabbab 1111101 24
+```
+
+The two [monitors](aether-weft/src/gaps.rs) get identical values. One has been promised a dark interval between them. [Replay a notice](../docs/weft/index.html#gaps), then [spend a crest](../docs/weft/index.html#pool). Check [the old lamps](../docs/weft/MOTION.md), [the reader that changes the circuit](../docs/weft/CONTACT.md) and [the two elastic solutions](../docs/weft/ELASTIC.md). [Reproduce all 31 tables and four process comparisons](../docs/weft/README.md#reproduce-all-31-tables).
 
 ## Construction 19 · Has this light been here before?
 
