@@ -1,0 +1,136 @@
+#![forbid(unsafe_code)]
+use aether_undertow::{Launch, Profile, Reading, Sheet};
+use std::io::{self, Read};
+use std::process::ExitCode;
+
+const USAGE:&str="undertow demo | frame A|B|P|Q X T | draw X T U... | capture A|B|P|Q | resume X FLIGHT [COLUMN]";
+
+fn number(s: &str) -> Result<f64, &'static str> {
+    s.parse::<f64>()
+        .ok()
+        .filter(|v| v.is_finite() && v.abs() <= 4096.)
+        .ok_or("expected a finite number of magnitude at most 4096")
+}
+fn launch(s: &str) -> Result<Profile, &'static str> {
+    Ok(match s {
+        "A" => Launch::A,
+        "B" => Launch::B,
+        "P" => Launch::P,
+        "Q" => Launch::Q,
+        _ => return Err("unknown launch"),
+    }
+    .profile())
+}
+fn display(r: Reading) {
+    println!("light,flux,optical,internal,total,energy_flux");
+    println!(
+        "{:.15},{:.15},{:.15},{:.15},{:.15},{:.15}",
+        r.light,
+        r.flux,
+        r.optical(),
+        r.internal(),
+        r.energy,
+        r.energy_flux
+    )
+}
+fn show(p: Profile, x: &str, t: &str) -> Result<(), &'static str> {
+    let (x, t) = (number(x)?, number(t)?);
+    if t < 0. {
+        return Err("use a non-negative age");
+    }
+    display(p.read(x, t));
+    Ok(())
+}
+
+fn run(args: &[&str]) -> Result<(), &'static str> {
+    match args {
+        ["demo"] => {
+            println!("launch,time,site,light,all_optical,all_internal,all_energy");
+            for (l, x, times) in [
+                (Launch::A, 7., [2.5, 4., 5., 5.5]),
+                (Launch::B, 7., [2.5, 4., 5., 5.5]),
+                (Launch::P, 2., [0., 4., 6., 8.]),
+                (Launch::Q, 2., [0., 4., 6., 8.]),
+            ] {
+                let p = l.profile();
+                for t in times {
+                    let e = p.optical(t);
+                    println!(
+                        "{l:?},{t},{x},{:.12},{:.12},{:.12},{:.12}",
+                        p.light(x, t),
+                        e,
+                        p.energy() - e,
+                        p.energy()
+                    );
+                }
+            }
+        }
+        ["draw", x, t, values @ ..] => show(
+            Profile::new(values.iter().map(|v| number(v)).collect::<Result<_, _>>()?)?,
+            x,
+            t,
+        )?,
+        ["frame", label, x, t] => show(launch(label)?, x, t)?,
+        ["capture", label] => {
+            let sheet = Sheet::capture(&launch(label)?);
+            for row in sheet.samples().chunks_exact(sheet.width()) {
+                println!(
+                    "{}",
+                    row.iter().map(f64::to_string).collect::<Vec<_>>().join(" ")
+                );
+            }
+        }
+        ["resume", x, s, opts @ ..] if opts.len() <= 1 => {
+            let (x, s) = (number(x)?, number(s)?);
+            let mut bytes = String::new();
+            const LIMIT: u64 = 8 * 1024 * 1024;
+            io::stdin()
+                .lock()
+                .take(LIMIT + 1)
+                .read_to_string(&mut bytes)
+                .map_err(|_| "invalid sheet")?;
+            if bytes.len() as u64 > LIMIT {
+                return Err("sheet too large");
+            }
+            let mut rows = bytes.lines();
+            let n = rows
+                .next()
+                .ok_or("missing angular sheet")?
+                .split_whitespace()
+                .count();
+            if !(2..=512).contains(&n)
+                || rows.count() != n
+                || bytes.lines().any(|r| r.split_whitespace().count() != n)
+            {
+                return Err("invalid sheet shape");
+            }
+            let mut sheet = Sheet::from_samples(
+                bytes
+                    .split_whitespace()
+                    .map(number)
+                    .collect::<Result<_, _>>()?,
+            )?;
+            if let [column] = opts {
+                let slot = column
+                    .parse::<usize>()
+                    .ok()
+                    .filter(|&j| j < n)
+                    .ok_or("invalid column")?;
+                sheet = sheet.repeat_column(slot);
+            }
+            display(sheet.fly(x, s))
+        }
+        _ => return Err(USAGE),
+    }
+    Ok(())
+}
+fn main() -> ExitCode {
+    let args = std::env::args().skip(1).collect::<Vec<_>>();
+    match run(&args.iter().map(String::as_str).collect::<Vec<_>>()) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}
