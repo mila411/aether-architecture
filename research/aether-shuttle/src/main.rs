@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 mod commands;
+mod history;
 use aether_shuttle::{
     clock::{Clock, Dials},
     combined::{joint, Method},
@@ -13,6 +14,8 @@ use std::{
     process::ExitCode,
 };
 const HELP:&str="shuttle race U [PRICE FEE [N]]
+shuttle card left|right U [FEE] | shuttle judge left|right
+shuttle history U GAIN BEND | shuttle judge left
 shuttle end left|right U PITCH [FEE]
 shuttle stream raw|return left|right U PITCH [FEE]
 shuttle span RIG INPUT HALF_TRIP ports|joined PRICE FEE [N]
@@ -112,6 +115,8 @@ fn job(a: &[String]) -> Result<()> {
     match a.first().map(String::as_str) {
         None | Some("--help") => println!("{HELP}"),
         Some("read") if a.len() == 2 => read(real(&a[1])?)?,
+        Some("card" | "history") => history::send(a)?,
+        Some("judge") if a.len() == 2 => history::judge(&a[1])?,
         Some("infer") if a.len() == 2 => infer_pipe(real(&a[1])?)?,
         Some("probe") if a.len() == 3 => {
             let m = Mirror::named(&a[1])?;

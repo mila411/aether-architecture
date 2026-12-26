@@ -6,6 +6,7 @@ pub mod clock;
 pub mod combined;
 pub mod echo;
 pub mod flight;
+pub mod pairing;
 pub mod shuttle;
 pub mod thermal;
 pub use aether_selvage::Pair;

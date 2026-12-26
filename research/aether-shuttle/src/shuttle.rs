@@ -29,12 +29,15 @@ pub fn release(mut b: Bridge, n: usize, extra: bool) -> Result<(Bridge, Feed)> {
     };
     let r = c.run(n, CUT, |_, _, _| {})?;
     b.origins = starts(&r)?;
+    Ok((b, source(b, &r, extra)?))
+}
+fn source(b: Bridge, r: &Outcome, extra: bool) -> Result<Feed> {
     let mut feed = Feed::oblique(TURN)?;
     if extra {
         let age = r.ticks[0].get(2).ok_or("no third pitch")?.age - b.origins.0;
         feed = feed.then(Side::Left, age, 0.625, Pair(0.4, 0.8))?;
     }
-    Ok((b, feed))
+    Ok(feed)
 }
 
 /// Prepare a member of the comparison family. The brakes are fitted
@@ -174,7 +177,20 @@ fn read(shaft: Shaft, other: Return, positions: &[f64], n: usize, tick: f64) -> 
 }
 
 pub fn race(speed: f64, price: f64, fee: f64, pitch: usize, n: usize) -> Result<Trial> {
-    if !(1..=4).contains(&pitch) || !(32..=2048).contains(&n) {
+    experiment(speed, price, fee, pitch, n, false, |_| {})
+}
+/// Same optical experiment with an optional extra pulse. The callback
+/// sees just the divider and can sample it only after a local update.
+pub(crate) fn experiment(
+    speed: f64,
+    price: f64,
+    fee: f64,
+    pitch: usize,
+    n: usize,
+    extra: bool,
+    mut watch: impl FnMut(crate::bridge::Place),
+) -> Result<Trial> {
+    if !(1..=4).contains(&pitch) || !(32..=8192).contains(&n) {
         return Err("unsupported pitch or mesh");
     }
     let mut b = rig(speed, price, fee)?;
@@ -189,7 +205,7 @@ pub fn race(speed: f64, price: f64, fee: f64, pitch: usize, n: usize) -> Result<
         series[1].push(r.dials.here);
     })?;
     b.origins = starts(&r)?;
-    let run = b.run(&Feed::oblique(TURN)?, n, CUT, false, |_| {})?;
+    let run = b.run(&source(b, &r, extra)?, n, CUT, false, |f| watch(f.left))?;
     let end = run.end;
     let Pair(p, q) = b.span.times()?;
     let l = end.left.shaft;

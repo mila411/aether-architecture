@@ -5,6 +5,7 @@ mod bridge;
 mod clocks;
 mod echoes;
 mod native;
+mod order;
 mod races;
 mod thermal;
 fn num(x: Option<f64>) -> String {
@@ -21,6 +22,8 @@ fn main() {
         Some("collapse") => bridge::collapse(),
         Some("dark") => bridge::dark(),
         Some("copies") => bridge::copies(),
+        Some("thresholds") => order::thresholds(),
+        Some("order") => order::order(),
         Some("thermal") => thermal::fitting(),
         Some("positions") => thermal::positions(),
         Some("rhythm") => clocks::rhythm(),

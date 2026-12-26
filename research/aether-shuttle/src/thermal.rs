@@ -2,7 +2,7 @@
 //! the scale of the slide, the lamp setting or a reference velocity.
 use crate::{
     bridge::Place,
-    shuttle::{release, rig, CUT, FEE, STROKE},
+    shuttle::{experiment, Trial, FEE, STROKE},
     Pair, Result,
 };
 
@@ -55,19 +55,22 @@ impl Sample {
 /// Stop at 7/16 radians of local motion or 13/16 with a second lamp. A turn back
 /// contributes positive travel. No external cadence appears on the pipe.
 pub fn sample(u: f64, n: usize, marks: usize, extra: bool) -> Result<Vec<Sample>> {
+    Ok(observe(u, n, marks, extra)?.1)
+}
+/// Both the clock marks and the thermal strip belong to the same run.
+pub fn observe(u: f64, n: usize, marks: usize, extra: bool) -> Result<(Trial, Vec<Sample>)> {
     if !(64..=8192).contains(&marks) || marks % 16 != 0 || !(64..=8192).contains(&n) {
         return Err("unsupported local exposure");
     }
-    let (b, f) = release(rig(u, STROKE, FEE)?, n, extra)?;
     let mut out = vec![];
     let mut prev = Sample::default();
     let mut arc = 0.;
     let total = marks * (if extra { 13 } else { 7 }) / 16;
-    b.run(&f, n, CUT, false, |p| {
+    let trial = experiment(u, STROKE, FEE, 3, n, extra, |p| {
         if out.len() >= total {
             return;
         }
-        let x = Sample::here(p.left);
+        let x = Sample::here(p);
         let turn = (x.angle - prev.angle).abs();
         while turn > 0. && out.len() < total {
             let next = (out.len() + 1) as f64 / marks as f64;
@@ -82,7 +85,7 @@ pub fn sample(u: f64, n: usize, marks: usize, extra: bool) -> Result<Vec<Sample>
     if out.len() != total {
         return Err("last local mark was not reached");
     }
-    Ok(out)
+    Ok((trial, out))
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -252,7 +255,9 @@ pub fn calibrate(samples: &[Sample], kept: f64) -> Option<Calibration> {
         }
     }
     let f = (lo + hi) / 2.;
-    if f > 1.002 {
+    // A change of admissible rows could also change the sign.
+    // Demand agreement at the candidate itself.
+    if f > 1.002 || gap(f)?.abs() > 1e-7 * high {
         return None;
     }
     let corrected = parts
@@ -264,4 +269,50 @@ pub fn calibrate(samples: &[Sample], kept: f64) -> Option<Calibration> {
         .collect::<Vec<_>>();
     let fit = solve(&corrected)?;
     Some(Calibration { captured: f, fit })
+}
+
+// Independent check on capture efficiency. Differentiate a smooth
+// piece of the undated trace on a symmetric five-mark stencil.
+// Dark intervals should lie on z D/Q = (B+z)/f. Small changes of z
+// make a slope estimate very sensitive to curvature and roundoff.
+pub fn dark_check(samples: &[Sample], kept: f64) -> Option<f64> {
+    if !(kept > 0. && kept <= 1.) || samples.len() > 8192 {
+        return None;
+    }
+    let mut cloud = Vec::new();
+    for v in samples.windows(5) {
+        let slope = |f: fn(Sample) -> f64| (8. * (f(v[3]) - f(v[1])) - (f(v[4]) - f(v[0]))) / 12.;
+        let dx = Pair(slope(|s| s.x.0), slope(|s| s.x.1));
+        let dy = Pair(slope(|s| s.terminal().0), slope(|s| s.terminal().1));
+        let d = v[2].z * (0.5 * slope(|s| s.angle));
+        let ds = slope(|s| s.slide);
+        let heat = slope(|s| s.heat);
+        let work = slope(|s| s.work) / kept;
+        if heat <= 1e-12 || ds <= 0. || work <= 1e-11 || (dx + d).norm2() > 1e-5 * d.norm2() {
+            continue;
+        }
+        let t = dy.norm2() / work;
+        let z = ds / t;
+        let y = z * d.norm2() / (t * heat);
+        if z.is_finite() && y.is_finite() {
+            cloud.push((z, y))
+        }
+    }
+    if cloud.len() < 32 {
+        return None;
+    }
+    cloud.sort_by(|l, r| l.0.total_cmp(&r.0));
+    let k = cloud.len() / 4;
+    let mut slopes = vec![];
+    // Bound storage on long traces, independent of their values.
+    let stride = k.div_ceil(192);
+    for &(z, y) in cloud[..k].iter().step_by(stride) {
+        for &(a, b) in cloud[cloud.len() - k..].iter().step_by(stride) {
+            if a > z * 1.01 {
+                slopes.push((b - y) / (a - z))
+            }
+        }
+    }
+    let m = center(&mut slopes)?.0;
+    (m.is_finite() && m > 0.).then_some(m.recip())
 }
