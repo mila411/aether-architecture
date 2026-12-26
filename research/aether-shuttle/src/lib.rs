@@ -7,5 +7,6 @@ pub mod combined;
 pub mod echo;
 pub mod flight;
 pub mod shuttle;
+pub mod thermal;
 pub use aether_selvage::Pair;
 pub type Result<T> = std::result::Result<T, &'static str>;

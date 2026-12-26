@@ -6,6 +6,7 @@ mod clocks;
 mod echoes;
 mod native;
 mod races;
+mod thermal;
 fn num(x: Option<f64>) -> String {
     x.map(|v| format!("{v:.10}")).unwrap_or_else(|| "NA".into())
 }
@@ -20,6 +21,8 @@ fn main() {
         Some("collapse") => bridge::collapse(),
         Some("dark") => bridge::dark(),
         Some("copies") => bridge::copies(),
+        Some("thermal") => thermal::fitting(),
+        Some("positions") => thermal::positions(),
         Some("rhythm") => clocks::rhythm(),
         Some("marks") => clocks::marks(),
         Some("glass") => clocks::glass(),

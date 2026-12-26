@@ -3,6 +3,7 @@ use aether_selvage::{
     experiment::{horizon, rig},
     source::{Source, Stroke},
 };
+use aether_shuttle::thermal;
 use aether_shuttle::{
     bridge::{dark::coast, Bridge, Feed, Installation},
     echo::{far_speed, TipReading},
@@ -17,6 +18,61 @@ fn integer(s: &str) -> Result<usize> {
 
 pub(super) fn bridge(a: &[String]) -> Result<()> {
     match a.first().map(String::as_str) {
+        Some("meter") if a.len() == 6 => {
+            let extra = match a[2].as_str() {
+                "one" => false,
+                "two" => true,
+                _ => return Err(HELP),
+            };
+            let gain = real(&a[4])?;
+            let bend = real(&a[5])?;
+            if !(0.0..=1.).contains(&gain) || !(-0.05..=0.25).contains(&bend) {
+                return Err("unsupported meter");
+            }
+            for z in thermal::sample(real(&a[1])?, 2048, integer(&a[3])?, extra)? {
+                let [x, y, k, l, q, s, h, w] = z.values();
+                println!(
+                    "{x} {y} {k} {l} {q} {} {} {w}",
+                    s * (1. + bend * s),
+                    h * gain
+                );
+            }
+        }
+        Some("weigh") if a.len() == 1 => {
+            let mut data = vec![];
+            for line in io::stdin().lock().lines() {
+                if data.len() >= 8192 {
+                    return Err("too many angular marks");
+                }
+                let l = line.map_err(|_| "cannot read local record")?;
+                let row = l.split_whitespace().map(real).collect::<Result<Vec<_>>>()?;
+                data.push(thermal::Sample::new(
+                    row.try_into()
+                        .map_err(|_| "expected eight local observations")?,
+                ));
+            }
+            let kept = STROKE / (STROKE + FEE);
+            println!("{} samples", data.len());
+            let log = |fit: Option<thermal::Fit>| {
+                if let Some(v) = fit {
+                    let status = if v.accepted() { "fit" } else { "rejected" };
+                    println!(
+                        "{status} lit={} dark={} estimate={:.9} spread={:.8}",
+                        v.lit, v.dark, v.drift, v.spread
+                    );
+                } else {
+                    println!("unresolved");
+                }
+            };
+            print!("nominal ");
+            log(thermal::infer(&data, kept));
+            if let Some(c) = thermal::calibrate(&data, kept) {
+                print!("gain={:.8} ", c.captured);
+                log(Some(c.fit));
+            } else {
+                println!("gain unresolved")
+            }
+        }
         Some("span") if matches!(a.len(), 7 | 8) => {
             let m = rig(&a[1])?;
             let stroke = match a[2].as_str() {

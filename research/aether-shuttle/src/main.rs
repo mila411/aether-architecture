@@ -17,6 +17,7 @@ shuttle end left|right U PITCH [FEE]
 shuttle stream raw|return left|right U PITCH [FEE]
 shuttle span RIG INPUT HALF_TRIP ports|joined PRICE FEE [N]
 shuttle dark keep|reverse|relight
+shuttle meter U one|two MARKS GAIN BEND | shuttle weigh
 shuttle tip MIRROR | shuttle far 0.5
 shuttle clock U G [N]
 shuttle marks left|right U G
