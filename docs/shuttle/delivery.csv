@@ -1,0 +1,17 @@
+mirror,pitch,wire,decision
+moving,8,TW,copy+duplicate
+moving,12,TW,copy+duplicate
+moving,14,TW,copy+duplicate
+moving,16,WT,original+wait
+twin,8,T,copy
+twin,12,T,copy
+twin,14,T,copy
+twin,16,T,copy
+soft,8,TW,copy+duplicate
+soft,12,TW,copy+duplicate
+soft,14,TW,copy+duplicate
+soft,16,WT,original+wait
+brake,8,TW,copy+duplicate
+brake,12,TW,copy+duplicate
+brake,14,TW,copy+duplicate
+brake,16,WT,original+wait
