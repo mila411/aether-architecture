@@ -9,17 +9,21 @@ use crate::Result;
 pub struct Slide {
     pub stiffness: f64,
     pub drag: f64,
+    /// The resistance is B v / (1 + skew v) in physical time.
+    pub skew: f64,
 }
 
 impl Slide {
     pub const STANDARD: Self = Self {
         stiffness: 1.,
         drag: 1.,
+        skew: 0.,
     };
     pub fn mount(self, u: f64) -> Result<Fold> {
         if !(0.0625..=32.).contains(&self.stiffness)
             || !(0.0625..=32.).contains(&self.drag)
             || !(-0.5..=0.5).contains(&u)
+            || !(0.125..=0.875).contains(&((1. + u) * 0.5 + self.skew))
         {
             return Err("unsupported slide or drift");
         }
@@ -76,15 +80,16 @@ impl Fold {
         q + self.alpha * self.z
     }
 
-    // h = dz/dq. Solve K(z + h dq/2) + B h/(1 + α h) = I/(1 + h).
+    // h = dz/dq. Solve K(z + h dq/2) + B h/(1 + (α + ε) h) = I/(1 + h).
     // On h > -1 the residual is strictly increasing. A positive
     // root cannot exceed I/B. A dark compression can be inadmissible.
     fn slope(self, width: f64, power: f64) -> Result<f64> {
         let Slide {
             stiffness: k,
             drag: b,
+            skew,
         } = self.law;
-        let a = self.alpha;
+        let a = self.alpha + skew;
         let drive = power - k * self.z;
         if drive == 0. {
             return Ok(0.);
@@ -135,7 +140,7 @@ impl Fold {
         let speed = h / (1. + self.alpha * h);
         let gain = (1. + h).recip();
         let after = self.z + h * width;
-        let heat = self.law.drag * speed * speed * dt;
+        let heat = self.law.drag * speed * speed * dt / (1. + self.law.skew * speed);
         let strain = self.law.stiffness * (after + self.z) * h * width * 0.5;
         let residual = width * power * (1. - gain) - heat - strain;
         if !(dt > 0. && gain > 0. && gain.is_finite() && after >= 0. && residual.abs() < 1e-11) {

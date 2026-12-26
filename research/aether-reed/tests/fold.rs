@@ -40,6 +40,7 @@ fn equilibrium_is_a_delay_even_after_the_redshift_ends() {
     let m = Slide {
         stiffness: 2.,
         drag: 0.5,
+        skew: 0.,
     };
     let mut f = m.mount(0.).unwrap();
     for _ in 0..2048 {
@@ -74,6 +75,7 @@ fn an_overtaking_dark_edge_is_rejected_without_losing_the_past() {
     let mut f = Slide {
         stiffness: 4.,
         drag: 0.125,
+        skew: 0.,
     }
     .mount(0.)
     .unwrap();

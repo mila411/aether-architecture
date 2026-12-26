@@ -5,6 +5,7 @@ pub mod contact;
 mod driver;
 pub mod fold;
 pub mod line;
+pub mod pressure;
 pub mod reader;
 
 use aether_shuttle::{
@@ -124,6 +125,7 @@ impl Bench {
         let m = Slide {
             stiffness: 0.25,
             drag: 0.75,
+            skew: 0.,
         };
         Self {
             clock: m,

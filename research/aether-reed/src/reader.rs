@@ -43,13 +43,29 @@ impl Reading {
     }
 }
 
+pub(crate) fn elapsed(a: Pair, b: Pair, side: usize) -> Option<f64> {
+    let mass = *MASS.get(side)?;
+    let u = IMPULSE[side] + a.0 - a.1;
+    let dx = b.1 - a.1;
+    let dy = b.0 - a.0;
+    let change = (dy - dx) / u;
+    if !(u > 1e-10 && dx > 0. && dy > 0. && change > -1. && a.0 >= 0. && a.1 >= 0.) {
+        return None;
+    }
+    let factor = if change.abs() < 1e-10 {
+        1. - change / 2.
+    } else {
+        change.ln_1p() / change
+    };
+    let time = mass * dx / u * factor;
+    (time > 0. && time.is_finite()).then_some(time)
+}
+
 impl Strip {
     /// Derive elapsed time from the local mass. The logarithmic mean
     /// integrates a linear segment without subtracting nearby logarithms.
     /// Cover every interval with actual received light.
     pub fn read(&self, side: usize) -> Option<Reading> {
-        let mass = *MASS.get(side)?;
-        let j = IMPULSE[side];
         if self.samples.len() < 2 {
             return None;
         }
@@ -61,31 +77,12 @@ impl Strip {
         };
         for p in self.samples.windows(2) {
             let [a, b] = [p[0], p[1]];
-            let u = j + a.guide - a.mass;
-            let dx = b.mass - a.mass;
-            let dy = b.guide - a.guide;
+            let time = elapsed(Pair(a.guide, a.mass), Pair(b.guide, b.mass), side)?;
             let da = b.area - a.area;
             let de = b.dose - a.dose;
-            let change = (dy - dx) / u;
-            if !(u > 1e-10
-                && dx > 0.
-                && dy > 0.
-                && change > -1.
-                && da > 1e-14
-                && de > 1e-14
-                && a.area >= 0.
-                && a.dose >= 0.
-                && a.guide >= 0.
-                && a.mass >= 0.)
-            {
+            if !(da > 1e-14 && de > 1e-14 && a.area >= 0. && a.dose >= 0.) {
                 return None;
             }
-            let factor = if change.abs() < 1e-10 {
-                1. - change / 2.
-            } else {
-                change.ln_1p() / change
-            };
-            let time = mass * dx / u * factor;
             let gain = de / da;
             r.apparent += time;
             r.incident += time * gain;
@@ -148,7 +145,13 @@ impl Run {
         let i = (pos as usize).min(log.len() - 2);
         Some(between(log[i], log[i + 1], pos - i as f64))
     }
-    fn positions(&self, side: usize, lo: Sight, hi: Sight, marks: usize) -> Option<Vec<Sight>> {
+    pub(crate) fn positions(
+        &self,
+        side: usize,
+        lo: Sight,
+        hi: Sight,
+        marks: usize,
+    ) -> Option<Vec<Sight>> {
         if !(4..=8192).contains(&marks) || hi.dials.here <= lo.dials.here + 1e-12 {
             return None;
         }
@@ -255,5 +258,37 @@ impl Run {
             arc += turn;
         }
         None
+    }
+}
+
+impl Run {
+    /// Expose all ten local readings at fixed guide pitches, ending
+    /// on the fourth pitch. The index of a row is a position mark.
+    pub fn window(&self, side: usize, marks: usize) -> Option<Vec<[f64; 10]>> {
+        let log = self.log.get(side)?;
+        let last = log.partition_point(|s| s.dials.here < 4.);
+        let a = *log.get(last.checked_sub(1)?)?;
+        let b = *log.get(last)?;
+        let end = between(a, b, (4. - a.dials.here) / (b.dials.here - a.dials.here));
+        let row = self.positions(side, Sight::default(), end, marks)?;
+        Some(
+            row.into_iter()
+                .map(|s| {
+                    let [here, one, two, three] = s.dials.values();
+                    [
+                        here,
+                        s.mass,
+                        one,
+                        two,
+                        three,
+                        s.other.travel,
+                        s.other.energy,
+                        s.echo.travel,
+                        s.echo.energy,
+                        s.returned,
+                    ]
+                })
+                .collect(),
+        )
     }
 }
