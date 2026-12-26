@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 use aether_shuttle::{
     clock::{Clock, Dials},
+    combined::{joint, Method},
+    echo::{balance, circulate, infer, Mirror, Pulse, Reading, Train},
     flight::Span,
     Result,
 };
@@ -12,6 +14,12 @@ use std::{
 const HELP:&str="shuttle clock U G [N]
 shuttle marks left|right U G
 shuttle read G < local-positions
+shuttle probe MIRROR SHARE | shuttle infer SHARE
+shuttle ring MIRROR | shuttle infer 0.5
+shuttle balance MIRROR [REFLECTION]
+shuttle joint MIRROR ring|servo PITCH
+shuttle wire MIRROR PITCH
+MIRROR is moving, twin, soft or brake. A stepped layer is available for probe.
 U selects a support speed on a family of bridges with round trip 2.
 G is the amplitude retained by the contact. G=1 leaves the meters dark.
 The clock cut is 64. The marks pipe stops at the eighth local mark or the cut. Default resolution is 256 cells per time unit.";
@@ -52,10 +60,103 @@ fn read(g: f64) -> Result<()> {
     }
     Ok(())
 }
+fn print_meter(d: Reading) {
+    let [a, b, c, d] = d.values();
+    println!("{a} {b} {c} {d}");
+}
+fn infer_pipe(share: f64) -> Result<()> {
+    if !(share > 0. && share <= 1.) {
+        return Err("no optical sample");
+    }
+    let mut rs = vec![];
+    for line in io::stdin().lock().lines() {
+        if rs.len() >= 64 {
+            return Err("too many optical samples");
+        }
+        let l = line.map_err(|_| "cannot read echo")?;
+        let v = l.split_whitespace().map(real).collect::<Result<Vec<_>>>()?;
+        let [launch, expense, stroke, paid] =
+            v.try_into().map_err(|_| "expected four local readings")?;
+        rs.push(Reading {
+            launch,
+            expense,
+            stroke,
+            paid,
+        });
+        match infer(&rs, share) {
+            Some(r) if r.accepted() => println!(
+                "samples={} drift={:.9} mobility={:.9} residual={:.3e}",
+                rs.len(),
+                r.drift,
+                r.mobility,
+                r.residual
+            ),
+            Some(r) => println!("samples={} rejected residual={:.9}", rs.len(), r.residual),
+            None => println!("samples={} unresolved", rs.len()),
+        }
+    }
+    Ok(())
+}
 fn job(a: &[String]) -> Result<()> {
     match a.first().map(String::as_str) {
         None | Some("--help") => println!("{HELP}"),
         Some("read") if a.len() == 2 => read(real(&a[1])?)?,
+        Some("infer") if a.len() == 2 => infer_pipe(real(&a[1])?)?,
+        Some("probe") if a.len() == 3 => {
+            let m = Mirror::named(&a[1])?;
+            let mut t = Train::default();
+            for pulse in [Pulse::FIRST, Pulse::CHALLENGE, Pulse::THIRD] {
+                print_meter(m.send(&mut t, pulse, real(&a[2])?)?.meter);
+            }
+        }
+        Some("ring") if a.len() == 2 => {
+            for b in circulate(Mirror::named(&a[1])?, 0.5, 12)? {
+                print_meter(b.echo.meter)
+            }
+        }
+        Some("balance") if matches!(a.len(), 2 | 3) => {
+            let r = a.get(2).map(|x| real(x)).transpose()?.unwrap_or(0.5);
+            let xs = balance(Mirror::named(&a[1])?, r, 1. / 128., 36)?;
+            let v = xs.last().unwrap();
+            println!(
+                "launches={} expense={:.7} intensity={:.9} mismatch={:.3e} drift={}",
+                xs.len(),
+                xs.len() as f64 / 64.,
+                v.intensity,
+                v.difference,
+                show(v.inference)
+            );
+        }
+        Some("joint") if a.len() == 4 => {
+            let j = joint(
+                Mirror::named(&a[1])?,
+                Method::named(&a[2])?,
+                a[3].parse().map_err(|_| "bad mark")?,
+                256,
+            )?;
+            let c = j.local;
+            println!(
+                "reading={} sent={:.9} remote={:.9} midpoint={:.9} drift={} assigned={}",
+                j.mark,
+                c.past,
+                c.far,
+                c.midpoint,
+                show(c.estimate),
+                show(c.assigned)
+            );
+            println!("audit actual={:.9} start={:.8} estimate_at={} read_at={:.8} stroke_at={} work={:.9} reserve={:.9}",j.actual,j.start,show(j.ready),j.read_at,show(j.work_at),j.accumulated,j.reserve);
+        }
+        Some("wire") if a.len() == 3 => {
+            let j = joint(
+                Mirror::named(&a[1])?,
+                Method::Ring,
+                a[2].parse().map_err(|_| "bad mark")?,
+                256,
+            )?;
+            for s in j.wire()?.chars() {
+                println!("{s}")
+            }
+        }
         Some("marks") if a.len() == 4 => {
             let i = match a[1].as_str() {
                 "left" => 0,
