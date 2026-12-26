@@ -255,3 +255,22 @@ impl Motion {
         })
     }
 }
+
+/// A stationary contact with the same transverse state and a separate
+/// longitudinal unit on each side. Valid only for the dark continuation.
+/// Subsequent integration must check both subsonic conditions afresh.
+pub fn dark_twin(m: Material, s: Motion) -> Result<(Material, Motion)> {
+    s.meet(m, [Pair::ZERO; 2])?;
+    let axis = Material {
+        drift: -m.drift,
+        ..m
+    };
+    let twin = axis.stationary_twin()?;
+    let Pair(u, v) = axis.scale();
+    let start = Motion {
+        stretch: Pair(s.stretch.0 / u, s.stretch.1 / v),
+        ..s
+    };
+    start.meet(twin, [Pair::ZERO; 2])?;
+    Ok((twin, start))
+}

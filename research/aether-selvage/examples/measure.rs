@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 //! Recompute a single rectangular record into a fresh scratch directory.
 mod controls;
+mod curves;
 mod observed;
 mod receivers;
 use aether_selvage::{
@@ -176,6 +177,9 @@ fn main() {
         Some("imitation") => observed::replay(false),
         Some("poses") => observed::replay(true),
         Some("later") => observed::later(),
+        Some("arcs") => curves::arcs(),
+        Some("coast") => curves::coasting(),
+        Some("rulers") => curves::rulers(),
         Some("native") => receivers::delivery(true),
         _ => panic!("select one table from the reproduction guide"),
     }

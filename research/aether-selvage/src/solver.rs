@@ -256,14 +256,14 @@ pub fn watch(
 ) -> Result<Vec<crate::eye::Pose>> {
     record(light, m, n, decimals, check)
 }
-fn record(
+fn frames(
     light: &dyn Rays,
     m: Material,
     n: usize,
-    decimals: u32,
-    mut check: impl FnMut(Frame),
-) -> Result<Vec<crate::eye::Pose>> {
-    if ![64, 128, 256, 512, 1024].contains(&n) || decimals > 16 {
+    span: usize,
+    mut read: impl FnMut(Frame) -> Result<()>,
+) -> Result<()> {
+    if ![64, 128, 256, 512, 1024].contains(&n) || !(1..=8).contains(&span) {
         return Err("invalid sampling");
     }
     let mut f = Frame {
@@ -276,13 +276,29 @@ fn record(
         piece: [0; 2],
         meter: Installation::SEPARATE,
     };
-    let mut movie = Vec::with_capacity(5 * n + 1);
-    let factor = 10f64.powi(decimals as i32);
-    for j in 0..=5 * n {
+    for j in 0..=span * n {
         let next = j as f64 / n as f64;
         while f.time < next {
             f = flight.advance(f, next - f.time)?
         }
+        read(f)?;
+    }
+    Ok(())
+}
+
+fn record(
+    light: &dyn Rays,
+    m: Material,
+    n: usize,
+    decimals: u32,
+    mut check: impl FnMut(Frame),
+) -> Result<Vec<crate::eye::Pose>> {
+    if decimals > 16 {
+        return Err("invalid sampling");
+    }
+    let mut movie = Vec::new();
+    let factor = 10f64.powi(decimals as i32);
+    frames(light, m, n, 5, |f| {
         check(f);
         let p = crate::eye::Pose {
             x: f.motion.x,
@@ -291,6 +307,48 @@ fn record(
         movie.push(crate::eye::Pose::from_values(
             p.values().map(|x| (x * factor).round() / factor),
         )?);
-    }
+        Ok(())
+    })?;
     Ok(movie)
+}
+
+mod curve;
+pub use curve::{Curve, Sampling};
+
+// A second experiment starts with a supplied moving linkage. Both
+// incoming guides are dark throughout. The reflected guides stay live.
+struct Quiet;
+impl Rays for Quiet {
+    fn boundary(&self, _: usize, _: usize) -> Option<f64> {
+        None
+    }
+    fn wave(&self, _: usize, _: usize, _: f64) -> Pair {
+        Pair::ZERO
+    }
+}
+
+/// Continue a given state for one unit with no incoming wave. The
+/// observer sees motion only. Initial kinetic energy belongs to the
+/// supplied state, so a ledger with a zero opening balance would mislead.
+pub fn coast(m: Material, start: Motion, n: usize, mut read: impl FnMut(Motion)) -> Result<()> {
+    if !(64..=2048).contains(&n) {
+        return Err("invalid coast resolution");
+    }
+    let mut flight = Flight {
+        m,
+        light: &Quiet,
+        piece: [0; 2],
+        meter: Installation::SEPARATE,
+    };
+    let mut f = Frame {
+        motion: start,
+        ..Frame::default()
+    };
+    start.meet(m, [Pair::ZERO; 2])?;
+    read(start);
+    for _ in 0..n {
+        f = flight.advance(f, 1. / n as f64)?;
+        read(f.motion);
+    }
+    Ok(())
 }

@@ -1,7 +1,9 @@
 #![forbid(unsafe_code)]
 use aether_selvage::{
+    arc::{wind, View},
     experiment::{horizon, listen, rig, wire, MARGIN},
     load::Installation,
+    solver::{Curve, Sampling},
     source::{Source, Stroke},
     Pair, Result,
 };
@@ -13,7 +15,10 @@ COST    optical energy per completed stroke (default zero)
 ALPHA BETA  absolute initial angles in radians (default belongs to rig)
 AMPLITUDE WITNESS  later field magnitude and radius on Whorl (default 0.125 0)
 wire    drag installation, one external tick at age 60, anonymous paid arrivals
-Additional experiments\n    selvage film moving|twin U ROTATION STRENGTH TAPER N DIGITS\n    selvage replay U N DIGITS\n    selvage infer < positions\nExamples
+Additional experiments\n    selvage film moving|twin U ROTATION STRENGTH TAPER N DIGITS\n    selvage replay U N DIGITS\n    selvage infer < positions
+    selvage curve moving|twin|replay|taper|ramp|crossed U all|gaps|motion N DIGITS SCALE_B SCALE_C [SPAN]
+    selvage recoil < positions-with-extensions
+Examples
     selvage ports moving plus level
     selvage ports twin plus level
     selvage ports damped plus level 0 0.7853981633974483 0
@@ -28,14 +33,36 @@ fn parse(s: &str) -> Result<f64> {
 fn time(x: Option<f64>) -> String {
     x.map_or("NA".to_owned(), |v| format!("{v:.8}"))
 }
-fn show(data: Vec<aether_selvage::eye::Pose>) -> Result<()> {
+fn show<const N: usize>(data: impl Iterator<Item = [f64; N]>) -> Result<()> {
     use std::io::Write;
     let mut w = std::io::BufWriter::new(std::io::stdout().lock());
-    for p in data {
-        let [a, b, c, d, e, f] = p.values();
-        writeln!(w, "{a} {b} {c} {d} {e} {f}").map_err(|_| "output error")?;
+    for frame in data {
+        for (j, x) in frame.iter().enumerate() {
+            let sep = if j == 0 { "" } else { " " };
+            write!(w, "{sep}{x}").map_err(|_| "output error")?;
+        }
+        writeln!(w).map_err(|_| "output error")?;
     }
     w.flush().map_err(|_| "output error")
+}
+
+fn read<const N: usize, T>(limit: usize, view: impl Fn([f64; N]) -> Result<T>) -> Result<Vec<T>> {
+    use std::io::BufRead;
+    let mut snapshots = vec![];
+    for line in std::io::stdin().lock().lines() {
+        if snapshots.len() >= limit {
+            return Err("too many samples");
+        }
+        let v = line
+            .map_err(|_| "input error")?
+            .split_whitespace()
+            .map(parse)
+            .collect::<Result<Vec<_>>>()?;
+        snapshots.push(view(
+            v.try_into().map_err(|_| "wrong number of positions")?,
+        )?);
+    }
+    Ok(snapshots)
 }
 fn job() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
@@ -43,22 +70,40 @@ fn job() -> Result<()> {
         println!("{HELP}");
         return Ok(());
     }
-    if args == ["infer"] {
-        use std::io::BufRead;
-        let mut poses = vec![];
-        for line in std::io::stdin().lock().lines() {
-            if poses.len() >= 5121 {
-                return Err("too many samples");
-            }
-            let v = line
-                .map_err(|_| "input error")?
-                .split_whitespace()
-                .map(parse)
-                .collect::<Result<Vec<_>>>()?;
-            poses.push(aether_selvage::eye::Pose::from_values(
-                v.try_into().map_err(|_| "six positions required")?,
-            )?);
+    if args == ["recoil"] {
+        let curve = read(8193, View::from_values)?;
+        if let Some(hit) = wind(&curve) {
+            println!(
+                "rows={} inferred={:.9} mobility={:.8?} independence={:.4e} residual={:.4e}",
+                hit.used, hit.drift, hit.mobility, hit.independence, hit.residual
+            );
+        } else {
+            println!("unresolved")
         }
+        return Ok(());
+    }
+    if args.first().map(String::as_str) == Some("curve") && matches!(args.len(), 8 | 9) {
+        let setup = Curve {
+            sampling: match args[3].as_str() {
+                "all" => Sampling::All,
+                "gaps" => Sampling::Gaps,
+                "motion" => Sampling::Motion,
+                _ => return Err(HELP),
+            },
+            n: args[4].parse().map_err(|_| "bad sample count")?,
+            decimals: args[5].parse().map_err(|_| "bad precision")?,
+            scale: Pair(parse(&args[6])?, parse(&args[7])?),
+            span: if args.len() == 9 {
+                args[8].parse().map_err(|_| "bad duration")?
+            } else {
+                5
+            },
+        };
+        let curve = setup.expose(&args[1], parse(&args[2])?)?;
+        return show(curve.into_iter().map(View::values));
+    }
+    if args == ["infer"] {
+        let poses = read(5121, aether_selvage::eye::Pose::from_values)?;
         if let Some(hit) = aether_selvage::eye::infer(&poses) {
             println!(
                 "samples={} arm={} inferred={:.9}",
@@ -82,7 +127,7 @@ fn job() -> Result<()> {
             args[3].parse().map_err(|_| "bad precision")?,
             |_| {},
         )?;
-        return show(movie);
+        return show(movie.into_iter().map(aether_selvage::eye::Pose::values));
     }
     if args.first().map(String::as_str) == Some("film") && args.len() == 8 {
         let mut m = aether_selvage::experiment::CARRIAGE;
@@ -99,7 +144,7 @@ fn job() -> Result<()> {
             args[6].parse().map_err(|_| "bad sample count")?,
             args[7].parse().map_err(|_| "bad precision")?,
         )?;
-        return show(data);
+        return show(data.into_iter().map(aether_selvage::eye::Pose::values));
     }
     if !matches!(args.len(), 4 | 5 | 7 | 9) {
         return Err(HELP);
