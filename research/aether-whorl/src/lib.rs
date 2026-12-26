@@ -5,6 +5,7 @@
 
 pub mod contact;
 pub mod enclose;
+pub mod late;
 pub mod light;
 mod pair;
 pub mod release;
