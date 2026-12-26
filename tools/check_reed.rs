@@ -16,6 +16,7 @@ const TABLES: &[(&str, usize)] = &[
     ("pressure", 240),
     ("copies", 16),
     ("heat", 180),
+    ("probe", 18),
     ("processes", 144),
     ("medium", 70),
     ("screen", 220),
@@ -31,6 +32,7 @@ fn compare(table: &str, key: &str, a: &str, b: &str) -> Result<f64, &'static str
         "n" | "tick"
             | "marks"
             | "samples"
+            | "prefix"
             | "strips"
             | "bands"
             | "angles"
@@ -319,6 +321,32 @@ fn readings(dir: &Path) {
     assert!(v(still, "nominal") > 0.03 && still["wind"] == "true");
     assert_eq!(take("still", "4096", "0.9")["wind"], "false");
     close(v(take("mask", "4096", "0.9"), "drift"), 0.375, 1e-5);
+    let probe = rows(dir, "probe");
+    for n in ["1024", "2048", "4096"] {
+        for id in ["probe", "near", "late"] {
+            let pick = |lit| at(&probe, &[("n", n), ("case", id), ("extra", lit)]);
+            let (a, b) = (pick("false"), pick("true"));
+            for col in ["pitch", "kept_at_pitch", "right", "prefix"] {
+                assert_eq!(a[col], b[col]);
+            }
+            assert_eq!(v(a, "prefix"), (v(a, "pitch") * v(a, "n")).floor() + 1.);
+            assert_eq!(b["lag"], take(id, n, "1")["lag"]);
+            assert!(v(b, "kept_l") > v(a, "kept_l") + 0.09);
+            assert_eq!(b["verdict"], "yes");
+            if id == "probe" {
+                assert!(v(a, "kept_l") + v(a, "reserve") + 1e-5 < 0.375);
+                assert_eq!(a["verdict"], "no");
+                assert_eq!(a["left"], "NA");
+                assert_eq!(a["travel_r"], "NA");
+                assert!(v(b, "right") < v(b, "pitch") && v(b, "pitch") < v(b, "left"));
+                assert!(v(b, "travel_r") > v(b, "left"));
+            } else {
+                assert!(v(a, "travel_r") < v(a, "pitch"));
+                assert_eq!(a["left"], b["left"]);
+                assert_eq!(a["travel_r"], b["travel_r"]);
+            }
+        }
+    }
 }
 
 fn projection(dir: &Path) {

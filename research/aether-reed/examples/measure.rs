@@ -413,25 +413,76 @@ fn wind(h: &[Sample], kept: f64) -> Wind {
     }
 }
 
+fn heat_fixture(id: &str, n: usize) -> Result<Bench> {
+    let mut b = match id {
+        "still" => Bench {
+            drift: 0.,
+            ..named("fixed", n)?
+        },
+        "probe" => Bench {
+            meter: named("near", n)?.meter,
+            ..named("shared", n)?
+        },
+        _ => named(id, n)?,
+    };
+    b.meter.reflect = 0.5;
+    b.extra = true;
+    Ok(b)
+}
+
+// Pair each thermal preparation with a physically unconnected lamp.
+// The pitch still occurs on the control. Compare both hands before
+// the trigger and keep the finite work bound in each run.
+fn probe(out: &Path) -> Result<()> {
+    let mut rows=String::from("case,n,extra,pitch,kept_at_pitch,left,right,travel_r,kept_l,reserve,verdict,lag,prefix,residual\n");
+    for n in [1024, 2048, 4096] {
+        for id in ["near", "late", "probe"] {
+            let bench = heat_fixture(id, n)?;
+            let control = Bench {
+                extra: false,
+                ..bench
+            }
+            .run()?;
+            let active = bench.run()?;
+            let trigger = active.probe.ok_or("missing probe")?;
+            assert_eq!(Some(trigger), control.pitch(0, 3));
+            assert_eq!(control.origins, active.origins);
+            let last = (trigger * n as f64).floor() as usize;
+            for i in 0..2 {
+                assert_eq!(control.log[i][..=last], active.log[i][..=last]);
+            }
+            for r in [&control, &active] {
+                let [l, p] = r.catches;
+                row!(
+                    rows,
+                    id,
+                    n,
+                    r.bench.extra,
+                    val(Some(trigger)),
+                    r.at(0, trigger).unwrap().kept,
+                    val(l.own),
+                    val(p.own),
+                    val(p.remote),
+                    l.kept,
+                    r.bridge_reserve,
+                    answer(r.stroke(0, 1e-5)),
+                    val(r.lag()),
+                    last + 1,
+                    r.residual()
+                );
+            }
+        }
+    }
+    save(out, "probe", &rows)
+}
+
 fn thermometry(out: &Path) -> Result<()> {
     let mut rows=String::from("case,n,marks,true_drift,capture,nominal,lit,dark,drift,thin_drift,wind,lag,clock_lag,local_lag,thin_lag,order\n");
     for n in [1024, 2048, 4096] {
         for id in [
             "still", "near", "late", "wrong", "shared", "split", "glass", "motion", "mask", "probe",
         ] {
-            let mut b = match id {
-                "still" => Bench {
-                    drift: 0.,
-                    ..named("fixed", n)?
-                },
-                "probe" => Bench {
-                    meter: named("near", n)?.meter,
-                    ..named("shared", n)?
-                },
-                _ => named(id, n)?,
-            };
-            b.meter.reflect = 0.5;
-            b.extra = true;
+            let b = heat_fixture(id, n)?;
             let r = b.run()?;
             let kept = b.meter.kept();
             for m in [2048, 4096, 8192] {
@@ -555,7 +606,7 @@ fn aperture(out: &Path) -> Result<()> {
 }
 fn main() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
-    let usage = "reed_measure bench|transfer|optics|heat|processes|aperture OUTPUT_DIRECTORY";
+    let usage = "reed_measure bench|transfer|optics|heat|probe|processes|aperture OUTPUT_DIRECTORY";
     let [group, path] = args.as_slice() else {
         return Err(usage.into());
     };
@@ -566,6 +617,7 @@ fn main() -> Result<()> {
         "transfer" => transfer(out),
         "optics" => optics(out),
         "heat" => thermometry(out),
+        "probe" => probe(out),
         "processes" => processes::run(out),
         _ => Err(usage.into()),
     }
