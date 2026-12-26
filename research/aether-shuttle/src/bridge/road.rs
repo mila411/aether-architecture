@@ -148,7 +148,12 @@ pub(super) struct Port<'a> {
     pub load: Installation,
 }
 impl Port<'_> {
-    pub fn advance(self, station: &mut Place, input: &Strip) -> Result<Strip> {
+    pub fn advance(
+        self,
+        station: &mut Place,
+        input: &Strip,
+        pickup: &mut impl FnMut(Side, f64, f64, f64),
+    ) -> Result<Strip> {
         let h = self.h;
         let mut at = 0.;
         let mut out = Strip::default();
@@ -185,6 +190,7 @@ impl Port<'_> {
                     Side::Left => (split.0, split.1),
                     Side::Right => (p.load, 0.),
                 };
+                pickup(self.end.side, t, dt, power);
                 let work = power * self.load.kept();
                 let report = power * (self.load.report / (self.load.price + self.load.report));
                 station.bearing = b;

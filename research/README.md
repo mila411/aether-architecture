@@ -6,7 +6,25 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-seven research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-eight research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 26 · Can a receipt cause the work?
+
+[Reed](../docs/notes/ETHER_REED.md) gives clock light and report light either separate [sliding folds](aether-reed/src/fold.rs) or one surface to push together. A marked displacement survives a change in duration. A report of the same displacement can gain energy and trip the shutter before there is a stroke.
+
+```sh
+cargo build --release --locked --offline -j 1 -p aether-ebb --bin ebb
+cargo build --release --locked --offline -j 1 -p aether-reed --bin reed
+bin=target/release/reed
+for case_name in empty loop quiet
+do
+  "$bin" lab "$case_name" 2048
+  "$bin" wire "$case_name" right proof 3 128 | target/release/ebb standby 1
+done
+"$bin" expose wrong left 8192 2048 | "$bin" read left
+```
+
+The last reader knows the time between two arrivals in units of its own motion. It recovers an interval **at the fold** from the amount paid for each displacement. [Two materials](../docs/reed/READING.md#two-materials) can preserve that interval and reverse the order at departure. The [separate outlet](../docs/reed/WAVEFRONT.md) spends one spring on a pair of fields. Mirror the first and the strongest direction of the second changes sign. See [all 17 tables and both integrations](../docs/reed/README.md#replay).
 
 ## Construction 25 · Who finished first?
 
