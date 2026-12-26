@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 use aether_selvage::{
-    arc::{wind, View},
+    arc::{overlap, wind, View},
     experiment::{horizon, listen, rig, wire, MARGIN},
     load::Installation,
     solver::{Curve, Sampling},
@@ -19,6 +19,8 @@ Additional experiments\n    selvage film moving|twin U ROTATION STRENGTH TAPER N
     selvage curve SOURCE U all|gaps|motion N DIGITS SCALE_B SCALE_C [SPAN]
     SOURCE moving twin replay taper ramp crossed closed closed-minus clipped level reversed
     selvage recoil < positions-with-extensions
+    selvage overlap < positions-with-extensions
+    selvage ruler GAIN KNEE < positions-with-extensions
 Examples
     selvage ports moving plus level
     selvage ports twin plus level
@@ -69,6 +71,34 @@ fn job() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args == ["--help"] || args.is_empty() {
         println!("{HELP}");
+        return Ok(());
+    }
+    if args.first().map(String::as_str) == Some("ruler") && args.len() == 3 {
+        let gain = parse(&args[1])?;
+        let knee = parse(&args[2])?;
+        let curve = read(16385, View::from_values)?;
+        let scaled = curve
+            .into_iter()
+            .map(|v| v.graduated(gain, knee))
+            .collect::<Result<Vec<_>>>()?;
+        return show(scaled.into_iter().map(View::values));
+    }
+    if args == ["overlap"] {
+        let curve = read(16385, View::from_values)?;
+        match overlap(&curve) {
+            Some(result) if result.accepted() => println!(
+                "illuminated={} inferred={:.9} spread={:.5e}",
+                result.samples,
+                result.median,
+                result.high - result.low
+            ),
+            Some(result) => println!(
+                "rejected illuminated={} spread={:.5e}",
+                result.samples,
+                result.high - result.low
+            ),
+            None => println!("unresolved"),
+        }
         return Ok(());
     }
     if args == ["recoil"] {

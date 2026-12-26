@@ -23,6 +23,7 @@ const FILES: &[(&str, usize)] = &[
     ("rulers", 22),
     ("coast", 24),
     ("old", 105),
+    ("overlap", 109),
 ];
 
 fn compare(name: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str> {
@@ -49,6 +50,7 @@ fn compare(name: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str>
             | "status"
             | "frames"
             | "used"
+            | "lit"
             | "pair"
     ) {
         return if x == y {
@@ -69,6 +71,7 @@ fn compare(name: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str>
         ("velocity" | "imitation", "estimate" | "copy_estimate" | "y1" | "y2") => 0.0001,
         ("arcs" | "old" | "rulers", "estimate" | "m_b" | "m_c") => 0.0002,
         ("arcs" | "old" | "rulers", "residual") => 0.0005 + 0.1 * b.abs(),
+        ("overlap", "dark" | "median" | "high" | "low" | "spread") => 0.0002,
         ("coast", _) if key.ends_with("_gap") => 1e-10,
         ("later", "first_slow") => 0.002,
         (
@@ -199,6 +202,32 @@ fn audits(dir: &Path) {
         assert!((x(11) - (bright.sqrt() - 1.) / (bright.sqrt() + 1.)).abs() < 1e-6);
         assert!((x(11) - x(1)).abs() < 1e-6);
     });
+    let (mut constant, mut refused, mut false_motion, mut bias) = (0, 0, false, false);
+    rows(dir, "overlap", |r| {
+        let x = |i: usize| value(r[i]);
+        match r[14] {
+            "no-fit" => assert!(r[8..14].iter().all(|&v| v == "NA")),
+            "unlit" => assert!(x(8).abs() < 1. && r[9..14].iter().all(|&v| v == "NA")),
+            "read" | "rejected" => {
+                assert!(x(8).abs() < 1. && x(9) > 0.);
+                assert!(x(10) <= x(11) && x(11) <= x(12));
+                assert!((x(12) - x(10) - x(13)).abs() < 1e-8);
+                assert_eq!(r[14] == "read", x(9) >= 24. && x(13) <= 0.001);
+                if r[14] == "rejected" {
+                    refused += 1;
+                } else if x(7) == 0. {
+                    assert!((x(11) - x(2)).abs() < 0.0001);
+                    constant += 1;
+                } else {
+                    false_motion |= x(2) == 0. && x(11) > 0.02;
+                    bias |= (x(11) - x(2)).abs() > 0.05;
+                }
+            }
+            _ => panic!("unknown overlap status"),
+        }
+    });
+    assert!(false_motion && bias);
+    assert_eq!((constant, refused), (42, 16));
     rows(dir, "coast", |r| {
         let x = |i: usize| value(r[i]);
         assert_eq!(x(3), x(1) + 1.);
@@ -216,7 +245,9 @@ fn main() -> ExitCode {
     let status = compare_tables::check("selvage", FILES, compare);
     if status == ExitCode::SUCCESS {
         audits(Path::new(&env::args_os().nth(1).unwrap()));
-        println!("Work, receipt, observer, dark return and extended-cut checks passed");
+        println!(
+            "Work, receipt, observer, illuminated and dark return and extended-cut checks passed"
+        );
     }
     status
 }

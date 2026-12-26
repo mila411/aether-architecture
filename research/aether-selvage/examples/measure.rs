@@ -172,6 +172,7 @@ fn main() {
         Some("imitation") => observed::replay(false),
         Some("poses") => observed::replay(true),
         Some("later") => observed::later(),
+        Some("overlap") => curves::overlap(),
         Some("arcs") => curves::arcs(false),
         Some("old") => curves::arcs(true),
         Some("coast") => curves::coasting(),

@@ -14,6 +14,17 @@ impl View {
         [a, b, c, d, e, f, self.stretch.0, self.stretch.1]
     }
 
+    /// A control with a scale change at a fixed mark. The input
+    /// positions are already rounded. The observer does not know the
+    /// mark or either gain. Only the first longitudinal channel changes.
+    pub fn graduated(mut self, gain: f64, knee: f64) -> Result<Self> {
+        if !(0.125..=8.).contains(&gain) || !(0.0..=32.).contains(&knee) {
+            return Err("invalid ruler");
+        }
+        self.stretch.0 += (gain - 1.) * self.stretch.0.min(knee);
+        Self::from_values(self.values())
+    }
+
     pub fn from_values([a, b, c, d, e, f, x, y]: [f64; 8]) -> Result<Self> {
         if !(x.abs() <= 1024. && y.abs() <= 1024.) {
             return Err("invalid extension");
@@ -56,7 +67,18 @@ fn tangent(w: &[View]) -> Option<[f64; 8]> {
     Some(v)
 }
 
-fn row(w: &[View]) -> Option<[f64; 4]> {
+#[derive(Clone, Copy)]
+struct Slope {
+    r: f64,
+    v: Pair,
+    d: Pair,
+}
+impl Slope {
+    fn incoming(self) -> f64 {
+        (self.v + self.d).norm2()
+    }
+}
+fn slopes(w: &[View]) -> Option<[Slope; 2]> {
     let [a, b, c, d, alpha, beta, x, y] = tangent(w)?;
     if x < 1e-11 || y < 1e-11 {
         return None;
@@ -66,9 +88,26 @@ fn row(w: &[View]) -> Option<[f64; 4]> {
     let [left, right] = mid.x;
     let db = right.rotate(angle) * (alpha * 0.5);
     let dc = (right.turn() * beta - left.rotate(-angle) * alpha) * 0.5;
-    let (p, q) = (Pair(a, b), Pair(c, d));
+    Some([
+        Slope {
+            r: x,
+            v: Pair(a, b),
+            d: db,
+        },
+        Slope {
+            r: y,
+            v: Pair(c, d),
+            d: dc,
+        },
+    ])
+}
+
+fn row(w: &[View]) -> Option<[f64; 4]> {
+    let [b, c] = slopes(w)?;
+    let (x, y) = (b.r, c.r);
+    let (p, q) = (b.v, c.v);
     // A small incident velocity on BOTH arms is necessary.
-    if (p + db).norm2() > 1e-10 * p.norm2() || (q + dc).norm2() > 1e-10 * q.norm2() {
+    if b.incoming() > 1e-10 * p.norm2() || c.incoming() > 1e-10 * q.norm2() {
         return None;
     }
     let (f, g) = (p.norm2() / x, q.norm2() / y);
@@ -186,6 +225,137 @@ impl Wind {
 /// Only a fit that also predicts the withheld rows is a reading.
 pub fn wind(curve: &[View]) -> Option<Wind> {
     trial(curve).filter(|fit| fit.accepted())
+}
+
+// Use one simultaneously illuminated tangent with the coefficients
+// from the dark arc. The shared local curve parameter cancels again.
+fn illuminated([b, c]: [Slope; 2], dark: Wind) -> Option<f64> {
+    let g = (1. + dark.drift) / (1. - dark.drift);
+    let arms = [(b, dark.mobility.0, g), (c, dark.mobility.1, 1.)];
+    let mut lo = 0f64;
+    let mut hi = 0f64;
+    let mut product = 1.;
+    for (s, m, k) in arms {
+        let r = s.r;
+        let p = s.incoming();
+        let d = s.d.norm2();
+        // Both incoming components must be resolved well above the
+        // estimated numerical floor at the same point.
+        if p <= 1e-4 * (s.v.norm2() + d) {
+            return None;
+        }
+        lo = lo.max((m * d / r - r) / k);
+        hi = hi.max(2. * m * d / (r * k));
+        product *= r + 2. * m * p / r;
+    }
+    // At hi, q_i >= r_i / (2 M_i), and the right side exceeds
+    // the above product. lo is the last pole or zero.
+    hi = hi.max(2. * (product / g).sqrt());
+    if !hi.is_finite() || hi <= lo {
+        return None;
+    }
+    let z = |j: usize, h: f64| {
+        let (s, m, k) = arms[j];
+        let q = s.r / m - s.d.norm2() / (k * h + s.r);
+        if q <= 0. {
+            f64::INFINITY
+        } else {
+            s.r + s.incoming() / q
+        }
+    };
+    for _ in 0..56 {
+        let mid = (hi + lo) / 2.;
+        if z(0, mid) * z(1, mid) > g * mid * mid {
+            lo = mid
+        } else {
+            hi = mid
+        }
+    }
+    let gamma = z(1, hi) / hi;
+    let drift = (gamma - 1.) / (gamma + 1.);
+    (drift.abs() < 1.).then_some(drift)
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Overlap {
+    pub samples: usize,
+    pub low: f64,
+    pub median: f64,
+    pub high: f64,
+}
+impl Overlap {
+    pub fn accepted(self) -> bool {
+        self.samples >= 24 && self.high - self.low <= 0.001
+    }
+}
+
+/// The central 80% of single-tangent estimates. Never substitute a
+/// velocity of zero for an absent dark fit or a missing overlap.
+pub fn overlap(curve: &[View]) -> Option<Overlap> {
+    let dark = wind(curve)?;
+    let mut values: Vec<_> = curve
+        .windows(9)
+        .filter_map(slopes)
+        .filter_map(|s| illuminated(s, dark))
+        .collect();
+    let samples = values.len();
+    if samples == 0 {
+        return None;
+    }
+    values.sort_by(f64::total_cmp);
+    Some(Overlap {
+        samples,
+        low: values[samples / 10],
+        median: values[samples / 2],
+        high: values[9 * samples / 10],
+    })
+}
+
+// A constructed tangent with two independent marks, arbitrary optical
+// polarization and a shared change of parameter. No curve fitting here.
+#[test]
+fn a_single_lit_tangent_breaks_the_constant_scale_ambiguity() {
+    use crate::law::{Material, Motion};
+    let state = Motion {
+        x: [Pair(0.23, 0.43), Pair(-0.35, 0.19)],
+        angle: Pair(0.36, 0.9),
+        rate: Pair(-0.33, 0.62),
+        ..Motion::default()
+    };
+    let input = [Pair(0.32, -0.15), Pair(0.18, 0.74)];
+    for drift in [-0.5, -0.2, 0., 0.125, 0.5] {
+        let m = Material {
+            mobility: Pair(0.71, 0.13),
+            drift,
+            ..Material::FREE
+        };
+        let f = state.meet(m, input).unwrap();
+        for (s, t, c, h) in [
+            (0.25, 2., 0.4, 0.75),
+            (7., 0.18, 2.1, 10.),
+            (1., 1., 1., 1.),
+        ] {
+            let effective = s / t * (1. + drift) / (1. - drift);
+            let fit = Wind {
+                drift: (effective - 1.) / (effective + 1.),
+                mobility: Pair(m.mobility.0 * s * s, m.mobility.1 * t * t) * (1. / (c * c)),
+                used: 0,
+                independence: 1.,
+                residual: 0.,
+            };
+            let slope = |i: usize, u: f64, w: f64, scale: f64| Slope {
+                r: h * scale * w,
+                v: f.change.x[i] * (c * h),
+                d: f.return_wave[i] * (-(1. + u + w) * c * h),
+            };
+            let tangents = [
+                slope(0, drift, f.change.stretch.0, s),
+                slope(1, -drift, f.change.stretch.1, t),
+            ];
+            let reading = illuminated(tangents, fit).unwrap();
+            assert!((reading - drift).abs() < 1e-12);
+        }
+    }
 }
 
 #[test]

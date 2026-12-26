@@ -92,6 +92,20 @@ fn calibration(m: Material) -> Pair {
     f.motion.stretch
 }
 
+const RULERS: [(f64, f64); 11] = [
+    (0.36, 1.),
+    (0.5, 1.),
+    (0.6, 1.),
+    (0.75, 1.),
+    (1., 1.),
+    (1.25, 1.),
+    (5. / 3., 1.),
+    (2., 1.),
+    (0.5, 0.5),
+    (2., 2.),
+    (1., 5. / 3.),
+];
+
 pub fn rulers() {
     println!("rig,actual,scale_b,scale_c,predicted,estimate,m_b,m_c,residual,bright_b,bright_c,calibrated");
     for id in ["moving", "replay"] {
@@ -103,19 +117,7 @@ pub fn rulers() {
                 .0
         };
         let Pair(x, y) = calibration(m);
-        for (b, c) in [
-            (0.36, 1.),
-            (0.5, 1.),
-            (0.6, 1.),
-            (0.75, 1.),
-            (1., 1.),
-            (1.25, 1.),
-            (5. / 3., 1.),
-            (2., 1.),
-            (0.5, 0.5),
-            (2., 2.),
-            (1., 5. / 3.),
-        ] {
+        for (b, c) in RULERS {
             let camera = Curve {
                 scale: Pair(b, c),
                 ..Curve::default()
@@ -202,6 +204,128 @@ pub fn coasting() {
                 print!(",{x:.8e}")
             }
             println!();
+        }
+    }
+}
+
+// The two uses of the ruler are separate preparations. A zero knee
+// denotes a constant scale applied before rounding by the camera.
+// For a positive knee only the first span of the recorded B ruler
+// is regraduated, after rounding. Neither model sees the settings.
+fn exposure(id: &str, target: f64, camera: Curve, gain: f64, knee: f64) {
+    let policy = match camera.sampling {
+        Sampling::All => "all",
+        Sampling::Gaps => "gaps",
+        Sampling::Motion => "motion",
+    };
+    let actual = if matches!(id, "replay" | "twin") {
+        0.
+    } else {
+        target
+    };
+    let mut v = camera.expose(id, target).unwrap();
+    if knee > 0. {
+        for p in &mut v {
+            *p = p.graduated(gain, knee).unwrap()
+        }
+    }
+    let gain = if knee > 0. { gain } else { camera.scale.0 };
+    let dark = wind(&v);
+    print!(
+        "{id},{target},{actual},{policy},{},{gain:.12},{:.12},{knee},{}",
+        camera.span,
+        camera.scale.1,
+        num(dark.map(|w| w.drift))
+    );
+    match aether_selvage::arc::overlap(&v) {
+        None => println!(
+            ",NA,NA,NA,NA,NA,{}",
+            if dark.is_some() { "unlit" } else { "no-fit" }
+        ),
+        Some(q) => println!(
+            ",{},{:.10},{:.10},{:.10},{:.8e},{}",
+            q.samples,
+            q.low,
+            q.median,
+            q.high,
+            q.high - q.low,
+            if q.accepted() { "read" } else { "rejected" }
+        ),
+    }
+}
+
+pub fn overlap() {
+    println!(
+        "rig,target,actual,policy,cut,scale_b,scale_c,knee,dark,lit,low,median,high,spread,status"
+    );
+    let default = Curve::default();
+    for id in ["moving", "replay"] {
+        for (b, c) in RULERS {
+            exposure(
+                id,
+                0.25,
+                Curve {
+                    scale: Pair(b, c),
+                    ..default
+                },
+                1.,
+                0.,
+            );
+        }
+        let knees = if id == "moving" {
+            [0.1, 0.5, 1., 1.4]
+        } else {
+            [0.0002, 0.001, 0.002, 0.004]
+        };
+        for knee in knees {
+            for gain in [0.6, 0.95, 0.99, 1., 1.1, 5. / 3.] {
+                exposure(id, 0.25, default, gain, knee);
+            }
+        }
+        for j in -3..=3_i32 {
+            if j != 2 {
+                exposure(
+                    id,
+                    j as f64 / 8.,
+                    Curve {
+                        span: if j.abs() == 3 { 8 } else { 5 },
+                        ..default
+                    },
+                    1.,
+                    0.,
+                )
+            }
+        }
+    }
+    for id in [
+        "crossed",
+        "twin",
+        "ramp",
+        "taper",
+        "closed",
+        "closed-minus",
+        "clipped",
+        "level",
+        "reversed",
+    ] {
+        let span = if matches!(id, "crossed" | "twin" | "ramp" | "taper") {
+            5
+        } else {
+            16
+        };
+        for b in [0.36, 1., 5. / 3.] {
+            exposure(
+                id,
+                0.25,
+                Curve {
+                    sampling: Sampling::Gaps,
+                    scale: Pair(b, 1.),
+                    span,
+                    ..default
+                },
+                1.,
+                0.,
+            );
         }
     }
 }
