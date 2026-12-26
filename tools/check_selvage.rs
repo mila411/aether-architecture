@@ -19,6 +19,9 @@ const FILES: &[(&str, usize)] = &[
     ("imitation", 24),
     ("poses", 161),
     ("later", 6),
+    ("arcs", 138),
+    ("rulers", 22),
+    ("coast", 24),
 ];
 
 fn compare(name: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str> {
@@ -41,6 +44,10 @@ fn compare(name: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str>
             | "decision"
             | "local"
             | "past"
+            | "policy"
+            | "status"
+            | "frames"
+            | "used"
             | "pair"
     ) {
         return if x == y {
@@ -59,6 +66,9 @@ fn compare(name: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str>
     let gap = (a - b).abs();
     let tol = match (name, key) {
         ("velocity" | "imitation", "estimate" | "copy_estimate" | "y1" | "y2") => 0.0001,
+        ("arcs" | "rulers", "estimate" | "m_b" | "m_c") => 0.0002,
+        ("arcs" | "rulers", "residual") => 0.0005 + 0.1 * b.abs(),
+        ("coast", _) if key.ends_with("_gap") => 1e-10,
         ("later", "first_slow") => 0.002,
         (
             _,
@@ -135,6 +145,39 @@ fn audits(dir: &Path) {
         "input" => (),
         _ => panic!("unknown pair"),
     });
+    rows(dir, "arcs", |r| {
+        match r[8] {
+            "read" => {
+                assert!(value(r[9]) >= 24. && value(r[10]) >= 1e-9 && value(r[11]) <= 0.01);
+                assert!(value(r[13]) > 0. && value(r[14]) > 0.);
+                assert!((value(r[12]) - value(r[2])).abs() < 0.004);
+            }
+            "residual" => assert!(value(r[11]) > 0.01 && r[12..].iter().all(|&x| x == "NA")),
+            "unresolved" => assert!(r[9..].iter().all(|&x| x == "NA")),
+            _ => panic!("unexpected fit"),
+        }
+        if r[0] == "crossed" {
+            assert_eq!(r[8], "unresolved")
+        }
+    });
+    rows(dir, "rulers", |r| {
+        let x = |i: usize| value(r[i]);
+        let ratio = (1. + x(1)) / (1. - x(1)) * x(2) / x(3);
+        assert!((x(4) - (ratio - 1.) / (ratio + 1.)).abs() < 1e-8);
+        assert!((x(5) - x(4)).abs() < 0.0001 && x(8) <= 0.01);
+        let bright = (1. + x(5)) / (1. - x(5)) * x(9) * x(7) / (x(10) * x(6));
+        assert!((x(11) - (bright.sqrt() - 1.) / (bright.sqrt() + 1.)).abs() < 1e-6);
+        assert!((x(11) - x(1)).abs() < 1e-6);
+    });
+    rows(dir, "coast", |r| {
+        let x = |i: usize| value(r[i]);
+        assert_eq!(x(3), x(1) + 1.);
+        for j in [4, 5, 7, 8, 10] {
+            assert!(x(j) >= 0. && x(j) < 1e-10)
+        }
+        assert!(x(6) > 0.01 && x(9) > 0.1);
+        assert!(x(11) < 1. && x(12) < 1.);
+    });
     rows(dir, "later", |r| {
         assert!(r[7] == "slow" && value(r[5]) > 0.75)
     });
@@ -143,7 +186,7 @@ fn main() -> ExitCode {
     let status = compare_tables::check("selvage", FILES, compare);
     if status == ExitCode::SUCCESS {
         audits(Path::new(&env::args_os().nth(1).unwrap()));
-        println!("Work, receipt, observer and extended-cut checks passed");
+        println!("Work, receipt, observer, dark return and extended-cut checks passed");
     }
     status
 }
