@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+mod commands;
 use aether_shuttle::{
     clock::{Clock, Dials},
     combined::{joint, Method},
@@ -11,7 +12,13 @@ use std::{
     io::{self, BufRead},
     process::ExitCode,
 };
-const HELP:&str="shuttle clock U G [N]
+const HELP:&str="shuttle race U [PRICE FEE [N]]
+shuttle end left|right U PITCH [FEE]
+shuttle stream raw|return left|right U PITCH [FEE]
+shuttle span RIG INPUT HALF_TRIP ports|joined PRICE FEE [N]
+shuttle dark keep|reverse|relight
+shuttle tip MIRROR | shuttle far 0.5
+shuttle clock U G [N]
 shuttle marks left|right U G
 shuttle read G < local-positions
 shuttle probe MIRROR SHARE | shuttle infer SHARE
@@ -19,6 +26,9 @@ shuttle ring MIRROR | shuttle infer 0.5
 shuttle balance MIRROR [REFLECTION]
 shuttle joint MIRROR ring|servo PITCH
 shuttle wire MIRROR PITCH
+Race defaults are PRICE=0.375, FEE=0.015625, PITCH=3, N=256. End and stream take pitches 1-4.
+RIG includes whorl, angles, free, damped, moving and fixed.
+INPUT is level, reversed, closed, clipped or crossed. N must resolve both flights.
 MIRROR is moving, twin, soft or brake. A stepped layer is available for probe.
 U selects a support speed on a family of bridges with round trip 2.
 G is the amplitude retained by the contact. G=1 leaves the meters dark.
@@ -217,7 +227,7 @@ fn job(a: &[String]) -> Result<()> {
                 );
             }
         }
-        _ => return Err(HELP),
+        _ => commands::bridge(a)?,
     }
     Ok(())
 }
