@@ -5,7 +5,7 @@ mod compare_tables;
 use std::{env, fs, path::Path, process::ExitCode};
 const FILES: &[(&str, usize)] = &[
     ("runs", 44),
-    ("trace", 1575),
+    ("trace", 3366),
     ("twins", 21),
     ("map", 68),
     ("brake", 44),
@@ -115,6 +115,33 @@ fn audits(dir: &Path) {
             assert!(x(20) * x(20) <= x(18) * x(19) + 1e-9);
         });
     }
+    // The last frame must reproduce each independent work run. The
+    // complementary pair spends exactly the same total at every cut.
+    let mut totals = std::collections::BTreeMap::new();
+    rows(dir, "trace", |r| {
+        let key = (r[0].to_owned(), r[1].to_owned());
+        let t = value(r[2]);
+        let a = value(r[11]);
+        let b = value(r[12]);
+        assert!((a + b - value(r[16]) - value(r[17])).abs() < 3e-9);
+        if let Some((age, x, y)) = totals.insert(key, (t, a, b)) {
+            assert!(age < t && x <= a && y <= b);
+        } else {
+            assert_eq!(t, 0.)
+        }
+    });
+    assert_eq!(totals.len(), 18);
+    for file in ["runs", "twins"] {
+        rows(dir, file, |r| {
+            if r[1] == "plus" {
+                if let Some((t, a, b)) = totals.remove(&(r[0].to_owned(), r[2].to_owned())) {
+                    assert_eq!(t, value(r[4]));
+                    assert!((a - value(r[18])).abs() < 1e-8 && (b - value(r[19])).abs() < 1e-8);
+                }
+            }
+        })
+    }
+    assert!(totals.is_empty());
     rows(dir, "meters", |r| {
         for j in 0..2 {
             let work = value(r[5 + j]);

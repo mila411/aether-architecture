@@ -101,17 +101,12 @@ fn twins() {
 
 fn trace() {
     println!("rig,stroke,time,launch_b,launch_c,alpha,beta,omega,spin,x_b,x_c,A,B,cross,reflection,travel,fast,slow,kinetic");
-    for (id, stroke) in [
-        ("whorl", Stroke::Level),
-        ("paths", Stroke::Level),
-        ("angles", Stroke::Level),
-        ("aligned", Stroke::Level),
-        ("free", Stroke::Level),
-        ("damped", Stroke::Level),
-        ("free", Stroke::Reversed),
-        ("moving", Stroke::Level),
-        ("twin", Stroke::Level),
-    ] {
+    let releases = [
+        "whorl", "paths", "divider", "twist", "angles", "aligned", "free", "damped",
+    ]
+    .into_iter()
+    .flat_map(|id| QUESTIONS.map(|stroke| (id, stroke)));
+    for (id, stroke) in releases.chain([("moving", Stroke::Level), ("twin", Stroke::Level)]) {
         let m = rig(id).unwrap();
         let l = Source {
             stroke,
