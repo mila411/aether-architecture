@@ -147,3 +147,11 @@ dependencies = [
  "aether-ebb",
  "aether-riffle",
 ]
+
+[[package]]
+name = "aether-whorl"
+version = "0.1.0"
+dependencies = [
+ "aether-crease",
+ "aether-ebb",
+]
