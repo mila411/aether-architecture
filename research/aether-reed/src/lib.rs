@@ -5,6 +5,7 @@ pub mod contact;
 mod driver;
 pub mod fold;
 pub mod line;
+pub mod reader;
 
 use aether_shuttle::{
     flight::Span,
