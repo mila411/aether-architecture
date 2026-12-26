@@ -1587,6 +1587,26 @@ probe,4096,4096,0.25,1,0.24999583258,0.99999998314,1.00806850046,0.24999582750,N
 probe,4096,4096,0.25,0.9,0.28075497810,0.89999998631,0.90728387648,0.24999585525,NA,false,-4.76816299316,NA,-4.76815259625,NA,false
 probe,4096,8192,0.25,1,0.24999896772,0.99999995856,1.00145063739,0.24999895547,0.24999582750,true,-4.76816299316,NA,-4.76815503558,-4.76815493076,true
 probe,4096,8192,0.25,0.9,0.28075769514,0.89999996172,0.90131028254,0.24999894917,0.24999585525,true,-4.76816299316,NA,-4.76815504189,-4.76815490301,true
+@probe
+case,n,extra,pitch,kept_at_pitch,left,right,travel_r,kept_l,reserve,verdict,lag,prefix,residual
+near,1024,false,8.10552674744,0.37650505004140655,6.74228592707,6.74228836056,7.99228592707,0.37695730742340794,0.0000009646356922064153,yes,0.00000243349,8301,0.000000000000052135209490431256
+near,1024,true,8.10552674744,0.37650505004140655,6.74228592707,6.74228836056,7.99228592707,0.47721845019319,0.0036772279148750463,yes,0.00000243349,8301,0.000000000000026507249798184574
+late,1024,false,8.10552674744,0.3765050500414083,6.74228592707,6.74228836056,8.01695427796,0.3769573074234103,0.0000009646356922064153,yes,0.00000243349,8301,0.000000000000052135209490431256
+late,1024,true,8.10552674744,0.3765050500414083,6.74228592707,6.74228836056,8.01695427796,0.4772184501931887,0.0036772279148750463,yes,0.00000243349,8301,0.000000000000026507249798184574
+probe,1024,false,8.44675932582,0.36595333554596887,NA,6.89064546968,NA,0.36645471502492705,0.0000013050059696293766,no,NA,8650,0.000000000000046234166977935254
+probe,1024,true,8.44675932582,0.36595333554596887,11.65880772526,6.89064546968,12.97247798846,0.46463944357213444,0.004743618319927321,yes,-4.76816225558,8650,0.000000000000025757174171303632
+near,2048,false,8.10552674591,0.3765050566985954,6.74228586543,6.74228840437,7.99228586543,0.3769573140379284,0.0000009646357145848475,yes,0.00000253894,16601,0.00000000000006280536260546024
+near,2048,true,8.10552674591,0.3765050566985954,6.74228586543,6.74228840437,7.99228586543,0.4772184573618185,0.0036772278058236317,yes,0.00000253894,16601,0.000000000000026952561276577525
+late,2048,false,8.10552674591,0.376505056698598,6.74228586543,6.74228840437,8.01695421571,0.376957314037931,0.0000009646357145848475,yes,0.00000253894,16601,0.00000000000006280536260546024
+late,2048,true,8.10552674591,0.376505056698598,6.74228586543,6.74228840437,8.01695421571,0.47721845736182494,0.0036772278058236317,yes,0.00000253894,16601,0.00000000000003352873534367973
+probe,2048,false,8.44675932964,0.3659532885960433,NA,6.89064532778,NA,0.36645466839572094,0.000001305007428489347,no,NA,17299,0.00000000000008365197977179198
+probe,2048,true,8.44675932964,0.3659532885960433,11.65880821869,6.89064532778,12.97247848461,0.4646393853149862,0.004743618271944827,yes,-4.76816289092,17299,0.000000000000042451649766533754
+near,4096,false,8.10552674553,0.37650505778585425,6.74228585902,6.74228841379,7.99228585902,0.37695731511854264,0.000000964635733670244,yes,0.00000255477,33201,0.000000000000047024546523559145
+near,4096,true,8.10552674553,0.37650505778585425,6.74228585902,6.74228841379,7.99228585902,0.47721845847724215,0.003677227781664244,yes,0.00000255477,33201,0.000000000000046906922790412864
+late,4096,false,8.10552674553,0.37650505778585874,6.74228585902,6.74228841379,8.01695420916,0.3769573151185414,0.000000964635733670244,yes,0.00000255477,33201,0.000000000000047024546523559145
+late,4096,true,8.10552674553,0.37650505778585874,6.74228585902,6.74228841379,8.01695420916,0.47721845847725053,0.003677227781664244,yes,0.00000255477,33201,0.000000000000046906922790412864
+probe,4096,false,8.44675933061,0.3659532827495933,NA,6.89064530138,NA,0.3664546625580333,0.0000013050076212518883,no,NA,34598,0.000000000000056624233839112914
+probe,4096,true,8.44675933061,0.3659532827495933,11.65880829454,6.89064530138,12.97247856076,0.4646393778765108,0.004743618272241087,yes,-4.76816299316,34598,0.000000000000056624233839112914
 @pressure
 case,n,marks,hand,speed,linear_fit,z,leverage,mismatch,lag,prediction
 fixed,2048,8192,left,0.25,NA,NA,NA,NA,0.09184130077,NA
@@ -3615,7 +3635,7 @@ const hand=(id,h)=>db.ends.find(r=>r.case===id&&r.hand===h);
 const svg=(w,h,s,label)=>`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg>`;
 const repo="https://github.com/mila411/aether-architecture/blob/main/docs/reed/";
 const state={path:"loop",route:"released",world:"glass",reveal:"0",spot:"Right",gap:"1",band:"1",erase:"0",
-  worker:"loop",side:"right",tick:"3",adapter:"closure",test:"edge",n:"1024",marks:"8192",portion:"0.00407"};
+  worker:"loop",side:"right",tick:"3",adapter:"closure",test:"edge",pair:"probe",n:"1024",marks:"8192",portion:"0.00407"};
 function buttons(key,caption,choices){
   return `<div role="group" aria-label="${caption}"><div class="label">${caption}</div><div class="controls">${Object.entries(choices).map(([v,s])=>
     `<button type="button" data-k="${key}" data-v="${v}" aria-pressed="${v===state[key]}">${s}</button>`).join("")}</div></div>`;
@@ -3816,7 +3836,7 @@ views.worlds=w=>{
       ["Heat drift",open?signed(h.drift,6):"hidden",C.peach],
       ["Actual drift",open?signed(a.speed,3):"hidden",C.mint]
     ],open?({glass:"A is at rest. The right stroke leads. Compare B at the same printed precision.",mask:"B moves with a nonlinear drag. The left stroke leads. A and B agree at ten decimal places on these optical windows.",motion:"C has B’s speed and linear drag. The change of resistance is visible in the optical records."})[id]:"The two optical readers see their own motions and two paid beams. Can their agreement settle the order?"),
-    note:note("Change the material and the speed together.","These windows stop at local pitch four. The optical comparison uses 2,048 cells and 8,192 position marks per unit. The thermal estimate uses 4,096 cells and captures 90% of the slide heat. The model retains a preferred time.",["READING.md","copies.csv","pressure.csv","heat.csv"])
+    note:note("Change the material and the speed together.","The files span four pitches at 256 marks per pitch. The pressure fit uses 8,192 marks per pitch. Both use 2,048 solver cells per time unit. The heat reading uses 4,096 cells and 90% capture. The model retains a preferred time.",["READING.md","copies.csv","pressure.csv","heat.csv"])
   };
 };
 
@@ -3927,7 +3947,7 @@ views.standby=w=>{
 views.limits=w=>{
   const edge=state.test==="edge",n=+state.n,m=+state.marks,portion=+state.portion;
   const ns=edge?[256,512,1024,2048,4096]:[1024,2048,4096],small=w<425;
-  const choose=select("test","Trial",[["edge","A fraction of a return"],["wrong","A shared mistake"],["near","Near a tie"],["late","Moving post"],["still","False wind"],["probe","A later lamp"]]);
+  const choose=select("test","Trial",[["edge","A fraction of a return"],["wrong","A shared mistake"],["near","Near a tie"],["late","Moving post"],["still","False wind"],["probe","A later lamp"],["lamp","Disconnect the lamp"]]);
   const settings=choose+list("n","Cells per unit",ns)+(edge?
     select("portion","Returned to shaft",db.transfer.filter(x=>x.n===n).map(x=>[x.share,+(x.share*100).toFixed(3)+"%"])):
     list("marks","Local marks",[2048,4096,8192]));
@@ -3954,6 +3974,39 @@ views.limits=w=>{
         ...(portion===0.00407?[["Other solver · stroke",fmt(audit.left)],["Other solver · proof",fmt(audit.travel_r)]]:[])
       ],"The price is 0.375. At 0.407% a change of step or solver can change the verdict. The two checks use the same lamp apparatus."),
       note:note("How close is too close?","At 1,024 cells the independent calculation sees both events at 0.407%. The first calculation sees only the stroke. Try 0.3% and 0.5% for less sensitive cases.",["REED.md","transfer.csv","medium.csv"])
+    };
+  }
+  if(state.test==="lamp"){
+    const pair=db.probe.filter(v=>v.case===state.pair&&v.n===n);
+    const [off,on]=pair,late=off.left==null;
+    const x=t=>12+(w-28)*(t-6)/8;
+    let s=T(2,16,"Time in the medium",C.dim,12);
+    for(const t of [6,8,10,12,14])s+=T(x(t),48,t,C.dim,12,"middle")+L(x(t),57,x(t),217);
+    s+=L(x(on.pitch),57,x(on.pitch),217,C.peach,1.5,"3 3");
+    for(const [i,b] of pair.entries()){
+      const y=109+95*i;
+      s+=T(2,y-22,i?"Lamp on":"Lamp off",C.ink,14,"start","heading")+L(x(6),y,x(14),y);
+      for(const [time,c] of [[b.right,C.peach],[b.left,C.mint],[b.travel_r,C.lilac]])if(time!=null)s+=dot(x(time),y,c);
+      s+=T(w-1,y-22,b.left==null?"No left stroke":fmt(b.left,5),b.left==null?C.dim:C.mint,12,"end");
+    }
+    s+=T(4,243,"● Right",C.peach,12)+T(w/2,243,"● Left",C.mint,12,"middle")+T(w-2,243,"● Proof at R",C.lilac,12,"end");
+    const work=p=>12+(w-28)*p/.5;
+    s+=T(1,284,"Work by 16 · 0 to 0.5",C.dim,12)+T(w-1,284,"Price 0.375",C.ink,12,"end");
+    for(const [i,b] of pair.entries()){
+      s+=rect(12,300+i*20,work(b.kept_l)-12,13,i?C.mint:C.dim);
+    }
+    s+=L(work(.375),294,work(.375),340,C.peach,2);
+    return {
+      title:"Can a measurement add a stroke?",
+      desc:"Keep the first two lamps. Connect a third lamp to the third left pitch. The paired control crosses the same pitch with that lamp disconnected.",
+      settings:choose+list("n","Cells per unit",ns)+buttons("pair","Clock and report",{probe:"Shared",near:"Fixed",late:"Moving post"}),
+      body:svg(w,353,s,"Stroke and arrival dates with and without the extra lamp, followed by retained work."),
+      caption:"The dashed line marks the third pitch. Both hands agree with their controls at all "+on.prefix.toLocaleString("en-US")+" earlier samples per hand. Nearly simultaneous strokes overlap at this scale.",
+      panel:panel("Paired trials",late?"A job needs the lamp.":"The job came first.",[
+        ["Third pitch",fmt(on.pitch,6),C.peach],["Work · off",fmt(off.kept_l,6)],["Work · on",fmt(on.kept_l,6),C.mint],
+        ["Proof · off",fmt(off.travel_r,6)],["Proof · on",fmt(on.travel_r,6),C.lilac]
+      ],late?"All unused bridge work in the two-lamp control would still fall short. With the extra light a previously missing comparison becomes possible.":"Here the first two lamps already finish both jobs. The third lamp changes later work and leaves both first strokes untouched."),
+      note:note("The observer supplies light.","The thermal reader uses an extra finite lamp to test heat collection. This control removes its energy from the apparatus. No reader decision sets a stroke.",["READING.md","probe.csv","heat.csv"])
     };
   }
   const still=state.test==="still";
@@ -3990,7 +4043,7 @@ views.limits=w=>{
       [still?"Nominal drift":"Old clock",metricFmt(still?z.nominal:z.clock_lag)],
       ["Local",metricFmt(metric(z)),C.lilac],["Thinned",metricFmt(still?z.thin_drift:z.thin_lag)]
     ],still?"The heat meter captures 90%. The entire apparatus is stationary. Even a very small inferred velocity can pass the warning.":"The old reader assumes the same fixed flight. The local reader uses two paid beams. Both depend on the heat estimate of the drift."),
-    note:note("Reading can change the trial.","The thermal measurement uses an extra lamp at the third left pitch. In the trial “A later lamp” this light also helps a shaft that fell short in the two-lamp experiment. No mark before the cut can rule out a later input.",["READING.md","heat.csv","optics.csv"])
+    note:note("Reading can change the trial.","The thermal measurement uses an extra lamp at the third left pitch. In the trial “A later lamp” this light also helps a shaft that fell short in the two-lamp experiment. Select “Disconnect the lamp” for the paired controls.",["READING.md","heat.csv","probe.csv","optics.csv"])
   };
 };
 

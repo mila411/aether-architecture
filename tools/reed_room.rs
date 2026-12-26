@@ -16,6 +16,7 @@ fn main() {
         ("medium", 70),
         ("copies", 16),
         ("heat", 180),
+        ("probe", 18),
         ("pressure", 240),
         ("optics", 600),
         ("screen", 220),
@@ -76,6 +77,6 @@ fn main() {
             next == html,
             "stale Reed records, check the tables and use --write"
         );
-        println!("Reed · 13 embedded tables agree");
+        println!("Reed · 14 embedded tables agree");
     }
 }
