@@ -94,7 +94,7 @@ initial clock energy if fitted + matched bridge work if fitted
     + absorbed reports and returns outside the feedback loop .
 ~~~
 
-[Balances](balances.csv) also apportion the signed exchange to the clock, the two senders and the return. [Bills](bills.csv) check every report by source, both in energy and in displacement. A reflected fraction ρ contributes √ρ times its measured first-component travel, the transmitted fraction √(1−ρ) times its own. The total includes displacement in transit. The bridge has its [own account](../shuttle/BRIDGE.md). This audit does not close a momentum budget for the restraints, measure numerical accuracy from energy alone or make the two clocks interchangeable.
+[Balances](balances.csv) also apportion the signed exchange to the clock, the two senders and the return. [Bills](bills.csv) check every report by source, both in energy and in displacement. A reflected fraction ρ contributes √ρ times its measured first-component travel, the transmitted fraction √(1−ρ) times its own. The total includes displacement in transit. The guide uses the same reduced work on the translating supports as the [bridge account](../shuttle/BRIDGE.md). The bridge separately accounts for the energy upstream of its matched outlets. This audit does not close a momentum budget for the restraints, measure numerical accuracy from energy alone or make the two clocks interchangeable.
 
 ## An independent time coordinate
 

@@ -4,7 +4,7 @@
 
 At 8.712453 the right contact acts on evidence of a left stroke. The left shaft is short of work. Put the reply into a separate absorber and the shaft stays short. Put it into the shaft and the stroke occurs at 9.717696. At 11.350002 the right contact gets the light that actually crossed the mark.
 
-All three dates belong to the **medium**. The machine has no rule for comparing them. It takes work from two incoming beams and moves until something touches a stop.
+All three dates belong to the **medium**. Use n = 2,048 throughout this note unless a different grid is given. The machine has no rule for comparing them. It takes work from two incoming beams and moves until something touches a stop.
 
 ## What counts
 

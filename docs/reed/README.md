@@ -4,7 +4,7 @@
 
 The right contact gets a receipt at **8.712453**. The left job has yet to finish. With the reply going to a separate load it never will, given the remaining work. Feed that reply into the left shaft and it finishes at **9.717696**. The evidence arrives at **11.350002**.
 
-These are three dates in the constructed medium. Neither contact is given a date. One return spring is enough to make the receipt come true. The [two controls](REED.md#an-unearned-receipt) that seem most likely to help a careful observer, separating the guides and waiting for a better receipt, each prevent this particular job from finishing by the cut.
+These are three dates in the constructed medium at n = 2,048. Neither contact is given a date. The room uses the n = 1,024 film for playback, so the last digits can differ. One return spring is enough to make the receipt come true. The [two controls](REED.md#an-unearned-receipt) that seem most likely to help a careful observer, separating the guides and waiting for a better receipt, each prevent this particular job from finishing by the cut.
 
 | Instrument | Change one thing | What to look for |
 | --- | --- | --- |

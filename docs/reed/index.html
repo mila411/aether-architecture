@@ -3715,7 +3715,7 @@ views.return=w=>{
   const legs=[
     ["Right · received energy","energy_r",0.0095,r.energy_r,C.peach],
     ["Left · work on the shaft","work_l",0.375,r.left,C.mint],
-    ["Right · travel of the light","area_r",0.0095,r.travel_r,C.lilac]
+    ["Right · displacement","area_r",0.0095,r.travel_r,C.lilac]
   ];
   let plot="";
   for(let j=6;j<=16;j++){
@@ -3739,8 +3739,8 @@ views.return=w=>{
   const labels={
     loop:["The reply finishes the job.","The first receipt opens a charged spring. Its light returns to the left shaft. The shaft turns and sends the missing proof."],
     empty:["A receipt without a stroke.","The spring discharges into a separate load. Even the remaining input from the lamps cannot cover the left deficit in this trial."],
-    quiet:["The careful hand waits.","The right meter still absorbs enough energy. Waiting for the displacement keeps the spring closed. No new work arrives on the left."],
-    separate:["The invitation disappears.","An independent clock can no longer lend its stored energy to the report. Even the first energy threshold stays out of reach by the cut."],
+    quiet:["The careful hand waits.","The right meter still absorbs enough energy. Waiting for the displacement keeps the spring closed. None of the spring’s work reaches the left shaft."],
+    separate:["The invitation disappears.","The clock now moves a different slide. The right contact never receives enough report energy by the cut."],
     short:["Almost enough.","The spring opens. Three thousandths of the returning work fall short at the left shaft by the cut."],
     enough:["A small share suffices.","Only five thousandths of the return enter the shaft. The rest is absorbed elsewhere. The proof arrives later."]
   };
@@ -3793,12 +3793,12 @@ views.flight=w=>{
   return {
     title:"A reply catches the light in flight.",
     desc:"The left stroke launches a mark. The right contact can act on earlier light before that mark reaches the fold. Hold the spring, then release it.",
-    settings:buttons("route","Same energy rule   /   Four mount controls",{held:"Held",released:"Released",fixed:"Fixed paths",pinned:"Moving post",split:"Split slides",shared:"Shared slide"}),
+    settings:buttons("route","Two energy shutters   /   Four travel shutters",{held:"Held",released:"Released",fixed:"Fixed paths",pinned:"Moving post",split:"Split slides",shared:"Shared slide"}),
     body:svg(w,358,s,"A characteristic leaving the left, crossing a moving fold and reaching the right."),
-    caption:pair?"Time increases to the right. Green tracks the paid displacement mark. Orange locates the right energy trip. Grey shows the other spring setting. Lines connect the three measured events.":"Four mounting controls use the standard stiffness, fee 1/64 and the travel catch. Both clock and report paths are straight in the fixed control.",
+    caption:pair?"Time increases to the right. Green tracks the paid displacement. Orange marks the energy trip. Grey shows the other spring setting. Both use the soft slide, fee 0.0083 and 1,024 cells per unit.":"Four controls use the standard stiffness, fee 1/64, the travel catch and 1,024 cells per unit. Both clock and report paths are straight in the fixed control.",
     panel:panel("Flight of a single mark",pair?on?"The later reply delays it.":"The spring stays charged.":id==="pinned"?"Only the report moves its guide.":id==="fixed"?"The flight stays fixed.":"The first stroke changes hands.",[
       ["Baseline",fmt(1.25)],["Extension","+"+fmt(a.extension),C.lilac],["Flight",fmt(a.there-a.stroke),C.mint],
-      ["Right trip",fmt(q.closed),C.peach]
+      ["Right closure",fmt(q.closed),C.peach]
     ],pair?"Both departures agree. Releasing the spring adds "+fmt(trial("released").travel_r-trial("held").travel_r,6)+" to the arrival time. The light was already travelling.":"The first pitch opens each lamp. Moving the clock changes the illumination before a shaft can finish. Changing only the report leaves the stroke order intact."),
     note:note("What changed along the way?","The wave stretches while the surface retreats. Recoil can compress it and add energy. A front remains in order with its neighbors. The clock and the report share a slide only in the shared mounting.",["FLIGHT.md","path.csv","ends.csv","balances.csv"])
   };
@@ -3891,7 +3891,11 @@ views.screen=w=>{
     L(px(-1),bottom,px(1),bottom)+P(d+" L"+px(1)+" "+bottom+" L"+px(-1)+" "+bottom+" Z",C.lilac,1,C.lilac,0.12)+P(d,C.lilac)+
     T(px(-1),bottom+20,"Left",C.dim,12)+T(cx,bottom+20,"0",C.dim,12,"middle")+T(px(1),bottom+20,"Right",C.dim,12,"end");
   const wiped=erase==="1",straight=Math.abs(mean)<1e-9;
-  const readingPeak=wiped?"0.00°":x.peak_deg==null?"tied":fmt(x.peak_deg,2)+"°";
+  const maxima=bins.filter(([,v])=>peak-v<=1e-10*peak);
+  const measured=maxima.length===1?maxima[0][0]/deg:null;
+  if(!wiped&&((measured==null)!==(x.peak_deg==null)||
+    (measured!=null&&Math.abs(measured-x.peak_deg)>1e-9)))throw Error("peak disagrees with archive");
+  const readingPeak=measured==null?"tied":fmt(measured,2)+"°";
   return {
     title:"Can the next light leave at an angle?",
     desc:"One spring presses on a row of 65 folds. A weaker share follows through a longer guide. Project that pulse from the opening into a uniform half-space.",
