@@ -23,3 +23,7 @@ path = "examples/audit.rs"
 [[bin]]
 name = "reed"
 path = "src/main.rs"
+
+[[example]]
+name = "reed_measure"
+path = "examples/measure.rs"

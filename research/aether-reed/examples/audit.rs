@@ -312,7 +312,7 @@ fn main() -> Result<()> {
         ..soft
     };
     let mut out = String::from("case,n,start_l,start_r,left,right,energy_r,travel_r,kept_l,lag\n");
-    for n in [256, 512, 1024, 2048] {
+    for n in [256, 512, 1024, 2048, 4096] {
         for (name, x) in [
             ("rest", plain),
             (
@@ -353,6 +353,27 @@ fn main() -> Result<()> {
                 },
             ),
             ("empty", soft),
+            (
+                "below",
+                Spec {
+                    share: 0.00406,
+                    ..soft
+                },
+            ),
+            (
+                "edge",
+                Spec {
+                    share: 0.00407,
+                    ..soft
+                },
+            ),
+            (
+                "above",
+                Spec {
+                    share: 0.00408,
+                    ..soft
+                },
+            ),
             (
                 "short",
                 Spec {
