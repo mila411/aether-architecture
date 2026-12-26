@@ -102,6 +102,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **24 · [Selvage](ETHER_SELVAGE.md)** lets the last comparison move. Light returning from the bearings changes later flights. A wind can hide in two omitted positions. A report can consume the work it describes. [Replay and evidence](../selvage/README.md)
 
+**25 · [Shuttle](ETHER_SHUTTLE.md)** gives the two bearings separate positions. Each can find the speed of a tie. A returned stroke can witness a different relation in either order. [Observatory](../shuttle/index.html) · [Reproduction](../shuttle/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

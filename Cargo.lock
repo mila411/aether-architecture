@@ -90,6 +90,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-shuttle"
+version = "0.1.0"
+dependencies = [
+ "aether-ebb",
+ "aether-selvage",
+]
+
+[[package]]
 name = "aether-span"
 version = "0.1.0"
 

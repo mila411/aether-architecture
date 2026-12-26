@@ -1,0 +1,25 @@
+[package]
+name = "aether-shuttle"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "Two separated contacts, a local optical clock and an ambiguous wind"
+publish = false
+autoexamples = false
+
+[lints]
+workspace = true
+
+[dependencies]
+aether-selvage = { path = "../aether-selvage" }
+
+[dev-dependencies]
+aether-ebb = { path = "../aether-ebb" }
+
+[[bin]]
+name = "shuttle"
+path = "src/main.rs"
+
+[[example]]
+name = "shuttle_measure"
+path = "examples/measure.rs"
