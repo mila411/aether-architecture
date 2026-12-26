@@ -14,6 +14,25 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## The first to finish travels less
+
+**[Whorl · Construction 23](docs/whorl/README.md)** &nbsp;·&nbsp; [Turn the receiver](https://mila411.github.io/aether-architecture/whorl/) &nbsp;·&nbsp; [Follow the light into the dark](https://mila411.github.io/aether-architecture/whorl/#dark) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_WHORL.md)
+
+Light brings two receivers back to the same heading. Their slides sit at the pivot. Every fraction of work on B and C agrees between the worlds. A bearing can return to its old position without coming to rest.
+
+Give both receivers the same later light. In one world only B finishes. In the other only C does. Leave the light on longer and both finish once. In **each** world the load with less final travel finished first. Even a fixed divider given the correct totals [predicts the wrong order](docs/whorl/BOUNDS.md#the-race-and-every-fixed-proportion).
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-whorl --bin whorl
+bin=target/release/whorl
+"$bin" race plus long
+"$bin" race minus long
+"$bin" dark plus level 0.125 0
+"$bin" dark plus reversed 0.125 0
+```
+
+The first two calls print B then C and C then B. The other two send pulses of identical power into the same receiver. Reversing the field halfway sends a whole turn to the other exit **after the last ray**. Keeping the name and precise age of every whole turn can still leave a reader [unsure whether anybody asked](docs/whorl/RECEIPT.md).
+
 ## The third shaft turns
 
 **[Crease · Construction 22](docs/crease/README.md)** &nbsp;·&nbsp; [Move the end](https://mila411.github.io/aether-architecture/crease/) &nbsp;·&nbsp; [Race two copies](https://mila411.github.io/aether-architecture/crease/#race) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_CREASE.md)
@@ -381,7 +400,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The thirty-one rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The thirty-two rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -416,6 +435,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Weft](docs/weft/README.md) | Give the collision only the motion already present | One reader lets a wave circulate. Its replacement by a hole is optically invisible. A second reader can stop the world. |
 | [Swell](docs/swell/README.md) | Let arrival, absorption and re-emission overlap continuously | Two optical histories can move a body identically. The reaction from one shaft can prevent a turn already under way. |
 | [Crease](docs/crease/README.md) | Let light push the end of its own path | One crest can return as two. A stationary copy can match three final rotations and reverse the order along the way. |
+| [Whorl](docs/whorl/README.md) | Let the receiver turn in the light | A field can turn without changing both slide records. The past can select the only job or reverse two jobs. |
 
 ## Who decides when to shine?
 
@@ -484,6 +504,7 @@ cargo test --release --offline --locked -p aether-riffle -j 1 -- --test-threads=
 cargo test --release --offline --locked -p aether-weft -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-swell -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-crease -j 1 -- --test-threads=1
+cargo test --release --offline --locked -p aether-whorl -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -523,6 +544,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-weft`](research/aether-weft/) | Symmetric triple exchange, a charged reader, undated evidence and the worker that spends the wave |
 | [`research/aether-swell`](research/aether-swell/) | Continuous contacts, charged optical comparisons, delayed shaft radiation and integer bounds on work |
 | [`research/aether-crease`](research/aether-crease/) | Moving guides, recycled light, three shafts, fixed-length controls and bounds on the order of passage |
+| [`research/aether-whorl`](research/aether-whorl/) | Angular recoil, signed readings, a race, dark release and dated receipts |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

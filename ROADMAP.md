@@ -126,9 +126,15 @@ The old [two lamps](docs/weft/MOTION.md) reject their inputs together on every o
 
 The first shaft's radiation [prevents the second turn and permits the third](docs/crease/WORK.md#the-first-installation) on a common deforming path. No common fixed delay with the same loss reproduces that pair in the tested material region. Two independent fixed delays can reproduce even the fractional totals. [An earlier work mark](docs/crease/WORK.md#a-race-without-dates) reveals an opposite order. One receiver sees both shafts. B's failure sends no message to C.
 
-### Next construction · Who keeps the two signs apart?
+### Construction 23 · Which one turned?
 
-1. **Let the mount turn too.** In [Crease](docs/crease/WORK.md#the-orientation-experiment) a sign at a fixed mixing junction decides which drive can finish. Give the junction angular motion of its own. Account for angular momentum, work and any restoring force. Can the observer tell a rotation of its own mount from a change in the incoming wave? Test whether the [race](docs/crease/index.html#race) remains readable when the marks and their optical reports also have to be paid for.
+[Whorl](docs/whorl/README.md) releases the fixed heading of [Crease's junction](docs/crease/WORK.md#the-orientation-experiment). A fixed and a turning incoming field can agree on [both signed radial motions](docs/whorl/OBSERVER.md) at a receiver that has forgotten the preparation. With the very same later light the old spin can instead pick the [only completed job or the first of two](docs/whorl/JUNCTION.md#let-both-mounts-see-the-same-ray). Fixed proportions fitted to the endpoints fail in both orders.
+
+[Combine the outgoing waves](docs/whorl/DARK.md) and the last ray can leave before the work is done. A turn can follow an arbitrarily weak inquiry or [an old stroke alone](docs/whorl/RECEIPT.md). A separate loaded guide buys access to spin. The quarter turn in the mixer, its equal paths and the reporting of whole jobs remain supplied.
+
+### Next construction · What holds a comparison together?
+
+1. **Let the last comparison turn.** In [Whorl](docs/whorl/DARK.md#make-a-machine-from-the-outgoing-light) two departures meet after a prescribed quarter turn and equal flight. Release the mixer as well. Let its own stress alter both paths. Charge the return of any optical evidence of a completed turn. Can the machine distinguish past spin from its own changing reference, and does the long wait survive a weak loss of angular momentum? Keep a failed comparison and a turn without an inquiry as controls.
 2. **Charge the comparison itself.** A free position in Vane stores a difference without potential energy. Limit [the response](docs/vane/saturation.csv), then let the position relax and give the waste heat somewhere to go. Can the second body act without the laboratory naming two episodes, summing outlets or supplying an inquiry? Compare [overlapping reads](docs/vane/wear.csv) and [an older light reference](docs/ember/tap_delay.csv).
 3. **Bring the two constructions into contact.** Wake dispenses with heat. Whether an isolated thermal patch can give usable correlated motion without a work account remains open. Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
 4. **Remove the common meeting step.** The [crossed spacing and delay trial](docs/foam/lattice.csv) exposes a preference for integer intersections. Preserve arrival energy and transport distance as far as possible while changing step size, update order and the treatment of crossings between samples. Test whether any [work after exit](docs/foam/index.html#survivor) survives those changes. Preserve failures to distinguish a [hidden worker](docs/kindling/services.csv) from a vanished one.
@@ -195,6 +201,8 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | Losing the next turn proves that the first worker succeeded. | [Heavy radiation](docs/swell/WORK.md) can stop both turns. Pure reflection can stop one without any useful work at the first site. |
 | Equal extension of the arms preserves the reading. | The launch times of rays received together can [drift closer](docs/crease/ROAD.md#equal-wear-different-comparison) as both arms stretch. |
 | Measuring every final fraction of a turn identifies the road. | [Two stationary lengths](docs/crease/WORK.md#when-even-fractions-agree) can reproduce all final shaft positions. An intermediate mark reveals the reversal. |
+| The first job to finish ultimately travels farther. | [Both free mounts](docs/whorl/BOUNDS.md#the-race-and-every-fixed-proportion) give the opposite order even with the prior work included. |
+| A precisely dated receipt establishes a fresh request. | [Old light alone](docs/whorl/BOUNDS.md#a-dated-receipt) can complete the same job at the same age. |
 
 ## What changed with paid observation?
 

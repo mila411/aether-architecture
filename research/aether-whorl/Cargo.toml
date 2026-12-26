@@ -1,0 +1,23 @@
+[package]
+name = "aether-whorl"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "A transverse wave turns its receiver. Two loads race on the same light."
+publish = false
+autoexamples = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "whorl"
+path = "src/main.rs"
+
+[[example]]
+name = "whorl_measure"
+path = "examples/measure.rs"
+
+[dev-dependencies]
+aether-crease = { path = "../aether-crease" }
+aether-ebb = { path = "../aether-ebb" }

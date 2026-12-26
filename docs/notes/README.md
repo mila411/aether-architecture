@@ -98,6 +98,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **22 · [Crease](ETHER_CREASE.md)** lets the light change its own return path. One launch can look like two. A third shaft can finish after the second loses its turn. Two stationary paths can copy the final positions and reverse an earlier order. [Observatory](../crease/index.html) · [The guide](../crease/ROAD.md) · [The observer](../crease/READER.md) · [Three loads](../crease/WORK.md) · [Evidence and replay](../crease/README.md)
 
+**23 · [Whorl](ETHER_WHORL.md)** lets the junction turn. A fixed and a turning wave can give the same readings. The old spin can choose where the work happens, even after the light is gone. [Replay and evidence](../whorl/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
