@@ -102,13 +102,28 @@ impl Bridge {
         n: usize,
         cut: f64,
         right_first: bool,
+        audit: impl FnMut(Frame),
+    ) -> Result<Run> {
+        self.run_resolved(f, n, cut, right_first, audit, |_, _, _, _| {})
+    }
+
+    /// As in `run`, also expose each constant interval of matched
+    /// shaft input *before* the fee split. Arguments are the local
+    /// side, start, duration and power. The pickup exerts no force.
+    pub fn run_resolved(
+        self,
+        f: &Feed,
+        n: usize,
+        cut: f64,
+        right_first: bool,
         mut audit: impl FnMut(Frame),
+        mut input: impl FnMut(Side, f64, f64, f64),
     ) -> Result<Run> {
         let mut w = World::new(self, n)?;
         let cells = w.grid.cells(cut)?;
         audit(w.frame);
         for _ in 0..cells {
-            w.advance(f, right_first)?;
+            w.step(f, right_first, &mut input)?;
             audit(w.frame);
         }
         w.finish(f)
@@ -295,6 +310,14 @@ impl World {
         })
     }
     fn advance(&mut self, feed: &Feed, right_first: bool) -> Result<()> {
+        self.step(feed, right_first, &mut |_, _, _, _| {})
+    }
+    fn step(
+        &mut self,
+        feed: &Feed,
+        right_first: bool,
+        input: &mut impl FnMut(Side, f64, f64, f64),
+    ) -> Result<()> {
         let (for_l, for_r) = self.lines.take();
         let h = self.grid.step();
         let [l, r] = self.rig.ends();
@@ -314,12 +337,12 @@ impl World {
             load: self.rig.meter,
         };
         let (from_l, from_r) = if right_first {
-            let y = right.advance(&mut f.right, &for_r)?;
-            (left.advance(&mut f.left, &for_l)?, y)
+            let y = right.advance(&mut f.right, &for_r, input)?;
+            (left.advance(&mut f.left, &for_l, input)?, y)
         } else {
             (
-                left.advance(&mut f.left, &for_l)?,
-                right.advance(&mut f.right, &for_r)?,
+                left.advance(&mut f.left, &for_l, input)?,
+                right.advance(&mut f.right, &for_r, input)?,
             )
         };
         f.plus.update(from_l.sum(h), for_r.sum(h));
