@@ -169,6 +169,9 @@ fn job(a: &[String]) -> Result<()> {
                 ..Clock::default()
             };
             let r = c.run(256, 64., |_, _, _| {})?;
+            if r.uncertain[i] && r.ticks[i].len() < 8 {
+                return Err("unresolved pitch crossing");
+            }
             for m in r.ticks[i].iter().take(8) {
                 let [x, y, z, w] = m.dials.values();
                 println!("{x} {y} {z} {w}");
@@ -202,6 +205,9 @@ fn job(a: &[String]) -> Result<()> {
                 r.left.metered + r.right.metered,
                 r.peak
             );
+            if r.uncertain.iter().any(|x| *x) {
+                println!("unresolved crossings={:?}", r.uncertain);
+            }
             if let (Some(l), Some(s)) = (r.ticks[0].get(7), r.ticks[1].get(7)) {
                 println!(
                     "mark=8 skew={:.9} left={} right={}",

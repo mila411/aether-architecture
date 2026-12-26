@@ -198,3 +198,24 @@ fn the_two_executables_exchange_only_four_local_positions() {
     assert!(s.starts_with("mark=1.0000 unresolved"));
     assert!(s.lines().last().unwrap().contains("fraction=0.50090"));
 }
+
+#[test]
+fn a_last_pitch_at_infinite_time_is_not_a_tick() {
+    let c = Clock {
+        masses: Pair(0.125, 1.),
+        kick: 8.,
+        ..clock(0., 0.)
+    };
+    assert_eq!(c.travel_limit().unwrap(), Pair(1., 0.));
+    let r = c.run(16, 64., |_, _, _| {}).unwrap();
+    assert!(r.ticks.iter().all(Vec::is_empty));
+    assert!(r.uncertain[0] || r.left.dials.here < 1.);
+    let real = Clock {
+        masses: Pair(0.126, 1.),
+        ..c
+    }
+    .run(16, 64., |_, _, _| {})
+    .unwrap();
+    assert_eq!(real.ticks[0].len(), 1);
+    assert!(!real.uncertain[0]);
+}

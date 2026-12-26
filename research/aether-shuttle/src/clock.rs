@@ -150,6 +150,9 @@ pub struct Outcome {
     pub left: Station,
     pub right: Station,
     pub ticks: [Vec<Mark>; 2],
+    /// The first crossing whose local displacement is lost in roundoff
+    /// leaves this end without a resolved record from then on.
+    pub uncertain: [bool; 2],
     pub peak: f64,
     pub road: f64,
 }
@@ -215,7 +218,13 @@ impl Clock {
             for (i, rate) in [u, v].into_iter().enumerate() {
                 let end = before[i].here + h * rate.here;
                 let target = out.ticks[i].len() as f64 + 1.;
-                if end >= target && rate.here > 0. {
+                if !out.uncertain[i] && end >= target && rate.here > 0. {
+                    // No analytic limit or remote motion in the trigger.
+                    // An asymptote may round up to an integer pitch.
+                    if h * rate.here < 1e-11 * target || before[i].here >= target {
+                        out.uncertain[i] = true;
+                        continue;
+                    }
                     let local = (target - before[i].here) / rate.here;
                     let dials = before[i].add(rate, local);
                     out.ticks[i].push(Mark {
