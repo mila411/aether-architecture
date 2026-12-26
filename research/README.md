@@ -6,7 +6,24 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-four research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-five research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 23 · Which one turned?
+
+[Whorl](../docs/notes/ETHER_WHORL.md) gives the last contact of Crease angular inertia. Close two slide excursions with the same heading, the same prior radial work and opposite spins. Now compare the signed readings of a fixed and a rotating field. A second pair even agrees on all separate powers from birth.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-ebb --bin ebb
+cargo build --release --offline --locked -j 1 -p aether-whorl --bin whorl --example whorl_measure
+bin=target/release/whorl
+"$bin" prove
+"$bin" race plus short
+"$bin" race minus long
+"$bin" listen plus reversed 0.125
+"$bin" deliver plus reversed 0.125 60 | target/release/ebb standby 1
+```
+
+The exits combine the departing waves. The sum turns in the dark. On the anonymous wire the tick comes first and the sole turn is called a duplicate. The same [receipt at the same age](../docs/whorl/RECEIPT.md) can also follow the old stroke alone. See the [contact law](aether-whorl/src/contact.rs), [source construction](aether-whorl/src/light.rs), [weak limit](../docs/whorl/DARK.md), [enclosures](aether-whorl/src/enclose.rs) and [replay](../docs/whorl/README.md#verify-the-archive).
 
 ## Construction 22 · What the road remembers
 

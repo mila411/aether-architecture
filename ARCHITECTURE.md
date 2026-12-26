@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The twenty-four library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The twenty-five library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -53,6 +53,7 @@ The twenty-four library crates and their experiments form a family of models. Th
 | [Weft](research/aether-weft/src/lib.rs) | Counts of four transverse velocities, ordered bound pairs and immobilized products | Ring, rule for forming triples, equal splitting, occupancy test, instrument and preparation | What can a returning light tell us about who made the next choice? |
 | [Swell](research/aether-swell/src/lib.rs) | Continuous concentrations, transverse fields, junction velocities, optical stores and useful travel | Material couplings, prepared guides, geometry and the laboratory definition of a turn | Can a reader separate two flashes while the first reaction is still on its way? |
 | [Crease](research/aether-crease/src/lib.rs) | Sliding ends, radiation pressure, light in transit, drag, charged stores and three shafts | Incident profiles, initial length, ports, optical alignment, material response and calibrated marks | Can a copy with two fixed lengths do the same work in a different order? |
+| [Whorl](research/aether-whorl/src/lib.rs) | Signed slides, heading and spin, departure fields and cumulative work | Equal guide inputs, orthogonal rails, inertia and a mixer at equal distance | Can a receiver distinguish its own rotation from a change of polarization? |
 
 ## Build a system from a consequence
 
@@ -115,6 +116,8 @@ In [Duet](research/aether-vigil/src/duet.rs) a routed beam goes to another ident
 [Swell](docs/notes/ETHER_SWELL.md) takes away the boundary of a collision. A [continuous reaction](research/aether-swell/src/melt.rs) tests the earlier ring. [Scalar](research/aether-swell/src/loop_line.rs) and [two-component](research/aether-swell/src/ellipse.rs) rings separate a body's motion from the light arriving on either side. The latter spends the difference on two drives. A [source fork](research/aether-swell/src/fork.rs) and a [resonator](research/aether-swell/src/resonator.rs) distinguish emissions, peaks and integrated energy. A [shaft](research/aether-swell/src/shaft.rs) radiates into the next job. A [separate integer calculation](research/aether-swell/src/enclosure.rs) encloses useful travel over a parameter region. The [inertial track](research/aether-swell/src/rack.rs) asks the same question of one body.
 
 [Crease](docs/notes/ETHER_CREASE.md) lets transverse light move a [sliding end](research/aether-crease/src/guide.rs). The same boundary law fixes flight time, reflection and mechanical work. [Two arms](research/aether-crease/src/arms.rs) revisit Swell. A [single primary](research/aether-crease/src/alias.rs), a [second flight](research/aether-crease/src/echo.rs) and a [positive mass](research/aether-crease/src/inertia.rs) change what histories can be distinguished. Three [continuously driven shafts](research/aether-crease/src/drive.rs) share a moving return. Separate [integer bounds](research/aether-crease/src/proof.rs) certify lifetime turns and a race that distinguishes stationary copies.
+
+[Whorl](docs/notes/ETHER_WHORL.md) replaces the last fixed projection by two [moving slide contacts](research/aether-whorl/src/contact.rs). Each incident guide pays for both work and angular impulse. An optional witness radiates from the bearing. A [passive comparison](docs/whorl/DARK.md) uses the remaining light. The earlier stroke can leave both slides centered at the same heading with either sign of spin. The [travel and release bounds](research/aether-whorl/src/enclose.rs) never enter the mechanical update. The [Crease bridge](research/aether-whorl/examples/exits.rs) compares an actual moving guide to a fixed absorber with matched loss.
 
 ## Follow one observation through the code
 
@@ -191,6 +194,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - [Weft](docs/weft/CONTACT.md) splits each equal departure into two packets. The [driver](research/aether-weft/examples/peers.rs) routes counts between peers through local pipes. Separate processes receive only levels, undated rises or work notifications. The [order census](research/aether-weft/src/relay.rs) explores every reliable delivery order through six sites. The [checker](tools/check_weft.rs) recounts the closed orbits and verifies the evidence certificates without importing the crate.
 - [Swell](docs/swell/WORK.md#the-outside-process) projects continuously illuminated motion onto Weft’s old presence interface, sends paired powers to separate readers, and sends only certified whole turns to Ebb. The [driver](research/aether-swell/examples/peers.rs) compares each process with its in-memory counterpart. The [standalone checker](tools/check_swell.rs) recomputes optical and mechanical observations without calling the solver.
 - [Crease](docs/crease/WORK.md#who-hears-a-turn) gives Swell two measured powers and Ebb unlabelled turns. A [separate reader](research/aether-crease/src/proof.rs) can receive the names of the shafts at a mark. [One program](research/aether-crease/examples/measure.rs) drives real local processes. [Another](tools/check_crease.rs) integrates the receiving powers independently.
+- [Whorl](docs/whorl/RECEIPT.md) gives a local reader names in order and Ebb an [anonymous wire](research/aether-whorl/examples/clients.rs). A single tick may outpace the only whole turn. A different reader retaining exact times can still see the same sole job after an inquiry or an old stroke alone.
 
 ## Transport
 
