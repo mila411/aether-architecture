@@ -204,3 +204,64 @@ fn a_local_pitch_races_a_local_shaft() {
     }
     assert_eq!(j(Mirror::TWIN, 16), "T");
 }
+
+#[test]
+fn the_same_near_return_pays_different_shafts_at_the_other_end() {
+    let trial = |m| {
+        Mirror {
+            reflection: 0.5,
+            ..m
+        }
+        .send(
+            &mut Train::default(),
+            Pulse {
+                intensity: 16. / 17.,
+                energy: 1.,
+            },
+            SHARE,
+        )
+        .unwrap()
+    };
+    let (a, b) = (trial(Mirror::MOVING), trial(Mirror::BRAKE));
+    close(a.front, b.front);
+    close(a.end, b.end);
+    for e in [a, b] {
+        close(e.returned, 1. / 8.);
+        close(e.tip.absorbed + e.tip.drag_work, 7. / 8.);
+        close(e.tip.absorbed, e.lost);
+        close(e.tip.drag_work, e.slider_heat);
+    }
+    close(a.tip.absorbed, 9. / 20.);
+    close(b.tip.absorbed, 0.5);
+    assert!(a.tip.absorbed < 19. / 40. && b.tip.absorbed > 19. / 40.);
+    close(far_speed(&[(a.tip, 0.5)]).unwrap(), 1. / 3.);
+    close(far_speed(&[(b.tip, 0.5)]).unwrap(), 0.);
+    assert!(far_speed(&[(a.tip, 0.5), (b.tip, 0.5)]).is_none());
+}
+#[test]
+fn the_second_local_motion_can_discard_a_second_physical_root() {
+    for mirror in [Mirror::TWIN, Mirror::BRAKE, Mirror::MOVING, Mirror::SOFT] {
+        let mut t = Train::default();
+        let mut readings = vec![];
+        for intensity in [0.04, 0.08] {
+            let e = Mirror {
+                reflection: 0.5,
+                ..mirror
+            }
+            .send(
+                &mut t,
+                Pulse {
+                    intensity,
+                    energy: 0.01,
+                },
+                SHARE,
+            )
+            .unwrap();
+            assert_eq!(e.tip.candidates(0.5).len(), 2);
+            readings.push((e.tip, 0.5));
+        }
+        assert!(far_speed(&readings[..1]).is_none());
+        close(far_speed(&readings).unwrap(), mirror.span.drift);
+    }
+    assert!(sequence(Mirror::MOVING)[0].tip.candidates(1.).is_empty());
+}

@@ -131,7 +131,7 @@ pub fn joint(m: Mirror, method: Method, mark: usize, n: usize) -> Result<Joint> 
             )
         }
     };
-    let timely = wind.filter(|_| ready.is_some_and(|t| t < reading.age));
+    let timely = wind.filter(|_| ready.is_some_and(|t| t < reading.age - 1e-8));
     let local = assign(reading.dials, GAIN, timely).ok_or("no comparison yet")?;
     // At the event on the right whose light arrives with this mark,
     // where was the left clock in the medium's time?

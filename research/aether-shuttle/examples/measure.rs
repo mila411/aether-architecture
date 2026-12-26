@@ -12,6 +12,7 @@ fn main() {
         Some("rhythm") => clocks::rhythm(),
         Some("marks") => clocks::marks(),
         Some("glass") => clocks::glass(),
+        Some("tipping") => echoes::tipping(),
         Some("echoes") => echoes::echoes(),
         Some("circuits") => echoes::circuits(),
         Some("adaptive") => echoes::adaptive(),

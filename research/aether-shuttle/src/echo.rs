@@ -3,7 +3,9 @@
 //! other. Only local displacements and work reach the reader.
 use crate::{flight::Span, Result};
 mod balance;
+mod right;
 pub use balance::{balance, match_speed, Trial};
+pub use right::{far_speed, TipReading};
 
 #[derive(Clone, Copy, Debug)]
 pub enum Drag {
@@ -186,6 +188,7 @@ pub fn infer(readings: &[Reading], share: f64) -> Option<Estimate> {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Echo {
     pub meter: Reading,
+    pub tip: TipReading,
     pub front: f64,
     pub end: f64,
     pub encounter: f64,
@@ -287,6 +290,8 @@ impl Mirror {
             e.meter.stroke += back * ret * share.sqrt();
             e.slider_heat += on_tip * t.speed * t.force;
             e.lost += on_tip * (1. - r * r) * k * k * pulse.intensity;
+            e.tip.across += on_tip * (1. - r) * k * pulse.intensity.sqrt();
+            e.tip.along += on_tip * t.speed;
             x += t.speed * on_tip;
             time += on_tip;
             duration -= on_tip * k;
@@ -297,6 +302,8 @@ impl Mirror {
         }
         e.end = time + (len + x) / b;
         e.extension = x;
+        e.tip.drag_work = e.slider_heat;
+        e.tip.absorbed = e.lost;
         e.meter.expense = pulse.energy;
         e.meter.launch = pulse.duration() * pulse.intensity.sqrt();
         e.meter.paid = e.returned * share;
@@ -350,6 +357,9 @@ pub fn circulate(m: Mirror, share: f64, count: usize) -> Result<Vec<Bounce>> {
         received += e.meter.paid;
         thermal += e.slider_heat + e.lost;
         let energy = (1. - share) * e.returned;
+        // A lossless near splitter sends -sqrt(1-share) times the
+        // negative velocity back toward the tip. The matched shaft
+        // sees +sqrt(share) times the incoming signed velocity.
         let next = Pulse {
             intensity: energy / (e.end - e.front),
             energy,

@@ -78,3 +78,30 @@ pub fn pairing() {
         }
     }
 }
+
+pub fn tipping() {
+    use aether_shuttle::echo::far_speed;
+    println!("mirror,step,intensity,reflection,expense,return_work,front,end,along,across,slider,absorber,first,second,consistent");
+    for id in RIGS {
+        let m = Mirror {
+            reflection: 0.5,
+            ..Mirror::named(id).unwrap()
+        };
+        let mut t = Train::default();
+        let mut readings = vec![];
+        for (i, (intensity, energy)) in [(0.04, 0.01), (0.08, 0.01), (16. / 17., 1.)]
+            .into_iter()
+            .enumerate()
+        {
+            let e = m
+                .send(&mut t, Pulse { intensity, energy }, 1. / 128.)
+                .unwrap();
+            let z = e.tip;
+            let v = z.candidates(m.reflection);
+            readings.push((z, m.reflection));
+            println!("{id},{},{intensity:.12},{},{energy},{:.12},{:.12},{:.12},{:.12},{:.12},{:.12},{:.12},{},{},{}",
+               i+1,m.reflection,e.returned,e.front,e.end,z.along,z.across,z.drag_work,z.absorbed,
+               num(v.first().copied()),num(v.get(1).copied()),num(far_speed(&readings)));
+        }
+    }
+}
