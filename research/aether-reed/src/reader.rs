@@ -130,6 +130,7 @@ fn between(a: Sight, b: Sight, f: f64) -> Sight {
         other: pay(a.other, b.other),
         echo: pay(a.echo, b.echo),
         returned: l(a.returned, b.returned),
+        kept: l(a.kept, b.kept),
     }
 }
 
@@ -262,7 +263,7 @@ impl Run {
 }
 
 impl Run {
-    /// Expose all ten local readings at fixed guide pitches, ending
+    /// Expose ten optical and contact readings at fixed guide pitches, ending
     /// on the fourth pitch. The index of a row is a position mark.
     pub fn window(&self, side: usize, marks: usize) -> Option<Vec<[f64; 10]>> {
         let log = self.log.get(side)?;

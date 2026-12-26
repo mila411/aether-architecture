@@ -45,6 +45,7 @@ pub struct Sight {
     pub other: Payment,
     pub echo: Payment,
     pub returned: f64,
+    pub kept: f64,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -160,6 +161,7 @@ impl Hand {
                     m.fee * (1. - m.reflect).sqrt(),
                 )
             });
+            let new_energy = p.energy.is_none();
             p.energy = p.energy.or_else(|| {
                 cross(
                     a.other.energy,
@@ -167,12 +169,18 @@ impl Hand {
                     m.fee * (1. - m.reflect),
                 )
             });
+            if new_energy {
+                p.area_at_energy = p
+                    .energy
+                    .map(|at| a.other.travel + (at - t) * input.report.0);
+            }
             p.echo = p
                 .echo
                 .or_else(|| cross(a.echo.travel, input.echo.0, m.fee * m.reflect.sqrt()));
         }
         a.other.take(input.report, h);
         a.echo.take(input.echo, h);
+        a.kept = p.kept;
         a.returned += h * input.spring * input.spring;
         Ok((report, spring))
     }
@@ -191,6 +199,8 @@ pub struct Pawl {
     pub closed: Option<f64>,
     pub remote: Option<f64>,
     pub energy: Option<f64>,
+    /// First component at the instant the second-moment meter trips.
+    pub area_at_energy: Option<f64>,
     pub echo: Option<f64>,
     pub paid: Option<f64>,
 }

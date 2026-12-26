@@ -51,6 +51,13 @@ fn a_false_receipt_can_finance_its_own_evidence() {
         let full = run(Rule::Energy, Return::Shaft(1.));
         let honest = run(Rule::Travel, Return::Shaft(1.));
         let early = plain.catches[1].closed.unwrap();
+        let charge = plain.catches[1].area_at_energy.unwrap();
+        assert!((charge - 0.00946243).abs() < 1e-7);
+        let bill = plain.post.bills[0];
+        assert!(bill.emitted < 0.0095 && bill.absorbed > 0.0095 && bill.exchange < 0.);
+        assert!(bill.residual() < 1e-11);
+        assert!(full.post.bills.iter().all(|b| b.residual() < 1e-11));
+        assert_eq!(full.catches[1].area_at_energy, Some(charge));
         assert_eq!(plain.stroke(0, 1e-5), Some(false));
         assert!(plain.catches[0].paid.is_some() && plain.catches[1].remote.is_none());
         assert!(low.catches[0].own.is_none() && low.stroke(0, 1e-5).is_none());

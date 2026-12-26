@@ -60,8 +60,34 @@ pub struct Knot {
     pub gain: f64,
 }
 
+/// A beam is indexed by its source, including any reflected share.
+/// Positive exchange pays the fold. Negative exchange draws from it.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Bill {
+    pub emitted: f64,
+    pub upstream: f64,
+    pub downstream: f64,
+    pub exchange: f64,
+    pub area_in_flight: f64,
+    pub absorbed: f64,
+    pub delivered_area: f64,
+}
+impl Bill {
+    fn before(&mut self, power: f64, width: f64) {
+        self.upstream += power * width;
+        self.area_in_flight += power * width;
+    }
+    pub fn residual(self) -> f64 {
+        let energy = self.emitted - self.upstream - self.downstream - self.exchange - self.absorbed;
+        let area = self.emitted - self.delivered_area - self.area_in_flight;
+        energy.abs().max(area.abs())
+    }
+}
 #[derive(Clone, Debug, Default)]
 pub struct Trace {
+    pub bills: [Bill; 2],
+    pub clock_work: f64,
+    pub return_work: f64,
     pub ledger: Account,
     pub path: Vec<Knot>,
     pub minimum_gain: f64,
@@ -159,10 +185,14 @@ impl Guide {
         let start = self.surface.time(q);
         if start >= CUT - EPS {
             self.trace.ledger.before += power * h;
+            for (entry, p) in self.trace.bills.iter_mut().zip(out) {
+                entry.before(p.report.norm2(), h);
+            }
             return Ok(());
         }
         let (w, step) = self.move_until(q, h, power)?;
-        let next = Pulse::scatter(out, step.gain, bench.meter.reflect);
+        let rho = bench.meter.reflect;
+        let next = Pulse::scatter(out, step.gain, rho);
         let begin = q + 1. + step.before;
         let end = q + w + 1. + step.after;
         if !(end > begin
@@ -187,9 +217,19 @@ impl Guide {
         trace.ledger.peak_exchange_error =
             trace.ledger.peak_exchange_error.max(step.residual.abs());
         trace.ledger.before += power * (h - w);
+        let flight = c.map(|d| (end - CUT - d).clamp(0., end - begin));
         for i in 0..2 {
-            let remaining = (end - CUT - c[i]).clamp(0., end - begin);
-            trace.ledger.after += remaining * next[i].power();
+            trace.ledger.after += flight[i] * next[i].power();
+            let intercepted = w * (1. - step.gain);
+            trace.clock_work += out[i].clock.iter().map(|a| a * a).sum::<f64>() * intercepted;
+            trace.return_work += out[i].spring.powi(2) * intercepted;
+            let bill = &mut trace.bills[i];
+            let power = out[i].report.norm2();
+            bill.before(power, h - w);
+            bill.exchange += power * intercepted;
+            let waiting = (rho * flight[i] + (1. - rho) * flight[1 - i]) * step.gain;
+            bill.downstream += waiting * step.gain * power;
+            bill.area_in_flight += waiting * out[i].report.0;
             if bench.meter.fee == 0. || trace.crossing[i].is_some() {
                 continue;
             }
@@ -224,13 +264,27 @@ impl Guide {
         }
         Ok(())
     }
-    fn finish(mut self, hands: [Hand; 2], clock: bool, supply: Option<&Supply>) -> Result<Trace> {
+    fn finish(
+        mut self,
+        hands: [Hand; 2],
+        clock: bool,
+        supply: Option<&Supply>,
+        rho: f64,
+    ) -> Result<Trace> {
         let a = &mut self.trace.ledger;
         a.stored = self.surface.stored();
         a.heat = self.surface.heat();
         let mut injected = if clock { 1. } else { 0. };
         for (i, s) in hands.iter().enumerate() {
             let p = s.pawl;
+            let bill = &mut self.trace.bills[i];
+            let far = hands[1 - i].sight.other;
+            bill.emitted = p.sent;
+            bill.absorbed = far.energy + s.sight.echo.energy;
+            bill.delivered_area = (1. - rho).sqrt() * far.travel + rho.sqrt() * s.sight.echo.travel;
+            if !(0.0..=1e-9).contains(&bill.residual()) {
+                return Err("report power or area lost in transit");
+            }
             a.kinetic += MASS[i] * s.velocity.powi(2) * 0.5;
             a.contacts += s.dissipated;
             a.kept += p.kept - p.caught;
@@ -244,6 +298,12 @@ impl Guide {
                 }
                 injected += raw;
             }
+        }
+        let exchange = self.trace.bills.iter().map(|b| b.exchange).sum::<f64>()
+            + self.trace.clock_work
+            + self.trace.return_work;
+        if (exchange - a.heat - a.stored).abs() > 1e-9 {
+            return Err("unassigned slide work");
         }
         a.error = injected - a.total();
         if !a.error.is_finite() || a.error.abs() > 1e-8 {
@@ -324,7 +384,7 @@ pub(crate) fn transport(
             }
         }
     }
-    let trace = guide.finish(hands, clock, supply)?;
+    let trace = guide.finish(hands, clock, supply, bench.meter.reflect)?;
     Ok(Pass {
         log,
         catches: hands.map(|s| s.pawl),
