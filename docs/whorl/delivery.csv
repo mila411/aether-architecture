@@ -1,0 +1,9 @@
+past,trial,local,wire,standby
+plus,short,B,W,original
+plus,long,BC,WW,original+duplicate
+plus,level,difference,WT,original+wait
+plus,reversed,sum,TW,copy+duplicate
+minus,short,C,W,original
+minus,long,CB,WW,original+duplicate
+minus,level,sum,WT,original+wait
+minus,reversed,difference,TW,copy+duplicate
