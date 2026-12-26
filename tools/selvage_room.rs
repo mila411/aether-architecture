@@ -26,6 +26,7 @@ fn main() {
         ("coast", 24),
         ("rulers", 22),
         ("old", 105),
+        ("overlap", 109),
     ] {
         let csv = fs::read_to_string(format!("docs/selvage/{name}.csv")).unwrap();
         let mut lines = csv.lines();
@@ -54,6 +55,6 @@ fn main() {
             next == html,
             "stale Selvage records, check the tables and use --write"
         );
-        println!("Selvage · 18 embedded tables agree");
+        println!("Selvage · 19 embedded tables agree");
     }
 }
