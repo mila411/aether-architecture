@@ -235,10 +235,11 @@ impl Guide {
             a.contacts += s.dissipated;
             a.kept += p.kept - p.caught;
             a.spring += p.held;
-            a.collected += s.sight.other.energy + s.sight.echo.energy + s.sight.returned;
+            a.collected +=
+                s.sight.other.energy + s.sight.echo.energy + s.sight.returned - p.recycled;
             if let Some(d) = supply {
                 let raw = [d.total.0, d.total.1][i];
-                if (p.kept + p.sent - raw).abs() > 1e-9 {
+                if (p.kept + p.sent - p.recycled - raw).abs() > 1e-9 {
                     return Err("missing matched input");
                 }
                 injected += raw;

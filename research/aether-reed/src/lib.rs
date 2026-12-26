@@ -50,6 +50,7 @@ impl Default for Bench {
                 fee: FEE,
                 reflect: 0.,
                 rule: Rule::Travel,
+                outlet: contact::Return::Witness,
             },
             extra: false,
             reverse: false,
@@ -72,6 +73,7 @@ pub struct Run {
     pub separate_clock: Option<Trace>,
     pub bridge_error: f64,
     pub bridge_reserve: f64,
+    pub bridge_overshoot: f64,
 }
 
 pub(crate) fn pitch(log: &[Sight], n: usize, target: f64) -> Option<f64> {
@@ -87,6 +89,25 @@ impl Run {
     pub fn lag(&self) -> Option<f64> {
         Some(self.catches[1].own? - self.catches[0].own?)
     }
+    /// A negative result needs a bound on future work. The original
+    /// bridge bound does not cover a connected return or a new lamp.
+    pub fn stroke(&self, side: usize, margin: f64) -> Option<bool> {
+        let p = self.catches.get(side)?;
+        if !(margin.is_finite() && margin > 0. && self.bridge_overshoot <= margin) {
+            return None;
+        }
+        let price = aether_shuttle::shuttle::STROKE;
+        if p.kept > price + margin {
+            Some(true)
+        } else if self.bench.meter.outlet.share() == 0.
+            && p.kept + self.bench.meter.kept() * self.bridge_reserve + margin < price
+        {
+            Some(false)
+        } else {
+            None
+        }
+    }
+
     pub fn residual(&self) -> f64 {
         self.bridge_error.max(self.post.ledger.error.abs()).max(
             self.separate_clock
@@ -97,6 +118,24 @@ impl Run {
 }
 
 impl Bench {
+    /// The softer specimen was chosen after exploring the clock drive.
+    pub fn soft(fee: f64, rule: Rule, outlet: contact::Return) -> Self {
+        let m = Slide {
+            stiffness: 0.25,
+            drag: 0.75,
+        };
+        Self {
+            clock: m,
+            post: m,
+            meter: Meter {
+                fee,
+                rule,
+                outlet,
+                reflect: 0.,
+            },
+            ..Self::default()
+        }
+    }
     fn halves(self) -> [f64; 2] {
         [(1. + self.drift) * 0.5, (1. - self.drift) * 0.5]
     }
@@ -107,6 +146,7 @@ impl Bench {
             || !self.n.is_power_of_two()
             || !(m.fee == 0. || (1e-5..=0.125).contains(&m.fee))
             || !(0.0..=0.875).contains(&m.reflect)
+            || !(0.0..=1.).contains(&m.outlet.share())
             || (self.mount == Mount::Shared && self.clock != self.post)
         {
             return Err("unsupported mesh, shared material or report split");
@@ -176,6 +216,7 @@ impl Bench {
             separate_clock,
             bridge_error: supply.error,
             bridge_reserve: supply.unused,
+            bridge_overshoot: supply.overshoot,
         })
     }
 }

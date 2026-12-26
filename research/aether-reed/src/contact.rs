@@ -106,6 +106,8 @@ impl Hand {
         power: f64,
         input: Pulse,
     ) -> Result<(Pair, f64)> {
+        let recycled = m.outlet.share() * input.spring * input.spring;
+        let power = power + recycled;
         let bill = m.fee * power / (STROKE + m.fee);
         if !(0.0..=1.).contains(&bill) {
             return Err("power exceeds the report transducer");
@@ -130,11 +132,13 @@ impl Hand {
             if release.is_some_and(|r| r < t + h - 2e-11) {
                 return Err("subdivide at a receipt");
             }
-            let saved = ((p.kept + h * near - STROKE).max(0.) - (p.kept - STROKE).max(0.)).max(0.);
+            let open = release.map_or(h, |r| (r - t).clamp(0., h));
+            let saved =
+                ((p.kept + open * near - STROKE).max(0.) - (p.kept - STROKE).max(0.)).max(0.);
             p.caught += saved;
             p.held += saved;
             p.closed = release;
-        } else {
+        } else if m.outlet != Return::Hold {
             let sent = -p.held * (-2. * h).exp_m1();
             p.held -= sent;
             spring = (sent / h).sqrt();
@@ -142,9 +146,12 @@ impl Hand {
         p.own = p.own.or_else(|| cross(p.kept, near, STROKE));
         p.kept += h * near;
         p.sent += h * bill;
-        p.paid = p
-            .paid
-            .or_else(|| cross(a.returned, input.spring * input.spring, CATCH));
+        p.recycled += h * recycled;
+        if m.outlet == Return::Witness {
+            p.paid = p
+                .paid
+                .or_else(|| cross(a.returned, input.spring * input.spring, CATCH));
+        }
         if m.fee > 0. {
             p.remote = p.remote.or_else(|| {
                 cross(
@@ -176,6 +183,7 @@ impl Hand {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Pawl {
     pub kept: f64,
+    pub recycled: f64,
     pub sent: f64,
     pub caught: f64,
     pub held: f64,
@@ -199,7 +207,25 @@ pub enum Rule {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Return {
+    /// Block discharge while continuing to collect a surplus.
+    Hold,
+    /// Absorb the whole arrival in a separate matched load.
+    Witness,
+    /// Route a power fraction to the receiving shaft. Dump the rest.
+    Shaft(f64),
+}
+impl Return {
+    pub fn share(self) -> f64 {
+        match self {
+            Self::Shaft(x) => x,
+            _ => 0.,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Meter {
+    pub outlet: Return,
     pub fee: f64,
     /// Power fraction which returns to the sender at the fold.
     pub reflect: f64,

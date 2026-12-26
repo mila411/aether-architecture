@@ -20,6 +20,7 @@ pub(crate) struct Supply {
     pub total: Pair,
     pub error: f64,
     pub unused: f64,
+    pub overshoot: f64,
 }
 impl Supply {
     pub fn from_lamps(exp: crate::Bench, origins: Pair, later: Option<f64>) -> Result<Self> {
@@ -62,6 +63,7 @@ impl Supply {
         out.error = run.peak;
         out.total = run.end.work();
         out.unused = run.reserve;
+        out.overshoot = run.overshoot;
         Ok(out)
     }
 }
