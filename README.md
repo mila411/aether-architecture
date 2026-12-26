@@ -14,6 +14,25 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Which port is the sum?
+
+**[Selvage · Construction 24](docs/selvage/README.md)** &nbsp;·&nbsp; [Release the interferometer](https://mila411.github.io/aether-architecture/selvage/#plate) &nbsp;·&nbsp; [Read the wind](https://mila411.github.io/aether-architecture/selvage/#arc) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_SELVAGE.md)
+
+The last instrument in Whorl kept a fixed angle and two equal paths. We let the light push both ends, turn the divider and twist one field against the other. The moving bearings send light back. That light helps choose which rays meet next.
+
+Keep the incident light. Release the paths and B finishes. Release either bearing too and A finishes. Release both and neither shaft can finish. A [different load](docs/selvage/WORK.md) can still use the motion. Asking it to report a completion can prevent that very completion.
+
+```sh
+cargo build --release --locked --offline -j 1 -p aether-selvage --bin selvage
+bin=target/release/selvage
+"$bin" ports moving plus level
+"$bin" ports twin plus level
+"$bin" curve moving 0.25 motion 1024 16 0.36 1 | "$bin" recoil
+"$bin" curve moving 0.25 motion 1024 16 0.36 1 | "$bin" overlap
+```
+
+A moving instrument and a stationary twin that agree on a calibration give **1.019536** and **0.986079** at B. The job costs one. In a separate experiment the last two commands give the same positions to two readers. With unequal marks on the two arms one sees a wind of −0.25. The other [uses the illuminated part as well](docs/selvage/OVERLAP.md) and finds +0.25. Even this check can accept a false wind.
+
 ## The first to finish travels less
 
 **[Whorl · Construction 23](docs/whorl/README.md)** &nbsp;·&nbsp; [Turn the receiver](https://mila411.github.io/aether-architecture/whorl/) &nbsp;·&nbsp; [Follow the light into the dark](https://mila411.github.io/aether-architecture/whorl/#dark) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_WHORL.md)
@@ -400,7 +419,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The thirty-two rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The thirty-three rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -436,6 +455,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Swell](docs/swell/README.md) | Let arrival, absorption and re-emission overlap continuously | Two optical histories can move a body identically. The reaction from one shaft can prevent a turn already under way. |
 | [Crease](docs/crease/README.md) | Let light push the end of its own path | One crest can return as two. A stationary copy can match three final rotations and reverse the order along the way. |
 | [Whorl](docs/whorl/README.md) | Let the receiver turn in the light | A field can turn without changing both slide records. The past can select the only job or reverse two jobs. |
+| [Selvage](docs/selvage/README.md) | Release both arms and bearings of the last comparison | A stationary source can imitate a moving plate. A report can cost the job it describes. |
 
 ## Who decides when to shine?
 
@@ -505,6 +525,7 @@ cargo test --release --offline --locked -p aether-weft -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-swell -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-crease -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-whorl -j 1 -- --test-threads=1
+cargo test --release --offline --locked -p aether-selvage -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -545,6 +566,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-swell`](research/aether-swell/) | Continuous contacts, charged optical comparisons, delayed shaft radiation and integer bounds on work |
 | [`research/aether-crease`](research/aether-crease/) | Moving guides, recycled light, three shafts, fixed-length controls and bounds on the order of passage |
 | [`research/aether-whorl`](research/aether-whorl/) | Angular recoil, signed readings, a race, dark release and dated receipts |
+| [`research/aether-selvage`](research/aether-selvage/) | Moving interferometer, optical reports, stationary replays and undated motion |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

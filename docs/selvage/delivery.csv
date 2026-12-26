@@ -1,0 +1,13 @@
+stroke,cost,local,wire,decision
+level,0,fast,T,copy
+level,0.03125,fast,WT,original+wait
+level,0.0625,fast,WT,original+wait
+reversed,0,slow,T,copy
+reversed,0.03125,slow,TW,copy+duplicate
+reversed,0.0625,none,T,copy
+closed,0,none,T,copy
+closed,0.03125,none,T,copy
+closed,0.0625,none,T,copy
+clipped,0,none,T,copy
+clipped,0.03125,none,T,copy
+clipped,0.0625,none,T,copy

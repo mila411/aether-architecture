@@ -1,0 +1,25 @@
+[package]
+name = "aether-selvage"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "A moving optical comparison and the cost of naming its exits"
+publish = false
+autoexamples = false
+
+[lints]
+workspace = true
+
+[dependencies]
+aether-whorl = { path = "../aether-whorl" }
+
+[[bin]]
+name = "selvage"
+path = "src/main.rs"
+
+[dev-dependencies]
+aether-ebb = { path = "../aether-ebb" }
+
+[[example]]
+name = "selvage_measure"
+path = "examples/measure.rs"

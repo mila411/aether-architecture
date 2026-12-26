@@ -100,6 +100,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **23 · [Whorl](ETHER_WHORL.md)** lets the junction turn. A fixed and a turning wave can give the same readings. The old spin can choose where the work happens, even after the light is gone. [Replay and evidence](../whorl/README.md)
 
+**24 · [Selvage](ETHER_SELVAGE.md)** lets the last comparison move. Light returning from the bearings changes later flights. A wind can hide in two omitted positions. A report can consume the work it describes. [Replay and evidence](../selvage/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
