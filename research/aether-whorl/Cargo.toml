@@ -14,6 +14,10 @@ workspace = true
 name = "whorl"
 path = "src/main.rs"
 
+[[example]]
+name = "whorl_measure"
+path = "examples/measure.rs"
+
 [dev-dependencies]
 aether-crease = { path = "../aether-crease" }
 aether-ebb = { path = "../aether-ebb" }
