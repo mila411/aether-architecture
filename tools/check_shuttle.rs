@@ -25,6 +25,7 @@ const TABLES: &[(&str, usize)] = &[
     ("positions", 3328),
     ("thresholds", 144),
     ("order", 42),
+    ("nulls", 81),
 ];
 fn compare(table: &str, key: &str, a: &str, b: &str) -> Result<f64, &'static str> {
     if a.is_empty() || b.is_empty() {
@@ -62,6 +63,8 @@ fn compare(table: &str, key: &str, a: &str, b: &str) -> Result<f64, &'static str
             | "digits"
             | "samples"
             | "lit"
+            | "wind"
+            | "order"
             | "agrees"
             | "pass"
     ) || (table == "thermal" && matches!(key, "consistent" | "dark"))
@@ -82,7 +85,7 @@ fn compare(table: &str, key: &str, a: &str, b: &str) -> Result<f64, &'static str
     }
     let limit = match (table, key) {
         ("positions", _) => 1e-10,
-        ("order", "dark") => 0.002,
+        ("nulls", "dark") | ("order", "dark") => 0.002,
         ("order", "dual" | "corrected" | "nominal") => 1e-4,
         ("spans", "first_l" | "first_r" | "receipt_l" | "receipt_r") => 1e-5,
         (
@@ -301,6 +304,36 @@ fn check(root: &Path) {
         }
     });
     assert_eq!(supported, 21);
+    let (mut readings, mut mistakes, mut retained, mut survivors, mut false_wind) = (0, 0, 0, 0, 0);
+    rows(root, "nulls", |r| {
+        let stable = |i: usize| {
+            r[i] != "NA"
+                && r[i + 1] != "NA"
+                && num(r[i]).abs() > 2. * (num(r[i]) - num(r[i + 1])).abs()
+        };
+        let v = num(r[0]);
+        let lag = num(r[10]);
+        near((v - num(r[4])) / 2., lag);
+        assert_eq!(stable(7), r[9] == "true");
+        assert_eq!(stable(11), r[13] == "true");
+        if v == 0. && stable(7) {
+            false_wind += 1
+        }
+        if r[11] != "NA" {
+            readings += 1;
+            near((num(r[7]) - num(r[4])) / 2., num(r[11]));
+            let wrong = num(r[11]) * lag < 0.;
+            mistakes += usize::from(wrong);
+            if stable(11) {
+                retained += 1;
+                survivors += usize::from(wrong);
+            }
+        }
+    });
+    assert_eq!(
+        (readings, mistakes, retained, survivors, false_wind),
+        (54, 5, 25, 1, 1)
+    );
     println!("Clock, work, pressure, causal order, copying, heat and local pairing passed");
 }
 

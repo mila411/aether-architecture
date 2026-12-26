@@ -24,6 +24,7 @@ fn main() {
         Some("copies") => bridge::copies(),
         Some("thresholds") => order::thresholds(),
         Some("order") => order::order(),
+        Some("nulls") => order::nulls(),
         Some("thermal") => thermal::fitting(),
         Some("positions") => thermal::positions(),
         Some("rhythm") => clocks::rhythm(),

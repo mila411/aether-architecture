@@ -59,6 +59,16 @@ pub fn sample(u: f64, n: usize, marks: usize, extra: bool) -> Result<Vec<Sample>
 }
 /// Both the clock marks and the thermal strip belong to the same run.
 pub fn observe(u: f64, n: usize, marks: usize, extra: bool) -> Result<(Trial, Vec<Sample>)> {
+    observe_at(u, n, marks, extra, FEE)
+}
+/// The split between the matched shaft and report is known at the divider.
+pub fn observe_at(
+    u: f64,
+    n: usize,
+    marks: usize,
+    extra: bool,
+    fee: f64,
+) -> Result<(Trial, Vec<Sample>)> {
     if !(64..=8192).contains(&marks) || marks % 16 != 0 || !(64..=8192).contains(&n) {
         return Err("unsupported local exposure");
     }
@@ -66,7 +76,7 @@ pub fn observe(u: f64, n: usize, marks: usize, extra: bool) -> Result<(Trial, Ve
     let mut prev = Sample::default();
     let mut arc = 0.;
     let total = marks * (if extra { 13 } else { 7 }) / 16;
-    let trial = experiment(u, STROKE, FEE, 3, n, extra, |p| {
+    let trial = experiment(u, STROKE, fee, 3, n, extra, |p| {
         if out.len() >= total {
             return;
         }

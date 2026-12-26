@@ -72,3 +72,21 @@ fn the_clock_and_heat_readers_share_only_a_local_pipe() {
         "{s}"
     );
 }
+
+#[test]
+fn even_the_local_resolution_check_can_keep_the_wrong_sign() {
+    use aether_shuttle::resolution::{stable, thin, Estimate};
+    let fee = 0.027487;
+    let keep = STROKE / (STROKE + fee);
+    let (t, v) = thermal::observe_at(0.25, 1024, 8192, true, fee).unwrap();
+    let end = t.run.end;
+    let [card, _] = cards(&t, 1024, 1024).unwrap();
+    let fine = Estimate::read(&card, &v, keep).unwrap();
+    let half = thin(&card, &v, keep).unwrap();
+    assert!(stable(fine.lag(), half.lag()));
+    assert!(fine.lag().unwrap() < -2e-6);
+    assert!(end.right.shaft.first.unwrap() - end.left.shaft.first.unwrap() > 2e-6);
+    assert!(!stable(None, half.lag()));
+    assert!(!stable(Some(0.), Some(0.)));
+    assert!(thin(&card, &v[1..], keep).is_none());
+}

@@ -3,8 +3,9 @@ use aether_shuttle::{
     bridge::Side,
     combined::GAIN,
     pairing::cards,
+    resolution::Estimate,
     shuttle::{race, FEE, STROKE},
-    thermal::{calibrate, dark_check, infer, observe, Sample},
+    thermal::{infer, observe, Sample},
 };
 
 pub fn thresholds() {
@@ -60,12 +61,11 @@ pub fn order() {
                 })
                 .collect::<Vec<_>>();
             let raw = infer(&p, keep).filter(|p| p.accepted()).map(|p| p.drift);
-            let d = dark_check(&p, keep);
-            let c = calibrate(&p, keep).filter(|p| p.fit.accepted());
-            let agrees = c
-                .zip(d)
-                .is_some_and(|(q, z)| (z / q.captured - 1.).abs() < 0.03);
-            let estimate = c.filter(|_| agrees).and_then(|q| a.lag(q.fit.drift));
+            let result = Estimate::read(&l, &p, keep).unwrap();
+            let d = result.dark;
+            let c = result.lit;
+            let agrees = result.drift().is_some();
+            let estimate = result.lag();
             println!(
                 "{u},{gain},{bend},{:.11},{:.11},{:.11},{:.11},{},{},{},{},{agrees},{truth:.11},{}",
                 a.linear,
@@ -78,6 +78,50 @@ pub fn order() {
                 num(c.map(|q| q.fit.drift)),
                 num(estimate)
             );
+        }
+    }
+}
+
+/// An intentionally difficult neighbourhood of the measured reversal.
+/// Each fee gets a fresh run. Only the density changes on a saved strip.
+pub fn nulls() {
+    use aether_shuttle::{
+        resolution::{stable, thin, Estimate},
+        thermal::observe_at,
+    };
+    println!("speed,fee,n,marks,critical,dual,dark,drift,thin_drift,wind,lag_fraction,predicted,thin_lag,order");
+    for n in [1024, 2048, 4096] {
+        for u in [0., 0.25] {
+            for fee in [
+                FEE, 0.02747, 0.02748, 0.027485, 0.027487, 0.027489, 0.02750, 0.02751,
+            ] {
+                if u == 0. && fee != FEE {
+                    continue;
+                }
+                let (t, v) = observe_at(u, n, 8192, true, fee).unwrap();
+                let e = t.run.end;
+                let truth = (e.right.shaft.first.unwrap() - e.left.shaft.first.unwrap()) / 2.;
+                let [l, _] = cards(&t, n, 1024).unwrap();
+                let keep = STROKE / (STROKE + fee);
+                for marks in [2048, 4096, 8192] {
+                    let k = 8192 / marks;
+                    let p = v.iter().skip(k - 1).step_by(k).copied().collect::<Vec<_>>();
+                    let a = Estimate::read(&l, &p, keep).unwrap();
+                    let b = thin(&l, &p, keep).unwrap();
+                    println!(
+                        "{u},{fee},{n},{marks},{:.11},{},{},{},{},{},{truth:.11},{},{},{}",
+                        a.threshold.integrated,
+                        num(a.lit.map(|c| c.captured)),
+                        num(a.dark),
+                        num(a.drift()),
+                        num(b.drift()),
+                        stable(a.drift(), b.drift()),
+                        num(a.lag()),
+                        num(b.lag()),
+                        stable(a.lag(), b.lag())
+                    );
+                }
+            }
         }
     }
 }

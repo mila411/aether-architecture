@@ -290,7 +290,7 @@ impl Support {
         y.time = to;
     }
 }
-fn solve(u: f64, n: usize) -> [f64; 12] {
+fn profile(u: f64, n: usize) -> Tape {
     let (a, b) = (Support::new(u, false), Support::new(u, true));
     let mut left = Tape::new();
     let mut right = Tape::new();
@@ -299,6 +299,11 @@ fn solve(u: f64, n: usize) -> [f64; 12] {
         b.integrate(&mut right, &left, end);
         a.integrate(&mut left, &right, end);
     }
+    left
+}
+fn solve(u: f64, n: usize) -> [f64; 12] {
+    let (a, b) = (Support::new(u, false), Support::new(u, true));
+    let left = profile(u, n);
     let fee = 1. / 64.;
     let price = 3. / 8.;
     let total = price + fee;
@@ -385,4 +390,34 @@ fn main() {
     assert_eq!(worlds, 7);
     assert!(diff(reference, coarse) < 1e-5);
     assert!(peak < 2e-6);
+    // The extra lamp is released only on the third local pitch.
+    // For these prices both strokes predate its first possible
+    // arrival. Reuse the uncoupled load history for any fee.
+    let near = profile(0.25, 4096);
+    let other = profile(0.25, 2048);
+    let mut ties = 0;
+    let mut miss = 0.0_f64;
+    records(root, "nulls", |r| {
+        if r[0] != "0.25" || r[2] != "4096" || r[3] != "8192" {
+            return;
+        }
+        let d = 0.375 + r[1].parse::<f64>().unwrap();
+        let lag = |p: &Tape| (p.first(d, 1) + 1.25 - p.first(d, 0)) * 0.5;
+        let reference = lag(&near);
+        let truth = r[10].parse::<f64>().unwrap();
+        miss = miss.max((truth - reference).abs());
+        assert!(hand(near.first(d, 0), 1.25, 0.999, false) < 3.);
+        assert!(hand(near.first(d, 1) + 1.25, 1.25, 0.999, false) < 3.);
+        assert!(reference * truth > 0. && (reference - lag(&other)).abs() < 1e-7);
+        if r[1] == "0.027487" {
+            println!(
+                "Near tie in round trips {reference:.11}, half mesh {:.11}",
+                lag(&other)
+            );
+        }
+        ties += 1;
+    });
+    assert_eq!(ties, 8);
+    assert!(miss < 1e-7);
+    println!("{ties} fee settings, largest lag gap {miss:.6e}");
 }
