@@ -14,6 +14,27 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Who finished first?
+
+**[Shuttle · Construction 25](docs/shuttle/README.md)** &nbsp;·&nbsp; [Try both worlds](https://mila411.github.io/aether-architecture/shuttle/) &nbsp;·&nbsp; [Ask for a tie](https://mila411.github.io/aether-architecture/shuttle/#null) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_SHUTTLE.md)
+
+The left shaft finishes at 6.611156. The right finishes at 6.453002. Change the apparatus. The left finishes at 6.611156 and the right at 6.703002. **Each operator gets the same local file twice.**
+
+Separate the two bearings of the interferometer. Each end now learns about the other through light in flight. A [return spring](docs/shuttle/SHUTTLE.md#the-return) can witness that both finished before hearing of the other. It works in either order.
+
+```sh
+cargo build --release --locked --offline -j 1 -p aether-shuttle --bin shuttle
+bin=target/release/shuttle
+for speed in 0 .25
+do
+  "$bin" end right "$speed" 3
+  "$bin" race "$speed"
+done
+"$bin" history .15625 .9 0 .015625 8192 2048 | "$bin" judge left
+```
+
+Two [local clocks](docs/shuttle/CLOCK.md) can find the speed at which the strokes would coincide. To estimate the actual speed, the last command gives one end access to the heat of its own slide. Near a tie even a [second reading of the same movement](docs/shuttle/HEAT.md#too-close-to-call) can leave the wrong shaft first.
+
 ## Which port is the sum?
 
 **[Selvage · Construction 24](docs/selvage/README.md)** &nbsp;·&nbsp; [Release the interferometer](https://mila411.github.io/aether-architecture/selvage/#plate) &nbsp;·&nbsp; [Read the wind](https://mila411.github.io/aether-architecture/selvage/#arc) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_SELVAGE.md)
@@ -419,7 +440,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The thirty-three rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The thirty-four rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -456,6 +477,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Crease](docs/crease/README.md) | Let light push the end of its own path | One crest can return as two. A stationary copy can match three final rotations and reverse the order along the way. |
 | [Whorl](docs/whorl/README.md) | Let the receiver turn in the light | A field can turn without changing both slide records. The past can select the only job or reverse two jobs. |
 | [Selvage](docs/selvage/README.md) | Release both arms and bearings of the last comparison | A stationary source can imitate a moving plate. A report can cost the job it describes. |
+| [Shuttle](docs/shuttle/README.md) | Give the two bearings finite separation and hide the laboratory clock | Two records preserve every local event in the trial while the first finisher changes. |
 
 ## Who decides when to shine?
 
@@ -526,6 +548,7 @@ cargo test --release --offline --locked -p aether-swell -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-crease -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-whorl -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-selvage -j 1 -- --test-threads=1
+cargo test --release --offline --locked -p aether-shuttle -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -567,6 +590,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-crease`](research/aether-crease/) | Moving guides, recycled light, three shafts, fixed-length controls and bounds on the order of passage |
 | [`research/aether-whorl`](research/aether-whorl/) | Angular recoil, signed readings, a race, dark release and dated receipts |
 | [`research/aether-selvage`](research/aether-selvage/) | Moving interferometer, optical reports, stationary replays and undated motion |
+| [`research/aether-shuttle`](research/aether-shuttle/) | Finite interferometer, local clocks, returned work and conditional estimates of drift |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

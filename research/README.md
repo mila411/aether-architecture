@@ -6,7 +6,25 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-six research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-seven research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 25 · Who finished first?
+
+[Shuttle](../docs/notes/ETHER_SHUTTLE.md) gives the interferometer a finite length. Two [contacts](aether-shuttle/src/bridge/contact.rs) turn at opposite ends. A separate clock mode releases each lamp on the first local pitch. Neither end receives the other clock's readings.
+
+```sh
+cargo build --release --locked --offline -j 1 -p aether-ebb --bin ebb
+cargo build --release --locked --offline -j 1 -p aether-shuttle --bin shuttle --example shuttle_measure
+bin=target/release/shuttle
+"$bin" marks right .25 .999 | "$bin" read .999
+"$bin" card left .15625 | "$bin" judge left
+"$bin" card right .15625 | "$bin" judge right
+"$bin" stream return left .25 3 | target/release/ebb standby 1
+"$bin" stream return left .25 4 | target/release/ebb standby 1
+"$bin" history .25 1 0 .027487 8192 1024 | "$bin" judge left .027487
+```
+
+The cards give the speed of a simultaneous pair, about 0.158159. A [process](../docs/shuttle/SHUTTLE.md#a-waiting-process) can wait for a reciprocal payment without knowing the actual speed. The last experiment pays for evidence and gets the [wrong order](../docs/shuttle/HEAT.md#too-close-to-call) even after a sensitivity check. Compare the [22 tables and numerical audit](../docs/shuttle/README.md#reproduce-the-archive).
 
 ## Construction 24 · Which port is the sum?
 
