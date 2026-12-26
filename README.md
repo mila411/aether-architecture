@@ -14,6 +14,22 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Can a receipt cause the work?
+
+**[Reed · Construction 26](docs/reed/README.md)** &nbsp;·&nbsp; [Connect the return](https://mila411.github.io/aether-architecture/reed/) &nbsp;·&nbsp; [Turn a wavefront](https://mila411.github.io/aether-architecture/reed/#screen) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_REED.md)
+
+The right contact receives a completion signal at **8.712453**. The left job is still short of work. Send the reply to an absorber and it stays short. Send it to the shaft and the stroke occurs at **9.717696**. Evidence of the stroke arrives at **11.350002**.
+
+```sh
+cargo build --release --locked --offline -j 1 -p aether-reed --bin reed
+bin=target/release/reed
+"$bin" lab empty 2048
+"$bin" lab loop 2048
+"$bin" lab quiet 2048
+```
+
+The clock and the report can now [move their own guides](docs/reed/FLIGHT.md). A relaxing guide can contribute energy to a receipt. The last run waits for displacement instead. The reply never leaves by the cut. Two [other preparations](docs/reed/READING.md#two-materials) exchange the order of the work while matching 20,500 printed local readings.
+
 ## Who finished first?
 
 **[Shuttle · Construction 25](docs/shuttle/README.md)** &nbsp;·&nbsp; [Try both worlds](https://mila411.github.io/aether-architecture/shuttle/) &nbsp;·&nbsp; [Ask for a tie](https://mila411.github.io/aether-architecture/shuttle/#null) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_SHUTTLE.md)
@@ -440,7 +456,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The thirty-four rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The thirty-five rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -478,6 +494,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Whorl](docs/whorl/README.md) | Let the receiver turn in the light | A field can turn without changing both slide records. The past can select the only job or reverse two jobs. |
 | [Selvage](docs/selvage/README.md) | Release both arms and bearings of the last comparison | A stationary source can imitate a moving plate. A report can cost the job it describes. |
 | [Shuttle](docs/shuttle/README.md) | Give the two bearings finite separation and hide the laboratory clock | Two records preserve every local event in the trial while the first finisher changes. |
+| [Reed](docs/reed/README.md) | Let the report and the clock deform their paths | A return can supply the very stroke the receiver believes has happened. |
 
 ## Who decides when to shine?
 
@@ -549,6 +566,7 @@ cargo test --release --offline --locked -p aether-crease -j 1 -- --test-threads=
 cargo test --release --offline --locked -p aether-whorl -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-selvage -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-shuttle -j 1 -- --test-threads=1
+cargo test --release --offline --locked -p aether-reed -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -591,6 +609,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-whorl`](research/aether-whorl/) | Angular recoil, signed readings, a race, dark release and dated receipts |
 | [`research/aether-selvage`](research/aether-selvage/) | Moving interferometer, optical reports, stationary replays and undated motion |
 | [`research/aether-shuttle`](research/aether-shuttle/) | Finite interferometer, local clocks, returned work and conditional estimates of drift |
+| [`research/aether-reed`](research/aether-reed/) | Deformable flights, paid echoes, work from a premature receipt and a transverse aperture |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

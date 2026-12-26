@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The twenty-seven library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The twenty-eight library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -56,6 +56,7 @@ The twenty-seven library crates and their experiments form a family of models. T
 | [Whorl](research/aether-whorl/src/lib.rs) | Signed slides, heading and spin, departure fields and cumulative work | Equal guide inputs, orthogonal rails, inertia and a mixer at equal distance | Can a receiver distinguish its own rotation from a change of polarization? |
 | [Selvage](research/aether-selvage/src/lib.rs) | Two sliding paths, divider and twist, reflected stress, cumulative work and report light | One mechanical linkage, paired exposures, prescribed support speeds and matched loads | Can an instrument discover a wind when its own comparison moves? |
 | [Shuttle](research/aether-shuttle/src/lib.rs) | Separated bearings, in-flight light, guide and mass positions, catches and heat | Fixed support separation per specimen, matched directional flights, separate modes, ideal local registers | What can a pair of contacts learn about simultaneity without paired exposures? |
+| [Reed](research/aether-reed/src/lib.rs) | Moving folds, in-flight fields, local mass motion, work, heat and return springs | Fixed supports in the apparatus, distinct ports, calibrated report amplitudes, one-shot catches | Can a local energy mark precede and help cause its source event? |
 
 ## Build a system from a consequence
 
@@ -124,6 +125,8 @@ In [Duet](research/aether-vigil/src/duet.rs) a routed beam goes to another ident
 [Selvage](docs/notes/ETHER_SELVAGE.md) sends the two outgoing Whorl vectors into [separate retarded flights](research/aether-selvage/src/solver.rs). The [contact](research/aether-selvage/src/law.rs) differentiates a moving position constraint. Reflection pays for recoil and pushes the sliders. The [terminations](research/aether-selvage/src/load.rs) spend the motion either at separate shafts or through two joint resistances with the same combined force. The [stationary replay](research/aether-selvage/src/solver/replay.rs) is a separate source preparation. Neither that preparation nor the [position reader](research/aether-selvage/src/arc.rs) enters the contact update.
 
 [Shuttle](docs/notes/ETHER_SHUTTLE.md) splits that linkage into [two contacts](research/aether-shuttle/src/bridge/contact.rs) with [delay lines](research/aether-shuttle/src/flight.rs). Each end takes a local drive and earlier arriving fields. The [clock](research/aether-shuttle/src/clock.rs) is an independent mode. It can be integrated first because the lamps do not feed it. The [experiment](research/aether-shuttle/src/shuttle.rs) uses its local crossings to release the sources, divide work and close two catches. A [clock reader](research/aether-shuttle/src/pairing.rs) and [calorimeter](research/aether-shuttle/src/thermal.rs) use saved local motion after the fact. Only the laboratory has a common exposure.
+
+[Reed](docs/notes/ETHER_REED.md) lets clock light and work light share a [moving fold](research/aether-reed/src/fold.rs) or press on independent slides. A [queue of characteristics](research/aether-reed/src/line.rs) resolves encounters and accounts for energy still travelling on either leg. [Two contacts](research/aether-reed/src/contact.rs) can discharge surplus into returning light. A matched fraction of the arriving power can reenter the other shaft. The first lamp triggers are reconstructed from causal prefixes and rechecked with the paid light present. In a [different termination](research/aether-reed/src/aperture.rs), the same constitutive law at a series of openings gives a later pulse a transverse phase profile.
 
 ## Follow one observation through the code
 
@@ -203,6 +206,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - [Whorl](docs/whorl/RECEIPT.md) gives a local reader names in order and Ebb an [anonymous wire](research/aether-whorl/examples/clients.rs). A single tick may outpace the only whole turn. A different reader retaining exact times can still see the same sole job after an inquiry or an old stroke alone.
 - [Selvage](docs/selvage/WORK.md#pay-for-an-observable-event) launches a fraction of every work increment toward a moving receiver. Only paid arrivals and a laboratory tick reach Ebb. Separate [six-position](docs/selvage/READER.md) and [eight-position](docs/selvage/CURVE.md) pipes give readers ideal exposures at no charge. None of these readers can send a decision back.
 - [Shuttle](docs/shuttle/SHUTTLE.md#a-waiting-process) gives Ebb anonymous work and a local pitch. Only the [producer](research/aether-shuttle/src/history.rs) knows the preparation. A second process reads a single contact’s positions, with an optional record of local motion and loss. The [independent integration](tools/shuttle_audit.rs) checks selected outcomes against the laboratory.
+- [Reed](docs/reed/REED.md#let-a-process-decide) passes four alternative interpretations of local work to Ebb. A [second reader](research/aether-reed/src/reader.rs) takes one flag and four undated quantities per mark. The [medium-time calculation](research/aether-reed/examples/audit.rs) shares the earlier bridge and independently integrates the moving guide and the return.
 
 ## Transport
 
