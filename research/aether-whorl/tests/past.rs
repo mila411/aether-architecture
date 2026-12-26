@@ -40,3 +40,13 @@ fn tilting_old_light_keeps_every_input_power_and_can_make_a_false_receipt() {
     .alone(512)
     .is_err());
 }
+
+#[test]
+fn the_turn_time_is_bracketed_before_the_numerical_fit() {
+    use aether_whorl::enclose::{certify, SCALE};
+    let x = certify().unwrap().dated().unwrap();
+    assert!(x.old_ceiling_at_20000.hi < SCALE);
+    assert!(x.fast_floor_at_20000.lo > SCALE);
+    assert!(x.slow_ceiling_at_50000.hi < SCALE);
+    assert!(x.old_floor_at_50000.lo > SCALE)
+}

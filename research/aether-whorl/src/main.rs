@@ -139,7 +139,7 @@ fn run(args: &[&str]) -> Result<()> {
         ["prove"] => {
             let c = certify()?;
             let weak = c.weak()?;
-            println!("scale={SCALE}\n{c:?}\n{weak:?}");
+            println!("scale={SCALE}\n{c:?}\n{weak:?}\n{:?}", c.dated()?);
         }
         ["run", s, a, g, i, l, t] => {
             let r = Trial {

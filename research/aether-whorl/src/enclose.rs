@@ -267,3 +267,63 @@ impl Certificate {
         })
     }
 }
+
+/// Upper or lower bounds on sum work at two *absolute* ages. They
+/// bracket the whole-turn time even before fitting a numerical amplitude.
+#[derive(Clone, Copy, Debug)]
+pub struct Dated {
+    pub old_ceiling_at_20000: Bound,
+    pub old_floor_at_50000: Bound,
+    pub slow_ceiling_at_50000: Bound,
+    pub fast_floor_at_20000: Bound,
+}
+impl Certificate {
+    pub fn dated(&self) -> Result<Dated> {
+        let weak = self.weak()?;
+        let z = num(1023) / 1024;
+        let r = num(6) * z * (num(1) - z) / 5;
+        let w = num(5) * z * z * z * (num(-60) + z * (num(195) + z * (num(-204) + num(70) * z)));
+        let angle =
+            num(40) * z * z * z * z * (num(-15) + z * (num(39) + z * (num(-34) + num(10) * z)));
+        let (s, c) = trig(angle / 2 + num(7350) * z * (z / 2 - num(3) / 7) / 144);
+        let energy = num(7) * w * w / 200;
+        let release = energy * (s + c) * (s + c) / 2;
+        let other = energy * (s - c) * (s - c) / 2;
+        let rate = num(200) * r * r / 7;
+        let elapsed = |age| num(age) - z * num(8);
+        let upper = |x: Bound| x - x * x / 2 + x * x * x / 6;
+        let low = num(77) / 100; // 1-exp(-1.8) > 1-1/(1+1.8+1.8²/2) > 0.77
+        let old_ceiling_at_20000 = self.prior[2] + release * upper(rate * elapsed(20000));
+        let old_floor_at_50000 = self.prior[2] - num(201 * 201) / (10000 * 128) + low * release;
+        // For reversal |q| / amplitude lies in [0.116,0.118]. Bound
+        // the leading norm by squaring (2-sqrt(2))/5, then apply the
+        // uniform displacement error. Energy can grow by at most the
+        // incoming energy left over after the two radial powers.
+        let slow_x = num(200 * 118 * 118 * 50000) / (7 * 1000000 * 256 * 256);
+        let fast_x = num(200 * 116 * 116 * 19990) / (7 * 1000000 * 64 * 64);
+        let maximum = num(7) / 8 + num(315) / (1000 * 64);
+        let slow_ceiling_at_50000 = weak.in_light_ceiling + maximum * upper(slow_x);
+        let fast_floor_at_20000 = num(39) / 100 + low * (weak.selected_floor - num(39) / 100);
+        if (rate * elapsed(50000)).lo <= 18 * SCALE / 10
+            || fast_x.lo <= 18 * SCALE / 10
+            || (other + self.prior[3]).hi >= SCALE
+            || (release + self.prior[2]).hi >= 2 * SCALE
+            || self.prior[..2]
+                .iter()
+                .any(|p| (*p + num(315) / (1000 * 64)).hi >= SCALE)
+            || (weak.in_light_ceiling + maximum).hi >= 2 * SCALE
+            || old_ceiling_at_20000.hi >= SCALE
+            || old_floor_at_50000.lo <= SCALE
+            || slow_ceiling_at_50000.hi >= SCALE
+            || fast_floor_at_20000.lo <= SCALE
+        {
+            return Err("dated comparison unresolved");
+        }
+        Ok(Dated {
+            old_ceiling_at_20000,
+            old_floor_at_50000,
+            slow_ceiling_at_50000,
+            fast_floor_at_20000,
+        })
+    }
+}
