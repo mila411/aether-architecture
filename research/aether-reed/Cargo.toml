@@ -1,0 +1,17 @@
+[package]
+name = "aether-reed"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "A finite optical path that a report can change in flight"
+publish = false
+autoexamples = false
+
+[lints]
+workspace = true
+
+[dependencies]
+aether-shuttle = { path = "../aether-shuttle" }
+
+[dev-dependencies]
+aether-ebb = { path = "../aether-ebb" }
