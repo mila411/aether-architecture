@@ -19,3 +19,7 @@ aether-ebb = { path = "../aether-ebb" }
 [[example]]
 name = "reed_audit"
 path = "examples/audit.rs"
+
+[[bin]]
+name = "reed"
+path = "src/main.rs"

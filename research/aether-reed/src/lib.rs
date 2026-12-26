@@ -2,11 +2,13 @@
 //! Reed. The duration and delivered power of a report depend on what
 //! else is travelling. Dates belong to propagation and to the audit.
 pub mod contact;
+pub mod devices;
 mod driver;
 pub mod fold;
 pub mod line;
 pub mod pressure;
 pub mod reader;
+pub mod wire;
 
 use aether_shuttle::{
     flight::Span,
