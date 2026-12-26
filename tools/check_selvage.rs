@@ -22,6 +22,7 @@ const FILES: &[(&str, usize)] = &[
     ("arcs", 138),
     ("rulers", 22),
     ("coast", 24),
+    ("old", 105),
 ];
 
 fn compare(name: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str> {
@@ -66,8 +67,8 @@ fn compare(name: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str>
     let gap = (a - b).abs();
     let tol = match (name, key) {
         ("velocity" | "imitation", "estimate" | "copy_estimate" | "y1" | "y2") => 0.0001,
-        ("arcs" | "rulers", "estimate" | "m_b" | "m_c") => 0.0002,
-        ("arcs" | "rulers", "residual") => 0.0005 + 0.1 * b.abs(),
+        ("arcs" | "old" | "rulers", "estimate" | "m_b" | "m_c") => 0.0002,
+        ("arcs" | "old" | "rulers", "residual") => 0.0005 + 0.1 * b.abs(),
         ("coast", _) if key.ends_with("_gap") => 1e-10,
         ("later", "first_slow") => 0.002,
         (
@@ -145,21 +146,23 @@ fn audits(dir: &Path) {
         "input" => (),
         _ => panic!("unknown pair"),
     });
-    rows(dir, "arcs", |r| {
-        match r[8] {
-            "read" => {
-                assert!(value(r[9]) >= 24. && value(r[10]) >= 1e-9 && value(r[11]) <= 0.01);
-                assert!(value(r[13]) > 0. && value(r[14]) > 0.);
-                assert!((value(r[12]) - value(r[2])).abs() < 0.004);
+    for (name, limit) in [("arcs", 0.004), ("old", 0.012)] {
+        rows(dir, name, |r| {
+            match r[8] {
+                "read" => {
+                    assert!(value(r[9]) >= 24. && value(r[10]) >= 1e-9 && value(r[11]) <= 0.01);
+                    assert!(value(r[13]) > 0. && value(r[14]) > 0.);
+                    assert!((value(r[12]) - value(r[2])).abs() < limit);
+                }
+                "residual" => assert!(value(r[11]) > 0.01 && r[12..].iter().all(|&x| x == "NA")),
+                "unresolved" => assert!(r[9..].iter().all(|&x| x == "NA")),
+                _ => panic!("unexpected fit"),
             }
-            "residual" => assert!(value(r[11]) > 0.01 && r[12..].iter().all(|&x| x == "NA")),
-            "unresolved" => assert!(r[9..].iter().all(|&x| x == "NA")),
-            _ => panic!("unexpected fit"),
-        }
-        if r[0] == "crossed" {
-            assert_eq!(r[8], "unresolved")
-        }
-    });
+            if r[0] == "crossed" {
+                assert_eq!(r[8], "unresolved")
+            }
+        });
+    }
     rows(dir, "rulers", |r| {
         let x = |i: usize| value(r[i]);
         let ratio = (1. + x(1)) / (1. - x(1)) * x(2) / x(3);

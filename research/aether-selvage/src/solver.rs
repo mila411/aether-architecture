@@ -263,7 +263,7 @@ fn frames(
     span: usize,
     mut read: impl FnMut(Frame) -> Result<()>,
 ) -> Result<()> {
-    if ![64, 128, 256, 512, 1024].contains(&n) || !(1..=8).contains(&span) {
+    if ![64, 128, 256, 512, 1024].contains(&n) || !(1..=16).contains(&span) {
         return Err("invalid sampling");
     }
     let mut f = Frame {

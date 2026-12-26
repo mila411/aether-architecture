@@ -16,7 +16,8 @@ ALPHA BETA  absolute initial angles in radians (default belongs to rig)
 AMPLITUDE WITNESS  later field magnitude and radius on Whorl (default 0.125 0)
 wire    drag installation, one external tick at age 60, anonymous paid arrivals
 Additional experiments\n    selvage film moving|twin U ROTATION STRENGTH TAPER N DIGITS\n    selvage replay U N DIGITS\n    selvage infer < positions
-    selvage curve moving|twin|replay|taper|ramp|crossed U all|gaps|motion N DIGITS SCALE_B SCALE_C [SPAN]
+    selvage curve SOURCE U all|gaps|motion N DIGITS SCALE_B SCALE_C [SPAN]
+    SOURCE moving twin replay taper ramp crossed closed closed-minus clipped level reversed
     selvage recoil < positions-with-extensions
 Examples
     selvage ports moving plus level
@@ -71,7 +72,7 @@ fn job() -> Result<()> {
         return Ok(());
     }
     if args == ["recoil"] {
-        let curve = read(8193, View::from_values)?;
+        let curve = read(16385, View::from_values)?;
         if let Some(hit) = wind(&curve) {
             println!(
                 "rows={} inferred={:.9} mobility={:.8?} independence={:.4e} residual={:.4e}",

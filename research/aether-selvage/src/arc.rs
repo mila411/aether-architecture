@@ -198,3 +198,46 @@ fn proportional_rates_do_not_supply_three_independent_columns() {
         .collect();
     assert!(fit(&rows).is_none());
 }
+
+// A laboratory control for the rank test. The position reader never
+// receives these derivatives. Vary the local parameter on every row.
+#[test]
+fn exact_tangents_separate_a_bad_finite_difference_from_a_missing_signal() {
+    use crate::{
+        experiment::CARRIAGE,
+        law::Material,
+        solver::observe,
+        source::{Source, Stroke},
+    };
+    let light = Source {
+        stroke: Stroke::Closed,
+        ..Source::LEVEL
+    }
+    .prepare(512)
+    .unwrap();
+    for drift in [-0.375, -0.25, -0.125, 0., 0.125, 0.25, 0.375] {
+        let m = Material { drift, ..CARRIAGE };
+        let mut data = vec![];
+        observe(&light, m, 16., 512, |frame| {
+            let t = frame.launch(m);
+            if t.0.min(t.1) <= light.last() {
+                return;
+            }
+            let f = frame.motion.meet(m, light.field(t).unwrap()).unwrap();
+            let Pair(x, y) = f.change.stretch;
+            if x.min(y) < 1e-9 {
+                return;
+            }
+            let h = 1. + (data.len() % 7) as f64;
+            data.push([
+                h * f.change.x[0].norm2() / x,
+                -h * f.change.x[1].norm2() / y,
+                h * y,
+                h * x,
+            ]);
+        })
+        .unwrap();
+        let known = fit(&data).unwrap();
+        assert!((known.drift - drift).abs() < 1e-7, "{drift}: {known:?}");
+    }
+}

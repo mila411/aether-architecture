@@ -1,7 +1,12 @@
 //! The laboratory turns an optical trajectory into a sequence of
 //! positions. The observer in arc.rs receives only the retained rows.
 use super::{compose, frames, Material, Pair, Rays, Result};
-use crate::{arc::View, experiment::CARRIAGE, eye::Pose, source::Source};
+use crate::{
+    arc::View,
+    experiment::CARRIAGE,
+    eye::Pose,
+    source::{Source, Stroke},
+};
 
 #[derive(Clone, Copy, Debug)]
 pub enum Sampling {
@@ -40,6 +45,28 @@ impl Curve {
             || !(0.125..=8.).contains(&self.scale.1)
         {
             return Err("invalid precision or scale");
+        }
+        // Return to the original Whorl mounting without an extra
+        // rotation on either launch. Only the first stroke is mirrored.
+        let past = match rig {
+            "closed" | "closed-minus" | "clipped" | "level" | "reversed" => Some(Source {
+                stroke: match rig {
+                    "clipped" => Stroke::Clipped,
+                    "level" => Stroke::Level,
+                    "reversed" => Stroke::Reversed,
+                    _ => Stroke::Closed,
+                },
+                past: if rig == "closed-minus" {
+                    aether_whorl::light::Past::Negative
+                } else {
+                    aether_whorl::light::Past::Positive
+                },
+                ..Source::LEVEL
+            }),
+            _ => None,
+        };
+        if let Some(source) = past {
+            return self.trace(&source.prepare(512)?, m);
         }
         if rig == "replay" {
             let (still, score) = compose(m, 0.713, self.n)?;

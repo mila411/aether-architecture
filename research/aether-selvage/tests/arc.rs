@@ -94,7 +94,27 @@ fn no_motion_an_early_cut_or_a_bad_scale_may_leave_no_fit() {
     }
     .expose("moving", 0.25)
     .is_err());
-    assert!(Curve { span: 9, ..camera }.expose("moving", 0.25).is_err());
+    assert!(Curve { span: 17, ..camera }.expose("moving", 0.25).is_err());
+}
+
+#[test]
+fn inquiry_can_remove_the_useful_dark_arc() {
+    let camera = Curve {
+        sampling: Sampling::Gaps,
+        span: 16,
+        ..Curve::default()
+    };
+    let mut estimates = vec![];
+    for id in ["closed", "closed-minus"] {
+        let curve = camera.expose(id, 0.25).unwrap();
+        let result = wind(&curve).unwrap();
+        estimates.push(result.drift);
+        assert!((result.drift - 0.25).abs() < 0.0001);
+    }
+    assert!((estimates[0] - estimates[1]).abs() < 1e-11);
+    for id in ["level", "reversed", "clipped"] {
+        assert!(wind(&camera.expose(id, 0.25).unwrap()).is_none());
+    }
 }
 
 #[test]

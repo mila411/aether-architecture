@@ -44,13 +44,21 @@ fn row(id: &str, target: f64, camera: Curve) {
     }
 }
 
-pub fn arcs() {
+pub fn arcs(old: bool) {
     println!("rig,target,actual,policy,n,digits,cut,samples,status,used,independence,residual,estimate,m_b,m_c");
     for sampling in [Sampling::All, Sampling::Gaps, Sampling::Motion] {
         let camera = Curve {
             sampling,
             ..Curve::default()
         };
+        if old {
+            for id in ["closed", "closed-minus", "level", "reversed", "clipped"] {
+                for j in -3..=3 {
+                    row(id, j as f64 / 8., Curve { span: 16, ..camera });
+                }
+            }
+            continue;
+        }
         for id in ["moving", "replay"] {
             for j in -3..=3_i32 {
                 let u = j as f64 / 8.;
