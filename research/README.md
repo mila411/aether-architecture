@@ -6,7 +6,24 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-five research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-six research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 24 · Which port is the sum?
+
+[Selvage](../docs/notes/ETHER_SELVAGE.md) releases Whorl’s last balanced divider. Two incoming guides change length. The divider turns and one field twists against the other. The returning light can alter the next flight. Change the initial angle between the outputs, then replace both with resistances on the joint motion.
+
+```sh
+cargo build --release --locked --offline -j 1 -p aether-ebb --bin ebb
+cargo build --release --locked --offline -j 1 -p aether-selvage --bin selvage --example selvage_measure
+bin=target/release/selvage
+"$bin" ports divider plus level
+"$bin" ports aligned plus level
+"$bin" curve moving 0.25 motion 1024 16 1 1 | "$bin" recoil
+"$bin" curve replay 0.25 motion 1024 16 1 1 | "$bin" recoil
+"$bin" wire free plus reversed 0.03125 | target/release/ebb standby 1
+```
+
+Releasing the second bearing loses A. The undated motion can distinguish a moving apparatus from a stationary apparatus that [imitates the first six coordinates](../docs/selvage/READER.md). Only one job finishes in the last run. Ebb calls it a duplicate. See the [local equations](aether-selvage/src/law.rs), [optical reports](../docs/selvage/WORK.md), [two-ruler control](../docs/selvage/OVERLAP.md) and [20 tables and independent solver](../docs/selvage/README.md#verify-the-archive).
 
 ## Construction 23 · Which one turned?
 
