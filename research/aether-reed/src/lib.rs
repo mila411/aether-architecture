@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 //! Reed. The duration and delivered power of a report depend on what
 //! else is travelling. Dates belong to propagation and to the audit.
+pub mod aperture;
 pub mod contact;
 pub mod devices;
 mod driver;
