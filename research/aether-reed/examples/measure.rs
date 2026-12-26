@@ -473,14 +473,95 @@ fn thermometry(out: &Path) -> Result<()> {
     save(out, "heat", &rows)
 }
 
+fn aperture(out: &Path) -> Result<()> {
+    use aether_reed::aperture::{supply, Aperture, Spot, FREQUENCIES};
+    let mut screen=String::from("spot,gap,bands,n,angles,f,energy,dump,write,read,heat,stored,tail,residual,front,mean,peak_deg,asymmetry,power,erased\n");
+    let mut pupils =
+        String::from("spot,gap,y,delay,input,output,h_re,h_im,a_re,a_im,b_re,b_im,c_re,c_im\n");
+    let mut measure = |a: Aperture, energy: f64, angles: usize, keep: bool| -> Result<()> {
+        let name = format!("{:?}", a.spot);
+        let s = a.project(energy)?;
+        let front = s.openings.iter().map(|w| w.delay).fold(0., f64::max);
+        for (i, f) in FREQUENCIES.iter().enumerate() {
+            let d = s.direction(i, angles, false).ok_or("missing direction")?;
+            let e = s
+                .direction(i, angles, true)
+                .ok_or("missing phase control")?;
+            row!(
+                screen,
+                name,
+                a.gap,
+                a.strips,
+                a.steps,
+                angles,
+                f,
+                energy,
+                s.dump,
+                s.write,
+                s.read,
+                s.heat,
+                s.stored,
+                s.tail,
+                s.residual,
+                front,
+                d.mean_sine,
+                val(d.peak_angle.map(f64::to_degrees)),
+                d.asymmetry,
+                d.intensity,
+                e.mean_sine
+            );
+        }
+        if keep {
+            for w in s.openings {
+                let [h, x, y, z] = w.field;
+                row!(
+                    pupils, name, a.gap, w.y, w.delay, w.input, w.output, h.0, h.1, x.0, x.1, y.0,
+                    y.1, z.0, z.1
+                );
+            }
+        }
+        Ok(())
+    };
+    let e = supply(1024)?;
+    let main = Aperture {
+        spot: Spot::Right,
+        gap: 1.,
+        steps: 256,
+        strips: 65,
+    };
+    for spot in [
+        Spot::Left,
+        Spot::Right,
+        Spot::Center,
+        Spot::Clamp,
+        Spot::Dump,
+    ] {
+        for gap in [0., 0.125, 0.25, 0.5, 1., 2., 4., 8., 16.] {
+            let keep = [0., 0.5, 1., 4., 16.].contains(&gap);
+            measure(Aperture { spot, gap, ..main }, e, 720, keep)?;
+        }
+    }
+    for steps in [64, 128, 512, 1024] {
+        measure(Aperture { steps, ..main }, e, 720, false)?;
+    }
+    for strips in [17, 33, 129] {
+        measure(Aperture { strips, ..main }, e, 720, false)?;
+    }
+    for angles in [180, 360, 1440] {
+        measure(main, e, angles, false)?;
+    }
+    save(out, "screen", &screen)?;
+    save(out, "openings", &pupils)
+}
 fn main() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
-    let usage = "reed_measure bench|transfer|optics|heat|processes OUTPUT_DIRECTORY";
+    let usage = "reed_measure bench|transfer|optics|heat|processes|aperture OUTPUT_DIRECTORY";
     let [group, path] = args.as_slice() else {
         return Err(usage.into());
     };
     let out = Path::new(path);
     match group.as_str() {
+        "aperture" => aperture(out),
         "bench" => benchmark(out),
         "transfer" => transfer(out),
         "optics" => optics(out),
