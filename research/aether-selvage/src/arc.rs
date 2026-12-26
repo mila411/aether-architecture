@@ -127,6 +127,9 @@ pub struct Wind {
     pub independence: f64,
     /// Largest relative equation residual on the withheld rows.
     pub residual: f64,
+    /// Open interval for the physical (1+U)/(1-U). The fitted
+    /// ratio can lie outside this interval when the rulers differ.
+    admissible: Pair,
 }
 
 fn norm(v: &[f64]) -> f64 {
@@ -182,21 +185,25 @@ fn fit(rows: &[[f64; 4]]) -> Option<Wind> {
         return None;
     }
     let mut residual = 0.0_f64;
+    let mut admissible = Pair(0., f64::INFINITY);
     for (i, &[f, g, y, x]) in rows.iter().enumerate() {
-        // The inferred time increment must be positive and the
-        // two ends must remain slower than their incoming waves.
-        let h = (left * f - x) / (1. + drift);
-        let k = (-right * g / gamma - y) / (1. - drift);
-        if x >= h * (1. - drift) || y >= k * (1. + drift) {
+        // Observed in each ruler, these are s_B (1+U) H and
+        // s_C (1-U) H. The physical velocity is still unknown.
+        let b = left * f - x;
+        let c = -right * g / gamma - y;
+        if !(b > 0. && c > 0.) {
             return None;
         }
+        admissible.0 = admissible.0.max(y / c);
+        admissible.1 = admissible.1.min(b / x);
         if i % 2 == 1 {
             let e = (left * f + right * g + gamma * y - x).abs() / (x + gamma * y);
             residual = residual.max(e)
         }
     }
     let mobility = Pair(left, right / gamma);
-    (residual.is_finite() && mobility.finite()).then_some(Wind {
+    (residual.is_finite() && mobility.finite() && admissible.0 < admissible.1).then_some(Wind {
+        admissible,
         drift,
         mobility,
         used: rows.len(),
@@ -208,8 +215,7 @@ fn fit(rows: &[[f64; 4]]) -> Option<Wind> {
 /// Use the same local tests on the illuminated and quiet parts of
 /// the record. Exclude the faintest tail of the response
 /// using the weaker of the two normalized longitudinal increments.
-/// Returns diagnostics even if validation later rejects the fit.
-pub fn trial(curve: &[View]) -> Option<Wind> {
+fn coefficients(curve: &[View]) -> Option<Wind> {
     let mut rows: Vec<_> = curve.windows(9).filter_map(row).collect();
     let peak = rows.iter().map(|r| r[2].min(r[3])).fold(0., f64::max);
     rows.retain(|r| r[2].min(r[3]) >= peak * 0.02);
@@ -217,9 +223,20 @@ pub fn trial(curve: &[View]) -> Option<Wind> {
 }
 
 impl Wind {
+    fn subsonic(self, u: f64) -> bool {
+        let ratio = (1. + u) / (1. - u);
+        self.admissible.0 < ratio && ratio < self.admissible.1
+    }
+
     pub fn accepted(self) -> bool {
         self.residual <= 0.01
     }
+}
+
+/// Under the shared-scale hypothesis the apparent velocity must
+/// itself be admissible. Retain diagnostics for large residuals.
+pub fn trial(curve: &[View]) -> Option<Wind> {
+    coefficients(curve).filter(|w| w.subsonic(w.drift))
 }
 
 /// Only a fit that also predicts the withheld rows is a reading.
@@ -282,17 +299,20 @@ pub struct Overlap {
     pub low: f64,
     pub median: f64,
     pub high: f64,
+    pub subsonic: bool,
 }
 impl Overlap {
     pub fn accepted(self) -> bool {
-        self.samples >= 24 && self.high - self.low <= 0.001
+        self.subsonic && self.samples >= 24 && self.high - self.low <= 0.001
     }
 }
 
 /// The central 80% of single-tangent estimates. Never substitute a
 /// velocity of zero for an absent dark fit or a missing overlap.
 pub fn overlap(curve: &[View]) -> Option<Overlap> {
-    let dark = wind(curve)?;
+    // An apparent wind can violate the speed limit even when the
+    // true wind respects it. Test the recovered ratio below.
+    let dark = coefficients(curve).filter(|w| w.accepted())?;
     let mut values: Vec<_> = curve
         .windows(9)
         .filter_map(slopes)
@@ -308,6 +328,7 @@ pub fn overlap(curve: &[View]) -> Option<Overlap> {
         low: values[samples / 10],
         median: values[samples / 2],
         high: values[9 * samples / 10],
+        subsonic: dark.subsonic(values[samples / 2]),
     })
 }
 
@@ -340,6 +361,7 @@ fn a_single_lit_tangent_breaks_the_constant_scale_ambiguity() {
                 drift: (effective - 1.) / (effective + 1.),
                 mobility: Pair(m.mobility.0 * s * s, m.mobility.1 * t * t) * (1. / (c * c)),
                 used: 0,
+                admissible: Pair(0., f64::INFINITY),
                 independence: 1.,
                 residual: 0.,
             };
@@ -356,6 +378,24 @@ fn a_single_lit_tangent_breaks_the_constant_scale_ambiguity() {
             assert!((reading - drift).abs() < 1e-12);
         }
     }
+}
+
+#[test]
+fn unequal_scales_can_put_an_apparent_speed_outside_the_subsonic_interval() {
+    // A stationary base. The B ruler reports four times the extension.
+    // Unit mobilities therefore appear as 16 and 1. All true retreat
+    // speeds are below 1, while B regularly exceeds 1/4.
+    let rows: Vec<_> = (0..32)
+        .map(|j| {
+            let x = 4. * (0.32 + (j % 4) as f64 * 0.01);
+            let y = 0.02 + (j % 3) as f64 * 0.01;
+            [(x + 4.) / 16., -(y + 1.), y, x]
+        })
+        .collect();
+    let w = fit(&rows).unwrap();
+    assert!((w.drift - 0.6).abs() < 1e-10 && w.accepted());
+    assert!(w.subsonic(0.) && !w.subsonic(w.drift));
+    assert!(!w.subsonic(-0.99));
 }
 
 #[test]
