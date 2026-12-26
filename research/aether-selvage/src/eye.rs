@@ -58,6 +58,23 @@ fn rates(window: &[Pose], arm: usize) -> Pair {
     Pair((dx + d).norm2().sqrt(), d.norm2())
 }
 
+fn fit(a: Pair, point: Pair) -> Option<f64> {
+    let p = (point.1 - a.1) / (a.0 - point.0);
+    let intercept = a.1 + p * a.0;
+    if !(p > 1. && intercept > 0.) {
+        return None;
+    }
+    let speed = 1. - 2. * p * p / ((p - 1.) * intercept);
+    (speed.abs() < 1.).then_some(speed)
+}
+
+#[test]
+fn reject_a_negative_sonic_fit() {
+    // p=2, b=4 would require the platform to move at the wave speed.
+    assert_eq!(fit(Pair(0.875, 2.25), Pair(0.75, 2.5)), None);
+    assert_eq!(fit(Pair(0.875, 6.25), Pair(0.75, 6.5)), Some(0.));
+}
+
 /// A reading assumes one flat, uninterrupted incident speed on the
 /// first active arm. A non-flat cause can produce a plausible wrong
 /// answer. The result is conditional on that material experiment.
@@ -88,15 +105,7 @@ pub fn infer(movie: &[Pose]) -> Option<Estimate> {
         if r < 0.00035 || a.0 - x < 0.00001 {
             continue;
         }
-        let p = (point.1 - a.1) / (a.0 - x);
-        let intercept = a.1 + p * a.0;
-        if !(p > 1. && intercept > 0.) {
-            return None;
-        }
-        let speed = 1. - 2. * p * p / ((p - 1.) * intercept);
-        if !(-1.0..1.).contains(&speed) {
-            return None;
-        }
+        let speed = fit(a, point)?;
         return Some(Estimate {
             arm,
             samples: begin + i + 5,
