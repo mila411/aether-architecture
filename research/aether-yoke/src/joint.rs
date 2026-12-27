@@ -96,7 +96,7 @@ impl Joint {
     // no tangential component. The other component turns the bearing.
     fn chord(self, a: Ends, h: f64, omega: f64) -> Result<Chord> {
         let half = h * omega * 0.5;
-        if !(half.abs() < 0.25) {
+        if !half.is_finite() || half.abs() >= 0.25 {
             return Err("refine the angular step");
         }
         let (s, c) = (self.angle + half).sin_cos();
