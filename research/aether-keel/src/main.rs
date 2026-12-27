@@ -10,7 +10,8 @@ use std::io::{self, BufRead, Write};
 
 const HELP: &str = "keel twin PREPARATION RATE
 keel probe PREPARATION ENERGY | keel listen
-keel retry PREPARATION ENERGY    # stdin from ebb standby 1
+keel retry PREPARATION ENERGY    # replay using stdin from ebb standby 1
+keel exchange PREPARATION ENERGY # send two energies, await one decision
 keel wave PREPARATION RATE
 keel stroke ROUTE LENGTH [light]
 keel scale LEFT RIGHT LEFT_DISTANCE
@@ -59,8 +60,16 @@ fn run(args: &[&str]) -> Result<()> {
             println!("{energy} {}", x.turn.outgoing.ok_or("lost light")?.energy)
         }
         ["listen"] => return listen(io::stdin().lock(), io::stdout().lock()),
-        ["retry", name, e] => {
-            let (history, read) = ask(name, number(e)?)?;
+        [mode @ ("retry" | "exchange"), name, e] => {
+            let energy = number(e)?;
+            let (history, read) = ask(name, energy)?;
+            if *mode == "exchange" {
+                println!(
+                    "{energy} {}",
+                    read.turn.outgoing.ok_or("lost light")?.energy
+                );
+                io::stdout().flush().map_err(|_| "output failed")?;
+            }
             let mut lines = io::stdin().lock().lines();
             let Some(cmd) = lines.next() else {
                 return Ok(());

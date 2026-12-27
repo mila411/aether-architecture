@@ -1,7 +1,7 @@
 use super::{f, table, Fallible, Path};
 use std::{
     env,
-    io::Write,
+    io::{BufRead, BufReader, Read, Write},
     process::{Command, Stdio},
 };
 
@@ -20,6 +20,48 @@ fn run_one(bin: &Path, args: &[&str], input: &str) -> Fallible<String> {
         return Err("child process failed".into());
     }
     Ok(String::from_utf8(x.stdout)?)
+}
+
+/// Keep the apparatus alive across the decision. A separate deterministic
+/// replay below checks that the one-way shell pipeline gives the same result.
+fn cycle(
+    bin: &Path,
+    ebb: &Path,
+    name: &str,
+    energy: &str,
+) -> Fallible<(String, String, String, String)> {
+    let mut machine = Command::new(bin)
+        .args(["exchange", name, energy])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()?;
+    let result = (|| -> Fallible<_> {
+        let mut lamp = BufReader::new(machine.stdout.take().ok_or("missing lamp")?);
+        let mut stream = String::new();
+        if lamp.read_line(&mut stream)? == 0 {
+            return Err("empty lamp".into());
+        }
+        let tag = run_one(bin, &["listen"], &stream)?;
+        let cmd = run_one(ebb, &["standby", "1"], &tag)?;
+        machine
+            .stdin
+            .take()
+            .ok_or("no decision input")?
+            .write_all(cmd.as_bytes())?;
+        let mut report = String::new();
+        lamp.read_to_string(&mut report)?;
+        Ok((stream, tag, cmd, report))
+    })();
+    drop(machine.stdin.take());
+    let status = machine.wait()?;
+    let (stream, tag, cmd, report) = result?;
+    if !status.success()
+        || report != run_one(bin, &["retry", name, energy], &cmd)?
+        || stream != run_one(bin, &["probe", name, energy], "")?
+    {
+        return Err("exchange disagrees with replay".into());
+    }
+    Ok((stream, tag, cmd, report))
 }
 pub fn run(dir: &Path) -> Fallible {
     let exe = env::current_exe()?;
@@ -42,10 +84,7 @@ pub fn run(dir: &Path) -> Fallible {
         ("aligned", "0.000244140625"),
         ("away", "0.5"),
     ] {
-        let stream = run_one(&bin, &["probe", name, e], "")?;
-        let tag = run_one(&bin, &["listen"], &stream)?;
-        let cmd = run_one(&ebb, &["standby", "1"], &tag)?;
-        let report = run_one(&bin, &["retry", name, e], &cmd)?;
+        let (stream, tag, cmd, report) = cycle(&bin, &ebb, name, e)?;
         let light: Vec<_> = stream.split_whitespace().collect();
         let fields: Vec<_> = report
             .split_whitespace()

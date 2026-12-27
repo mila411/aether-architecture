@@ -72,3 +72,34 @@ fn no_stroke_from_eof_or_bad_inputs() {
     assert!(!run(&["stroke", "ghost", "-1"], "").0);
     assert!(!run(&["probe", "bad", "1"], "").0);
 }
+
+#[test]
+fn one_live_machine_supplies_the_evidence_and_accepts_the_copy() {
+    use std::io::{BufRead, BufReader, Read};
+    let mut child = Command::new(env!("CARGO_BIN_EXE_keel"))
+        .args(["exchange", "away", "0.5"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut tx = child.stdin.take().unwrap();
+    let mut rx = BufReader::new(child.stdout.take().unwrap());
+    let (sender, receiver) = std::sync::mpsc::channel();
+    let thread = std::thread::spawn(move || {
+        let mut line = String::new();
+        rx.read_line(&mut line).unwrap();
+        sender.send(line).unwrap();
+        let mut rest = String::new();
+        rx.read_to_string(&mut rest).unwrap();
+        rest
+    });
+    let lamp = receiver
+        .recv_timeout(std::time::Duration::from_secs(3))
+        .unwrap();
+    assert_eq!(run(&["listen"], &lamp), (true, "T\n".into()));
+    tx.write_all(b"copy\n").unwrap();
+    drop(tx);
+    assert!(child.wait().unwrap().success());
+    let report = thread.join().unwrap();
+    assert!(report.contains("prior=0 probe=1 copy=1 tail=0 total=2"));
+}
