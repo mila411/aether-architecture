@@ -156,9 +156,13 @@ An echo and a transmission recover an interval at the fold. Changing the speed a
 
 Of [nine bearings](docs/yoke/BEARINGS.md), five keep enough work in a spring to pay many times for the receipt that would release it. Neither hand can earn that first receipt. Three finish the missing job. The earliest receipt leaves the job short. Put a [third line](docs/yoke/ORDER.md) in place of the brake. A displacement left by one wave lets another operate a load, even after a dark gap. Several different histories can operate it.
 
-### Next construction · Who absorbs the last light?
+[Chime](docs/chime/README.md) gives [the absorbers](docs/chime/CONTACT.md) mass and elasticity. A calibrated hand reconstructs the motion of a far end. It can still [misidentify the use of its own payment](docs/chime/OBSERVER.md). A momentary change of resistance is audible, as is a mistake about the sender’s own road.
 
-1. **Remove the perfectly matched termination.** Both the [silent arm](docs/yoke/SILENCE.md) and the [load on the brake](docs/yoke/ORDER.md) end in absorbers that never answer. Give a load finite mass, compliance and a finite flight back. Derive its return from contact motion. Keep the matched limit, compare a held load with a released one and account for work still travelling. Can the hand that paid learn whether the other shaft finished? Can a load keep the work of comparison while the wave it returns changes the next comparison? Test a second use without resetting the slider or treating the same work as earned twice.
+After a first purchase, [admit only the free radiation](docs/chime/RETURN.md) of the darkened mass. With the original illumination the reversal disappears. A stronger second drive lets the same glow make or prevent a stroke. [Two different lengths](docs/chime/CHIME.md) turn that dependence into a limited sign comparison without a screen. Both still have an ideal tally of previous work.
+
+### Next construction · What remembers the first payment?
+
+1. **Remove the permanent work tally.** Build a catch whose motion, strain and losses must retain the first stroke. Give the return from the catch a physical destination too. Can a later wave buy a second stroke after the first trace relaxes? Can a sender distinguish an unperformed job from a completed one whose evidence has decayed? Compare lossless, relaxing, idle and fresh loads at equal input. Count the energy and light needed to rearm them. Try a device that uses the remaining motion without importing a count or a reset signal.
 2. **Charge the comparison itself.** A free position in Vane stores a difference without potential energy. Limit [the response](docs/vane/saturation.csv), then let the position relax and give the waste heat somewhere to go. Can the second body act without the laboratory naming two episodes, summing outlets or supplying an inquiry? Compare [overlapping reads](docs/vane/wear.csv) and [an older light reference](docs/ember/tap_delay.csv).
 3. **Bring the two constructions into contact.** Wake dispenses with heat. Whether an isolated thermal patch can give usable correlated motion without a work account remains open. Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
 4. **Remove the common meeting step.** The [crossed spacing and delay trial](docs/foam/lattice.csv) exposes a preference for integer intersections. Preserve arrival energy and transport distance as far as possible while changing step size, update order and the treatment of crossings between samples. Test whether any [work after exit](docs/foam/index.html#survivor) survives those changes. Preserve failures to distinguish a [hidden worker](docs/kindling/services.csv) from a vanished one.
@@ -237,6 +241,9 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | The receiver will see whether its payment bought the job. | With [one silent report](docs/yoke/SILENCE.md) the right sees the same record over the full run with and without the stroke. |
 | Enough total energy guarantees a first event. | [Five bearings](docs/yoke/BEARINGS.md) trap most remaining work behind a shutter that needs a receipt to open the spring. |
 | A paid comparison implies two sources in a known order. | [One illuminated arm](docs/yoke/ORDER.md#lose-the-interpretation) reproduces the whole output line of two superposed drives. |
+| An audible load certifies the destination of a payment. | [The idle load](docs/chime/OBSERVER.md) pays the same fee and returns the same light. The remainder goes to heat. |
+| A weaker return cannot change a whole job. | [Radiation in the dark](docs/chime/RETURN.md) worth 12% of a stroke changes how the bearing spends a later illumination. |
+| One exposure buys at most one purchase. | [A single AB pair](docs/chime/RETURN.md#counting-trouble) pays twice after the lamps go out. |
 
 ## What changed with paid observation?
 

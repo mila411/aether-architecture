@@ -6,7 +6,26 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-nine research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 28 · Can a sender hear a stroke?
+
+[Chime](../docs/notes/ETHER_CHIME.md) replaces matched absorbers with [masses on springs](aether-chime/src/end.rs). A [one-sided reader](aether-chime/src/listen.rs) reconstructs the retarded motion of a far load from six signed velocities. It can lose the projection, mistake a calibration error for a release, or see the work of the resistance perfectly and infer the wrong destination.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-chime -p aether-ebb --bins
+bin=target/release/chime
+for route in shaft idle heat clutch held
+do
+    "$bin" arm tuned "$route" 2048
+    "$bin" expose tuned "$route" 2048 | "$bin" read tuned 2048 budget 5 | target/release/ebb standby 1
+done
+"$bin" line ++ 2.25 1 2048 | "$bin" catch
+"$bin" line +- 2.25 1 2048 | "$bin" catch
+"$bin" line +- 2.5 1 2048 | "$bin" catch
+```
+
+The same [process input](../docs/chime/ebb.csv) accepts one paid stroke and one wasted fee. A separate [controlled blackout](../docs/chime/RETURN.md) isolates the return from stored motion. In an [unscreened device](aether-chime/src/duet.rs), the work on two different lengths can compare relative signs. An extra quarter unit between starts can fire both catches. [Run the 21 tables](../docs/chime/README.md#replay) · [Test one observer on another integration](../docs/chime/CHECKS.md).
 
 ## Construction 27 · Who divides the returning light?
 
