@@ -1,0 +1,15 @@
+[package]
+name = "aether-chime"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "Returning light from a moving load and the work of the next stroke"
+publish = false
+autoexamples = false
+
+[lints]
+workspace = true
+
+[dependencies]
+aether-shuttle = { path = "../aether-shuttle" }
+aether-yoke = { path = "../aether-yoke" }
