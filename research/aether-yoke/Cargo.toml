@@ -1,0 +1,30 @@
+[package]
+name = "aether-yoke"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "A moving optical joint paid for by the waves it divides"
+publish = false
+autoexamples = false
+
+[lints]
+workspace = true
+
+[dependencies]
+aether-reed = { path = "../aether-reed" }
+aether-shuttle = { path = "../aether-shuttle" }
+
+[dev-dependencies]
+aether-ebb = { path = "../aether-ebb" }
+
+[[example]]
+name = "yoke_audit"
+path = "examples/audit.rs"
+
+[[bin]]
+name = "yoke"
+path = "src/main.rs"
+
+[[example]]
+name = "yoke_measure"
+path = "examples/measure.rs"

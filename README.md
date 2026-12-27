@@ -14,6 +14,24 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Who sent the receipt?
+
+**[Yoke · Construction 27](docs/yoke/README.md)** &nbsp;·&nbsp; [Try the silent arm](https://mila411.github.io/aether-architecture/yoke/#isolation) &nbsp;·&nbsp; [Hide the pilot](https://mila411.github.io/aether-architecture/yoke/#blind) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_YOKE.md)
+
+We stopped every left report at its source. At **8.429100** the right contact accepted its **own** report and released a spring. Light from that spring turned the divider and finished the left job at **9.239207**. Divert the arriving light to a separate absorber and the job can never finish under the same supply. [All 32,769 samples on the right agree](docs/yoke/SILENCE.md).
+
+```sh
+cargo build --release --locked --offline -j 1 -p aether-yoke --bin yoke
+bin=target/release/yoke
+"$bin" isolate light 0 2048
+"$bin" isolate light 1 2048
+"$bin" isolate lighter 1 2048
+"$bin" line AB 256 | "$bin" trip
+"$bin" line BA 256 | "$bin" trip
+```
+
+The [moving joint](docs/yoke/JOINT.md) has no assigned reflection or transmission fraction. In the third run the right hand acts sooner and sends too little across. The last two runs use the [work of turning](docs/yoke/ORDER.md) to operate a catch. The power history at each input is identical. Only the first order pays for a click.
+
 ## Can a receipt cause the work?
 
 **[Reed · Construction 26](docs/reed/README.md)** &nbsp;·&nbsp; [Connect the return](https://mila411.github.io/aether-architecture/reed/) &nbsp;·&nbsp; [Turn a wavefront](https://mila411.github.io/aether-architecture/reed/#screen) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_REED.md)
@@ -456,7 +474,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The thirty-five rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The thirty-six rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -495,6 +513,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Selvage](docs/selvage/README.md) | Release both arms and bearings of the last comparison | A stationary source can imitate a moving plate. A report can cost the job it describes. |
 | [Shuttle](docs/shuttle/README.md) | Give the two bearings finite separation and hide the laboratory clock | Two records preserve every local event in the trial while the first finisher changes. |
 | [Reed](docs/reed/README.md) | Let the report and the clock deform their paths | A return can supply the very stroke the receiver believes has happened. |
+| [Yoke](docs/yoke/README.md) | Let the wave pay for the moving divider | The right can pay for a silent partner’s job with no optical evidence that it did so. |
 
 ## Who decides when to shine?
 
@@ -567,6 +586,7 @@ cargo test --release --offline --locked -p aether-whorl -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-selvage -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-shuttle -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-reed -j 1 -- --test-threads=1
+cargo test --release --offline --locked -p aether-yoke -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -610,6 +630,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-selvage`](research/aether-selvage/) | Moving interferometer, optical reports, stationary replays and undated motion |
 | [`research/aether-shuttle`](research/aether-shuttle/) | Finite interferometer, local clocks, returned work and conditional estimates of drift |
 | [`research/aether-reed`](research/aether-reed/) | Deformable flights, paid echoes, work from a premature receipt and a transverse aperture |
+| [`research/aether-yoke`](research/aether-yoke/) | A free optical joint, blind flight measurements, silent receipts and work from the order of illumination |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |
