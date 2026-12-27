@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 //! Two line ends share a moving constraint. The outputs pay for its motion.
+pub mod blind;
 pub mod cases;
 mod drive;
 pub mod hand;
