@@ -134,6 +134,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-toll"
+version = "0.1.0"
+dependencies = [
+ "aether-chime",
+]
+
+[[package]]
 name = "aether-undertone"
 version = "0.1.0"
 dependencies = [
