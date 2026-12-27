@@ -1,0 +1,74 @@
+#![forbid(unsafe_code)]
+use std::{
+    io::Write,
+    process::{Command, Stdio},
+};
+
+fn run(args: &[&str], input: &str) -> (bool, String) {
+    let mut p = Command::new(env!("CARGO_BIN_EXE_keel"))
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    p.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
+    let out = p.wait_with_output().unwrap();
+    (out.status.success(), String::from_utf8(out.stdout).unwrap())
+}
+#[test]
+fn no_labels_in_optical_streams() {
+    let tape = |kind, name, n| {
+        let (ok, x) = run(&[kind, name, n], "");
+        assert!(ok && !x.is_empty());
+        assert!(x
+            .split_whitespace()
+            .all(|v| v.parse::<f64>().unwrap().is_finite()));
+        x
+    };
+    assert_eq!(tape("twin", "toward", "128"), tape("twin", "away", "128"));
+    assert_ne!(tape("twin", "toward", "256"), tape("twin", "away", "256"));
+    assert_eq!(tape("wave", "toward", "16"), tape("wave", "away", "16"));
+    assert_ne!(tape("wave", "toward", "128"), tape("wave", "away", "128"));
+    let x = run(&["stroke", "free", "1.734375", "light"], "");
+    assert!(x.0 && x.1.split_whitespace().count() == 3);
+    assert_eq!(x, run(&["stroke", "free", "1.75", "light"], ""));
+}
+
+#[test]
+fn the_client_sees_two_energies() {
+    let mut all = String::new();
+    for (name, e, tag, total) in [
+        ("toward", "0.000244140625", "W", 1),
+        ("aligned", "0.000244140625", "W", 0),
+        ("away", "0.000244140625", "T", 1),
+        ("away", "0.5", "T", 2),
+    ] {
+        let (ok, light) = run(&["probe", name, e], "");
+        assert!(ok && light.split_whitespace().count() == 2);
+        all.push_str(&light);
+        let (_, read) = run(&["listen"], &light);
+        assert_eq!(read.trim(), tag);
+        let cmd = if read.trim() == "W" {
+            "original\n"
+        } else {
+            "copy\n"
+        };
+        let (ok, line) = run(&["retry", name, e], cmd);
+        assert!(ok && line.contains(&format!("total={total} ")));
+    }
+    assert_eq!(run(&["listen"], &all), (true, "W\nW\nT\nT\n".into()));
+}
+#[test]
+fn no_stroke_from_eof_or_bad_inputs() {
+    for args in [&["listen"][..], &["retry", "away", "0.000244140625"][..]] {
+        assert_eq!(run(args, ""), (true, String::new()));
+        for bad in [
+            "\n", "NaN 0\n", "1 inf\n", "1 2 3\n", "0 1\n", "1 -2\n", "work\n",
+        ] {
+            assert_eq!(run(args, bad), (false, String::new()));
+        }
+    }
+    assert!(!run(&["stroke", "ghost", "-1"], "").0);
+    assert!(!run(&["probe", "bad", "1"], "").0);
+}
