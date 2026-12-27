@@ -333,11 +333,83 @@ fn controls(out: &Path) -> Result<()> {
     Ok(())
 }
 
+fn isolation(out: &Path) -> Result<()> {
+    use aether_yoke::isolation::{experiment, SETUPS};
+    let mut rows=String::from("case,n,share,lamp_l,lamp_r,drive_l,drive_r,stroke_l,close_l,close_r,travel_r,return_r,kept,bill_l,bill_r,terminated,dose_l,dose_r,held_l,released_l,released_r,back_l,back_r,joint_reply,brake,front_payment,upstream,spur,downstream,strain,spin,springs,reserve,available,left_blocked,verdict,common,clock_error,post_error\n");
+    for n in [128, 512, 2048, 4096] {
+        for &key in SETUPS {
+            let off = experiment(key, 0., n)?;
+            let on = experiment(key, 1., n)?;
+            let common = on.right_prefix(&off)?;
+            for x in [&off, &on] {
+                let r = &x.posts;
+                let [l, p] = r.hands;
+                let a = r.account;
+                let [u, v] = x.clock.triggers()?;
+                let state = match x.verdict(1e-5) {
+                    Some(true) => "yes",
+                    Some(false) => "no",
+                    None => "open",
+                };
+                write!(
+                    rows,
+                    "{key},{n},{},{u:.12},{v:.12},{:.12},{:.12},{},{},{},{},{}",
+                    r.rig.feed[0],
+                    a.lamp_inputs[0],
+                    a.lamp_inputs[1],
+                    t(l.stroke),
+                    t(l.closure),
+                    t(p.closure),
+                    t(p.displacement),
+                    t(p.first_return)
+                )?;
+                for y in [
+                    l.local.shaft,
+                    l.sent,
+                    p.sent,
+                    a.terminated,
+                    l.local.dose,
+                    p.local.dose,
+                    l.held,
+                    l.caught - l.held,
+                    p.caught - p.held,
+                    l.local.reply,
+                    p.local.reply,
+                    a.joint_work[2],
+                    a.brake,
+                ] {
+                    write!(rows, ",{y:.13}")?;
+                }
+                write!(rows, ",{}", t(r.at_stroke[0].map(|f| f.spring_work())))?;
+                for y in [
+                    a.upstream,
+                    a.in_spur,
+                    a.downstream,
+                    a.strain,
+                    a.spin,
+                    a.springs,
+                    a.reserve,
+                    x.available(),
+                ] {
+                    write!(rows, ",{y:.13}")?;
+                }
+                writeln!(
+                    rows,
+                    ",{},{state},{common},{:.6e},{:.6e}",
+                    x.left_cannot_close(1e-5),
+                    x.clock.account.error,
+                    a.error
+                )?;
+            }
+        }
+    }
+    save(out, "isolation", rows)
+}
 fn main() -> Result<()> {
     let mut args = env::args().skip(1);
     let group = args
         .next()
-        .ok_or("choose loops, controls, optics, loads or processes")?;
+        .ok_or("choose loops, controls, optics, loads, isolation or processes")?;
     let dest = args.next().ok_or("supply an output directory")?;
     if args.next().is_some() {
         return Err("unexpected argument".into());
@@ -346,6 +418,7 @@ fn main() -> Result<()> {
     fs::create_dir_all(out)?;
     match group.as_str() {
         "loops" => loops(out),
+        "isolation" => isolation(out),
         "controls" => controls(out),
         "optics" => optical::run(out),
         "loads" => loads::run(out),

@@ -9,6 +9,8 @@ const FILES: &[(&str, usize)] = &[
     ("film", 1152),
     ("fronts", 56),
     ("hands", 204),
+    ("isolation", 96),
+    ("isolated_check", 18),
     ("lags", 132),
     ("medium", 42),
     ("mirror", 18),
@@ -378,6 +380,77 @@ fn operations(dir: &Path) {
     }
 }
 
+fn isolation(dir: &Path) {
+    let r = rows(dir, "isolation");
+    for a in &r {
+        let n = a["n"].as_str();
+        let base = find(&r, &[("case", "locked"), ("n", n), ("share", "0")]);
+        for k in ["lamp_l", "lamp_r", "drive_l", "drive_r"] {
+            assert_eq!(a[k], base[k]);
+        }
+        for k in ["clock_error", "post_error"] {
+            close(f(a, k), 0., 1e-9);
+        }
+        close(
+            sum(a, "upstream spur downstream strain spin springs reserve"),
+            f(a, "available"),
+            2e-11,
+        );
+        if a["left_blocked"] == "true" {
+            assert!(f(a, "dose_l") + f(a, "available") < 0.00949);
+            assert_eq!(a["close_l"], "NA");
+        }
+        if a["case"] == "light" || a["case"] == "lighter" {
+            assert_eq!(
+                a["common"].parse::<usize>().unwrap(),
+                16 * n.parse::<usize>().unwrap() + 1
+            );
+            assert_eq!(a["left_blocked"], "true");
+            close(f(a, "released_l"), 0., 1e-12);
+            close(f(a, "terminated"), f(a, "bill_l"), 1e-12);
+            assert!(f(a, "dose_r") > 0.0095 && f(a, "joint_reply") > 0.);
+            if a["case"] == "light" && a["share"] == "1" {
+                assert_eq!(a["verdict"], "yes");
+                assert!(f(a, "close_r") < f(a, "stroke_l") && f(a, "front_payment") > 1e-5);
+            } else {
+                assert_eq!(a["verdict"], "no");
+                assert!(f(a, "kept") + f(a, "available") < 0.37499);
+            }
+        }
+    }
+    for a in rows(dir, "isolated_check") {
+        let b = find(
+            &r,
+            &[("case", &a["case"]), ("n", &a["n"]), ("share", &a["share"])],
+        );
+        close(f(&a, "residual"), 0., 1e-6);
+        for (x, y) in [
+            ("close_r", "close_r"),
+            ("stroke_l", "stroke_l"),
+            ("retained", "kept"),
+            ("dose_l", "dose_l"),
+            ("dose_r", "dose_r"),
+            ("back_l", "back_l"),
+            ("back_r", "back_r"),
+            ("brake", "brake"),
+            ("spring_work", "joint_reply"),
+        ] {
+            assert_eq!(a[x] == "NA", b[y] == "NA");
+            if a["n"] == "4096" && a[x] != "NA" {
+                close(
+                    f(&a, x),
+                    f(b, y),
+                    if x == "close_r" || x == "stroke_l" {
+                        1e-4
+                    } else {
+                        2e-6
+                    },
+                );
+            }
+        }
+    }
+}
+
 fn main() -> ExitCode {
     let result = compare_tables::check("yoke", FILES, compare);
     if result == ExitCode::SUCCESS {
@@ -385,6 +458,7 @@ fn main() -> ExitCode {
         let dir = Path::new(&path);
         balance(dir);
         receipts(dir);
+        isolation(dir);
         optics(dir);
         operations(dir);
         println!("Three-leg budgets, independent solver, receipt order, blind racks, output load and waiting processes agree");

@@ -14,6 +14,7 @@ use std::{
 
 const USAGE: &str = "yoke cases
 yoke lab CASE N
+yoke isolate CONTROL LEFT_SHARE N
 yoke wire CASE left|right closure|travel|reply|shaft TICK N
 yoke expose plus|minus|fresh|lock blind|pilot|unlit N | yoke read
 yoke order PROGRAM N
@@ -77,7 +78,37 @@ fn execute() -> Result<()> {
     match words.as_slice() {
         ["cases"] => {
             println!("rigs   {}", CASES.join(" "));
+            println!("separate {}", aether_yoke::isolation::SETUPS.join(" "));
             println!("drives {}", order::PROGRAMS.join(" "));
+        }
+        ["isolate", key, share, n] => {
+            let x = aether_yoke::isolation::experiment(
+                key,
+                share.parse().map_err(|_| "invalid feedback")?,
+                number(n)?,
+            )?;
+            let [l, r] = x.posts.hands;
+            let verdict = match x.verdict(1e-5) {
+                Some(true) => "yes",
+                Some(false) => "no",
+                None => "open",
+            };
+            println!(
+                "right closure {}  left stroke {}  verdict {verdict}",
+                value(r.closure),
+                value(l.stroke)
+            );
+            println!(
+                "kept {:.11}  reserve bound {:.11}  ended at source {:.11}  left cannot close {}",
+                l.local.shaft,
+                x.available(),
+                x.posts.account.terminated,
+                x.left_cannot_close(1e-5)
+            );
+            println!(
+                "right takes {:.11}  left takes {:.11}  spring work at joint {:.11}",
+                r.local.reply, l.local.reply, x.posts.account.joint_work[2]
+            );
         }
         ["lab", key, n] => lab(&named(key, number(n)?)?.run()?),
         ["wire", key, side, mode, tick, n] => {

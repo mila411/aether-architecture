@@ -54,17 +54,18 @@ struct Plan {
     feed: [f64; 2],
     travel: bool,
     inertia: f64,
+    mute: bool,
 }
 
 /// Continuous equations for theta, its derivative, three sliding
 /// displacements, six integrated readings and two energy accounts.
 type State = [f64; 13];
 type Incident = [[f64; 3]; 2];
-fn slope(y: State, w: Incident, inertia: f64) -> State {
+fn slope(y: State, w: Incident, (inertia, drag): (f64, f64)) -> State {
     let mut dy = [0.; 13];
     let (s, c) = y[0].sin_cos();
     dy[0] = y[1];
-    let mut torque = -0.01 * y[1];
+    let mut torque = -drag * y[1];
     for j in 0..3 {
         let x = y[2 + j];
         let dx = 2. * (c * w[0][j] + s * w[1][j]);
@@ -86,10 +87,10 @@ fn slope(y: State, w: Incident, inertia: f64) -> State {
         }
     }
     dy[1] = torque / inertia;
-    dy[11] = 0.01 * y[1] * y[1];
+    dy[11] = drag * y[1] * y[1];
     dy
 }
-fn advance(s: State, w: Incident, h: f64, m: f64) -> State {
+fn advance(s: State, w: Incident, h: f64, m: (f64, f64)) -> State {
     let step = |d: State, r: f64| std::array::from_fn(|i| s[i] + d[i] * r);
     let a = slope(s, w, m);
     let b = slope(step(a, 0.5 * h), w, m);
@@ -121,7 +122,9 @@ impl Medium {
         let mut angle = [0.; 13];
         angle[0] = std::f64::consts::FRAC_PI_4;
         let mut hands = [End::default(); 2];
-        hands[0].speed = 2.;
+        if !plan.mute {
+            hands[0].speed = 2.;
+        }
         Self {
             plan,
             n,
@@ -167,6 +170,11 @@ impl Medium {
                 *ray = self.launch(i, t - a * z - LEG[i]);
                 intensity += (ray.power_integral() - self.previous[i].power_integral()) / dq;
             }
+            // In the isolated replay, only the clock run uses a slide.
+            if self.plan.mute {
+                residual = 0.;
+                break;
+            }
             // Positive characteristic branch of the quadratic for dz/dt.
             let elastic = 0.125 * (z + past);
             let b = 0.75 + (1. - a) * elastic + a * intensity;
@@ -192,7 +200,11 @@ impl Medium {
             }
             let mut w = [[0.; 3]; 2];
             for (i, p) in w.iter_mut().enumerate() {
-                let bill = (input[i].bill - self.previous[i].bill) / dq;
+                let bill = if self.plan.mute && i == 0 {
+                    0.
+                } else {
+                    (input[i].bill - self.previous[i].bill) / dq
+                };
                 let charge = (input[i].release - self.previous[i].release) / dq;
                 if !((0.0..=1.).contains(&bill) && charge >= 0.) {
                     return Err("nonphysical input in independent check");
@@ -210,7 +222,14 @@ impl Medium {
                     self.angle,
                     w,
                     width / self.plan.sub as f64,
-                    self.plan.inertia,
+                    (
+                        self.plan.inertia,
+                        if self.plan.mute {
+                            self.plan.inertia
+                        } else {
+                            0.01
+                        },
+                    ),
                 );
             }
             let y = self.angle;
@@ -304,9 +323,15 @@ impl Medium {
     }
 }
 fn trial(plan: Plan, n: usize) -> Result<Medium> {
-    let early = Medium::new(plan, n)
-        .solve(&vec![Pair::ZERO; 4 * n + 1])?
-        .hands;
+    let early = Medium::new(
+        Plan {
+            mute: false,
+            ..plan
+        },
+        n,
+    )
+    .solve(&vec![Pair::ZERO; 4 * n + 1])?
+    .hands;
     let mut r = rig(0.25, WORK, 0.)?;
     r.origins = Pair(
         early[0].lit.ok_or("left trigger")?,
@@ -317,12 +342,46 @@ fn trial(plan: Plan, n: usize) -> Result<Medium> {
         shaft.push(s.work())
     })?;
     let world = Medium::new(plan, n).solve(&shaft)?;
-    if early.map(|e| e.lit) != world.hands.map(|e| e.lit) {
+    if !plan.mute && early.map(|e| e.lit) != world.hands.map(|e| e.lit) {
         return Err("trigger depends on future");
     }
     Ok(world)
 }
+fn isolated() -> Result<()> {
+    println!("case,n,share,close_r,stroke_l,retained,dose_l,dose_r,back_l,back_r,brake,spring_work,residual");
+    let fmt = |o: Option<f64>| o.map_or_else(|| "NA".to_string(), |x| format!("{x:.11}"));
+    for (name, inertia) in [("mute", 0.01), ("light", 0.001), ("lighter", 0.0001)] {
+        for n in [512, 2048, 4096] {
+            for share in [0., 1.] {
+                let plan = Plan {
+                    mute: true,
+                    feed: [share, 0.],
+                    inertia,
+                    travel: false,
+                    sub: if n == 512 { 24 } else { 8 },
+                };
+                let r = trial(plan, n)?;
+                let [l, p] = r.hands;
+                let err = r.residual();
+                if !err.is_finite() || err.abs() > 1e-6 {
+                    return Err("isolated joint balance failed");
+                }
+                println!("{name},{n},{share},{},{},{:.12},{:.12},{:.12},{:.12},{:.12},{:.12},{:.12},{err:.6e}",
+                    fmt(p.closure),fmt(l.stroke),l.retained,l.dials[0],p.dials[0],l.dials[2],p.dials[2],r.angle[11],r.angle[12]);
+            }
+        }
+    }
+    Ok(())
+}
+
 fn main() -> Result<()> {
+    let args = std::env::args().skip(1).collect::<Vec<_>>();
+    if args == ["--isolated"] {
+        return isolated();
+    }
+    if !args.is_empty() {
+        return Err("expected no arguments or --isolated");
+    }
     println!("case,n,close_l,close_r,stroke_l,stroke_r,return_r,retained,back_l,back_r,angle,brake,spring_work,residual,coarse_residual");
     let fmt = |o: Option<f64>| o.map_or_else(|| String::from("NA"), |x| format!("{x:.11}"));
     for key in [
@@ -335,6 +394,7 @@ fn main() -> Result<()> {
         "edge",
     ] {
         let plan = Plan {
+            mute: false,
             sub: 4,
             feed: match key {
                 "empty" => [0.; 2],

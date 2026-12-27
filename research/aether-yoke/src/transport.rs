@@ -32,6 +32,7 @@ pub struct Account {
     pub shaft: f64,
     pub springs: f64,
     pub absorbed: f64,
+    pub terminated: f64,
     pub injected: f64,
     pub error: f64,
     pub peak_work: f64,
@@ -58,6 +59,7 @@ impl Account {
             + self.shaft
             + self.springs
             + self.absorbed
+            + self.terminated
     }
 }
 
@@ -181,9 +183,14 @@ struct Guide {
 }
 
 impl Guide {
-    fn new(rig: Rig) -> Result<Self> {
+    fn new(rig: Rig, clock: bool) -> Result<Self> {
         let mut hands = [Hand::default(); 2];
-        hands[rig.arm(0)].velocity = 2.;
+        let energy = if clock {
+            hands[rig.arm(0)].velocity = 2.;
+            1.
+        } else {
+            0.
+        };
         Ok(Self {
             slide: rig.slide.unwrap_or(crate::SOFT).mount(DRIFT)?,
             returns: VecDeque::from([Strip {
@@ -194,7 +201,10 @@ impl Guide {
                 rig,
                 hands,
                 at_stroke: [None; 2],
-                account: Account::default(),
+                account: Account {
+                    injected: energy,
+                    ..Account::default()
+                },
                 joint: rig.bearing.start()?,
                 film: Vec::new(),
                 log: std::array::from_fn(|_| vec![Local::default()]),
@@ -332,7 +342,7 @@ impl Guide {
             a.reserve = d.reserve;
             a.overshoot = d.overshoot;
         }
-        a.injected = 1. + a.lamp_inputs.iter().sum::<f64>();
+        a.injected += a.lamp_inputs.iter().sum::<f64>();
         for (i, h) in self.run.hands.iter().enumerate() {
             a.clock += 0.5 * MASS[self.run.rig.arm(i)] * h.velocity.powi(2);
             a.clock_heat += h.clock_heat;
@@ -354,8 +364,8 @@ impl Guide {
     }
 }
 
-pub(crate) fn sweep(rig: Rig, source: Option<&Drive>) -> Result<Run> {
-    let mut path = Guide::new(rig)?;
+pub(crate) fn sweep(rig: Rig, source: Option<&Drive>, clock: bool) -> Result<Run> {
+    let mut path = Guide::new(rig, clock)?;
     let n = rig.n as f64;
     let leg = [C[rig.arm(0)], C[rig.arm(1)]];
     let skip = leg.map(|x| (x * n) as usize);
@@ -399,10 +409,18 @@ pub(crate) fn sweep(rig: Rig, source: Option<&Drive>) -> Result<Run> {
                 if !active[i] {
                     continue;
                 }
-                sent[i].clock = hands[i].tick(rig.arm(i), incoming.ports[i].clock, h);
+                if clock {
+                    sent[i].clock = hands[i].tick(rig.arm(i), incoming.ports[i].clock, h);
+                }
                 if source.is_some() {
                     sent[i].lines =
                         hands[i].work(rig, i, q - leg[i], h, raw[i], incoming.ports[i].lines)?;
+                    if rig.terminate[i] {
+                        let [x, y, _] = sent[i].lines;
+                        path.run.account.terminated += h * (x * x + y * y);
+                        sent[i].lines[0] = 0.;
+                        sent[i].lines[1] = 0.;
+                    }
                     if path.run.at_stroke[i].is_none() {
                         let dt = hands[i].stroke.map_or(h, |t| (t + leg[i] - q).clamp(0., h));
                         prefix[i].accrue(incoming.rates, dt);
