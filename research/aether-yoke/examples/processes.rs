@@ -83,10 +83,10 @@ pub fn run(out: &Path) -> Result<()> {
     }
     let mut loads = String::from("program,n,strips,work,energy,position\n");
     for &key in PROGRAMS {
-        let data = execute("yoke", &["line", key, "128"], b"")?;
+        let data = execute("yoke", &["line", key, "256"], b"")?;
         let trip = execute("yoke", &["trip"], &data)?;
         let report = String::from_utf8(execute("yoke", &["catch"], &data)?)?;
-        let p = order::run(Source::Named(key), 128, |_, _| {})?
+        let p = order::run(Source::Named(key), 256, |_, _| {})?
             .last
             .delivered;
         assert_eq!(
@@ -108,7 +108,7 @@ pub fn run(out: &Path) -> Result<()> {
         );
         writeln!(
             loads,
-            "{key},128,{},{},{:.11},{:.11}",
+            "{key},256,{},{},{:.11},{:.11}",
             std::str::from_utf8(&data)?.lines().count(),
             if trip.is_empty() { "none" } else { "W" },
             p.energy,
