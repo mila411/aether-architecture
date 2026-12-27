@@ -16,3 +16,7 @@ aether-shuttle = { path = "../aether-shuttle" }
 
 [dev-dependencies]
 aether-ebb = { path = "../aether-ebb" }
+
+[[example]]
+name = "yoke_audit"
+path = "examples/audit.rs"

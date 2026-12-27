@@ -16,6 +16,7 @@ pub const CASES: &[&str] = &[
     "loop",
     "empty",
     "one-percent",
+    "edge",
     "full",
     "half-percent",
     "held",
@@ -32,6 +33,7 @@ pub fn named(key: &str, n: usize) -> Result<Rig> {
         "reed" | "loop" => {}
         "empty" | "reed-empty" => b.feed = [0.; 2],
         "one-percent" => b.feed = [0.01, 0.],
+        "edge" => b.feed = [0.00915, 0.],
         "full" => b.feed = [1., 0.],
         "half-percent" | "reed-half-percent" => b.feed = [0.005; 2],
         "held" => b.release = [true, false],
