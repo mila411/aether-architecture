@@ -33,6 +33,9 @@ pub struct Joint {
 #[derive(Clone, Copy, Debug)]
 pub struct Scatter {
     pub out: Ends,
+    /// Connect a matched line here in place of the local brake.
+    /// Its energy is exactly the amount reported in heat.
+    pub takeoff: f64,
     /// Signed energy from each pair of lines into the common bearing.
     pub work: Field,
     pub heat: f64,
@@ -137,10 +140,11 @@ impl Joint {
                 omega = next;
                 continue;
             }
-            let heat = match self.bearing {
+            let takeoff = match self.bearing {
                 Bearing::Locked(_) => 0.,
-                Bearing::Free { drag, .. } => h * drag * omega * omega,
+                Bearing::Free { drag, .. } => drag.sqrt() * omega,
             };
+            let heat = h * takeoff * takeoff;
             let moved = Self {
                 angle: self.angle + h * omega,
                 speed: 2. * omega - self.speed,
@@ -168,6 +172,7 @@ impl Joint {
             return Ok(Scatter {
                 out,
                 work,
+                takeoff,
                 heat,
                 residual,
                 chord_error,

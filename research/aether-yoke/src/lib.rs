@@ -5,6 +5,7 @@ pub mod cases;
 mod drive;
 pub mod hand;
 pub mod joint;
+pub mod order;
 mod transport;
 pub use aether_reed::{contact::Rule, fold::Slide, Result};
 pub use aether_shuttle::shuttle::{CUT, STROKE};
