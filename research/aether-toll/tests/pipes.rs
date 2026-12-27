@@ -1,0 +1,86 @@
+#![forbid(unsafe_code)]
+use std::{
+    io::{BufRead, BufReader, Write},
+    process::{Command, Stdio},
+};
+
+fn run(args: &[&str], stdin: &[u8]) -> (bool, String) {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_toll"))
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(stdin).unwrap();
+    let o = child.wait_with_output().unwrap();
+    (o.status.success(), String::from_utf8(o.stdout).unwrap())
+}
+#[test]
+fn cold_start_record_contains_no_past_labels() {
+    let tape = |name: &str, start: &str| {
+        let (ok, x) = run(&["expose", name, "256", start], &[]);
+        assert!(ok);
+        assert!(x.lines().all(|l| l.split_whitespace().count() == 2));
+        x
+    };
+    let a = tape("together", "4");
+    assert_eq!(a, tape("opposed", "4"));
+    assert_eq!(a, tape("fresh", "4"));
+    assert_eq!(run(&["listen"], a.as_bytes()), (true, "T\n".into()));
+    assert_eq!(
+        run(&["listen"], tape("together", "2.375").as_bytes()),
+        (true, "W\nT\n".into())
+    );
+}
+
+#[test]
+fn the_live_die_receives_only_light() {
+    for (word, delay, msg) in [
+        ("++", "8.25", "strike\nstrike\n"),
+        ("++", "8.65625", "strike\n"),
+        ("-+", "8.25", ""),
+        ("-+", "8.65625", "strike\n"),
+        ("--", "8.65625", ""),
+    ] {
+        let (ok, s) = run(&["launch", word, delay, "128"], &[]);
+        assert!(ok);
+        assert!(s.lines().all(|line| line.parse::<f64>().is_ok()));
+        assert_eq!(run(&["strike", "128"], s.as_bytes()), (true, msg.into()));
+    }
+}
+
+#[test]
+fn the_die_flushes_without_end_of_input() {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_toll"))
+        .args(["strike", "64"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut tx = child.stdin.take().unwrap();
+    let rx = child.stdout.take().unwrap();
+    let (send, recv) = std::sync::mpsc::channel();
+    let handle = std::thread::spawn(move || {
+        let mut b = String::new();
+        BufReader::new(rx).read_line(&mut b).unwrap();
+        let _ = send.send(b);
+    });
+    tx.write_all("1\n".repeat(32).as_bytes()).unwrap();
+    let output = recv.recv_timeout(std::time::Duration::from_secs(3));
+    drop(tx);
+    assert!(child.wait().unwrap().success());
+    handle.join().unwrap();
+    assert_eq!(output.unwrap(), "strike\n");
+}
+
+#[test]
+fn no_event_on_eof_or_malformed_input() {
+    for op in [&["strike", "256"][..], &["listen"][..]] {
+        assert_eq!(run(op, b""), (true, String::new()));
+        for x in [&b"0 0 0\n"[..], &b"NaN\n"[..], &b"\n"[..], &b"0 Inf\n"[..]] {
+            assert_eq!(run(op, x), (false, String::new()));
+        }
+    }
+    assert!(!run(&["launch", "+-", "8.001", "64"], b"").0);
+}
