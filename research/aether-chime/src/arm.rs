@@ -238,6 +238,16 @@ impl Arm {
     /// The observer receives a copy after both hands have advanced.
     /// No value flows from the audit callback into either hand.
     pub fn run(self, lamps: &Lamps, mut audit: impl FnMut(usize, Strip)) -> Result<Post> {
+        self.stream(lamps, |i, s| {
+            audit(i, s);
+            Ok(())
+        })
+    }
+    pub fn stream(
+        self,
+        lamps: &Lamps,
+        mut record: impl FnMut(usize, Strip) -> Result<()>,
+    ) -> Result<Post> {
         let n = lamps.mesh();
         let h = 1. / n as f64;
         let mut up = [Line::new(n, 0.625)?, Line::new(n, 0.375)?];
@@ -308,7 +318,7 @@ impl Arm {
             up[1].send(right);
             down[0].send(sc.out[0]);
             down[1].send(sc.out[1]);
-            audit(
+            record(
                 i,
                 Strip {
                     right: Light {
@@ -324,7 +334,7 @@ impl Arm {
                     load,
                     velocity: reaction.velocity,
                 },
-            );
+            )?;
         }
         let post = Post {
             hands,

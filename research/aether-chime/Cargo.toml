@@ -13,3 +13,7 @@ workspace = true
 [dependencies]
 aether-shuttle = { path = "../aether-shuttle" }
 aether-yoke = { path = "../aether-yoke" }
+
+[[bin]]
+name = "chime"
+path = "src/main.rs"
