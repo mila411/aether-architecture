@@ -9,6 +9,7 @@ fn main() {
     let mut tables = Vec::new();
     for &(name, n) in &[
         ("trials", 102),
+        ("isolation", 96),
         ("hands", 204),
         ("fronts", 56),
         ("film", 1152),
@@ -40,7 +41,7 @@ fn main() {
             let x = line.split(',').collect::<Vec<_>>();
             let selected = match name {
                 "trials" => x[1] == "2048" || x[0] == "edge",
-                "hands" | "costs" | "fronts" => x[1] == "2048",
+                "hands" | "costs" | "fronts" | "isolation" => x[1] == "2048",
                 "prefix" => x[0] == "2048",
                 "film" => x[3].parse::<f64>().unwrap() >= 6.,
                 "optics" => {
@@ -74,6 +75,6 @@ fn main() {
             next == html,
             "stale Yoke records, check the tables and use --write"
         );
-        println!("Yoke · 14 embedded tables agree");
+        println!("Yoke · 15 embedded tables agree");
     }
 }
