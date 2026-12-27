@@ -21,3 +21,7 @@ path = "src/main.rs"
 [[example]]
 name = "chime_audit"
 path = "examples/audit.rs"
+
+[[example]]
+name = "chime_measure"
+path = "examples/measure.rs"
