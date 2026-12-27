@@ -25,6 +25,9 @@ pub struct Release {
 /// This extension admits one separated elastic contact on the axial rail.
 /// A second encounter requires another material law.
 pub fn meeting(road: Road) -> Result<Option<Touch>> {
+    meeting_until(road, f64::INFINITY)
+}
+fn meeting_until(road: Road, cut: f64) -> Result<Option<Touch>> {
     let rig = road.rig;
     rig.validate()?;
     if !(rig.seated()
@@ -40,6 +43,9 @@ pub fn meeting(road: Road) -> Result<Option<Touch>> {
         return Ok(None);
     }
     let time = road.length() / closing;
+    if time > cut {
+        return Ok(None);
+    }
     let h = rig.law.hammer;
     let m = road.end.mass;
     let impulse = 2. * h * m / (h + m) * closing;
@@ -73,7 +79,7 @@ pub fn release(road: Road, n: usize, mut light: impl FnMut([f64; 2])) -> Result<
     if !(1..=4096).contains(&n) || !n.is_power_of_two() {
         return Err("invalid observation rate");
     }
-    let touch = meeting(road)?.filter(|x| x.time <= 4.);
+    let touch = meeting_until(road, 4.)?;
     let mut record = Record::default();
     let mut rig = road.rig;
     let mut end = road.end;

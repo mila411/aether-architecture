@@ -72,6 +72,10 @@ pub fn run(dir: &Path) -> Fallible {
     let program = |name: &str| build.join(format!("{name}{}", env::consts::EXE_SUFFIX));
     let bin = program("keel");
     let ebb = program("ebb");
+    let silence = run_one(&bin, &["listen"], "")?;
+    if !silence.is_empty() || !run_one(&ebb, &["standby", "1"], &silence)?.is_empty() {
+        return Err("silence made a receipt".into());
+    }
     let mut w = table(
         dir,
         "standby",

@@ -35,7 +35,7 @@ pub struct Comparison {
 fn meet(body: Body, now: f64, side: f64, origin: f64, turn: f64, c: f64) -> Result<f64> {
     // origin - c(t - turn) = side * (x + v(t - now)).
     let at = (origin + c * turn - side * (body.x - body.v * now)) / (c + side * body.v);
-    if at >= turn && at + 1e-14 >= now && at <= 256. {
+    if at >= turn && at + 1e-14 >= now && at.is_finite() {
         Ok(at.max(now))
     } else {
         Err("unresolved reader crossing")
@@ -99,6 +99,11 @@ impl Scale {
         let first = usize::from(received_at[1] < received_at[0]);
         let last = 1 - first;
         let t = received_at[first];
+        // The first impulse may bring an initially late second receipt inside
+        // the window. Only a realised intersection is subject to this cut.
+        if t > 256. {
+            return Err("receipt outside the window");
+        }
         mobile = mobile.after(t);
         let heat;
         let first_velocity;
@@ -121,6 +126,9 @@ impl Scale {
             let one = incoming(first).absorb(mobile)?;
             first_velocity = one.after.v;
             received_at[last] = meet(one.after, t, side[last], origin[last], turned_at[last], c)?;
+            if received_at[last] > 256. {
+                return Err("receipt outside the window");
+            }
             let two = incoming(last).absorb(one.after.after(received_at[last] - t))?;
             mobile = two.after;
             heat = one.heat + two.heat;

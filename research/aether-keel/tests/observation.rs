@@ -147,3 +147,60 @@ fn the_end_only_changes_the_next_flight_time() -> Result<()> {
     assert!(x.returned > y.returned && x.time < y.time);
     Ok(())
 }
+
+#[test]
+fn the_first_question_can_reverse_the_second_answer() -> Result<()> {
+    let target = scale("away", "toward", 1.)?.compare()?.reader;
+    assert!(target.v < 0.);
+    let lamp = Body {
+        mass: 0.5,
+        x: -0.25,
+        v: 0.,
+    };
+    let reversal = target.mass * (-target.v * 8. - target.v.powi(2) / 2.) / 2.;
+    for divisor in [16., 32., 64.] {
+        let e = WEAK / divisor;
+        let a = ping(lamp, target, 8., e)?;
+        assert!(a.returned > e);
+        assert_eq!(a.target.v > 0., e > reversal);
+        let b = ping(a.lamp, a.target, 8., e)?;
+        assert_eq!(b.returned < e, divisor == 16.);
+        close(target.momentum(), b.lamp.momentum() + b.target.momentum());
+        assert!(b.cost > a.cost);
+    }
+    Ok(())
+}
+
+#[test]
+fn a_later_boundary_cannot_veto_the_dark_interval() -> Result<()> {
+    let (mut road, _) = prepare_road("toward", 128, 0.)?;
+    road.end.x = -2.;
+    assert!(meeting(road).is_err());
+    let x = release(road, 128, |a| assert_eq!(a, [0.; 2]))?;
+    assert!(x.touch.is_none() && x.after.length() > 0.);
+    Ok(())
+}
+
+#[test]
+fn the_first_return_can_rescue_a_late_second_one() -> Result<()> {
+    use aether_keel::balance::{place, Scale};
+    let mut rig = stroke(1.).rig;
+    rig.die.v = 0.1;
+    let mut s = Scale {
+        arms: [place(rig, 1024.2), place(rig, 1.)],
+        reader: Body {
+            mass: 1. / 128.,
+            x: 0.,
+            v: 0.,
+        },
+        c: 8.,
+        light: [WEAK; 2],
+    };
+    assert!(2. * s.arms[0].hammer().x / s.c > 256.);
+    let a = s.compare()?;
+    assert!(a.received_at[0] > 255. && a.received_at[0] < 256.);
+    assert_eq!(a.received_at[1], 0.25);
+    s.arms[0] = place(rig, 1026.);
+    assert!(s.compare().is_err());
+    Ok(())
+}
