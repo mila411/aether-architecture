@@ -1,0 +1,17 @@
+[package]
+name = "aether-keel"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "A free seat, a recoiling mirror and a stroke remembered in flight"
+publish = false
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+aether-toll = { path = "../aether-toll" }
+
+[[bin]]
+name = "keel"
+path = "src/main.rs"

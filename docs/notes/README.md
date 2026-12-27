@@ -112,6 +112,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **29 · [Toll](ETHER_TOLL.md)** takes out the tally. Two equal optical records give different numbers of blows. Two questions on an empty guide can make their own evidence. [Observatory](../toll/index.html#twins) · [Reproduction](../toll/README.md#reproduction)
 
+**30 · [Keel](ETHER_KEEL.md)** releases the seat, the die and the distant reflector. A dark guide can light up on contact. A first blow changes how far the next ray must travel. [Observatory](../keel/index.html#flight) · [Reproduction](../keel/README.md#reproduction)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
