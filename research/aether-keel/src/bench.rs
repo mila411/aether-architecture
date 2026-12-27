@@ -243,10 +243,21 @@ pub struct Voyage {
     pub momentum_error: f64,
 }
 
-pub fn launch(road: Road, route: Route, tail: f64) -> Result<Voyage> {
+struct Crossing {
+    outbound: f64,
+    inbound: f64,
+    reflected: Ray,
+    before: Road,
+    clamp_impulse: f64,
+    record: Record,
+}
+
+/// Start immediately after emission or reflection at the hammer. Neither
+/// operation can be charged inside the flight, which consumes a live ray.
+fn crossing(road: Road, route: Route) -> Result<Crossing> {
     road.ordered()?;
     let ray = road.ray(Direction::Left);
-    let send = ray.emit(road.rig.hammer())?;
+
     let mut record = Record::default();
     let fixed = road.length() / ray.c;
     let outbound = if route == Route::Scheduled {
@@ -254,7 +265,7 @@ pub fn launch(road: Road, route: Route, tail: f64) -> Result<Voyage> {
     } else {
         ray.to_end(road.rig.hammer().x, road.end)?
     };
-    let rig = record.receive(road.rig.kick(send.impulse).advance(outbound, 0.)?);
+    let rig = record.receive(road.rig.advance(outbound, 0.)?);
     let end = road.end.after(outbound);
     let (end, reflected, clamp_impulse) = if route == Route::Clamped {
         if end.v != 0. {
@@ -277,7 +288,7 @@ pub fn launch(road: Road, route: Route, tail: f64) -> Result<Voyage> {
     let s = match route {
         Route::Scheduled => rig.advance(fixed, 0.)?,
         Route::Ghost => {
-            let mut ghost = road.rig.kick(send.impulse);
+            let mut ghost = road.rig;
             ghost.die.x += 4096.;
             let a = ghost.advance(outbound, 0.)?;
             let b = reflected.to_hammer(end.x, a.end)?;
@@ -299,6 +310,96 @@ pub fn launch(road: Road, route: Route, tail: f64) -> Result<Voyage> {
         end: end.after(inbound),
         ..road
     };
+
+    before.ordered()?;
+    Ok(Crossing {
+        outbound,
+        inbound,
+        reflected,
+        before,
+        clamp_impulse,
+        record,
+    })
+}
+
+/// State on the section immediately after the ray turns to the left at
+/// the hammer. No route, ordinal, reset or work accumulator is retained.
+#[derive(Clone, Copy, Debug)]
+pub struct Circuit {
+    wave: Road,
+}
+#[derive(Debug)]
+pub struct Lap {
+    pub next: Circuit,
+    pub turn: f64,
+    pub back: Ray,
+    pub seated_on_arrival: bool,
+    pub record: Record,
+    pub residual: f64,
+    pub momentum_error: f64,
+}
+impl Circuit {
+    pub fn start(road: Road) -> Result<(Self, Exchange)> {
+        let tx = road.ray(Direction::Left).emit(road.rig.hammer())?;
+        road.ordered()?;
+        let state = Self {
+            wave: Road {
+                rig: road.rig.kick(tx.impulse),
+                ..road
+            },
+        };
+        check(
+            state.energy() - road.energy_in_bodies() - tx.cost,
+            state.momentum() - road.momentum(),
+        )?;
+        Ok((state, tx))
+    }
+    pub fn section(self) -> Road {
+        self.wave
+    }
+    pub fn energy(self) -> f64 {
+        self.wave.energy_in_bodies() + self.wave.energy
+    }
+    pub fn momentum(self) -> f64 {
+        self.wave.momentum() + self.wave.ray(Direction::Left).momentum()
+    }
+    pub fn lap(self) -> Result<Lap> {
+        let c = crossing(self.wave, Route::Free)?;
+        let r = c.before.rig;
+        let tx = c.reflected.reflect(r.hammer())?;
+        let next = Self {
+            wave: Road {
+                rig: r.kick(tx.impulse),
+                energy: tx.outgoing.ok_or("missing wave")?.energy,
+                ..c.before
+            },
+        };
+        let residual = self.energy() - next.energy() - c.record.energy_out();
+        let momentum_error = next.momentum() - self.momentum();
+        check(residual, momentum_error)?;
+        Ok(Lap {
+            next,
+            turn: c.outbound,
+            back: c.reflected,
+            seated_on_arrival: r.seated(),
+            record: c.record,
+            residual,
+            momentum_error,
+        })
+    }
+}
+
+pub fn launch(road: Road, route: Route, tail: f64) -> Result<Voyage> {
+    let (section, send) = Circuit::start(road)?;
+    let Crossing {
+        outbound,
+        inbound,
+        reflected,
+        before,
+        clamp_impulse,
+        mut record,
+    } = crossing(section.wave, route)?;
+    let rig = before.rig;
     let arrival = match route {
         Route::Diverted => None,
         Route::Absorbed => Some(reflected.absorb(rig.hammer())?),

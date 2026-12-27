@@ -267,3 +267,97 @@ fn the_aligned_pair_after_dark_coasting() -> Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn translating_an_origin_and_boosting_every_body_are_different_operations() -> Result<()> {
+    for l in [111, 112] {
+        let mut base = stroke(l as f64 / 64.);
+        let reference = launch(base, Route::Free, 1.5)?;
+        for u in [-0.5, -1. / 16., 1. / 16., 0.5] {
+            let mut r = base;
+            r.rig.center += u;
+            r.rig.die.x += u;
+            r.end.x += u;
+            let shifted = launch(r, Route::Free, 1.5)?;
+            near(shifted.inbound, reference.inbound);
+            assert_eq!(
+                shifted.record.events(Stop::Die).count(),
+                reference.record.events(Stop::Die).count()
+            );
+            let mut moving = base;
+            moving.rig.drift = u;
+            moving.rig.die.v = u;
+            moving.end.v = u;
+            let boosted = launch(moving, Route::Free, 1.5)?;
+            near(
+                boosted.record.contacts[0].loss,
+                reference.record.contacts[0].loss,
+            );
+            assert_ne!(boosted.reflected.energy, reference.reflected.energy);
+            if u.abs() == 1. / 16. {
+                assert_eq!(
+                    boosted.record.events(Stop::Die).count(),
+                    if u < 0. { 1 } else { 2 }
+                )
+            }
+        }
+        base.rig.die.x = 4096.;
+        let state = aether_keel::bench::Circuit::start(base)?.0;
+        let lap = state.lap()?;
+        assert!(lap.record.events(Stop::Die).next().is_none());
+        let ghost = launch(stroke(l as f64 / 64.), Route::Ghost, 1.5)?;
+        near(ghost.inbound, lap.record.duration - lap.turn);
+    }
+    Ok(())
+}
+
+#[test]
+fn closing_the_exit_exposes_a_second_difference() -> Result<()> {
+    use aether_keel::bench::Circuit;
+    let go = |l| {
+        let r = stroke(l as f64 / 64.);
+        let open = launch(r, Route::Free, 1.5)?;
+        let (start, tx) = Circuit::start(r)?;
+        let first = start.lap()?;
+        near(tx.cost, open.send.cost);
+        near(first.record.duration, open.inbound + open.outbound);
+        assert_eq!(first.next.section().energy, open.escaped.unwrap().energy);
+        let second = first.next.lap()?;
+        assert_eq!(
+            second.record.events(Stop::Die).count(),
+            usize::from(l == 111)
+        );
+        let third = second.next.lap()?;
+        near(third.next.momentum(), 0.);
+        assert_eq!(third.next.lap().unwrap_err(), "three-body contact");
+        Ok::<_, &'static str>((first.next.section().energy, second.next.section().energy))
+    };
+    let (a, c) = go(111)?;
+    let (b, d) = go(112)?;
+    assert_eq!(a, b);
+    assert!(c > d);
+    Ok(())
+}
+
+#[test]
+fn a_closed_road_can_lose_light_without_useful_work() -> Result<()> {
+    let mut r = stroke(8.);
+    r.energy = 1. / 128.;
+    r.rig.die.x = 4096.;
+    r.rig.law.side = 0.5;
+    let (mut state, tx) = aether_keel::bench::Circuit::start(r)?;
+    let mut spent = 0.;
+    let mut period = 4.;
+    for _ in 0..32 {
+        let x = state.lap()?;
+        assert!(x.seated_on_arrival && x.record.events(Stop::Die).next().is_none());
+        assert!(x.record.duration > period);
+        assert!(x.next.section().energy < state.section().energy);
+        period = x.record.duration;
+        spent += x.record.energy_out();
+        state = x.next;
+        near(state.energy() + spent, tx.cost);
+        near(state.momentum(), 0.);
+    }
+    Ok(())
+}

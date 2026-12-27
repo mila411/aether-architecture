@@ -55,6 +55,7 @@ fn flag(x: bool) -> usize {
 macro_rules! row {
     ($sink:expr; $($v:expr),+ $(,)?)=>{ $sink.row(&[$(crate::cell($v)),+])? };
 }
+mod controls;
 mod flight;
 mod memory;
 mod process;
@@ -68,7 +69,10 @@ fn main() -> Fallible {
     let dir = Path::new(out);
     match group.as_str() {
         "memory" => memory::run(dir),
-        "flight" => flight::run(dir),
+        "flight" => {
+            flight::run(dir)?;
+            controls::run(dir)
+        }
         "reader" => reader::run(dir),
         "processes" => process::run(dir),
         _ => Err("unknown group".into()),
