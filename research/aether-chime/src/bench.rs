@@ -20,6 +20,8 @@ pub struct Ledger {
     pub input: f64,
     pub escaped: f64,
     pub diverted: f64,
+    /// Heat intercepted on the outward journey in the dark control.
+    pub shade: f64,
     pub launches: f64,
     pub arrivals: f64,
     pub answers: f64,
@@ -41,7 +43,12 @@ impl Reading {
         self.forward + self.backward + self.rotor.stored() + self.load.stored()
     }
     pub fn residual(self) -> f64 {
-        self.book.input - self.book.escaped - self.book.diverted - self.load.removed() - self.live()
+        self.book.input
+            - self.book.escaped
+            - self.book.diverted
+            - self.book.shade
+            - self.load.removed()
+            - self.live()
     }
     /// With the lamps off, let even a returning wave become useful.
     /// No part of an already earned stroke is available a second time.
@@ -63,6 +70,8 @@ pub struct Step {
     pub sent: f64,
     pub answer: f64,
     pub returning: f64,
+    /// Part of the arriving return that actually reaches the joint.
+    pub admitted: f64,
     pub outlet: [f64; 2],
     pub work: f64,
 }
@@ -90,14 +99,18 @@ impl Bench {
 }
 impl Machine {
     pub fn step(&mut self, inc: [f64; 2]) -> Result<Step> {
-        self.screen(inc, true)
+        self.screen(inc, true, false)
     }
 
+    pub(crate) fn body(&self) -> Body {
+        self.load
+    }
     /// External intervention for the causal controls. Blocked light
     /// heats a separate termination after the entire return flight.
-    pub(crate) fn screen(&mut self, inc: [f64; 2], allow: bool) -> Result<Step> {
+    pub(crate) fn screen(&mut self, inc: [f64; 2], allow: bool, shade: bool) -> Result<Step> {
         let h = self.h;
-        let [incoming] = self.to.arriving();
+        let [arriving] = self.to.arriving();
+        let incoming = if shade { 0. } else { arriving };
         let [back] = self.from.arriving();
         let r = if self.spec.connected && allow {
             back
@@ -122,6 +135,9 @@ impl Machine {
         b.input += h * power(inc);
         b.escaped += h * power(split.out);
         b.diverted += h * (back * back - r * r);
+        if shade {
+            b.shade += h * arriving * arriving;
+        }
         b.signed += h * velocity;
         b.launches += h * split.sent * split.sent;
         b.arrivals += h * incoming * incoming;
@@ -133,6 +149,7 @@ impl Machine {
             sent: split.sent,
             answer: outgoing,
             returning: back,
+            admitted: r,
             outlet: split.out,
             work: removed,
         })
@@ -149,7 +166,7 @@ impl Machine {
         let contact = b.arrivals - b.answers - q.load.stored() - q.load.removed();
         if !(q.residual().abs() < 2e-10
             && contact.abs() < 2e-10
-            && (b.launches - b.arrivals - q.forward).abs() < 2e-10
+            && (b.launches - b.arrivals - b.shade - q.forward).abs() < 2e-10
             && (b.answers - b.returns - q.backward).abs() < 2e-10)
         {
             return Err("lost work in a returning line");

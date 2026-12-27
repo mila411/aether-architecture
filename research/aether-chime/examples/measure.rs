@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 //! Each group consumes only the named preparations. Run groups one at a time.
 use std::{env, fs, path::Path};
+mod dark;
 mod loads;
 mod posts;
 mod processes;
@@ -44,7 +45,9 @@ fn save(dir: &Path, name: &str, data: String) -> Result<()> {
 fn main() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
     let [group, path] = args.as_slice() else {
-        return Err("chime_measure posts|materials|loads|scan|search|processes DIRECTORY".into());
+        return Err(
+            "chime_measure posts|materials|loads|scan|search|dark|processes DIRECTORY".into(),
+        );
     };
     let dir = Path::new(path);
     fs::create_dir_all(dir)?;
@@ -54,6 +57,7 @@ fn main() -> Result<()> {
         "loads" => loads::run(dir),
         "scan" => loads::scan(dir),
         "search" => search::run(dir),
+        "dark" => dark::run(dir),
         "processes" => processes::run(dir),
         _ => Err("unknown group".into()),
     }

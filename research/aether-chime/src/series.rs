@@ -33,6 +33,23 @@ impl Pulse {
     }
 }
 
+/// No incoming power on this interval. The sum of light and work
+/// must come from the moving end's kinetic and elastic energy.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Ring {
+    pub start: f64,
+    pub stop: f64,
+    pub kinetic: f64,
+    pub elastic: f64,
+    pub remaining: f64,
+    pub light: f64,
+    pub work: f64,
+}
+impl Ring {
+    pub fn residual(self) -> f64 {
+        self.kinetic + self.elastic - self.remaining - self.light - self.work
+    }
+}
 #[derive(Clone, Debug)]
 pub struct Trial {
     pub cut: Reading,
@@ -40,6 +57,7 @@ pub struct Trial {
     pub crossings: Vec<f64>,
     pub first_answer: Option<f64>,
     pub first_return: Option<f64>,
+    pub ring: Option<Ring>,
 }
 
 /// A screen at the bearing, in the laboratory controls only. The
@@ -54,6 +72,9 @@ pub enum Window {
     Early(f64),
     /// The same causal interval restricted to light leaving after payment.
     Earned(f64),
+    /// As in Earned, but divert all incoming light at the load
+    /// during the selected emission interval.
+    Ring(f64),
 }
 
 impl Bench {
@@ -82,7 +103,7 @@ impl Bench {
         {
             return Err("invalid exposure");
         }
-        if let Window::Early(t) | Window::Earned(t) = window {
+        if let Window::Early(t) | Window::Earned(t) | Window::Ring(t) = window {
             if !(t > 0. && t <= cut && (t / h).fract() == 0.) {
                 return Err("unresolved screen");
             }
@@ -101,6 +122,7 @@ impl Bench {
         }
         let mut dark = None;
         let mut crossings = Vec::new();
+        let mut ring = None;
         let (mut first_answer, mut first_return) = (None, None);
         let mut absorbed = 0.;
         for k in 0..(cut / h) as usize {
@@ -116,9 +138,27 @@ impl Bench {
                 Window::Before => !paid,
                 Window::After => paid,
                 Window::Early(t2) => t < t2 + 2. * self.flight,
-                Window::Earned(t2) => paid && t < t2 + 2. * self.flight,
+                Window::Earned(t2) | Window::Ring(t2) => paid && t < t2 + 2. * self.flight,
             };
-            let s = machine.screen(input, pass)?;
+            let shade =
+                matches!(window,Window::Ring(t2) if !crossings.is_empty() && t<t2+self.flight);
+            let initial = machine.body();
+            let s = machine.screen(input, pass, shade)?;
+            if shade {
+                let q = ring.get_or_insert_with(|| Ring {
+                    start: t,
+                    kinetic: initial.kinetic(),
+                    elastic: initial.elastic(),
+                    ..Ring::default()
+                });
+                q.stop = t + h;
+                q.remaining = machine.body().stored();
+                q.light += h * s.answer * s.answer;
+                q.work += s.work;
+                if s.arriving != 0. || q.residual().abs() > 1e-10 {
+                    return Err("dark interval failed");
+                }
+            }
             if s.answer.abs() > 1e-12 {
                 first_answer.get_or_insert(t);
             }
@@ -143,6 +183,7 @@ impl Bench {
             crossings,
             first_answer,
             first_return,
+            ring,
         })
     }
 }

@@ -136,7 +136,8 @@ fn when(i: usize, h: f64, before: f64, inc: f64, goal: f64) -> Option<f64> {
 
 fn bench(n: usize, case: &str, flight: f64, gap: f64, connected: bool, opposed: bool) -> Row {
     let h = 1. / n as f64;
-    let load = if case == "flip" {
+    let dark = case == "dark";
+    let load = if matches!(case, "flip" | "dark") {
         [0.0625, 1., 0.75]
     } else {
         [0.125, 0.25, 2.]
@@ -160,9 +161,23 @@ fn bench(n: usize, case: &str, flight: f64, gap: f64, connected: bool, opposed: 
                 port[1][0] = -port[0][0];
             }
         }
-        let r = if connected { lag(&from, delay) } else { 0. };
+        if dark && t >= 1. + gap {
+            port[0][0] *= 1.28125;
+            port[1][0] *= 1.28125;
+        }
+        let is_dark = |u: f64| dark && row.first.is_some_and(|v| u >= v) && u < 1. + gap + flight;
+        let r = if connected && (!dark || is_dark(t - flight)) {
+            lag(&from, delay)
+        } else {
+            0.
+        };
         let (_, sent) = turns.step(h, port, r, &mut row.loss);
-        let (answer, work) = body.step(h, lag(&to, delay), load, &mut row.loss);
+        let (answer, work) = body.step(
+            h,
+            if is_dark(t) { 0. } else { lag(&to, delay) },
+            load,
+            &mut row.loss,
+        );
         to.push(sent);
         from.push(answer);
         row.first = row.first.or_else(|| when(i, h, row.total, work, 1. / 128.));
@@ -342,6 +357,7 @@ fn main() -> Result<()> {
         }
         for (case, flight, gap) in [
             ("flip", 0.75, 2.125),
+            ("dark", 0.75, 2.125),
             ("long", 1.125, 2.25),
             ("short", 0.375, 2.25),
         ] {
