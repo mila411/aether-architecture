@@ -6,7 +6,25 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-one research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-two research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 30 · The distance a receipt travels
+
+[Keel](../docs/notes/ETHER_KEEL.md) releases Toll’s seat, die and distant reflector. A [moving hammer](aether-keel/src/mechanics.rs) can be at rest relative to its seat while the two travel together. After all active light has left, their motion can change a returning ray or excite [a fresh pulse](aether-keel/src/release.rs) on contact with the end.
+
+```sh
+cargo build --release --offline --locked -p aether-keel -p aether-ebb -j 1
+k=target/release/keel
+e=target/release/ebb
+"$k" probe aligned 0.000244140625 | "$k" listen | "$e" standby 1 | "$k" retry aligned 0.000244140625
+"$k" probe away 0.5 | "$k" listen | "$e" standby 1 | "$k" retry away 0.5
+"$k" scale away away 0.5
+"$k" scale away away 1.5
+```
+
+The two shell replays finish with zero and two useful blows. The [live process trial](../docs/keel/BALANCE.md#the-client) keeps the apparatus running across the decision. On the last two lines the reader stops at opposite displacements. Compare [one shot with two half shots](../docs/keel/BALANCE.md#one-shot-and-two-half-shots).
+
+[Observe](../docs/keel/index.html#flight) · [Prior protocol](../docs/keel/PROTOCOL.md) · [Reach of a second blow](../docs/keel/FLIGHT.md) · [Close the exit](../docs/keel/CIRCUIT.md) · [Reproduce all 23 tables](../docs/keel/README.md#reproduction)
 
 ## Construction 29 · Whose second blow?
 
