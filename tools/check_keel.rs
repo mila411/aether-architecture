@@ -11,6 +11,7 @@ const TABLES: &[(&str, usize)] = &[
     ("length", 1152),
     ("masses", 40),
     ("mirrors", 132),
+    ("orbit", 77),
     ("path", 1047),
     ("pilots", 144),
     ("power", 1152),
@@ -22,7 +23,9 @@ const TABLES: &[(&str, usize)] = &[
     ("standby", 5),
     ("strips", 508),
     ("tail", 130),
+    ("translation", 54),
     ("wave", 4064),
+    ("weld", 14),
 ];
 fn compare(table: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str> {
     if [x, y]
@@ -202,6 +205,52 @@ fn inspect(dir: &Path) {
                     let (count, energy) = waves.get_mut(&key).unwrap();
                     *count -= f64::from(r.x("front") != 0.);
                     *energy -= (r.x("front").powi(2) + r.x("side").powi(2)) / r.x("n");
+                }
+                "weld" => {
+                    near(r.x("initial_e"), 0.1257495880126953);
+                    near(r.x("center_v"), 0.);
+                    near(r.x("reduced"), 3. / 160.);
+                    assert_eq!(r.x("work") > 0., r.s("case") == "toward");
+                    if r.s("n") == "128" {
+                        assert_eq!(r.s("unequal"), "0")
+                    }
+                }
+                "translation" => {
+                    assert_eq!(r.s("clear"), "1");
+                    if r.s("mode") == "price" {
+                        near(r.x("cost"), 0.8496)
+                    } else {
+                        near(r.x("sent"), 0.72)
+                    }
+                    if r.s("mode") == "position" {
+                        assert_eq!(r.s("blows") == "2", r.s("l") == "111");
+                    } else if r.x("change").abs() == 1. / 16. {
+                        assert_eq!(r.s("blows") == "2", r.x("change") > 0.);
+                    }
+                }
+                "orbit" => {
+                    if r.s("status") != "ok" {
+                        assert_eq!(r.s("status"), "three-body contact");
+                        assert_eq!(r.s("next"), "NA");
+                        assert_eq!(r.s("lap"), if r.s("kind") == "near" { "5" } else { "4" });
+                    } else {
+                        match r.s("kind") {
+                            "remote" | "near" => {
+                                assert!(r.x("period") > 4. && r.x("incident") > r.x("next"));
+                                assert_eq!(r.s("blows"), "0");
+                            }
+                            "toll" => {
+                                near(r.x("period"), 4.);
+                                near(r.x("incident"), r.x("next"))
+                            }
+                            "short" | "long" => {
+                                let expect = r.s("lap") == "1"
+                                    || (r.s("kind") == "short" && r.s("lap") == "2");
+                                assert_eq!(r.s("blows") == "1", expect);
+                            }
+                            _ => panic!("unknown orbit"),
+                        }
+                    }
                 }
                 "pilots" => {
                     let e = r.x("sent");
