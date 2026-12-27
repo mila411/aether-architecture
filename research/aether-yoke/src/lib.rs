@@ -7,6 +7,7 @@ pub mod hand;
 pub mod joint;
 pub mod order;
 mod transport;
+pub mod wire;
 pub use aether_reed::{contact::Rule, fold::Slide, Result};
 pub use aether_shuttle::shuttle::{CUT, STROKE};
 use joint::Bearing;
