@@ -137,7 +137,7 @@ h1{max-width:1050px}
 <div id="links"></div>
 </div>
 </main>
-<footer><div>Recorded in Rust · 16 tables · Offline replay</div><a id="next" href="#reach">Next →</a></footer>
+<footer><div>Recorded in Rust · 17 extracts · Offline replay</div><a id="next" href="#reach">Next →</a></footer>
 </div>
 <script id="archive" type="text/plain">
 @path
@@ -6559,6 +6559,14 @@ aligned,aligned,32,7.6293945312500000e-6,0.0000000000000000e0,7.6291617077115024
 aligned,aligned,64,3.8146972656250000e-6,0.0000000000000000e0,3.8146390588522480e-6,1.2206938119163597e-4,3.8145226488592544e-6,2.4413689982338404e-4
 aligned,aligned,128,1.9073486328125000e-6,0.0000000000000000e0,1.9073340810082935e-6,6.1034923421132696e-5,1.9073049778439558e-6,1.2206938119163600e-4
 aligned,aligned,256,9.5367431640625000e-7,0.0000000000000000e0,9.5367067844132070e-7,3.0517519917561131e-5,9.5366340256697239e-7,6.1034923421132689e-5
+@crossed
+mode,source,die,span,gap,period,blows,work,incoming_v,next
+cross,111,111,1.9277909141313769e0,1.6673751771194387e-1,1.1017320096716885e0,1,1.6155500690066428e-4,1.9098210563592732e-2,2.3090375091068938e-1
+cross,111,112,1.9277909141313769e0,1.6778315103588715e-1,1.1029483643139026e0,0,-0.0000000000000000e0,1.9149608168321092e-2,2.3089833763759182e-1
+cross,112,111,1.9451359676577771e0,1.6673751771194387e-1,1.1112708227836912e0,1,1.6155500690066428e-4,2.0639691490990292e-2,2.3074144231748372e-1
+cross,112,112,1.9451359676577771e0,1.6778315103588715e-1,1.1124873300638831e0,0,-0.0000000000000000e0,2.0715674781918603e-2,2.3073344401113327e-1
+energy,112,112,1.9272242075656076e0,1.6778315103588715e-1,1.1026367656965581e0,0,-0.0000000000000000e0,1.9098210563591539e-2,2.3090375091068938e-1
+time,112,112,1.9255786800302277e0,1.6778315103588715e-1,1.1017320096716885e0,0,-0.0000000000000000e0,1.8948886602587228e-2,2.3091947848974015e-1
 @orbit
 kind,lap,status,time,period,incident,next,span,landed,blows,work,mechanical
 toll,1,ok,4.0000000000000000e0,4.0000000000000000e0,7.8003067419842370e-3,7.8003067419842370e-3,2.0000000000000000e0,1,0,0.0000000000000000e0,0.0000000000000000e0
@@ -6657,7 +6665,7 @@ const names=["toward","away","drift","aligned"]
 const lengths=["96","111","112","114"]
 const routeNames=["free","scheduled","ghost","clamped","absorbed","diverted"]
 const routes=["Free","Old time","No-hit time","Clamped","Absorb","Divert"]
-const state={road:"111",snap:"return",slot:0,loop:"short",lap:2,energy:"length",route:"free",index:111,
+const state={road:"111",snap:"return",slot:0,loop:"short",lap:2,duel:2,energy:"length",route:"free",index:111,
              span:"112",velocity:"0",mass:4,twin:"away",resolution:"128",mode:"toward",end:"1",rate:"16",
              prep:"toward",wait:"0.5",sent:String(1/4096),bits:15,left:"toward",right:"away",setting:"scale",offset:5,bias:4,pilot:4,trial:"0"}
 let page, W, lo, hi
@@ -6686,7 +6694,11 @@ function facts(tag,title,body,rows) {
 function change(key,value) {
   const prev=key==="road"&&state.snap==="sample"?+positions()[state.slot].time:null
   state[key]=value
-  if(key==="setting"){show();return}
+  if(key==="setting"||key==="loop"){
+    show()
+    $(key).querySelector('[aria-pressed="true"]').focus({preventScroll:true})
+    return
+  }
   if(prev!==null){
     const a=positions()
     state.slot=a.reduce((best,d,i)=>Math.abs(d.time-prev)<Math.abs(a[best].time-prev)?i:best,0)
@@ -6783,13 +6795,25 @@ const pages={
    [["FLIGHT.md","Read the end"],["mirrors.csv","Mass sweep"]])
  },
  orbit(){
+  const buttons=choice("loop","Circuit",[["short","111/64"],["long","112/64"],["near","Near die"],["remote","Remote die"],["toll","Toll"],["cross","Swap gaps"]])
+  if(state.loop==="cross"){
+    frame("04   /   One more lap","A miss can outshine a hit.",
+      "Pause after the first return. Move only the die to change the gap. Or move only the reflector to change the distance the light travels. Launch nothing new.",
+      buttons,slider("duel","Compare",0,5),
+      legend([mint,"Extra blow"],[peach,"Miss"])+
+      "Both rulers magnify the interval between the smallest and largest readings across all six runs. The energy is measured after the second return. The time covers lap two alone.",
+      "What else has to be known?",
+      "The same reading can come from a miss with a displaced mirror. Matching the energy and matching the time take two different mirror positions. These are external controls over a prepared state. The circulating ray has no access to the controls.",
+      [["CIRCUIT.md#move-only-one-body","Control"],["crossed.csv","Six trials"],["orbit.csv","Original laps"]])
+    return
+  }
   frame("04   /   Close the exit","What happens to the outgoing ray?",
    "Let the hammer send the reflected ray back down the same road. Compare the two principal lengths. Then start with the energy circulating in Toll’s quiet orbit.",
-   choice("loop","Circuit",[["short","111/64"],["long","112/64"],["near","Near die"],["remote","Remote die"],["toll","Toll"]]),
+   buttons,
    slider("lap","Return number",1,32),
    "Dots show energy still in flight and bars show round-trip time. A cross marks a three-body contact that the model cannot continue. The two vertical scales adapt to each circuit.",
    "A pulse in a widening guide",
-   "At 111/64 and 112/64 the first outgoing energies agree. At the next return they differ. At both lengths the fourth lap meets an unresolved contact. Near and Remote use one pressure packet with the stored energy of Toll. The original Toll control carries a signed waveform on a fixed road.",
+   "At 111/64 and 112/64 the first outgoing energies agree. At the next return they differ. At both lengths the fourth lap meets an unresolved contact. Near and Remote use one pressure packet with the stored energy of Toll. The original Toll control carries a signed waveform on a fixed road. Choose <strong>Swap gaps</strong> to separate the distance from the extra blow.",
    [["CIRCUIT.md","Closed guide"],["orbit.csv","Laps"],["translation.csv","Common motion"]])
  },
  twins(){
@@ -6939,6 +6963,34 @@ const render={
     [["Main round trip",fmt(r.arrival,8)],["End velocity",fmt(r.mirror_v,7)],["Main return",fmt(r.reflected,8)],["Pilot sent",fmt(1/4096,9)],["Pilot back",fmt(r.probe_back,9)],["Pilot flight",fmt(r.flight,7)]])
  },
  orbit(){
+    if(state.loop==="cross"){
+      const [i,j,name,detail]=[
+        [0,1,"Short span","Move only the die further away. The blow disappears, the return is later and its outgoing energy falls."],
+        [2,3,"Long span","Bring the die closer on the longer road. The returning light again carries more energy after a blow."],
+        [2,1,"Swapped gaps","Keep the long road for the hit and the short road for the miss. Now the miss sends out more light."],
+        [0,3,"Original pair","The two uninterrupted trajectories change both distances. Their light first separates in energy at the end of lap two."],
+        [0,4,"Match energy","The missed rig can reproduce the outgoing energy of the hit. Compare their times."],
+        [0,5,"Match time","A second mirror position on the missed rig reproduces the duration. The outgoing energies differ."]
+      ][state.duel]
+      value("duel",name)
+      const d=tables.crossed,a=d[i],b=d[j]
+      let g=""
+      for(const [key,title,y] of [["next","Outgoing light",22],["period","Time on lap two",180]]){
+        const xs=d.map(r=>+r[key]),low=Math.min(...xs),high=Math.max(...xs)
+        const x=r=>lo+8+(hi-lo-16)*(r[key]-low)/(high-low)
+        g+=label(lo,y,title,ink,"start","headline")
+        g+=rule(x(a),y+51,x(a),y+71,dim,"2 3")+rule(x(a),y+93,x(a),y+108,dim,"2 3")
+        for(const [r,dy,c,word] of [[a,0,mint,"Hit"],[b,57,peach,"Miss"]]){
+          const h=y+dy+29
+          g+=label(lo,h,word,c)+label(hi,h,fmt(r[key],11),c,"end")
+          g+=rule(lo,h+22,hi,h+22)+dot(x(r),h+22,c,4.5)
+        }
+      }
+      display(318,g,"Energy and time on the second lap, with and without an extra blow")
+      facts("Lap two · "+name,+a.next>+b.next+1e-13?"Hit is brighter":+b.next>+a.next+1e-13?"Miss is brighter":"Equal energy",detail,
+        [["Hit span",fmt(a.span,9)],["Miss span",fmt(b.span,9)],["Hit gap",fmt(a.gap,9)],["Miss gap",fmt(b.gap,9)],["Hit work",fmt(a.work,9)],["Miss work",fmt(b.work,9)]])
+      return
+    }
     const a=all("orbit",{kind:state.loop})
     const k=Math.min(a.length,state.lap)
     state.lap=k

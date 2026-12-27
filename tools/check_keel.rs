@@ -7,6 +7,7 @@ const TABLES: &[(&str, usize)] = &[
     ("audit", 42),
     ("bias", 144),
     ("control", 12),
+    ("crossed", 6),
     ("dark", 28),
     ("length", 1152),
     ("masses", 40),
@@ -317,6 +318,35 @@ fn inspect(dir: &Path) {
                 pairs += 1;
             }
             assert_eq!(pairs, 128);
+        }
+        if name == "crossed" {
+            let [short_hit, short_miss, long_hit, long_miss, by_energy, by_time] = rows.as_slice()
+            else {
+                panic!("six second-lap controls required")
+            };
+            for r in &rows {
+                near(r.x("total"), short_hit.x("total"));
+                near(r.x("p"), 0.);
+                near(r.x("incident"), short_hit.x("incident"));
+                near(r.x("back"), short_hit.x("back"));
+                assert_eq!(r.s("blows") == "1", r.s("die") == "111");
+                assert_eq!(r.x("work") > 0., r.s("blows") == "1");
+                let j = (r.x("back") + r.x("next")) / 4.;
+                near(r.x("back") - r.x("next"), j * (r.x("incoming_v") + 4. * j));
+            }
+            for (hit, miss) in [(short_hit, short_miss), (long_hit, long_miss)] {
+                near(hit.x("turn"), miss.x("turn"));
+                near(hit.x("span"), miss.x("span"));
+                assert!(hit.x("gap") < miss.x("gap"));
+                assert!(hit.x("incoming_v") < miss.x("incoming_v"));
+                assert!(hit.x("next") > miss.x("next"));
+                assert!(hit.x("period") < miss.x("period"));
+            }
+            assert!(short_miss.x("next") > long_hit.x("next"));
+            near(by_energy.x("next"), short_hit.x("next"));
+            near(by_time.x("period"), short_hit.x("period"));
+            assert!(by_time.x("next") - short_hit.x("next") > 1e-5);
+            assert!(by_energy.x("period") - short_hit.x("period") > 9e-4);
         }
         if name == "length" {
             let pick = |l: &str| {

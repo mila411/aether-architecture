@@ -23,6 +23,7 @@ fn main() {
         ("standby",5,"case sent returned tag decision prior probe copy total extra_cost"),
         ("price",56,"case sent status tag probe_work total"),
         ("pilots",144,"left right divisor sent initial_v first_back first_v second_back second_v"),
+        ("crossed",6,"mode source die span gap period blows work incoming_v next"),
         ("orbit",77,"kind lap status time period incident next span landed blows work mechanical"),
     ]{
         let table=fs::read_to_string(format!("docs/keel/{name}.csv")).unwrap();
@@ -47,6 +48,10 @@ fn main() {
         blocks.push(format!("@{name}\n{}",take.join("\n")));
     }
     let source = fs::read_to_string(ROOM).unwrap();
+    assert!(
+        source.contains(&format!("· {} extracts · Offline replay", blocks.len())),
+        "stale footer"
+    );
     let (head, body) = source.split_once(START).unwrap();
     let (_, tail) = body.split_once(END).unwrap();
     assert!(!tail.contains(START) && tail.trim_start().starts_with("<script>"));
