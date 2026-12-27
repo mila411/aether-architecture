@@ -244,3 +244,26 @@ fn invalid_and_unresolved_cases_are_not_silence() {
     d.end.v = 0.5;
     assert!(launch(d, Route::Clamped, 1.).is_err());
 }
+
+#[test]
+fn the_aligned_pair_after_dark_coasting() -> Result<()> {
+    for t in [0., 0.5] {
+        let a = prepare_road("toward", 128, t)?.0;
+        let b = prepare_road("aligned", 128, t)?.0;
+        println!(
+            "wait={t} identical={} center_difference={:e} die_difference={:e}",
+            a.rig == b.rig,
+            a.rig.center - b.rig.center,
+            a.rig.die.x - b.rig.die.x
+        );
+        assert!(a.rig.seated() && b.rig.seated());
+        assert_eq!(a.rig.drift, b.rig.drift);
+        assert_eq!(a.rig.die.v, b.rig.die.v);
+        assert_eq!(a.end, b.end);
+        // Do not require two algebraically equal paths through floating point
+        // arithmetic to round identically on every platform.
+        assert!((a.rig.center - b.rig.center).abs() < 1e-15);
+        assert!((a.rig.die.x - b.rig.die.x).abs() < 1e-15);
+    }
+    Ok(())
+}

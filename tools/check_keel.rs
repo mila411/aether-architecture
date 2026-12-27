@@ -12,6 +12,7 @@ const TABLES: &[(&str, usize)] = &[
     ("masses", 40),
     ("mirrors", 132),
     ("path", 1047),
+    ("pilots", 144),
     ("power", 1152),
     ("precision", 84),
     ("price", 56),
@@ -202,6 +203,19 @@ fn inspect(dir: &Path) {
                     *count -= f64::from(r.x("front") != 0.);
                     *energy -= (r.x("front").powi(2) + r.x("side").powi(2)) / r.x("n");
                 }
+                "pilots" => {
+                    let e = r.x("sent");
+                    let u = r.x("initial_v");
+                    let v = r.x("first_v");
+                    near(v - u, 16. * (e + r.x("first_back")));
+                    near(r.x("second_v") - v, 16. * (e + r.x("second_back")));
+                    near(r.x("second_v") + 64. * r.x("final_lamp_v"), u);
+                    assert_eq!(r.x("first_back") > e, u < -16. * e);
+                    assert_eq!(r.x("second_back") > e, v < -16. * e);
+                    if r.s("left") == "away" && r.s("right") == "toward" && r.s("divisor") == "16" {
+                        assert!(u < 0. && v > 0. && r.x("first_back") > e && r.x("second_back") < e)
+                    }
+                }
                 "scale" | "bias" => {
                     let light = 2. * r.x("skew") / 4096. + r.x("left_energy") - r.x("right_energy");
                     near(r.x("v") / 128., light / 8.);
@@ -235,6 +249,25 @@ fn inspect(dir: &Path) {
                 }
                 _ => {}
             }
+        }
+        if name == "pilots" {
+            let mut pairs = 0;
+            for r in rows.iter().filter(|x| x.x("divisor") > 1.) {
+                let one = rows
+                    .iter()
+                    .find(|p| {
+                        p.s("left") == r.s("left")
+                            && p.s("right") == r.s("right")
+                            && p.x("divisor") * 2. == r.x("divisor")
+                    })
+                    .unwrap();
+                assert!((one.x("first_v") - r.x("second_v")).abs() < 1e-15);
+                assert!(
+                    (one.x("first_back") - r.x("first_back") - r.x("second_back")).abs() < 1e-16
+                );
+                pairs += 1;
+            }
+            assert_eq!(pairs, 128);
         }
         if name == "length" {
             let pick = |l: &str| {

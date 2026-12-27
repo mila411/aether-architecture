@@ -22,6 +22,7 @@ fn main() {
         ("bias",144,"left right skew left_time right_time x v kinetic probe_back"),
         ("standby",5,"case sent returned tag decision prior probe copy total extra_cost"),
         ("price",56,"case sent status tag probe_work total"),
+        ("pilots",144,"left right divisor sent initial_v first_back first_v second_back second_v"),
     ]{
         let table=fs::read_to_string(format!("docs/keel/{name}.csv")).unwrap();
         assert!(table.bytes().all(|x|x.is_ascii_alphanumeric() || b" ,+-_.\n".contains(&x)));

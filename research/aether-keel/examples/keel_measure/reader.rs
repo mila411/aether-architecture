@@ -100,7 +100,38 @@ fn price(dir: &Path) -> Fallible {
     w.finish()
 }
 
+fn pilots(dir: &Path) -> Fallible {
+    let mut w=table(dir,"pilots","left,right,divisor,sent,initial_v,first_time,first_back,first_v,first_cost,second_time,second_back,second_v,second_cost,final_lamp_v,energy_error,momentum_error")?;
+    for left in PREPARATIONS {
+        for right in PREPARATIONS {
+            let s = scale(left, right, 1.)?;
+            let body = s.compare()?.reader;
+            let lamp = Body {
+                mass: 0.5,
+                x: -0.25,
+                v: 0.,
+            };
+            for divisor in [1, 2, 4, 8, 16, 32, 64, 128, 256] {
+                let e = WEAK / divisor as f64;
+                let a = ping(lamp, body, s.c, e)?;
+                let b = ping(a.lamp, a.target, s.c, e)?;
+                let de = lamp.kinetic() + body.kinetic() + a.cost + b.cost
+                    - a.heat
+                    - b.heat
+                    - b.lamp.kinetic()
+                    - b.target.kinetic();
+                let dp =
+                    lamp.momentum() + body.momentum() - b.lamp.momentum() - b.target.momentum();
+                row!(w;left,right,divisor,f(e),f(body.v),f(a.time),f(a.returned),f(a.target.v),f(a.cost),f(b.time),f(b.returned),
+                    f(b.target.v),f(b.cost),f(b.lamp.v),f(de),f(dp));
+            }
+        }
+    }
+    w.finish()
+}
+
 pub fn run(dir: &Path) -> Fallible {
     comparisons(dir)?;
+    pilots(dir)?;
     price(dir)
 }
