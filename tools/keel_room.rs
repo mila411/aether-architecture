@@ -24,6 +24,7 @@ fn main() {
         ("price",56,"case sent status tag probe_work total"),
         ("pilots",144,"left right divisor sent initial_v first_back first_v second_back second_v"),
         ("crossed",6,"mode source die span gap period blows work incoming_v next"),
+        ("relay",210,"series case offset shift span mass sent k status base_left base_right base_x price write_left write_right x v read_left read_right final_v left right"),
         ("orbit",77,"kind lap status time period incident next span landed blows work mechanical"),
     ]{
         let table=fs::read_to_string(format!("docs/keel/{name}.csv")).unwrap();
