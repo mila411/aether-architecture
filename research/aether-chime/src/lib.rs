@@ -13,3 +13,9 @@ pub(crate) fn spacing(n: usize) -> Result<f64> {
     }
     Ok(1. / n as f64)
 }
+
+pub mod bench;
+pub mod rocker;
+pub mod series;
+
+pub mod duet;
