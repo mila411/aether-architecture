@@ -24,3 +24,7 @@ path = "examples/audit.rs"
 [[bin]]
 name = "yoke"
 path = "src/main.rs"
+
+[[example]]
+name = "yoke_measure"
+path = "examples/measure.rs"
