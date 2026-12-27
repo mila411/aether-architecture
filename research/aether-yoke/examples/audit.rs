@@ -54,6 +54,7 @@ struct Plan {
     feed: [f64; 2],
     travel: bool,
     inertia: f64,
+    drag: f64,
     mute: bool,
 }
 
@@ -222,14 +223,7 @@ impl Medium {
                     self.angle,
                     w,
                     width / self.plan.sub as f64,
-                    (
-                        self.plan.inertia,
-                        if self.plan.mute {
-                            self.plan.inertia
-                        } else {
-                            0.01
-                        },
-                    ),
+                    (self.plan.inertia, self.plan.drag),
                 );
             }
             let y = self.angle;
@@ -347,16 +341,31 @@ fn trial(plan: Plan, n: usize) -> Result<Medium> {
     }
     Ok(world)
 }
-fn isolated() -> Result<()> {
-    println!("case,n,share,close_r,stroke_l,retained,dose_l,dose_r,back_l,back_r,brake,spring_work,residual");
+fn isolated(crossed: bool) -> Result<()> {
+    let keys = if crossed { "inertia,drag" } else { "case" };
+    println!("{keys},n,share,close_r,stroke_l,retained,dose_l,dose_r,back_l,back_r,brake,spring_work,residual");
     let fmt = |o: Option<f64>| o.map_or_else(|| "NA".to_string(), |x| format!("{x:.11}"));
+    let mut pairs = Vec::new();
     for (name, inertia) in [("mute", 0.01), ("light", 0.001), ("lighter", 0.0001)] {
+        if crossed {
+            for drag in [0.01, 0.001, 0.0001] {
+                pairs.push((format!("{inertia},{drag}"), inertia, drag));
+            }
+        } else {
+            pairs.push((name.to_string(), inertia, inertia));
+        }
+    }
+    for (name, inertia, drag) in pairs {
         for n in [512, 2048, 4096] {
             for share in [0., 1.] {
+                if crossed && (n == 512 || share == 0.) {
+                    continue;
+                }
                 let plan = Plan {
                     mute: true,
                     feed: [share, 0.],
                     inertia,
+                    drag,
                     travel: false,
                     sub: if n == 512 { 24 } else { 8 },
                 };
@@ -377,10 +386,13 @@ fn isolated() -> Result<()> {
 fn main() -> Result<()> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     if args == ["--isolated"] {
-        return isolated();
+        return isolated(false);
+    }
+    if args == ["--bearings"] {
+        return isolated(true);
     }
     if !args.is_empty() {
-        return Err("expected no arguments or --isolated");
+        return Err("expected no arguments, --isolated or --bearings");
     }
     println!("case,n,close_l,close_r,stroke_l,stroke_r,return_r,retained,back_l,back_r,angle,brake,spring_work,residual,coarse_residual");
     let fmt = |o: Option<f64>| o.map_or_else(|| String::from("NA"), |x| format!("{x:.11}"));
@@ -404,6 +416,7 @@ fn main() -> Result<()> {
                 _ => [1.; 2],
             },
             travel: key == "travel",
+            drag: 0.01,
             inertia: if key == "heavier" { 0.03 } else { 0.01 },
         };
         for n in [128, 256, 512, 1024, 2048, 4096] {

@@ -335,7 +335,7 @@ fn controls(out: &Path) -> Result<()> {
 
 fn isolation(out: &Path) -> Result<()> {
     use aether_yoke::isolation::{experiment, SETUPS};
-    let mut rows=String::from("case,n,share,lamp_l,lamp_r,drive_l,drive_r,stroke_l,close_l,close_r,travel_r,return_r,kept,bill_l,bill_r,terminated,dose_l,dose_r,held_l,released_l,released_r,back_l,back_r,joint_reply,brake,front_payment,upstream,spur,downstream,strain,spin,springs,reserve,available,left_blocked,verdict,common,clock_error,post_error\n");
+    let mut rows=String::from("case,n,share,lamp_l,lamp_r,drive_l,drive_r,stroke_l,close_l,close_r,travel_r,return_r,kept,bill_l,bill_r,terminated,dose_l,dose_r,held_l,released_l,released_r,back_l,back_r,joint_reply,brake,front_payment,upstream,spur,downstream,strain,spin,springs,reserve,available,bound,first_blocked,left_blocked,verdict,common,clock_error,post_error\n");
     for n in [128, 512, 2048, 4096] {
         for &key in SETUPS {
             let off = experiment(key, 0., n)?;
@@ -390,12 +390,14 @@ fn isolation(out: &Path) -> Result<()> {
                     a.springs,
                     a.reserve,
                     x.available(),
+                    x.reachable(1e-5),
                 ] {
                     write!(rows, ",{y:.13}")?;
                 }
                 writeln!(
                     rows,
-                    ",{},{state},{common},{:.6e},{:.6e}",
+                    ",{},{},{state},{common},{:.6e},{:.6e}",
+                    x.first_blocked(1e-5),
                     x.left_cannot_close(1e-5),
                     x.clock.account.error,
                     a.error
@@ -405,11 +407,77 @@ fn isolation(out: &Path) -> Result<()> {
     }
     save(out, "isolation", rows)
 }
+
+// Vary only the two constitutive constants on the silent-arm bench.
+fn bearings(out: &Path) -> Result<()> {
+    use aether_yoke::isolation::bearing_pair;
+    let mut table = String::from("n,inertia,drag,share,close_l,close_r,stroke_l,return_r,kept,dose_l,dose_r,back_l,back_r,terminated,bill_r,drive_l,drive_r,kept_r,caught,spring_work,brake,spin,held,upstream,downstream,reserve,available,bound,first_blocked,verdict,front_payment,common,error\n");
+    for n in [512, 2048, 4096] {
+        for inertia in [0.01, 0.001, 0.0001] {
+            for drag in [0.01, 0.001, 0.0001] {
+                let [off, on] = bearing_pair(inertia, drag, n)?;
+                let common = on.right_prefix(&off)?;
+                for x in [&off, &on] {
+                    let r = &x.posts;
+                    let [l, p] = r.hands;
+                    let a = r.account;
+                    let state = match x.verdict(1e-5) {
+                        Some(true) => "yes",
+                        Some(false) => "no",
+                        None => "open",
+                    };
+                    write!(
+                        table,
+                        "{n},{inertia},{drag},{},{},{},{},{}",
+                        r.rig.feed[0],
+                        t(l.closure),
+                        t(p.closure),
+                        t(l.stroke),
+                        t(p.first_return)
+                    )?;
+                    for v in [
+                        l.local.shaft,
+                        l.local.dose,
+                        p.local.dose,
+                        l.local.reply,
+                        p.local.reply,
+                        a.terminated,
+                        p.sent,
+                        a.lamp_inputs[0],
+                        a.lamp_inputs[1],
+                        p.local.shaft,
+                        l.caught + p.caught,
+                        a.joint_work[2],
+                        a.brake,
+                        a.spin,
+                        a.springs,
+                        a.upstream,
+                        a.downstream,
+                        a.reserve,
+                        x.available(),
+                        x.reachable(1e-5),
+                    ] {
+                        write!(table, ",{v:.13}")?;
+                    }
+                    writeln!(
+                        table,
+                        ",{},{state},{},{common},{:.6e}",
+                        x.first_blocked(1e-5),
+                        t(r.at_stroke[0].map(|q| q.spring_work())),
+                        a.error
+                    )?;
+                }
+            }
+        }
+    }
+    save(out, "bearings", table)
+}
+
 fn main() -> Result<()> {
     let mut args = env::args().skip(1);
     let group = args
         .next()
-        .ok_or("choose loops, controls, optics, loads, isolation or processes")?;
+        .ok_or("choose loops, controls, optics, loads, isolation, bearings or processes")?;
     let dest = args.next().ok_or("supply an output directory")?;
     if args.next().is_some() {
         return Err("unexpected argument".into());
@@ -419,6 +487,7 @@ fn main() -> Result<()> {
     match group.as_str() {
         "loops" => loops(out),
         "isolation" => isolation(out),
+        "bearings" => bearings(out),
         "controls" => controls(out),
         "optics" => optical::run(out),
         "loads" => loads::run(out),

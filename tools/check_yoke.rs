@@ -4,6 +4,8 @@ mod compare_tables;
 use std::{collections::BTreeMap, env, fs, path::Path, process::ExitCode};
 const FILES: &[(&str, usize)] = &[
     ("arms", 264),
+    ("bearing_check", 18),
+    ("bearings", 54),
     ("clamp", 10),
     ("costs", 102),
     ("film", 1152),
@@ -43,6 +45,8 @@ fn compare(table: &str, key: &str, a: &str, b: &str) -> Result<f64, &'static str
             | "iterations"
             | "share"
             | "common"
+            | "inertia"
+            | "drag"
             | "tick"
             | "strips"
             | "lag"
@@ -380,6 +384,134 @@ fn operations(dir: &Path) {
     }
 }
 
+fn future(r: &Row, springs: &str, energy: bool) {
+    let outside = f(r, "available") - f(r, springs);
+    assert!(outside >= 0.);
+    let blocked = energy
+        && r["close_l"] == "NA"
+        && r["close_r"] == "NA"
+        && f(r, "dose_l").max(f(r, "dose_r")) + outside < 0.00949;
+    assert_eq!(blocked, r["first_blocked"] == "true");
+    close(
+        f(r, "bound"),
+        if blocked { outside } else { f(r, "available") },
+        2e-11,
+    );
+}
+
+fn bearings(dir: &Path) {
+    let table = rows(dir, "bearings");
+    let diagonal = rows(dir, "isolation");
+    let other = rows(dir, "bearing_check");
+    for n in ["512", "2048", "4096"] {
+        let mut counts = [0; 3];
+        let levels = [("0.01", "mute"), ("0.001", "light"), ("0.0001", "lighter")];
+        for (i, case) in levels {
+            for (d, _) in levels {
+                let cell = |share| {
+                    find(
+                        &table,
+                        &[("n", n), ("inertia", i), ("drag", d), ("share", share)],
+                    )
+                };
+                let off = cell("0");
+                let on = cell("1");
+                for r in [off, on] {
+                    let base = find(
+                        &diagonal,
+                        &[("case", case), ("n", n), ("share", &r["share"])],
+                    );
+                    // The older diagonal prints the drive to twelve decimals.
+                    for k in ["drive_l", "drive_r"] {
+                        close(f(r, k), f(base, k), 6e-13);
+                    }
+                    assert_eq!(r["bill_r"], base["bill_r"]);
+                    if i == d {
+                        for k in [
+                            "close_r",
+                            "stroke_l",
+                            "kept",
+                            "dose_l",
+                            "dose_r",
+                            "common",
+                            "first_blocked",
+                            "verdict",
+                        ] {
+                            assert_eq!(r[k], base[k]);
+                        }
+                    }
+                    assert_eq!(
+                        r["common"].parse::<usize>().unwrap(),
+                        16 * n.parse::<usize>().unwrap() + 1
+                    );
+                    for k in [
+                        "dose_l", "dose_r", "back_l", "back_r", "close_r", "return_r",
+                    ] {
+                        assert_eq!(r[k], off[k]);
+                    }
+                    close(
+                        sum(r, "reserve upstream downstream spin held"),
+                        f(r, "available"),
+                        2e-11,
+                    );
+                    future(r, "held", true);
+                    let recycled = f(r, "back_l") * f(r, "share");
+                    close(sum(r,"drive_l drive_r"),sum(r,"upstream downstream spin brake held kept kept_r dose_l dose_r back_l back_r terminated")-recycled-f(r,"caught"),2e-11);
+                    close(f(r, "drive_l") + recycled, sum(r, "kept terminated"), 2e-11);
+                    close(f(r, "drive_r"), sum(r, "kept_r bill_r"), 2e-11);
+                    close(f(r, "error"), 0., 1e-9);
+                    if r["verdict"] == "yes" {
+                        assert!(r["share"] == "1" && f(r, "kept") > 0.37501);
+                        assert!(f(r, "front_payment") > 1e-5 && f(r, "close_r") < f(r, "stroke_l"));
+                    } else {
+                        assert_eq!(r["verdict"], "no");
+                        assert_eq!(r["stroke_l"], "NA");
+                        assert!(sum(r, "kept bound") < 0.37499);
+                    }
+                }
+                assert_eq!(off["verdict"], "no");
+                let blocked = on["first_blocked"] == "true";
+                assert_eq!(blocked, on["close_r"] == "NA");
+                assert_eq!(blocked, i == "0.01" || d == "0.01");
+                counts[if blocked {
+                    0
+                } else if on["stroke_l"] == "NA" {
+                    1
+                } else {
+                    2
+                }] += 1;
+                if n == "512" {
+                    continue;
+                }
+                let b = find(
+                    &other,
+                    &[("n", n), ("inertia", i), ("drag", d), ("share", "1")],
+                );
+                close(f(b, "residual"), 0., 1e-6);
+                for field in [
+                    "close_r",
+                    "stroke_l",
+                    "retained",
+                    "dose_l",
+                    "dose_r",
+                    "back_l",
+                    "back_r",
+                    "brake",
+                    "spring_work",
+                ] {
+                    let k = if field == "retained" { "kept" } else { field };
+                    assert_eq!(b[field] == "NA", on[k] == "NA");
+                    if b[field] != "NA" {
+                        let event = field == "stroke_l" || field == "close_r";
+                        close(f(b, field), f(on, k), if event { 0.0002 } else { 2e-6 });
+                    }
+                }
+            }
+        }
+        assert_eq!(counts, [5, 1, 3]);
+    }
+}
+
 fn isolation(dir: &Path) {
     let r = rows(dir, "isolation");
     for a in &r {
@@ -396,8 +528,9 @@ fn isolation(dir: &Path) {
             f(a, "available"),
             2e-11,
         );
+        future(a, "springs", a["case"] != "light-travel");
         if a["left_blocked"] == "true" {
-            assert!(f(a, "dose_l") + f(a, "available") < 0.00949);
+            assert!(f(a, "dose_l") + f(a, "bound") < 0.00949);
             assert_eq!(a["close_l"], "NA");
         }
         if a["case"] == "light" || a["case"] == "lighter" {
@@ -459,9 +592,10 @@ fn main() -> ExitCode {
         balance(dir);
         receipts(dir);
         isolation(dir);
+        bearings(dir);
         optics(dir);
         operations(dir);
-        println!("Three-leg budgets, independent solver, receipt order, blind racks, output load and waiting processes agree");
+        println!("Three-leg budgets, bearing sweep, independent solver, receipt order, blind racks, output load and waiting processes agree");
     }
     result
 }

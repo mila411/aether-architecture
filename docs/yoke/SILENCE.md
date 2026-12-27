@@ -27,7 +27,7 @@ Still on the fixed post guide, put a matched absorber directly at the left bill 
 | `light` | 0.001 | 8.429100 | 0.00206198 | 0.37642118 | 9.239207 |
 | `lighter` | 0.0001 | 8.184799 | 0.00033397 | 0.37473586 | — |
 
-These three settings were selected after exploration. Both mechanical constants change. No critical mass or general monotonic relation is inferred.
+These three settings were selected after exploration. Both mechanical constants change. A [second set of trials](BEARINGS.md) varies them independently. It also rules out a future first closure in the `mute` setting. No critical mass or general monotonic relation is inferred.
 
 For `light` the entire bill incident on the joint was sent by the **right** contact. Its own bill closes its shutter. Hold the right spring and the closure remains at 8.429100 while the stroke disappears by 16. Release it. The left is short by about 0.000590 before feedback. A small part of the spring light crosses and the job finishes. By the front responsible for the stroke, spring light has already given up **0.00001236136** at the joint. By the final cut the exchange is 0.00053003. The right load receives 0.16744680 from the spring channel.
 

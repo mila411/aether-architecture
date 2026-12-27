@@ -101,9 +101,14 @@ fn execute() -> Result<()> {
             println!(
                 "kept {:.11}  reserve bound {:.11}  ended at source {:.11}  left cannot close {}",
                 l.local.shaft,
-                x.available(),
+                x.reachable(1e-5),
                 x.posts.account.terminated,
                 x.left_cannot_close(1e-5)
+            );
+            println!(
+                "including both springs {:.11}  first closure excluded {}",
+                x.available(),
+                x.first_blocked(1e-5)
             );
             println!(
                 "right takes {:.11}  left takes {:.11}  spring work at joint {:.11}",
