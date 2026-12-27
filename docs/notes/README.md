@@ -110,6 +110,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **28 · [Chime](ETHER_CHIME.md)** lets the load give light back. Two destinations for the same work have identical optical records. Light from an absorber in darkness can induce or prevent a second stroke. Two lengths make a limited comparison. [Observatory](../chime/index.html#receipt) · [Reproduction](../chime/README.md)
 
+**29 · [Toll](ETHER_TOLL.md)** takes out the tally. Two equal optical records give different numbers of blows. Two questions on an empty guide can make their own evidence. [Observatory](../toll/index.html#twins) · [Reproduction](../toll/README.md#reproduction)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

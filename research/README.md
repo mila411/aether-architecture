@@ -6,7 +6,24 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-one research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 29 · Whose second blow?
+
+[Toll](../docs/notes/ETHER_TOLL.md) removes the work tally. The [mass](aether-toll/src/contact.rs) can strike, leave, return to its seat and go completely still. A [travelling wave](aether-toll/src/loopback.rs) that left before the first stroke can strike again. Two different initial motions can produce identical optical records and a common blow with different ordinals.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-toll -p aether-ebb --bins
+t=target/release/toll
+"$t" twin toward 128 blows
+"$t" twin away 128 blows
+"$t" retry together 2048 4
+"$t" retry opposed 2048 4
+"$t" touch ++ 2048 0 0.625 | "$t" feel
+"$t" touch ++ 2048 32 0.625 | "$t" feel
+```
+
+Both [late calls](../docs/toll/WITNESS.md) send a copy. The service pays twice in one world. The final two probes listen at the same offset. Only the second registers motion. The preceding probes at a different offset made the new reading possible. [Compare the full tapes](../docs/toll/TWINS.md#compare-the-pipes) · [Build the instrument](../docs/toll/CAVITY.md) · [Reproduce 27 tables](../docs/toll/README.md#reproduction).
 
 ## Construction 28 · Can a sender hear a stroke?
 

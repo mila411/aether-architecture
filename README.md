@@ -14,6 +14,21 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Whose second blow?
+
+**[Toll · Construction 29](docs/toll/README.md)** &nbsp;·&nbsp; [Compare the two records](https://mila411.github.io/aether-architecture/toll/#twins) &nbsp;·&nbsp; [Wear out a reading](https://mila411.github.io/aether-architecture/toll/#wear) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_TOLL.md)
+
+At **4.012428585431** one mass struck a die for the second time. In another world it struck for the first time. Both directions of light on both guides agreed in **all 16,384 strips**. The first blow fit inside a single strip. [Double the optical resolution](docs/toll/TWINS.md) and the histories separate.
+
+```sh
+cargo build --release --offline --locked -j 1 -p aether-toll --bin toll
+bin=target/release/toll
+"$bin" twin toward 128 blows
+"$bin" twin away 128 blows
+```
+
+We removed the register of work. The striker keeps only position and velocity. A wave left on a closed road can carry a past, and each reading can alter it. On an [empty road](https://mila411.github.io/aether-architecture/toll/#questions) two questions that each fail alone can do the job together. Exchange their order and the job disappears.
+
 ## Can a sender hear the work?
 
 **[Chime · Construction 28](docs/chime/README.md)** &nbsp;·&nbsp; [Change the load](https://mila411.github.io/aether-architecture/chime/#receipt) &nbsp;·&nbsp; [Listen in the dark](https://mila411.github.io/aether-architecture/chime/#return) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_CHIME.md)
@@ -493,7 +508,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The thirty-seven rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The thirty-eight rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -534,6 +549,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Reed](docs/reed/README.md) | Let the report and the clock deform their paths | A return can supply the very stroke the receiver believes has happened. |
 | [Yoke](docs/yoke/README.md) | Let the wave pay for the moving divider | The right can pay for a silent partner’s job with no optical evidence that it did so. |
 | [Chime](docs/chime/README.md) | Give the absorber inertia and let it radiate | The same returning light can accompany an idle shaft or prevent the next job. |
+| [Toll](docs/toll/README.md) | Remove the tally of work | Two identical optical histories can accompany a first blow and a second blow at the same instant. |
 
 ## Who decides when to shine?
 
@@ -608,6 +624,7 @@ cargo test --release --offline --locked -p aether-shuttle -j 1 -- --test-threads
 cargo test --release --offline --locked -p aether-reed -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-yoke -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-chime -j 1 -- --test-threads=1
+cargo test --release --offline --locked -p aether-toll -j 1 --all-targets -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -653,6 +670,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-reed`](research/aether-reed/) | Deformable flights, paid echoes, work from a premature receipt and a transverse aperture |
 | [`research/aether-yoke`](research/aether-yoke/) | A free optical joint, blind flight measurements, silent receipts and work from the order of illumination |
 | [`research/aether-chime`](research/aether-chime/) | Returning loads, a one-sided optical reader, a dark intervention and two catches on different lengths |
+| [`research/aether-toll`](research/aether-toll/) | A striker without a count, equal optical records, a late standby and a guide that changes when read |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |
