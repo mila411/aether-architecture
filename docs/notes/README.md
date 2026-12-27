@@ -106,6 +106,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **26 · [Reed](ETHER_REED.md)** lets a receipt draw energy from a returning surface. Its reply can supply the job it claims has happened. An earlier spot can tilt a later wavefront. [Observatory](../reed/index.html) · [Reproduction](../reed/README.md)
 
+**27 · [Yoke](ETHER_YOKE.md)** makes the light move its own divider. A receiver releases the work that buys a silent partner’s stroke. Two histories give its own hand the same wave. A third line runs a catch on the cost of division. [Observatory](../yoke/index.html#isolation) · [Reproduction](../yoke/README.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

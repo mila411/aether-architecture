@@ -6,7 +6,32 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-eight research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the twenty-nine research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 27 · Who divides the returning light?
+
+[Yoke](../docs/notes/ETHER_YOKE.md) joins two line ends to a [free bearing](aether-yoke/src/joint.rs). The angle, angular velocity and sliding positions determine both outgoing fields. Drive the joint with a report, let a spring speak through the same joint, then absorb the report at its source on one side. A [mistaken receipt](../docs/yoke/SILENCE.md) can release enough work to finish the job. A [second calculation](aether-yoke/examples/audit.rs) follows the light in medium time.
+
+```sh
+cargo build --release --locked --offline -j 1 -p aether-yoke -p aether-ebb --bins
+bin=target/release/yoke
+"$bin" isolate light 0 2048
+"$bin" isolate light 1 2048
+for case_name in empty one-percent full
+do
+  "$bin" lab "$case_name" 2048
+  "$bin" wire "$case_name" right reply 4 128 | target/release/ebb standby 1
+done
+for view in blind pilot
+do
+  "$bin" expose plus "$view" 256 | "$bin" read
+  "$bin" expose minus "$view" 256 | "$bin" read
+done
+"$bin" line AB 256 | "$bin" trip
+"$bin" line BA 256 | "$bin" trip
+```
+
+On the common guide the [same decision](../docs/yoke/RECEIPT.md#what-the-waiting-process-hears) accompanies a previous stroke, a future one and an impossible one. In the [optical test](../docs/yoke/BLIND.md), a calibrated pilot reveals two different flights behind one received wave. On the [third line](../docs/yoke/ORDER.md), equal power histories in different orders give one click and silence. A used slider, overlapping pulses and a single arm defeat a general interpretation of the click. [Run the 26 tables](../docs/yoke/README.md#replay).
 
 ## Construction 26 · Can a receipt cause the work?
 
