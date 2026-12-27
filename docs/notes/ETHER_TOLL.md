@@ -60,7 +60,7 @@ A clamped road can keep circulating a wave too weak to lift the mass against its
 
 A quarter of a unit of extra flight picked out a preparation that struck. Twenty-one thirty-seconds picked out one that moved and missed. We moved the sign change through the preparation and found seven successes that the first question missed. Four of them answered the second.
 
-We then made the question so weak that it never reached the die. The motion was just enough to [change the next reading](../toll/index.html#wear). After 32 questions at one offset, the response there had fallen by a factor of about 187. Another offset that had initially given zero now gave a clear signal. The energy on the road had gone up a little.
+We then made the question so weak that it never reached the die. The motion was just enough to [change the next reading](../toll/index.html#wear). After 32 questions at one offset, the response there had fallen by a factor of about 187. Another offset that had initially given zero now gave two distinct indications from one weak pulse. Neither touched the die. The energy on the road had gone up a little.
 
 Finally we left the road [entirely empty](../toll/index.html#questions). The first question failed. The mass reseated. The second question alone would have failed too. Together they struck at **13.078774**. Asking them in the opposite order left the die untouched.
 

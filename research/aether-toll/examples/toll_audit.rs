@@ -200,7 +200,7 @@ fn compare(case: &str, m: Mount, drive: &[Pulse], until: usize) -> Result<()> {
 }
 
 fn weak() -> Result<()> {
-    println!("history,n,prior,phase,speed,rk_speed,visible,rk_visible,blows,error");
+    println!("history,n,prior,phase,speed,rk_speed,visible,rk_visible,blows,error,rk_edges");
     for w in WORDS {
         for n in [128, 256, 512, 1024, 2048, 4096, 8192] {
             for prior in [0, 4, 13, 32] {
@@ -214,9 +214,15 @@ fn weak() -> Result<()> {
                     let cut = 4 * (prior + 1);
                     let r = replay(cavity(), &lamps, cut + 4, n);
                     let mut high = 0_f64;
+                    let mut above = false;
+                    let mut edges = 0;
                     for (j, &b) in r.reflected[cut * n..].iter().enumerate() {
                         let a = q.light(0).at(j as f64 / n as f64);
-                        high = high.max((a + b).abs());
+                        let speed = (a + b).abs();
+                        high = high.max(speed);
+                        let visible = speed > 1. / 1024.;
+                        edges += usize::from(visible && !above);
+                        above = visible;
                     }
                     let count = r.times.iter().filter(|&&x| x >= 4.).count();
                     if n <= 4096 {
@@ -226,14 +232,14 @@ fn weak() -> Result<()> {
                             Ok(())
                         })?;
                         println!(
-                            "{w},{n},{prior},{phase},{exact:.12},{high:.12},{},{},{count},{:.6e}",
+                            "{w},{n},{prior},{phase},{exact:.12},{high:.12},{},{},{count},{:.6e},{edges}",
                             exact > 1. / 1024.,
                             high > 1. / 1024.,
                             (exact - high).abs()
                         );
                     } else {
                         println!(
-                            "{w},{n},{prior},{phase},-,{high:.12},-,{},{count},-",
+                            "{w},{n},{prior},{phase},-,{high:.12},-,{},{count},-,{edges}",
                             high > 1. / 1024.
                         );
                     }

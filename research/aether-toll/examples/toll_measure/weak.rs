@@ -94,7 +94,7 @@ pub fn gather(dir: &Path) -> Result<()> {
     save(dir, "touch", tap)?;
     save(dir, "wear", out)?;
     let mut window = String::from(
-        "n,history,prior,phase,cost,speed,visible,changed,detected,contact,residual\n",
+        "n,history,prior,phase,cost,speed,visible,changed,detected,contact,residual,edges,intervals\n",
     );
     for n in GRIDS {
         for w in WORDS {
@@ -104,7 +104,9 @@ pub fn gather(dir: &Path) -> Result<()> {
                     let p = Probe::new(phase, 0.25, 1. / 32.);
                     let (t, _) = o.query(p)?;
                     let mut high = 0_f64;
-                    let mut ticks = 0;
+                    // One physical question may give several separate indications.
+                    // Record half-open intervals outside the cavity and the receiver.
+                    let mut intervals: Vec<std::ops::Range<usize>> = vec![];
                     let mut energy = 0.;
                     let mut x = Motion::default();
                     let c = cavity().law.contact()?;
@@ -114,7 +116,13 @@ pub fn gather(dir: &Path) -> Result<()> {
                         x = step.after;
                         let u = (a + step.out[0]).abs();
                         high = high.max(u);
-                        ticks += usize::from(u > 1. / 1024.);
+                        if u > 1. / 1024. {
+                            if let Some(last) = intervals.last_mut().filter(|l| l.end == j) {
+                                last.end += 1;
+                            } else {
+                                intervals.push(j..j + 1);
+                            }
+                        }
                         energy += a * a / n as f64;
                     }
                     let mut direct = 0_f64;
@@ -125,13 +133,24 @@ pub fn gather(dir: &Path) -> Result<()> {
                         })?;
                         assert_eq!(direct, high);
                     }
+                    let ticks = intervals.iter().map(|r| r.len()).sum::<usize>();
+                    let times = if intervals.is_empty() {
+                        "-".to_owned()
+                    } else {
+                        intervals
+                            .iter()
+                            .map(|r| format!("{}-{}", r.start, r.end))
+                            .collect::<Vec<_>>()
+                            .join("_")
+                    };
                     writeln!(
                         window,
-                        "{n},{w},{i},{phase},{energy:.12},{high:.12},{ticks},{:.12e},{},{},{:.5e}",
+                        "{n},{w},{i},{phase},{energy:.12},{high:.12},{ticks},{:.12e},{},{},{:.5e},{},{times}",
                         t.difference,
                         ticks > 0,
                         t.strikes.len(),
-                        o.energy() + energy - t.escaping - t.loss - t.next
+                        o.energy() + energy - t.escaping - t.loss - t.next,
+                        intervals.len()
                     )?;
                 }
                 o = o.query(q)?.1.unwrap();

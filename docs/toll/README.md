@@ -40,7 +40,7 @@ t=target/release/toll
 "$t" touch ++ 2048 32 0.625 | "$t" feel
 ```
 
-The outputs are `edge`, silence and `motion`. A single local signature never establishes what a distant recipient used the energy for. A recipe that works for the three preparations loses seven of 29 true hits under a wider test.
+The outputs are `edge`, silence and two lines of `motion`. One weak pulse can make the listener respond twice without a blow. A single local signature never establishes what a distant recipient used the energy for. A recipe that works for the three preparations loses seven of 29 true hits under a wider test.
 
 ## Notebook
 

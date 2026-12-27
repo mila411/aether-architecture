@@ -457,6 +457,35 @@ fn cost(dir: &Path) {
         assert_eq!(r["detected"] == "true", speed > 1. / 1024.);
         assert_eq!(f(r, "visible") > 0., speed > 1. / 1024.);
         assert_eq!(r["contact"], "0");
+        let mut last = None;
+        let (mut ticks, mut rises) = (0, 0);
+        if r["intervals"] != "-" {
+            for window in r["intervals"].split('_') {
+                let (a, b) = window.split_once('-').unwrap();
+                let a: usize = a.parse().unwrap();
+                let b: usize = b.parse().unwrap();
+                assert!(a < b && b <= 4 * r["n"].parse::<usize>().unwrap());
+                if let Some(x) = last {
+                    assert!(x < a);
+                }
+                ticks += b - a;
+                rises += 1;
+                last = Some(b);
+            }
+        }
+        assert_eq!(ticks.to_string(), r["visible"]);
+        assert_eq!(rises.to_string(), r["edges"]);
+        assert_eq!(rises > 0, speed > 1. / 1024.);
+        if r["history"] == "++" && r["phase"] == "0.625" {
+            let prior = f(r, "prior");
+            let split = if r["n"] == "128" { 7. } else { 6. };
+            assert_eq!(
+                rises,
+                usize::from(prior >= 4.) + usize::from(prior >= split)
+            );
+        } else {
+            assert!(rises <= 1);
+        }
         same(f(r, "cost"), 1. / 4096.);
         if r["history"] != "++" {
             same(speed, 0.);
@@ -504,6 +533,10 @@ fn cost(dir: &Path) {
     }
     for r in table(dir, "weak-audit") {
         assert_eq!(r["blows"], "0");
+        assert_eq!(r["rk_visible"] == "true", f(&r, "rk_edges") > 0.);
+        if r["history"] == "++" && r["phase"] == "0.625" && r["prior"] == "32" {
+            assert_eq!(r["rk_edges"], "2");
+        }
         if r["n"] != "8192" {
             let rule = one(
                 &shift,
@@ -517,6 +550,7 @@ fn cost(dir: &Path) {
             same(f(rule, "speed"), f(&r, "rk_speed"));
             assert_eq!(r["visible"], r["rk_visible"]);
             assert_eq!(r["visible"], rule["detected"]);
+            assert_eq!(r["rk_edges"], rule["edges"]);
         }
     }
 }

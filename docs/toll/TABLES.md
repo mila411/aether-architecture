@@ -47,6 +47,6 @@ The 27 tables contain **25,908 data rows**. All quantities use the model units o
 |---|---:|---|
 | [touch](touch.csv) | 432 | One weak probe. `motion` is maximum displacement, `difference` is integrated squared mean velocity. `change` detects any signal and `detected` requires crossing 1/1024. |
 | [wear](wear.csv) | 576 | A train of 32 probes. `paid` is one probe. `signal` is integrated squared mean velocity. `delta,contrast` measure squared waveform distances to the last and first orbits. `tail` is the maximum next amplitude. |
-| [shift](shift.csv) | 1,188 | Alternative final probes after `prior` earlier reads. `cost` is for the final pulse. `visible` counts strips above threshold and `contact` counts new impacts. |
+| [shift](shift.csv) | 1,188 | Alternative final probes after `prior` earlier reads. `cost` is for the final pulse. `visible` counts strips above threshold. `edges` counts their runs. `intervals` lists the half-open start-end index pairs separated by underscores. `contact` counts new impacts. |
 | [audit](audit.csv) | 276 | Counts and matched optical spacing errors against independent integration. `fine_time,fine_die` compare against a finer guide. |
-| [weak-audit](weak-audit.csv) | 168 | Peak speeds and threshold decisions. The 8,192-strip rows use only the independent solver. |
+| [weak-audit](weak-audit.csv) | 168 | Peak speeds, threshold decisions and independent rising-edge counts. The 8,192-strip rows use only the independent solver. |

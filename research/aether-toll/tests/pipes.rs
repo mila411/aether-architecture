@@ -103,6 +103,16 @@ fn a_reply_larger_than_a_pipe_round_trips() {
 }
 
 #[test]
+fn the_same_probe_can_produce_two_separate_motion_events() {
+    for (prior, expected) in [("0", ""), ("4", "motion\n"), ("32", "motion\nmotion\n")] {
+        let (ok, s) = run(&["touch", "++", "2048", prior, "0.625"], &[]);
+        assert!(ok);
+        let (read, text) = run(&["feel"], s.as_bytes());
+        assert!(read);
+        assert_eq!(text, expected);
+    }
+}
+#[test]
 fn a_reader_gets_one_final_lap_in_every_world() {
     for (w, k, phase, expect) in [
         ("++", "0", "0.625", false),

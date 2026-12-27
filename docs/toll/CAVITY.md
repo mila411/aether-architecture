@@ -93,7 +93,9 @@ t=target/release/toll
 "$t" touch ++ 2048 32 0.625 | "$t" feel
 ```
 
-Only the last pipe emits `motion`. The source schedules the train. The reader opens on the final lap. The count of earlier probes is a command to the source and never a receiver input. The later probe becomes visible after four earlier probes at every tested guide spacing. The early reading survives for 10, 12, 12, 13, 13 and 14 probes in order of increasing resolution. In the other two preparations neither phase registers. No weak probe strikes the die in [this sweep](shift.csv).
+Only the last pipe emits `motion`, twice. The source schedules the train. The reader opens on the final lap. The count of earlier probes is a command to the source and never a receiver input. The later probe becomes visible after four earlier probes at every tested guide spacing. The early reading survives for 10, 12, 12, 13, 13 and 14 probes in order of increasing resolution. In the other two preparations neither phase registers. No weak probe strikes the die in [this sweep](shift.csv).
+
+At 2,048 strips per unit the **single** question at 5/8 gives one indication after four prior reads. After six it gives two. After 32 the two visible intervals are `[1305,1354)` and `[1524,1580)` in strip indices on the last lap. They contain 49 and 56 samples. Both start within a single incident pulse. The mass never touches the die in either interval. The earliest split moves from six prior reads to seven on the coarsest grid. The distinction between two indications and two jobs survives all six spacings.
 
 The energy on the `++` road actually **rises** from 0.007800307 to 0.007802108 after 32 early reads. The probes paid for the increase. The original timing loses sensitivity even as total energy grows. We have tested two offsets. We have not established an optimal one.
 
