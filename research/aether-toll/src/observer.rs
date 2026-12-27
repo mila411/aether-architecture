@@ -86,6 +86,26 @@ impl Light {
     }
 }
 
+/// A local reader at the mouth of the clamped instrument. The sum of
+/// incident and outgoing amplitudes gives the mean velocity. Only the
+/// previous two sums survive. Slow reversals or an unresolved fast fall
+/// can defeat this exploratory rule.
+#[derive(Default)]
+pub struct Arrest {
+    delay: [f64; 2],
+}
+impl Arrest {
+    pub fn read(&mut self, light: Light) -> Result<bool> {
+        if !(-32.0..=32.).contains(&light.sent) || !(-64.0..=64.).contains(&light.back) {
+            return Err("invalid optical strip");
+        }
+        let [older, last] = self.delay;
+        let now = light.sent + light.back;
+        self.delay = [last, now];
+        Ok(last > 0.005 && now <= 0.005 && last.max(older) > 0.05)
+    }
+}
+
 /// The short optical delay has two cells. A new lamp can fool this edge test.
 #[derive(Default)]
 pub struct Eye {

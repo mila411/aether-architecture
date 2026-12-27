@@ -1,15 +1,15 @@
 #![forbid(unsafe_code)]
 use aether_toll::{
-    instrument::{alarm, cavity, feed, repeat},
+    instrument::{alarm, cavity, feed, repeat, touch},
     lab::{run, Pulse},
     loopback::End,
-    observer::{Eye, Light, Preparation, Scene, UNTIL},
+    observer::{Arrest, Eye, Light, Preparation, Scene, UNTIL},
     width, Result,
 };
 use std::io::{self, BufRead, BufReader, BufWriter, Write};
 use std::process::{Command, Stdio};
 
-const HELP:&str="toll run repeat|dump|alarm|veto N | launch WORD DELAY N | strike N | expose HISTORY N START | listen | retry HISTORY N START";
+const HELP:&str="toll run repeat|dump|alarm|veto N | launch WORD DELAY N | strike N | field N | arrest | touch WORD N PRIOR PHASE | feel | expose HISTORY N START | listen | retry HISTORY N START";
 fn number<T: std::str::FromStr>(s: &str) -> Result<T> {
     s.parse().map_err(|_| "bad argument")
 }
@@ -136,6 +136,41 @@ fn dispatch() -> Result<()> {
                 if load.step(a)?.step.die.is_some() {
                     emit(&mut w, "strike")?;
                 }
+                Ok(())
+            })?;
+        }
+        ["field", n] => {
+            let mut load = cavity().make(number(n)?)?;
+            rows(|[a]| {
+                let b = load.step(a)?.step.out[0];
+                writeln!(w, "{a:e} {b:e}").map_err(|_| "field output failed")
+            })?;
+        }
+        ["arrest"] => {
+            let mut eye = Arrest::default();
+            rows(|[sent, back]| {
+                if eye.read(Light { sent, back })? {
+                    emit(&mut w, "edge")?;
+                }
+                Ok(())
+            })?;
+        }
+        ["touch", word, n, prior, phase] => {
+            touch(number(n)?, word, number(prior)?, number(phase)?, |u| {
+                writeln!(w, "{:e} {:e}", u.sent, u.back).map_err(|_| "optical output failed")
+            })?;
+        }
+        ["feel"] => {
+            let mut previous = 0.;
+            rows(|[sent, back]| {
+                if !(-32.0..=32.).contains(&sent) || !(-64.0..=64.).contains(&back) {
+                    return Err("invalid field");
+                }
+                let u = (sent + back).abs();
+                if u > 1. / 1024. && previous <= 1. / 1024. {
+                    emit(&mut w, "motion")?;
+                }
+                previous = u;
                 Ok(())
             })?;
         }

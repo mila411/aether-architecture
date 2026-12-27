@@ -78,6 +78,47 @@ impl Probe {
     }
 }
 
+/// A paid train at one phase followed by a final probe at a chosen phase.
+/// The source supplies the schedule. It sees no return or collision count.
+/// The listener is connected only for the final lap.
+pub fn touch(
+    n: usize,
+    word: &str,
+    prior: usize,
+    phase: f64,
+    mut observe: impl FnMut(crate::observer::Light) -> Result<()>,
+) -> Result<()> {
+    let h = width(n)?;
+    if prior > 32 {
+        return Err("use at most 32 previous questions");
+    }
+    let last = Probe::new(phase, 0.25, 1. / 32.).light(0);
+    last.validate(n, ROUND)?;
+    let old = Probe::new(0.375, 0.25, 1. / 32.).light(0);
+    let lamps = prepare(word, WRITE)?;
+    let mut cell = cavity().make(n)?;
+    for lap in 0..=prior + 1 {
+        for i in 0..4 * n {
+            let t = i as f64 * h;
+            let a = if lap == 0 {
+                lamps[0].at(t) + lamps[1].at(t)
+            } else if lap <= prior {
+                old.at(t)
+            } else {
+                last.at(t)
+            };
+            let s = cell.step(a)?;
+            if lap == prior + 1 {
+                observe(crate::observer::Light {
+                    sent: a,
+                    back: s.step.out[0],
+                })?;
+            }
+        }
+    }
+    Ok(())
+}
+
 /// A physical launch delay built of ordinary one-way segments. It carries
 /// light only. A caller may keep stepping after either supply goes dark.
 pub struct Road {

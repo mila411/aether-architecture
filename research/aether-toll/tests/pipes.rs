@@ -12,8 +12,13 @@ fn run(args: &[&str], stdin: &[u8]) -> (bool, String) {
         .stderr(Stdio::null())
         .spawn()
         .unwrap();
-    child.stdin.take().unwrap().write_all(stdin).unwrap();
-    let o = child.wait_with_output().unwrap();
+    let mut tx = child.stdin.take().unwrap();
+    let o = std::thread::scope(|scope| {
+        let sender = scope.spawn(move || tx.write_all(stdin));
+        let result = child.wait_with_output().unwrap();
+        sender.join().unwrap().unwrap();
+        result
+    });
     (o.status.success(), String::from_utf8(o.stdout).unwrap())
 }
 #[test]
@@ -83,4 +88,33 @@ fn no_event_on_eof_or_malformed_input() {
         }
     }
     assert!(!run(&["launch", "+-", "8.001", "64"], b"").0);
+}
+
+#[test]
+fn a_reply_larger_than_a_pipe_round_trips() {
+    let (ok, wave) = run(&["launch", "++", "8.25", "2048"], b"");
+    assert!(ok && wave.len() > 65536);
+    let (ok, field) = run(&["field", "2048"], wave.as_bytes());
+    assert!(ok && field.len() > 65536);
+    assert_eq!(
+        run(&["arrest"], field.as_bytes()),
+        (true, "edge\nedge\n".into())
+    );
+}
+
+#[test]
+fn a_reader_gets_one_final_lap_in_every_world() {
+    for (w, k, phase, expect) in [
+        ("++", "0", "0.625", false),
+        ("++", "32", "0.375", false),
+        ("++", "32", "0.625", true),
+        ("-+", "32", "0.625", false),
+    ] {
+        let (ok, v) = run(&["touch", w, "512", k, phase], b"");
+        assert!(ok);
+        assert_eq!(v.lines().count(), 4 * 512);
+        let (ok, answer) = run(&["feel"], v.as_bytes());
+        assert!(ok);
+        assert_eq!(!answer.is_empty(), expect);
+    }
 }
