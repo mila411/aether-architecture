@@ -3742,7 +3742,7 @@ const same=(s)=>s[0]===s[1]
 function receipt(){
   intro("01  /  Sender’s evidence","Did my light do the work?","The right spring sends light. A mass on the left returns it. Change what the resistance drives and compare the sender’s record with the shaft itself.")
   let mode="idle", pitch="5"
-  set("tools",selectBox("route","Left load",modes,mode)+pill("wait",[["4","Wait 4 ticks"],["5","Wait 5 ticks"]],pitch))
+  set("tools",selectBox("route","Left load",modes,mode)+pill("wait",[["4","Tick 4"],["5","Tick 5"]],pitch))
   function draw(){
     const p=post(mode), rows=get("motion",{mode}).filter(r=>+r.t>=11), ref=get("motion",{mode:"shaft"}).filter(r=>+r.t>=11)
     const read=pick("visible",{case:"tuned",mode}), q=pick("ebb",{mode,rule:"budget",pitch})
@@ -3769,7 +3769,7 @@ function receipt(){
     set("readings",mark(done?"live":"hot","Ebb  /  "+q.client.replace("+"," → "),headline)+
        book([["Shared prefix",p.prefix+" / "+p.rows,equal?"live":""],["Shaft at cut",fmt(p.shaft,7)],["Left stroke",time(p.stroke),done?"live":"hot"],["Right receipt",when(read.budget)],["Energy back from L",fmt(p.reflected,7)],["Right input to Ebb",q.wire.replace("+"," → ")]])+
        `<p>${({shaft:"The resistance pays the fee and turns the shaft. The spring light is needed for the crossing.",idle:"The same fee is paid. The rest of the resistance work becomes heat. Every local sample still matches the working load.",heat:"All resistance work heats the bath. The fee now comes only from the lamp. A pulse still comes back.",clutch:"The first completed stroke disengages the damper. Its movement changes before the bill can be reconstructed.",held:"The right spring is held. Even spending the remaining lamp energy cannot finish the left stroke."})[mode]}</p>`)
-    notes("Whose word is a receipt?", "Ebb acts on one work claim and a tick of the sender’s dial. Earlier expiry can start a copy before the claim arrives. Waiting longer also accepts the idle load. The two streams agree on all 32,768 samples when the fee is paid in both worlds.",[["Observer contract","OBSERVER.md"],["Full accounts","posts.csv"],["Process runs","ebb.csv"]])
+    notes("Whose word is a receipt?", "The budget reader sends Ebb one work claim and a tick at the selected pitch of the sender’s dial. Earlier expiry can start a copy before the claim arrives. Waiting longer also accepts the idle load. The two streams agree on all 32,768 samples when the fee is paid in both worlds.",[["Observer contract","OBSERVER.md"],["Full accounts","posts.csv"],["Process runs","ebb.csv"]])
   }
   $("route").onchange=e=>{mode=e.target.value;draw()}
   choose("wait",v=>{pitch=v;draw()})
@@ -3973,10 +3973,13 @@ function chime(){
     s+=text(11,365,"1.25","minor")+text(W-11,365,"4.00","minor","end")
     paint(374,"Work in stroke units and the two output patterns over 45 intervals",s,[[C.mint,"Long"],[C.brass,"Short"],[C.blue,"Both"],[C.muted,"Grey · neither"],[C.ink,"╱  open"]])
     set("caption","At 1,024 strips per unit, the map uses ++ and +−. The thin white extension gives every remaining joule to the load. The two map rows sweep the gap in steps of 1/16. Swapping both signs exchanges the input arms.")
+    const baseline=gap===2.25&&gain==="1"
+    const without=baseline?["long","short"].map(k=>job(k,"dump",signs).bound==="2"):null
+    const control=baseline?("<p>Divert both returns at 2,048 strips per unit. "+(without.every(Boolean)?"Both loads fire.":"Neither load fires.")+"</p>"):""
     const note=working?"The selected rail matches the sign relation.":q.signal==="both"?"Both jobs happened. The physical device has no arbiter.":q.signal==="none"?"Silence emits no answer.":q.settled==="false"?"The other rail could still fire.":"The wrong rail has earned the price."
     set("readings",mark(working?"live":"hot","Input  /  "+(a?"same":"different"),signal(q.signal)+".")+
       book([["Work · long",fmt(q.long,7)],["Work · short",fmt(q.short,7)],["Two prices",fmt(2/128,6)],["Settled signal",q.settled==="true"?"yes":"open"],["Process at 2,048",live?live.signal.replace("+"," → "):"untested"]])+
-      `<p>${note}</p><p>Each bearing receives its own paid drive. No screen, recharging instruction or vote passes between them.</p>`)
+      `<p>${note}</p>${control}<p>Each bearing receives its own paid drive. No screen, recharging instruction or vote passes between them.</p>`)
     notes("A narrow alphabet.","At unit gain and interval 2.25, the long catch fires alone for matching signs and the short one for different signs. With different signs try 1.5, 2.5, then the original setting. The same apparatus can choose wrongly, fire twice or remain quiet.",[["Device and limits","CHIME.md"],["All settings","scan.csv"],["Process runs","catch.csv"]])
   }
   choose("combo",v=>{signs=v;draw()})
