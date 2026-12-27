@@ -333,6 +333,7 @@ pub struct Lap {
     pub next: Circuit,
     pub turn: f64,
     pub back: Ray,
+    pub hammer_on_arrival: Body,
     pub seated_on_arrival: bool,
     pub record: Record,
     pub residual: f64,
@@ -342,17 +343,25 @@ impl Circuit {
     pub fn start(road: Road) -> Result<(Self, Exchange)> {
         let tx = road.ray(Direction::Left).emit(road.rig.hammer())?;
         road.ordered()?;
-        let state = Self {
-            wave: Road {
-                rig: road.rig.kick(tx.impulse),
-                ..road
-            },
-        };
+        let state = Self::from_section(Road {
+            rig: road.rig.kick(tx.impulse),
+            ..road
+        })?;
         check(
             state.energy() - road.energy_in_bodies() - tx.cost,
             state.momentum() - road.momentum(),
         )?;
         Ok((state, tx))
+    }
+    /// Resume a left-going packet already paid for at the hammer.
+    /// This section carries neither an event number nor an earlier cost.
+    /// As in a fresh launch, the first flight must have an accessible end.
+    pub fn from_section(wave: Road) -> Result<Self> {
+        wave.ordered()?;
+        wave.rig.validate()?;
+        wave.ray(Direction::Left)
+            .to_end(wave.rig.hammer().x, wave.end)?;
+        Ok(Self { wave })
     }
     pub fn section(self) -> Road {
         self.wave
@@ -367,13 +376,11 @@ impl Circuit {
         let c = crossing(self.wave, Route::Free)?;
         let r = c.before.rig;
         let tx = c.reflected.reflect(r.hammer())?;
-        let next = Self {
-            wave: Road {
-                rig: r.kick(tx.impulse),
-                energy: tx.outgoing.ok_or("missing wave")?.energy,
-                ..c.before
-            },
-        };
+        let next = Self::from_section(Road {
+            rig: r.kick(tx.impulse),
+            energy: tx.outgoing.ok_or("missing wave")?.energy,
+            ..c.before
+        })?;
         let residual = self.energy() - next.energy() - c.record.energy_out();
         let momentum_error = next.momentum() - self.momentum();
         check(residual, momentum_error)?;
@@ -381,6 +388,7 @@ impl Circuit {
             next,
             turn: c.outbound,
             back: c.reflected,
+            hammer_on_arrival: r.hammer(),
             seated_on_arrival: r.seated(),
             record: c.record,
             residual,

@@ -143,7 +143,81 @@ fn orbit(dir: &Path) -> Fallible {
     }
     w.finish()
 }
+
+/// Intervene only between laps. Use each original outgoing state,
+/// then change the distance to the die independently of the optical span.
+/// An isolated change of position leaves both budgets unchanged here.
+fn crossed(dir: &Path) -> Fallible {
+    use aether_keel::bench::Lap;
+    let mut w = table(dir, "crossed", "mode,source,die,span,gap,total,p,incident,back,turn,period,blows,work,incoming_v,next,energy_error,momentum_error")?;
+    let first = |l| -> Fallible<_> { Ok(Circuit::start(stroke(l as f64 / 64.))?.0.lap()?.next) };
+    let states = [first(111)?, first(112)?];
+    let solve = |i: usize, j: usize, span: f64| -> Fallible<(Circuit, Lap)> {
+        let mut s = states[i].section();
+        if i != j {
+            s.rig.die.x = s.rig.hammer().x + states[j].section().rig.gap();
+        }
+        if span != s.length() {
+            s.end.x = s.rig.hammer().x - span;
+        }
+        let start = Circuit::from_section(s)?;
+        assert_eq!(start.energy(), states[i].energy());
+        assert_eq!(start.momentum(), states[i].momentum());
+        Ok((start, start.lap()?))
+    };
+    let mut record = |mode: &str, i, j, span| -> Fallible {
+        let (start, lap) = solve(i, j, span)?;
+        let road = start.section();
+        let hits = lap.record.events(Stop::Die);
+        let after = lap.next.section();
+        let speed = lap.hammer_on_arrival.v;
+        row!(w;mode,111+i,111+j,f(road.length()),f(road.rig.gap()),f(start.energy()),f(start.momentum()),
+             f(road.energy),f(lap.back.energy),f(lap.turn),f(lap.record.duration),
+             lap.record.events(Stop::Die).count(),f(hits.map(|x|x.loss).sum()),f(speed),f(after.energy),f(lap.residual),f(lap.momentum_error));
+        Ok(())
+    };
+    for (i, state) in states.iter().enumerate() {
+        for j in 0..2 {
+            record("cross", i, j, state.section().length())?;
+        }
+    }
+
+    // Can a different mirror position on the missed trajectory reproduce
+    // one final reading of the actual short hit? Search the two channels
+    // separately. The original time and energy never enter the evolution.
+    let target = states[0].lap()?;
+    for mode in ["energy", "time"] {
+        let error = |x| -> Fallible<f64> {
+            let (_, lap) = solve(1, 1, x)?;
+            assert!(lap.record.events(Stop::Die).next().is_none());
+            Ok(if mode == "energy" {
+                target.next.section().energy - lap.next.section().energy
+            } else {
+                lap.record.duration - target.record.duration
+            })
+        };
+        let mut lo = states[0].section().length() - 1. / 64.;
+        let mut hi = states[1].section().length();
+        assert!(error(lo)? < 0. && error(hi)? > 0.);
+        for _ in 0..64 {
+            let mid = (lo + hi) * 0.5;
+            if mid == lo || mid == hi {
+                break;
+            }
+            if error(mid)? < 0. {
+                lo = mid
+            } else {
+                hi = mid
+            }
+        }
+        assert!(error(hi)?.abs() < 1e-13);
+        record(mode, 1, 1, hi)?;
+    }
+    w.finish()
+}
+
 pub fn run(dir: &Path) -> Fallible {
+    crossed(dir)?;
     weld(dir)?;
     shifts(dir)?;
     orbit(dir)

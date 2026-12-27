@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 use aether_keel::{
-    bench::{expose, launch, stroke},
+    bench::{expose, launch, stroke, Circuit},
     fixtures::{apply, ask, prepare, prepare_road, receipt, scale, termination},
     mechanics::Stop,
     release::release,
@@ -14,6 +14,7 @@ keel retry PREPARATION ENERGY    # replay using stdin from ebb standby 1
 keel exchange PREPARATION ENERGY # send two energies, await one decision
 keel wave PREPARATION RATE
 keel stroke ROUTE LENGTH [light]
+keel orbit LENGTH LAPS [light]
 keel scale LEFT RIGHT LEFT_DISTANCE
 PREPARATION = toward | away | drift | aligned
 ROUTE = free | scheduled | ghost | clamped | diverted | absorbed";
@@ -88,6 +89,7 @@ fn run(args: &[&str]) -> Result<()> {
         ["wave", name, n] => {
             let (mut road, _) = prepare_road(name, 128, 0.)?;
             road.end.mass = 1. / 64.;
+            road.energy = 0.;
             release(road, rate(n)?, |[x, y]| println!("{x} {y}"))?;
         }
         ["stroke", route, l] | ["stroke", route, l, "light"] => {
@@ -111,6 +113,34 @@ fn run(args: &[&str]) -> Result<()> {
                 for e in v.record.contacts {
                     println!("{:?} {:.12} {:.12}", e.kind, e.at, e.loss)
                 }
+            }
+        }
+        ["orbit", length, count] | ["orbit", length, count, "light"] => {
+            let laps = count
+                .parse::<usize>()
+                .ok()
+                .filter(|k| (1..=32).contains(k))
+                .ok_or("expected a lap count between 1 and 32")?;
+            let (mut state, _) = Circuit::start(stroke(number(length)?))?;
+            for i in 1..=laps {
+                let lap = state.lap()?;
+                if args.len() == 4 {
+                    println!(
+                        "{} {} {}",
+                        state.section().energy,
+                        lap.back.energy,
+                        lap.next.section().energy
+                    );
+                } else {
+                    println!(
+                        "lap={i} period={:.12} span={:.12} outgoing={:.12} strokes={}",
+                        lap.record.duration,
+                        lap.next.section().length(),
+                        lap.next.section().energy,
+                        lap.record.events(Stop::Die).count()
+                    );
+                }
+                state = lap.next;
             }
         }
         ["scale", l, r, d] => {

@@ -340,6 +340,43 @@ fn closing_the_exit_exposes_a_second_difference() -> Result<()> {
 }
 
 #[test]
+fn change_only_the_die_after_the_first_lap() -> Result<()> {
+    use aether_keel::bench::Circuit;
+    let one = |l| Ok::<_, &'static str>(Circuit::start(stroke(l as f64 / 64.))?.0.lap()?.next);
+    let short = one(111)?;
+    let long = one(112)?;
+    let mut outgoing = vec![];
+    for start in [short, long] {
+        let mut at = vec![];
+        for reference in [short, long] {
+            let mut wave = start.section();
+            wave.rig.die.x = wave.rig.hammer().x + reference.section().rig.gap();
+            let resumed = Circuit::from_section(wave)?;
+            assert_eq!(start.energy(), resumed.energy());
+            assert_eq!(start.momentum(), resumed.momentum());
+            let x = resumed.lap()?;
+            assert_eq!(
+                x.record.events(Stop::Die).count(),
+                usize::from(reference.section().length() == short.section().length())
+            );
+            outgoing.push(x.next.section().energy);
+            at.push(x);
+        }
+        assert_eq!(at[0].turn, at[1].turn);
+        assert_eq!(at[0].back, at[1].back);
+        assert!(at[0].hammer_on_arrival.v < at[1].hammer_on_arrival.v);
+        assert!(at[0].record.duration < at[1].record.duration);
+        assert!(at[0].next.section().energy > at[1].next.section().energy);
+    }
+    // A miss on the shorter span still outshines a hit on the longer one.
+    assert!(outgoing[1] > outgoing[2]);
+    let mut empty = short.section();
+    empty.energy = 0.;
+    assert!(Circuit::from_section(empty).is_err());
+    Ok(())
+}
+
+#[test]
 fn a_closed_road_can_lose_light_without_useful_work() -> Result<()> {
     let mut r = stroke(8.);
     r.energy = 1. / 128.;

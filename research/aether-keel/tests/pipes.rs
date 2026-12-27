@@ -36,6 +36,34 @@ fn no_labels_in_optical_streams() {
 }
 
 #[test]
+fn one_more_lap_separates_the_optical_triples() {
+    let short = run(&["orbit", "1.734375", "3", "light"], "");
+    let long = run(&["orbit", "1.75", "3", "light"], "");
+    assert!(short.0 && long.0);
+    let a: Vec<_> = short.1.lines().collect();
+    let b: Vec<_> = long.1.lines().collect();
+    assert_eq!((a.len(), b.len()), (3, 3));
+    assert_eq!(a[0], b[0]);
+    assert_ne!(a[1], b[1]);
+    for data in [a, b] {
+        for l in &data {
+            assert_eq!(l.split_whitespace().count(), 3);
+            assert!(l.split_whitespace().all(|s| s.parse::<f64>().unwrap() > 0.));
+        }
+        for pair in data.windows(2) {
+            assert_eq!(
+                pair[0].split_whitespace().last(),
+                pair[1].split_whitespace().next()
+            );
+        }
+    }
+    let fourth = run(&["orbit", "1.75", "4", "light"], "");
+    assert!(!fourth.0);
+    assert_eq!(fourth.1, long.1);
+    assert!(!run(&["orbit", "1.75", "0"], "").0);
+}
+
+#[test]
 fn the_client_sees_two_energies() {
     let mut all = String::new();
     for (name, e, tag, total) in [
