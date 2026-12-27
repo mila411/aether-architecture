@@ -179,3 +179,12 @@ dependencies = [
  "aether-crease",
  "aether-ebb",
 ]
+
+[[package]]
+name = "aether-yoke"
+version = "0.1.0"
+dependencies = [
+ "aether-ebb",
+ "aether-reed",
+ "aether-shuttle",
+]
