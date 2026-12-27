@@ -34,12 +34,20 @@ pub struct Mount {
 
 impl Mount {
     pub fn make(self, n: usize) -> Result<Circuit> {
+        self.start(n, Motion::default())
+    }
+    /// A prepared body on two empty guide legs. Only the initial data differ.
+    pub fn start(self, n: usize, state: Motion) -> Result<Circuit> {
         self.end.scatter(0.)?;
+        let contact = self.law.contact()?;
+        if !contact.valid_motion(state) {
+            return Err("invalid initial motion");
+        }
         Ok(Circuit {
             h: width(n)?,
-            contact: self.law.contact()?,
+            contact,
             end: self.end,
-            state: Motion::default(),
+            state,
             out: Line::new(n, self.length)?,
             back: Line::new(n, self.length)?,
         })

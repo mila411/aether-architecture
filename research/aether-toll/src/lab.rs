@@ -91,6 +91,8 @@ pub struct Event {
 }
 #[derive(Default, Debug)]
 pub struct Trial {
+    /// Stored at launch, outside the incoming power integral.
+    pub initial: f64,
     pub book: Account,
     pub strikes: Vec<Event>,
     pub seats: Vec<Event>,
@@ -107,7 +109,15 @@ impl Trial {
     }
     pub fn residual(&self) -> f64 {
         let b = &self.book;
-        b.input - b.out - b.far - b.screen - b.seat - b.die - b.drag - b.spread - self.live()
+        self.initial + b.input
+            - b.out
+            - b.far
+            - b.screen
+            - b.seat
+            - b.die
+            - b.drag
+            - b.spread
+            - self.live()
     }
     pub fn bounded(&self, law: crate::contact::Material) -> bool {
         self.live() + self.book.defect + self.residual().abs() + 1e-10 < law.lift()
@@ -144,6 +154,18 @@ pub fn screened(
     until: f64,
     drive: &[Pulse],
     pass: impl Fn(f64) -> bool,
+    save: impl FnMut(f64, Sample),
+) -> Result<Trial> {
+    prepared(spec, n, Motion::default(), until, drive, pass, save)
+}
+
+pub fn prepared(
+    spec: Mount,
+    n: usize,
+    start: Motion,
+    until: f64,
+    drive: &[Pulse],
+    pass: impl Fn(f64) -> bool,
     mut save: impl FnMut(f64, Sample),
 ) -> Result<Trial> {
     let h = width(n)?;
@@ -153,8 +175,11 @@ pub fn screened(
     for lamp in drive {
         lamp.validate(n, until)?;
     }
-    let mut machine = spec.make(n)?;
-    let mut r = Trial::default();
+    let mut machine = spec.start(n, start)?;
+    let mut r = Trial {
+        initial: spec.law.energy(start),
+        ..Trial::default()
+    };
     let first = drive.iter().map(|p| p.at).min_by(f64::total_cmp);
     for j in 0..(until / h) as usize {
         let t = h * j as f64;
@@ -178,7 +203,7 @@ pub fn screened(
     r.flight = machine.energy_in_flight();
     if !(r.residual().abs() < 1e-9
         && r.book.defect < 1e-9
-        && r.book.residual(r.stored).abs() < 1e-9)
+        && (r.initial + r.book.residual(r.stored)).abs() < 1e-9)
     {
         return Err("lost energy in the side road");
     }

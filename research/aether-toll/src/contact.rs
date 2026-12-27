@@ -178,13 +178,16 @@ impl Contact {
     pub fn material(&self) -> Material {
         self.law
     }
+    pub(crate) fn valid_motion(&self, p: Motion) -> bool {
+        (0.0..=self.law.throw).contains(&p.x)
+            && p.v.abs() <= 64.
+            && !(p.x == 0. && p.v < 0. || p.x == self.law.throw && p.v > 0.)
+    }
     pub fn advance(&self, mut p: Motion, input: [f64; 2], h: f64) -> Result<Strip> {
         let m = self.law;
         if !((1. / 4096. ..=1. / 64.).contains(&h)
             && input.iter().all(|x| x.abs() <= 32.)
-            && (0.0..=m.throw).contains(&p.x)
-            && p.v.abs() <= 64.
-            && !(p.x == 0. && p.v < 0. || p.x == m.throw && p.v > 0.))
+            && self.valid_motion(p))
         {
             return Err("invalid striker input");
         }

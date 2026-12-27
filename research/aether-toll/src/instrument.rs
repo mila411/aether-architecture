@@ -1,7 +1,7 @@
 //! The sources are prepared outside the receiver. A query is a paid
 //! pulse launched alongside the writing light, on a longer guide.
 use crate::{
-    contact::Material,
+    contact::{Material, Motion},
     lab::Pulse,
     loopback::{End, Mount},
     width, Line, Result,
@@ -35,6 +35,30 @@ pub fn cavity() -> Mount {
         length: ROUND / 2.,
         end: End::Clamp,
     }
+}
+
+/// Observation cut shared by both run modes and the independent audit.
+pub const TWIN_HORIZON: usize = 128;
+
+/// Two launch states with the same energy, separated by the sign of velocity.
+/// They share every port and boundary after launch.
+pub fn twins(toward_die: bool) -> (Mount, Motion, Pulse) {
+    let law = Material {
+        mass: 1. / 64.,
+        throw: 1. / 128.,
+        side: 2.,
+        ..Material::default()
+    };
+    let spec = Mount {
+        law,
+        length: 2.,
+        end: End::Load(31.),
+    };
+    let initial = Motion {
+        x: 3. / 512.,
+        v: if toward_die { 4. } else { -4. },
+    };
+    (spec, initial, Pulse::new(0., 1. / 64., -8.))
 }
 
 pub const WORDS: [&str; 3] = ["++", "-+", "--"];

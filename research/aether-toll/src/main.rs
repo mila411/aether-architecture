@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 use aether_toll::{
-    instrument::{alarm, cavity, feed, repeat, touch},
+    instrument::{alarm, cavity, feed, repeat, touch, twins, TWIN_HORIZON},
     lab::{run, Pulse},
     loopback::End,
     observer::{Arrest, Eye, Light, Preparation, Scene, UNTIL},
@@ -9,7 +9,7 @@ use aether_toll::{
 use std::io::{self, BufRead, BufReader, BufWriter, Write};
 use std::process::{Command, Stdio};
 
-const HELP:&str="toll run repeat|dump|alarm|veto N | launch WORD DELAY N | strike N | field N | arrest | touch WORD N PRIOR PHASE | feel | expose HISTORY N START | listen | retry HISTORY N START";
+const HELP:&str="toll run repeat|dump|alarm|veto N | twin toward|away N light|blows | launch WORD DELAY N | strike N | field N | arrest | touch WORD N PRIOR PHASE | feel | expose HISTORY N START | listen | retry HISTORY N START";
 fn number<T: std::str::FromStr>(s: &str) -> Result<T> {
     s.parse().map_err(|_| "bad argument")
 }
@@ -126,6 +126,26 @@ fn dispatch() -> Result<()> {
             }
             let (x, energy) = r.before_return.ok_or("no return section")?;
             emit(&mut w,&format!("first_seat={:?} before_return=({},{}) flight={:.10} live={:.9} bounded={} residual={:.2e}",r.seats.first().map(|e|e.time),x.x,x.v,energy,r.live(),r.bounded(spec.law),r.residual()))?;
+        }
+        ["twin", direction @ ("toward" | "away"), n, mode @ ("light" | "blows")] => {
+            let (spec, start, pulse) = twins(*direction == "toward");
+            let n = number(n)?;
+            let mut cell = spec.start(n, start)?;
+            let h = width(n)?;
+            for i in 0..TWIN_HORIZON * n {
+                let t = i as f64 * h;
+                let strip = cell.step(pulse.at(t))?;
+                if *mode == "light" {
+                    let [a, r] = strip.incident;
+                    let [b, s] = strip.step.out;
+                    writeln!(w, "{a:e} {r:e} {b:e} {s:e}").map_err(|_| "light output failed")?;
+                } else if let Some(hit) = strip.step.die {
+                    emit(
+                        &mut w,
+                        &format!("strike {:.12} energy {:.12}", t + hit.offset, hit.energy),
+                    )?;
+                }
+            }
         }
         ["launch", word, delay, n] => feed(number(n)?, word, number(delay)?, |x| {
             writeln!(w, "{x:e}").map_err(|_| "launch failed")

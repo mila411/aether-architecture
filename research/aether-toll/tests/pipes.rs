@@ -118,3 +118,22 @@ fn a_reader_gets_one_final_lap_in_every_world() {
         assert_eq!(!answer.is_empty(), expect);
     }
 }
+
+#[test]
+fn the_four_channels_match_but_the_dies_disagree() {
+    let pair = |v: &str, n: &str, mode: &str| {
+        let (ok, s) = run(&["twin", v, n, mode], &[]);
+        assert!(ok);
+        s
+    };
+    let a = pair("toward", "128", "light");
+    assert_eq!(a.lines().count(), 128 * 128);
+    assert!(a.lines().all(|r| r.split_whitespace().count() == 4));
+    assert!(a == pair("away", "128", "light"));
+    assert!(pair("toward", "256", "light") != pair("away", "256", "light"));
+    let both = pair("toward", "128", "blows");
+    let one = pair("away", "128", "blows");
+    assert_eq!((both.lines().count(), one.lines().count()), (2, 1));
+    assert_eq!(both.lines().last(), one.lines().next());
+    assert!(!run(&["twin", "sideways", "128", "light"], &[]).0);
+}
