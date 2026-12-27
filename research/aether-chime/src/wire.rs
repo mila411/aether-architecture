@@ -50,6 +50,7 @@ pub enum Rule {
     Change,
     Bill,
     Need,
+    Budget,
 }
 pub fn rule(name: &str) -> Result<Rule> {
     match name {
@@ -57,7 +58,8 @@ pub fn rule(name: &str) -> Result<Rule> {
         "change" => Ok(Rule::Change),
         "bill" => Ok(Rule::Bill),
         "need" => Ok(Rule::Need),
-        _ => Err("use echo, change, bill or need"),
+        "budget" => Ok(Rule::Budget),
+        _ => Err("use echo, change, bill, need or budget"),
     }
 }
 pub struct Meter {
@@ -99,6 +101,7 @@ impl Meter {
                 Rule::Change => r.change(),
                 Rule::Bill => r.paid(),
                 Rule::Need => r.necessary(),
+                Rule::Budget => r.budget(),
                 Rule::Echo => unreachable!(),
             }
         };

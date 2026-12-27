@@ -14,6 +14,7 @@ fn six_wave_components_recover_only_the_visible_prefix() -> Result<()> {
             let p = Arm { route, ..tuned() }.run(&lamps, |_, s| history.push(s))?;
             let mut reader = Reader::new(n, Calibration::default())?;
             let mut claim = None;
+            let mut budget = false;
             let mut change = None;
             for (i, s) in history.iter().enumerate() {
                 let r = reader.hear(s.right)?;
@@ -32,6 +33,7 @@ fn six_wave_components_recover_only_the_visible_prefix() -> Result<()> {
                     assert!((r.bill.unwrap() - old.hands.bill[0]).abs() < 1e-9);
                     assert!((r.travel.unwrap() - old.hands.bill[0]).abs() < 1e-9);
                 }
+                budget |= r.budget();
                 if r.change() {
                     change.get_or_insert(i);
                 }
@@ -42,6 +44,7 @@ fn six_wave_components_recover_only_the_visible_prefix() -> Result<()> {
             }
             assert_eq!(change.is_some(), route == Route::Clutch);
             assert_eq!(claim.is_some(), route != Route::Heat);
+            assert_eq!(budget, route != Route::Heat);
             if let Some(date) = p.hands.stroke[0] {
                 assert_eq!(
                     claim.unwrap() + 1,
@@ -93,6 +96,7 @@ fn a_wrong_trip_can_imitate_a_clutch() -> Result<()> {
         let r = bad.hear(s)?;
         change |= r.change();
         assert!(!r.necessary());
+        assert!(!r.budget());
     }
     assert!(change);
     assert!(Reader::new(

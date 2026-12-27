@@ -9,7 +9,7 @@ use aether_chime::{
 };
 use std::io::{self, BufRead, BufWriter, Read, Write};
 
-const USAGE:&str="chime arm|expose MODEL ROUTE N | read MODEL N echo|change|bill|need PITCH | duet|line ++|+-|-+|-- GAP GAIN N | catch";
+const USAGE:&str="chime arm|expose MODEL ROUTE N | read MODEL N echo|change|bill|need|budget PITCH | duet|line ++|+-|-+|-- GAP GAIN N | catch";
 fn num<T: std::str::FromStr>(s: &str) -> Result<T> {
     s.parse().map_err(|_| "invalid number")
 }

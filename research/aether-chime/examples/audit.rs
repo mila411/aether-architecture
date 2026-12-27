@@ -276,7 +276,7 @@ fn replay() -> Result<()> {
         arm::Light,
         listen::{Calibration, Reader},
     };
-    println!("n,mode,read,paid,need,change,peak,mismatch,bill,loss");
+    println!("n,mode,read,paid,need,change,peak,mismatch,bill,loss,budget,discrepancy,base");
     for n in [256, 512, 1024, 2048, 4096] {
         let lamps = Lamps::new(n)?;
         for mode in ["shaft", "idle", "heat", "held", "clutch"] {
@@ -287,6 +287,8 @@ fn replay() -> Result<()> {
             let mut reader = Reader::new(n, Calibration::default())?;
             let (mut paid, mut need, mut change) = (0, 0, 0);
             let mut end = Default::default();
+            let mut budget = 0;
+            let mut base = None;
             for (i, sample) in data.iter().enumerate() {
                 end = reader.hear(*sample)?;
                 if paid == 0 && end.paid() {
@@ -295,17 +297,21 @@ fn replay() -> Result<()> {
                 if need == 0 && end.necessary() {
                     need = i + 1;
                 }
+                if budget == 0 && end.budget() {
+                    budget = i + 1;
+                    base = end.without();
+                }
                 if change == 0 && end.change() {
                     change = i + 1;
                 }
             }
             println!(
-                "{n},{mode},{},{paid},{need},{change},{:.9e},{:.9e},{:.12},{:.12}",
+                "{n},{mode},{},{paid},{need},{change},{:.9e},{:.9e},{:.12},{:.12},{budget},{:.9e},{}",
                 data.len(),
                 end.peak_defect,
                 end.mismatch,
                 end.bill.unwrap(),
-                end.removed
+                end.removed,end.discrepancy,base.map_or("-".into(),|b|format!("{b:.12}"))
             );
         }
     }

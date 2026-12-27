@@ -164,6 +164,8 @@ pub struct Estimate {
     pub bill: Option<f64>,
     pub travel: Option<f64>,
     pub peak_defect: f64,
+    /// Absolute disagreement of the two bill meters, in shaft units.
+    pub discrepancy: f64,
     /// Measured net extraction at the latest visible far contact.
     pub removed: f64,
     /// Extraction delayed to coincide with the visible bill.
@@ -190,6 +192,22 @@ impl Estimate {
             && self
                 .without()
                 .is_some_and(|base| (0.0..STROKE - MARGIN).contains(&base))
+    }
+    /// Exploratory second reader. Charge every disagreement to the
+    /// work budget, without allowing opposite signs to cancel. This is
+    /// a consistency test. Shared bias can still fool both estimates.
+    pub fn budget(self) -> bool {
+        let (Some(bill), Some(travel), Some(base)) = (self.bill, self.travel, self.without())
+        else {
+            return false;
+        };
+        let gap = self.discrepancy;
+        self.released > 0.
+            && self.aligned > 0.
+            && gap < MARGIN
+            && bill.min(travel) * STROKE / COST - gap >= STROKE
+            && base >= gap
+            && base + gap < STROKE - MARGIN
     }
     pub fn paid(self) -> bool {
         self.bill.is_some_and(|b| b >= COST)
@@ -270,7 +288,9 @@ impl Reader {
             if !(0.0..=2.).contains(&dose) {
                 return Err("inverse report out of range");
             }
-            r.peak_defect = r.peak_defect.max((bill[0] - dose).abs());
+            let difference = (bill[0] - dose).abs();
+            r.peak_defect = r.peak_defect.max(difference);
+            r.discrepancy += h * difference * STROKE / COST;
             *r.bill.as_mut().ok_or("missing report meter")? += h * dose;
             *r.travel.as_mut().ok_or("missing travel meter")? += h * bill[0];
         }
