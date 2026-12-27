@@ -2,7 +2,7 @@
 
 [Reproduction](README.md#reproduction) · [Checks](CHECKS.md) · [Generation code](../../research/aether-keel/examples/keel_measure/main.rs)
 
-Twenty-three tables contain 9,499 data rows. All units are dimensionless. `n` is samples per unit for the wave ports and steps per unit in the independent audit. `NA` denotes an absent event, a quantity outside the indicated branch or a result the law could not supply. It never awards a zero. Work counts use positive-energy die contacts. Seat landings count separately. A time measured from emission has no encoded wall-clock latency.
+Twenty-four tables contain 9,709 data rows. All units are dimensionless. `n` is samples per unit for the wave ports and steps per unit in the independent audit. `NA` denotes an absent event, a quantity outside the indicated branch or a result the law could not supply. It never awards a zero. Work counts use positive-energy die contacts. Seat landings count separately. A time measured from emission has no encoded wall-clock latency.
 
 ## Lost records and returning motion
 
@@ -47,7 +47,10 @@ For the length sweeps, `return_energy` has left the far end. `escaped` leaves th
 | [scale](scale.csv) | 176 | Sixteen ordered pairs, eleven left placements. The right placement is one. `x,v` describe the reader at final receipt. A subsequent pilot has its own cost. |
 | [bias](bias.csv) | 144 | Same ordered pairs with nine source skews at equal placement and fixed total emitted energy. |
 | [pilots](pilots.csv) | 144 | Same ordered pairs, two successive questions from the same free lamp, each at one arm energy divided by `divisor`. The second time is the duration of that second trip. |
+| [relay](relay.csv) | 210 | [Four rays](RELAY.md) with two free mirrors. `span` is the initial half span and `shift` the mirror midpoint. `base_*` describes the write pair alone. `x,v` are sampled at the last absorption of the full run. `left,right` are the outgoing energies. |
 | [price](price.csv) | 56 | Four histories, fourteen probe energies. `probe` and `after` in the status identify the failure stage. `stable` checks separation of the die and seated pair only. |
 | [standby](standby.csv) | 5 | A live rig and two separate client processes. `prior`, `probe`, `copy` and `tail` are physical counts. `extra_cost` is the price of the copy only. |
+
+For `relay` the `shift` series has 100 rows. The 64 `limit` placements differ from one by $2^{-k}$. The 14 `power` runs use $2^{-k}$ per read packet. The 14 `delay` runs change the mirror half span. In 18 `overlap` runs the reflections are between the writes, straddle the last write or follow both for `k` of 0, 1 or 2 respectively. In other series `k` defaults to zero. The 17 undefined coincidences preserve the separate write-only result.
 
 The 336 inquiry attempts include 254 successful evaluations, 39 sustained contacts, 36 exhausted guide intervals and seven cases outside the subluminal pulse sector. Of 56 price trials, 20 reach the final cut. The 36 unresolved prices carry no total. Even when a follow-up fails, a completed first reading remains in the table.

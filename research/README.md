@@ -24,7 +24,7 @@ e=target/release/ebb
 
 The two shell replays finish with zero and two useful blows. The [live process trial](../docs/keel/BALANCE.md#the-client) keeps the apparatus running across the decision. On the last two lines the reader stops at opposite displacements. Compare [one shot with two half shots](../docs/keel/BALANCE.md#one-shot-and-two-half-shots).
 
-[Observe](../docs/keel/index.html#flight) · [Prior protocol](../docs/keel/PROTOCOL.md) · [Reach of a second blow](../docs/keel/FLIGHT.md) · [Close the exit](../docs/keel/CIRCUIT.md) · [Reproduce all 23 tables](../docs/keel/README.md#reproduction)
+[Observe](../docs/keel/index.html#flight) · [Prior protocol](../docs/keel/PROTOCOL.md) · [Reach of a second blow](../docs/keel/FLIGHT.md) · [Close the exit](../docs/keel/CIRCUIT.md) · [Four rays leave together](../docs/keel/RELAY.md) · [Reproduce all 24 tables](../docs/keel/README.md#reproduction)
 
 ## Construction 29 · Whose second blow?
 

@@ -48,6 +48,14 @@ Both answers were good. The first question [had turned the reader around](../kee
 
 There is a modest economy in this failure. For a free reflecting body illuminated repeatedly from one side, each shot increments $(c+v)^2$ by $4E/m$. In 128 comparisons the final velocity after two half shots agreed with the velocity after one whole shot to within $9\times10^{-19}$. The individual replies remembered a partition the final velocity had lost.
 
+## Four rays leave together
+
+We could see where the balance had stopped. Could the light?
+
+We sent the light for reading at the same time as the light for writing. Two paths ended at free mirrors. On the way back they found the reader at rest, a small distance from where it had begun. The nearer ray struck first and set the reader moving towards the other one. The [brighter outgoing ray](../keel/RELAY.md) went to the side that had written first.
+
+Shift both mirrors and the answer can reverse. Bring them closer and the reading can begin during the write. At one mass the reader turned around twice without changing the energy of either ray. It came to rest a little short of where it would have stopped if we had left it alone.
+
 ## What remains supplied
 
 We specified a travelling pressure mode, differential ports, the rails and the admission of light into a particular port. In the open experiment the second reflection escapes. [Close that exit](../keel/CIRCUIT.md) and the two outgoing energies separate on lap two. At a fixed span the extra blow gives more light. [Exchange the gaps](../keel/CIRCUIT.md#move-only-one-body) and a miss can outshine a hit. On lap four in the original pair the hammer, die and seat meet together. Our law runs out of answers. The comparison begins with a balanced split. We even specified what it means for a hammer to meet a surface. Those choices are still doing work for us.

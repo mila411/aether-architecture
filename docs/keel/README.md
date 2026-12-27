@@ -1,6 +1,6 @@
 # Keel · A memory in recoil
 
-[Open the observatory](index.html) · [Research note](../notes/ETHER_KEEL.md) · [Protocol before the runs](PROTOCOL.md) · [Rust](../../research/aether-keel/src/lib.rs) · [23 tables](TABLES.md)
+[Open the observatory](index.html) · [Research note](../notes/ETHER_KEEL.md) · [Protocol before the runs](PROTOCOL.md) · [Rust](../../research/aether-keel/src/lib.rs) · [24 tables](TABLES.md)
 
 A hammer fires a ray away from a die. Launch recoil delivers a blow. The hammer lands back on its seat. The seat keeps travelling.
 
@@ -25,6 +25,8 @@ Let the [outgoing light return once more](CIRCUIT.md). The energies separate on 
 
 **A balance works.** Put a free reader between two copies. Two equal returns arriving at different times leave it at rest in a new position. Different returns can keep it moving in the same direction even if their arrival order reverses. A pilot ray can read the motion and changes it. The construction compares physical states. It has no register of jobs.
 
+**The order can leave on light.** Launch both questions and both readout rays together. The [second pair](RELAY.md) can put the earlier arrival order back into the outgoing energies. In the middle of a write, two reflections can turn the reader around twice and leave no difference in the two energies.
+
 | Instrument | Try this | Read |
 |---|---|---|
 | [Flight](index.html#flight) | Select 111/64, then 112/64, at Return | [Four moving bodies](FLIGHT.md) |
@@ -35,6 +37,7 @@ Let the [outgoing light return once more](CIRCUIT.md). The energies separate on 
 | [Pulse](index.html#pulse) | At 16 move the end from −1 to −1.018 | [Light with no new lamp](MEMORY.md#the-unlit-encounter) |
 | [Probe](index.html#probe) | At wait 0.5 compare Toward with Drift, then Aligned | [A false history](MEMORY.md#an-inverse-preparation) |
 | [Balance](index.html#balance) | Choose Away twice and move one arm | [An order retained in position](BALANCE.md) |
+| [Relay](index.html#relay) | Select Overlap at 1/48, then Straddle | [Four rays leave together](RELAY.md) |
 | [Retry](index.html#retry) | Compare Away with Strong on Away | [Three processes](BALANCE.md#the-client) |
 
 ## Reproduction
@@ -59,6 +62,6 @@ rustc --edition=2021 tools/keel_room.rs -o "$out/room"
 "$out/room"
 ```
 
-The first checker compares 9,499 data rows, then tests the interpretation on both sets. The second checks seventeen embedded extracts. The [offline room](index.html) uses those Rust records without running a second simulation. [Checks and model boundary](CHECKS.md) cover the independent integration and the cases where contact remains undefined.
+The first checker compares 9,709 data rows, then tests the interpretation on both sets. The second checks eighteen embedded extracts. The [offline room](index.html) uses those Rust records without running a second simulation. [Checks and model boundary](CHECKS.md) cover the independent integration and the cases where contact remains undefined.
 
 [Previous construction · Toll](../toll/README.md) · [Observatory index](../index.html) · [Roadmap](../../ROADMAP.md)

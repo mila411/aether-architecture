@@ -29,7 +29,7 @@ k=target/release/keel
 "$k" orbit 1.75 2 light
 ```
 
-Let the light go around again. The [second returns](docs/keel/CIRCUIT.md#move-only-one-body) differ. Move only the die, and a miss on the shorter road outshines a hit on the longer one. In another experiment a [free balance](docs/keel/BALANCE.md) can keep the order of two equal arrivals in its position after it stops.
+Let the light go around again. The [second returns](docs/keel/CIRCUIT.md#move-only-one-body) differ. Move only the die, and a miss on the shorter road outshines a hit on the longer one. In another experiment a [free balance](docs/keel/BALANCE.md) can keep the order of two equal arrivals in its position after it stops. [Send four rays together](https://mila411.github.io/aether-architecture/keel/#relay) to read that position back into light.
 
 ## Whose second blow?
 

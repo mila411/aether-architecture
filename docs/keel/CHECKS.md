@@ -36,13 +36,13 @@ At each resolution it tests the two main dark preparations and the free and sche
 | 8,192 | 9.21e−10 | 1.18e−9 | 4.21e−13 | 1.67e−8 | 1.43e−8 | 2.96e−15 |
 | 32,768 | 3.67e−12 | 4.51e−12 | 1.69e−15 | 6.52e−11 | 5.58e−11 | 6.49e−15 |
 
-The independent integration covers the cases named above. The passive encounter, two-arm comparison, shadow timing and client use additional algebraic, symmetry, process and balance checks. No convergence claim for every boundary case follows from this subset.
+The independent integration covers the cases named above. The passive encounter, two-arm comparison, shadow timing and client use additional algebraic, symmetry, process and balance checks. The [relay tests](../../research/aether-keel/tests/relay.rs) check independently calculated displacements, flight intervals and final velocity, and the reversal at matched mass. They also exercise the unresolved reflection tie. No convergence claim for every boundary case follows from this subset.
 
 ## Archive and process checks
 
 The reference run used stable Rust 1.89.0, edition 2021, binary64, one build job and no random seed. The two generators create new files. Save their output in a fresh directory. [check_keel.rs](../../tools/check_keel.rs) checks the exact row count, column order, discrete choices, event labels and missing cells with [the shared comparator](../../tools/compare_tables.rs). It allows absolute differences of 3e−12 on ordinary floating quantities, 2e−14 on selected fine readings and 2e−10 on the independent audit. It checks energy, momentum, signs, second-stroke reach, the optical energy triple, pulse projection, pilot partition and agreement with the external client separately.
 
-The [room builder](../../tools/keel_room.rs) verifies seventeen deterministic projections against the HTML, including both energies through length 144/64 and all four measured trajectories. Its optional `--write` mode rebuilds the embedded archive after deliberate changes. The page is self-contained. Its time control selects measured samples, including contact events, with no browser integration. Screen width changes only the drawing.
+The [room builder](../../tools/keel_room.rs) verifies eighteen deterministic projections against the HTML, including both energies through length 144/64 and all four measured trajectories. Its optional `--write` mode rebuilds the embedded archive after deliberate changes. The page is self-contained. Its time control selects measured samples, including contact events, with no browser integration. Screen width changes only the drawing.
 
 ```sh
 cargo test -p aether-keel --offline --locked -j 1 --test physics the_aligned_pair -- --nocapture

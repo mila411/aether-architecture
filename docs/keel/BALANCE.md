@@ -57,6 +57,10 @@ Sum this across any admitted sequence of independent reflections from the same s
 
 In [pilots.csv](pilots.csv) there are **128** matched one-shot versus two-half-shot pairs across 16 ordered preparations. The largest absolute velocity difference was $8.68\times10^{-19}$ or less. The largest total reflected energy discrepancy was below $2.8\times10^{-20}$. Compare the velocity after one question in each row above with the velocity after two in the row below it. Individual echoes, positions, acquisition times and the lamp's costs can still differ. An intervening spring impulse, absorption or a reversal of the incident direction would change the calculation.
 
+## Reading a position
+
+The `probe_flight` column in [scale.csv](scale.csv) varies with the displacement even when the reader stops and `probe_back` is unchanged. This measurement needs a prepared lamp and a clock. In [a second construction](RELAY.md) the light that will read the position leaves at the original launch. The two returning rays compete to reflect first.
+
 ## The client
 
 The client sees a line containing only `sent returned`. A separate listener emits `W` for a gain, `T` otherwise. A weak or equal return supplies the tick. Silence alone supplies nothing. [Ebb standby](../../research/aether-ebb/src/client.rs) with threshold 1 treats `W` as `original` and `T` as `copy` on this first decision. The copy emits 0.75 from the present lamp, which has already paid for the probe and absorbed the answer. A physical die contact alone counts as work.
