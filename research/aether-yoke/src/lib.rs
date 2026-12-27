@@ -34,6 +34,7 @@ pub struct Rig {
     /// Fraction of received spring power that each local shaft accepts.
     pub feed: [f64; 2],
     pub reverse: bool,
+    reflected: bool,
 }
 
 impl Rig {
@@ -47,7 +48,28 @@ impl Rig {
             release: [true; 2],
             feed: [1.; 2],
             reverse: false,
+            reflected: false,
         }
+    }
+    pub(crate) fn arm(self, i: usize) -> usize {
+        i ^ usize::from(self.reflected)
+    }
+
+    /// Reflect the assembled rig. The slide spur turns with its support,
+    /// so its drift relative to its own outward direction is unchanged.
+    /// The matched source is wired to the exchanged physical ends.
+    pub fn mirrored(mut self) -> Self {
+        self.reflected = !self.reflected;
+        self.feed.swap(0, 1);
+        self.release.swap(0, 1);
+        if let Bearing::Locked(a) = self.bearing {
+            self.bearing = Bearing::Locked(if a < -std::f64::consts::FRAC_PI_2 {
+                -std::f64::consts::FRAC_PI_2 - a
+            } else {
+                std::f64::consts::FRAC_PI_2 - a
+            });
+        }
+        self
     }
     pub fn run(self) -> Result<Run> {
         if !self.n.is_power_of_two()

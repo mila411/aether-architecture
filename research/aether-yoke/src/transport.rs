@@ -183,7 +183,7 @@ struct Guide {
 impl Guide {
     fn new(rig: Rig) -> Result<Self> {
         let mut hands = [Hand::default(); 2];
-        hands[0].velocity = 2.;
+        hands[rig.arm(0)].velocity = 2.;
         Ok(Self {
             slide: rig.slide.unwrap_or(crate::SOFT).mount(DRIFT)?,
             returns: VecDeque::from([Strip {
@@ -287,7 +287,7 @@ impl Guide {
                 clock: sent[1 - i].clock.map(|x| x * p.gain),
                 lines: f.out[i],
             };
-            a.downstream += (end - CUT - C[i]).clamp(0., du) * v.power();
+            a.downstream += (end - CUT - C[self.run.rig.arm(i)]).clamp(0., du) * v.power();
             v
         });
         let rates = Prefix {
@@ -334,7 +334,7 @@ impl Guide {
         }
         a.injected = 1. + a.lamp_inputs.iter().sum::<f64>();
         for (i, h) in self.run.hands.iter().enumerate() {
-            a.clock += 0.5 * MASS[i] * h.velocity.powi(2);
+            a.clock += 0.5 * MASS[self.run.rig.arm(i)] * h.velocity.powi(2);
             a.clock_heat += h.clock_heat;
             a.shaft += h.local.shaft - h.caught;
             a.springs += h.held;
@@ -357,7 +357,8 @@ impl Guide {
 pub(crate) fn sweep(rig: Rig, source: Option<&Drive>) -> Result<Run> {
     let mut path = Guide::new(rig)?;
     let n = rig.n as f64;
-    let skip = C.map(|x| (x * n) as usize);
+    let leg = [C[rig.arm(0)], C[rig.arm(1)]];
+    let skip = leg.map(|x| (x * n) as usize);
     let limit = (CUT * n) as usize;
     let mut next = [0; 2];
     let mut prefix = [Prefix::default(); 2];
@@ -377,13 +378,16 @@ pub(crate) fn sweep(rig: Rig, source: Option<&Drive>) -> Result<Run> {
                         continue;
                     }
                     let stream = &d.streams[i];
-                    while stream.get(next[i]).is_some_and(|v| v.end + C[i] <= q + EPS) {
+                    while stream
+                        .get(next[i])
+                        .is_some_and(|v| v.end + leg[i] <= q + EPS)
+                    {
                         next[i] += 1;
                     }
                     let f = stream.get(next[i]).ok_or("drive ended before cut")?;
                     raw[i] = f.power;
                     let until = hands[i].until(rig, incoming.ports[i].lines);
-                    end = end.min(f.end + C[i]).min(q + until.max(0.) + EPS);
+                    end = end.min(f.end + leg[i]).min(q + until.max(0.) + EPS);
                 }
             }
             if end <= q {
@@ -395,12 +399,12 @@ pub(crate) fn sweep(rig: Rig, source: Option<&Drive>) -> Result<Run> {
                 if !active[i] {
                     continue;
                 }
-                sent[i].clock = hands[i].tick(i, incoming.ports[i].clock, h);
+                sent[i].clock = hands[i].tick(rig.arm(i), incoming.ports[i].clock, h);
                 if source.is_some() {
                     sent[i].lines =
-                        hands[i].work(rig, i, q - C[i], h, raw[i], incoming.ports[i].lines)?;
+                        hands[i].work(rig, i, q - leg[i], h, raw[i], incoming.ports[i].lines)?;
                     if path.run.at_stroke[i].is_none() {
-                        let dt = hands[i].stroke.map_or(h, |t| (t + C[i] - q).clamp(0., h));
+                        let dt = hands[i].stroke.map_or(h, |t| (t + leg[i] - q).clamp(0., h));
                         prefix[i].accrue(incoming.rates, dt);
                         path.run.at_stroke[i] = hands[i].stroke.map(|_| prefix[i]);
                     }

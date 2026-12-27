@@ -119,3 +119,45 @@ fn invalid_drives_fail_closed() {
     b.fee = 0.;
     assert!(b.run().is_err());
 }
+
+#[test]
+fn reflect_the_clock_masses_legs_source_and_shutters() {
+    for key in [
+        "one-percent",
+        "empty",
+        "held",
+        "loop",
+        "travel",
+        "fixed-flight",
+    ] {
+        let rig = named(key, 256).unwrap();
+        let a = rig.run().unwrap();
+        let b = rig.mirrored().run().unwrap();
+        let close = |x: f64, y: f64| assert!((x - y).abs() < 1e-9, "{key}  {x} / {y}");
+        for i in 0..2 {
+            let p = a.hands[i];
+            let q = b.hands[1 - i];
+            close(p.stroke.unwrap_or(-1.), q.stroke.unwrap_or(-1.));
+            close(p.closure.unwrap_or(-1.), q.closure.unwrap_or(-1.));
+            for (v, w) in a.log[i].iter().zip(&b.log[1 - i]) {
+                for (x, y) in [
+                    (v.mass, w.mass),
+                    (v.dial, w.dial),
+                    (v.shaft, w.shaft),
+                    (v.dose, w.dose),
+                    (v.travel[0], w.travel[0]),
+                    (v.travel[1], w.travel[1]),
+                    (v.reply, w.reply),
+                ] {
+                    close(x, y);
+                }
+            }
+        }
+        close(
+            a.joint.angle() + b.joint.angle(),
+            std::f64::consts::FRAC_PI_2,
+        );
+        close(a.joint.speed(), -b.joint.speed());
+        close(a.account.brake, b.account.brake);
+    }
+}

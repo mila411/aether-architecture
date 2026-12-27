@@ -23,7 +23,7 @@ pub struct Drive {
 
 pub fn from_lamps(spec: Rig, starts: [f64; 2]) -> Result<Drive> {
     let mut source = rig(DRIFT, STROKE, 0.)?;
-    source.origins = Pair(starts[0], starts[1]);
+    source.origins = Pair(starts[spec.arm(0)], starts[spec.arm(1)]);
     let mut drive = Drive::default();
     let run = source.run_resolved(
         &Feed::oblique(TURN)?,
@@ -32,7 +32,7 @@ pub fn from_lamps(spec: Rig, starts: [f64; 2]) -> Result<Drive> {
         spec.reverse,
         |_| {},
         |side, t, h, power| {
-            let stream = &mut drive.streams[side as usize];
+            let stream = &mut drive.streams[spec.arm(side as usize)];
             let end = t + h;
             if let Some(v) = stream.last_mut().filter(|v| v.power == power) {
                 v.end = end;
@@ -42,7 +42,7 @@ pub fn from_lamps(spec: Rig, starts: [f64; 2]) -> Result<Drive> {
         },
     )?;
     let Pair(l, r) = run.end.work();
-    drive.total = [l, r];
+    drive.total = [spec.arm(0), spec.arm(1)].map(|i| [l, r][i]);
     drive.reserve = run.reserve;
     drive.overshoot = run.overshoot;
     drive.peak = run.peak;
