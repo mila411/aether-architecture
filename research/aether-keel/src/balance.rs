@@ -32,7 +32,7 @@ pub struct Comparison {
     pub momentum_error: f64,
 }
 
-fn meet(body: Body, now: f64, side: f64, origin: f64, turn: f64, c: f64) -> Result<f64> {
+pub(crate) fn meet(body: Body, now: f64, side: f64, origin: f64, turn: f64, c: f64) -> Result<f64> {
     // origin - c(t - turn) = side * (x + v(t - now)).
     let at = (origin + c * turn - side * (body.x - body.v * now)) / (c + side * body.v);
     if at >= turn && at + 1e-14 >= now && at.is_finite() {

@@ -8,5 +8,6 @@ pub mod ray;
 
 pub type Result<T> = std::result::Result<T, &'static str>;
 pub mod fixtures;
+pub mod relay;
 pub mod release;
 pub mod survey;

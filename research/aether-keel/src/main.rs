@@ -1,8 +1,9 @@
 #![forbid(unsafe_code)]
 use aether_keel::{
     bench::{expose, launch, stroke, Circuit},
-    fixtures::{apply, ask, prepare, prepare_road, receipt, scale, termination},
+    fixtures::{apply, ask, prepare, prepare_road, receipt, scale, termination, WEAK},
     mechanics::Stop,
+    relay::Delay,
     release::release,
     Result,
 };
@@ -16,6 +17,7 @@ keel wave PREPARATION RATE
 keel stroke ROUTE LENGTH [light]
 keel orbit LENGTH LAPS [light]
 keel scale LEFT RIGHT LEFT_DISTANCE
+keel relay PREPARATION LEFT_DISTANCE MIRROR_SHIFT [HALF_SPAN MASS] [light]
 PREPARATION = toward | away | drift | aligned
 ROUTE = free | scheduled | ghost | clamped | diverted | absorbed";
 
@@ -141,6 +143,34 @@ fn run(args: &[&str]) -> Result<()> {
                     );
                 }
                 state = lap.next;
+            }
+        }
+        ["relay", name, d, shift, opts @ ..] => {
+            let z = shift
+                .parse::<f64>()
+                .map_err(|_| "expected a mirror shift")?;
+            let (optical, params) = match opts.strip_suffix(&["light"]) {
+                Some(p) => (true, p),
+                None => (false, opts),
+            };
+            let (span, m) = match params {
+                [] => (2., 0.5),
+                [length, mass] => (number(length)?, number(mass)?),
+                _ => return Err(HELP),
+            };
+            let mut q = Delay::centred(span, z, WEAK);
+            for end in &mut q.ends {
+                end.mass = m;
+            }
+            let read = q.launch(scale(name, name, number(d)?)?)?;
+            let [l, r] = read.output.map(|p| p.energy);
+            if optical {
+                println!("{l} {r}");
+            } else {
+                let [a, b] = read.deposits;
+                let [u, v] = read.arrivals;
+                println!("write_left={a:.12} write_right={b:.12} x={:.12} v={} read_left={u:.12} read_right={v:.12} left={l} right={r} price={}",
+                    read.after_write.x,read.after_write.v,read.price);
             }
         }
         ["scale", l, r, d] => {

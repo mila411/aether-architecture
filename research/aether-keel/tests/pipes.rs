@@ -131,3 +131,40 @@ fn one_live_machine_supplies_the_evidence_and_accepts_the_copy() {
     let report = thread.join().unwrap();
     assert!(report.contains("prior=0 probe=1 copy=1 tail=0 total=2"));
 }
+
+#[test]
+fn the_order_leaves_on_light_without_a_timestamp() {
+    let pair = |s, d| {
+        let (ok, line) = run(&["relay", "away", s, d, "light"], "");
+        assert!(ok);
+        let two = line
+            .split_whitespace()
+            .map(|v| v.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(two.len(), 2);
+        [two[0], two[1]]
+    };
+    let [l, r] = pair("0.5", "0");
+    assert!(l > r);
+    assert_eq!([r, l], pair("1.5", "0"));
+    assert_eq!([r, l], pair("0.5", "0.00048828125"));
+    assert_eq!(
+        run(&["relay", "away", "1", "0", "light"], ""),
+        (false, String::new())
+    );
+    let (ok, x) = run(
+        &[
+            "relay",
+            "away",
+            "0.5",
+            "0",
+            "1",
+            "0.020833333333333332",
+            "light",
+        ],
+        "",
+    );
+    assert!(ok);
+    let (l, r) = x.trim().split_once(' ').unwrap();
+    assert_eq!(l, r);
+}
