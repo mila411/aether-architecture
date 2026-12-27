@@ -130,7 +130,73 @@ fn pilots(dir: &Path) -> Fallible {
     w.finish()
 }
 
+fn relay(dir: &Path) -> Fallible {
+    use aether_keel::relay::Delay;
+    let mut w=table(dir,"relay","series,case,offset,shift,span,mass,sent,k,status,base_left,base_right,base_x,base_v,price,write_left,write_right,x,v,back_left,back_right,read_left,read_right,first_v,final_v,left,right,energy_error,momentum_error")?;
+    let mut run = |series: &str, name: &str, offset, z, span, m, e, k| -> Fallible {
+        let s = scale(name, name, offset)?;
+        // The short pair alone supplies a reference, never an instruction.
+        let r = s.compare()?;
+        let [a, b] = r.received_at;
+        let (x, v) = (r.reader.x, r.reader.v);
+        let mut q = Delay::centred(span, z, e);
+        for body in &mut q.ends {
+            body.mass = m;
+        }
+        match q.launch(s) {
+            Ok(y) => {
+                let [l, r] = y.output.map(|p| p.energy);
+                row!(w;series,name,f(offset),f(z),f(span),f(m),f(e),k,"ok",f(a),f(b),f(x),f(v),f(y.price),
+                     f(y.deposits[0]),f(y.deposits[1]),f(y.after_write.x),f(y.after_write.v),
+                     f(y.incident[0]),f(y.incident[1]),f(y.arrivals[0]),f(y.arrivals[1]),f(y.after_first.v),
+                     f(y.reader.v),f(l),f(r),f(y.residual),f(y.momentum_error));
+            }
+            Err(err) => {
+                row!(w;series,name,f(offset),f(z),f(span),f(m),f(e),k,err,f(a),f(b),f(x),f(v),
+                    "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA","NA","NA","NA","NA","NA");
+            }
+        }
+        Ok(())
+    };
+    for name in PREPARATIONS {
+        for distance in [0.5, 0.75, 1., 1.25, 1.5] {
+            for z in [-1. / 2048., -1. / 8192., 0., 1. / 8192., 1. / 2048.] {
+                run("shift", name, distance, z, 2., 0.5, WEAK, 0)?;
+            }
+        }
+    }
+    for sign in [-1., 1.] {
+        let offset = 1. + sign * 0.5;
+        for k in 1..=32 {
+            run(
+                "limit",
+                "away",
+                1. + sign * 2f64.powi(-k),
+                0.,
+                2.,
+                0.5,
+                WEAK,
+                k,
+            )?;
+        }
+        for k in (6..=18).step_by(2) {
+            run("power", "away", offset, 0., 2., 0.5, 2f64.powi(-k), k)?;
+        }
+        for a in [0.5, 1., 1.5, 2., 4., 8., 32.] {
+            run("delay", "away", offset, 0., a, 0.5, WEAK, 0)?;
+        }
+        let early = 0.75 + offset / 2.;
+        for (i, a) in [early, early + 5. / 4096., 2.].into_iter().enumerate() {
+            for mass in [1. / 128., 1. / 48., 0.5] {
+                run("overlap", "away", offset, 0., a, mass, WEAK, i as i32)?;
+            }
+        }
+    }
+    w.finish()
+}
+
 pub fn run(dir: &Path) -> Fallible {
+    relay(dir)?;
     comparisons(dir)?;
     pilots(dir)?;
     price(dir)

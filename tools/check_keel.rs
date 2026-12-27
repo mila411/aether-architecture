@@ -19,6 +19,7 @@ const TABLES: &[(&str, usize)] = &[
     ("precision", 84),
     ("price", 56),
     ("probe", 336),
+    ("relay", 210),
     ("release", 96),
     ("scale", 176),
     ("standby", 5),
@@ -39,6 +40,7 @@ fn compare(table: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str
         return Ok(0.);
     }
     if !(x.contains('.') && y.contains('.'))
+        || (table == "relay" && key == "span")
         || matches!(
             key,
             "sent"
@@ -49,6 +51,7 @@ fn compare(table: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str
                 | "mass"
                 | "velocity"
                 | "offset"
+                | "shift"
                 | "skew"
                 | "wait"
                 | "tail"
@@ -318,6 +321,72 @@ fn inspect(dir: &Path) {
                 pairs += 1;
             }
             assert_eq!(pairs, 128);
+        }
+        if name == "relay" {
+            let mut outcomes = [0; 4];
+            let mut undefined = 0;
+            for r in &rows {
+                near(r.x("base_v"), 0.);
+                if r.s("status") != "ok" {
+                    assert_eq!(r.s("status"), "coincident reflections");
+                    assert_eq!((r.s("left"), r.s("right")), ("NA", "NA"));
+                    undefined += 1;
+                    continue;
+                }
+                near(r.x("price"), 2. / 4096. + 2. * r.x("sent"));
+                near(r.x("back_left"), r.x("back_right"));
+                let (l, h) = (r.x("left"), r.x("right"));
+                near((l - h) * 16., r.x("final_v"));
+                let first = r.x("read_left").min(r.x("read_right"));
+                let last = r.x("read_left").max(r.x("read_right"));
+                let end = r.x("write_left").max(r.x("write_right"));
+                if first > end {
+                    near(r.x("base_left"), r.x("write_left"));
+                    near(r.x("base_right"), r.x("write_right"));
+                    near(r.x("x"), r.x("base_x"));
+                    near(r.x("v"), 0.);
+                    let gap = r.x("x") - 2. * r.x("shift");
+                    let u = r.x("first_v").abs();
+                    near(last - first, 2. * gap.abs() / (8. + u));
+                    near(
+                        r.x("final_v").abs(),
+                        2. * u * u / (8. + (64. + 2. * u * u).sqrt()),
+                    );
+                    near(l + h + r.x("final_v").powi(2) / 256., 2. * r.x("back_left"));
+                    assert_eq!(gap > 0., l > h);
+                }
+                if r.s("series") == "shift" {
+                    let x = r.x("x");
+                    outcomes[if x == 0. {
+                        0
+                    } else if r.x("shift") == 0. {
+                        1
+                    } else if (x > 0.) == (l > h) {
+                        2
+                    } else {
+                        3
+                    }] += 1;
+                }
+                if r.s("series") == "overlap" {
+                    match r.s("k") {
+                        "0" => {
+                            assert!(last < end);
+                            assert!(r.x("x").abs() < r.x("base_x").abs());
+                            if r.x("mass") == 1. / 48. {
+                                near(l, h);
+                                near(l, r.x("back_left"));
+                            } else {
+                                assert_eq!(l > h, (r.x("offset") < 1.) == (r.x("mass") > 1. / 48.));
+                            }
+                        }
+                        "1" => assert!(first < end && end < last),
+                        "2" => assert!(first > end),
+                        _ => panic!("unknown timing"),
+                    }
+                }
+            }
+            assert_eq!(outcomes, [16, 16, 46, 18]);
+            assert_eq!(undefined, 17);
         }
         if name == "crossed" {
             let [short_hit, short_miss, long_hit, long_miss, by_energy, by_time] = rows.as_slice()
