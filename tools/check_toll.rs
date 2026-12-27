@@ -32,6 +32,7 @@ const FILES: &[(&str, usize)] = &[
     ("shift", 1188),
     ("standby", 32),
     ("touch", 432),
+    ("twins", 56),
     ("weak-audit", 168),
     ("wear", 576),
     ("windows", 456),
@@ -520,6 +521,88 @@ fn cost(dir: &Path) {
     }
 }
 
+fn twins(dir: &Path) {
+    let data = table(dir, "twins");
+    let lift = 1. / 1024. + 1. / 32768.;
+    for n in [64, 128, 256, 512, 1024, 2048, 4096] {
+        for load in ["matched", "weak", "opposite", "strong"] {
+            let resolution = n.to_string();
+            let get = |velocity| {
+                one(
+                    &data,
+                    &[("n", &resolution), ("load", load), ("velocity", velocity)],
+                )
+            };
+            let a = get("4");
+            let b = get("-4");
+            for r in [a, b] {
+                same(
+                    f(r, "initial"),
+                    0.125 + 3. / 4096. + 0.5 * (3. / 512_f64).powi(2),
+                );
+                same(f(r, "input"), 1.);
+                same(
+                    sum(r, "initial input"),
+                    sum(r, "front die base far spread live"),
+                );
+                assert!(r["bound"] == "true" && f(r, "live") + 1e-10 < lift);
+                assert!(r["rk_count"] == r["blows"] && sum(r, "rk_time rk_die rk_light") < 1e-9);
+                assert!(f(r, "seat") > 0. && f(r, "seat") < 1. / 128.);
+                assert_eq!(r["late"] != "-", f(r, "late_energy") > 0.);
+                assert_eq!(
+                    r["late"] != "-",
+                    f(r, "blows") > if r["early"] != "-" { 1. } else { 0. }
+                );
+                if r["late"] != "-" {
+                    assert!(f(r, "late") > 4.);
+                }
+            }
+            assert_eq!(a["unequal"], "0");
+            assert!(f(a, "early") > 0. && f(a, "early") < f(a, "seat") && b["early"] == "-");
+            if load == "matched" {
+                assert_eq!((&a["blows"][..], &b["blows"][..]), ("1", "0"));
+            }
+            if load == "strong" {
+                assert_eq!((&a["blows"][..], &b["blows"][..]), ("2", "1"));
+            }
+            if n <= 128 {
+                let u = -3. * n as f64 / 512.;
+                same(f(a, "first_back"), u + 8.);
+                same(f(a, "first_side"), 2. * u);
+                for k in [
+                    "first_back",
+                    "first_side",
+                    "at_return",
+                    "late",
+                    "late_energy",
+                    "front",
+                    "peak",
+                    "far",
+                    "live",
+                ] {
+                    assert_eq!(a[k], b[k]);
+                }
+                same(sum(a, "base die spread"), sum(b, "base die spread"));
+                assert!(f(a, "die") > f(b, "die") && f(a, "base") < f(b, "base"));
+                assert!(
+                    b["unequal"] == "0" && b["return_diff"] == "0" && f(b, "light_distance") == 0.
+                );
+                assert_eq!(b["late"] != "-", load == "strong");
+                if load == "strong" {
+                    same(f(b, "at_return"), (2. * u * 15. / 16.).powi(2) / n as f64);
+                    assert!(f(b, "late") < 4.03);
+                }
+            } else {
+                assert!(f(b, "unequal") > 0. && f(b, "light_distance") > 0.);
+                assert_eq!(f(b, "return_diff") > 0., load != "matched");
+                if load == "strong" {
+                    assert_ne!(a["late"], b["late"]);
+                }
+            }
+        }
+    }
+}
+
 fn main() -> ExitCode {
     let code = compare_tables::check("toll", FILES, compare);
     if code != ExitCode::SUCCESS {
@@ -531,6 +614,7 @@ fn main() -> ExitCode {
     observers(dir);
     memory(dir);
     cost(dir);
-    println!("Toll · accounts, contacts, optical horizons, process actions, cavity, query selection and audit agree");
+    twins(dir);
+    println!("Toll · accounts, contacts, optical horizons, process actions, cavity, query selection, twin histories and audit agree");
     code
 }

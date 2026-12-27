@@ -3,6 +3,8 @@
 //! Inputs and material settings are shared with the laboratory. Only the
 //! comparison call below uses the main solver.
 mod probes;
+#[path = "probes/twins.rs"]
+mod twins;
 use aether_toll::{
     contact::Material,
     instrument::{alarm, cavity, prepare, repeat, Probe, WORDS, WRITE},
@@ -113,6 +115,16 @@ fn impact(l: Material, f: f64, mut x: Point, at: f64, dt: f64, log: &mut Report)
 }
 
 fn replay(m: Mount, drive: &[Pulse], until: usize, n: usize) -> Report {
+    replay_from(m, drive, until, n, Point::default(), 8192)
+}
+fn replay_from(
+    m: Mount,
+    drive: &[Pulse],
+    until: usize,
+    n: usize,
+    mut x: Point,
+    rate: usize,
+) -> Report {
     let l = m.law;
     let reflection = match m.end {
         End::Clamp => -1.,
@@ -122,9 +134,8 @@ fn replay(m: Mount, drive: &[Pulse], until: usize, n: usize) -> Report {
     let mut history = vec![0.; delay];
     let mut r = Report::default();
     let h = 1. / n as f64;
-    let subdiv = (8192 / n).max(1);
+    let subdiv = (rate / n).max(1);
     let dh = h / subdiv as f64;
-    let mut x = Point::default();
     let mut source = vec![0.; n * until];
     for p in drive {
         for v in &mut source[(p.at * n as f64) as usize..((p.at + p.duration) * n as f64) as usize]
@@ -235,11 +246,14 @@ fn weak() -> Result<()> {
 
 fn main() -> Result<()> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
+    if args == ["twins"] {
+        return twins::gather();
+    }
     if args == ["weak"] {
         return weak();
     }
     if !args.is_empty() {
-        return Err("usage: toll_audit [weak]");
+        return Err("usage: toll_audit [weak|twins]");
     }
     println!("case,n,exact,rk,fine,count,time_error,die_error,seat_error,light_error,state_error,fine_time,fine_die,spread");
     let start = Pulse::new(0., 0.25, 1.);
