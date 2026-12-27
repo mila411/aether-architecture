@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The thirty library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The thirty-one library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -59,6 +59,7 @@ The thirty library crates and their experiments form a family of models. The row
 | [Reed](research/aether-reed/src/lib.rs) | Moving folds, in-flight fields, local mass motion, work, heat and return springs | Fixed supports in the apparatus, distinct ports, calibrated report amplitudes, one-shot catches | Can a local energy mark precede and help cause its source event? |
 | [Yoke](research/aether-yoke/src/lib.rs) | Three slider positions, one bearing, a translating fold, lamps, shutters, returning work and light on three legs | Two named ports, matched loads, material constants, clock bypass, initial alignment and a source fee | Can the receiver supply both the evidence and the work? |
 | [Chime](research/aether-chime/src/lib.rs) | Motion and strain at three terminations, a shared bearing and signed returns on finite lines | Separate launching clock, known material and flight, matched meters, a free work tally | Can the sender tell motion from completion? Can the answer influence a second job? |
+| [Toll](research/aether-toll/src/lib.rs) | Displacement and velocity between two stops, light in both directions and a preloaded seat | Fixed supports, heat sinks, finite strip means, prepared lamps and launch roads | Can a seated body strike again without a tally? Can all the light agree while the counts differ? |
 
 ## Build a system from a consequence
 
@@ -133,6 +134,8 @@ In [Duet](research/aether-vigil/src/duet.rs) a routed beam goes to another ident
 [Yoke](docs/notes/ETHER_YOKE.md) puts a [rotating constraint](research/aether-yoke/src/joint.rs) on the return from the fold. The [transport](research/aether-yoke/src/transport.rs) tracks the light approaching the slide, returning to the bearing and leaving for the two [hands](research/aether-yoke/src/hand.rs). They integrate one composite report and one spring field apiece. [Isolating the clock](research/aether-yoke/src/isolation.rs) holds the lamp releases fixed while the guides and bearing change. A [third matched line](research/aether-yoke/src/order.rs) can carry the work of the brake to a distant catch.
 
 [Chime](docs/notes/ETHER_CHIME.md) puts [mass and strain](research/aether-chime/src/end.rs) at the end of a line. The load’s remaining motion can radiate. Its resistance can turn a shaft or make heat. On [two returning lines](research/aether-chime/src/duet.rs) identical moving loads can take their second stroke on different signs. The work tally still costs nothing to remember.
+
+[Toll](docs/notes/ETHER_TOLL.md) replaces that tally with [two contacts](research/aether-toll/src/contact.rs). The [circuit](research/aether-toll/src/loopback.rs) keeps motion and travelling light. Each impact transfers its incoming kinetic energy. The [laboratory](research/aether-toll/src/lab.rs) can log events and energy, but a receiver gets none of that record. Two opposite initial velocities can leave [identical optical strips](docs/toll/TWINS.md). A [clamped guide](docs/toll/CAVITY.md) can remain illuminated behind a motionless body.
 
 ## Follow one observation through the code
 
@@ -215,6 +218,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - [Reed](docs/reed/REED.md#let-a-process-decide) passes four alternative interpretations of local work to Ebb. A [second reader](research/aether-reed/src/reader.rs) takes one flag and four undated quantities per mark. The [medium-time calculation](research/aether-reed/examples/audit.rs) shares the earlier bridge and independently integrates the moving guide and the return.
 - [Yoke](docs/yoke/RECEIPT.md#what-the-waiting-process-hears) gives Ebb just W and T. Its [blind reader](research/aether-yoke/src/blind.rs) gets displacement and energy per tooth, optionally with a pilot. A [catch](research/aether-yoke/src/main.rs) gets a strip width and velocity. An [independent calculation](research/aether-yoke/examples/audit.rs) shares the bridge drive and recomputes the moving surface, angle and loads.
 - [Chime](docs/chime/OBSERVER.md) gives a reader only three sent and three received components. A local dial supplies T separately. [Two catches](docs/chime/CHIME.md) consume velocity strips and distinguish two prepared sign relations. A [second integration](research/aether-chime/examples/audit.rs) challenges both the trajectories and the observer.
+- [Toll](research/aether-toll/src/observer.rs) gives a late listener only sent and returned light. [Ebb can issue a live retry](docs/toll/WITNESS.md). A separate [launcher](research/aether-toll/src/instrument.rs) sends an inquiry down a longer road without consulting the mass. [The audit](research/aether-toll/examples/toll_audit.rs) resolves the mechanics independently at fixed optical spacing.
 
 ## Transport
 

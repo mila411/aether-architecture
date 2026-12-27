@@ -1,0 +1,17 @@
+[package]
+name = "aether-toll"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "A returning field and an impact without a counter"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+aether-chime = { path = "../aether-chime" }
+
+[[bin]]
+name = "toll"
+path = "src/main.rs"
