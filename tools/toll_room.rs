@@ -9,6 +9,7 @@ fn main() {
     let mut blocks = vec![];
     for (name, rows) in [
         ("returns", 102),
+        ("twins", 56),
         ("motion", 4608),
         ("light", 896),
         ("windows", 456),
@@ -39,7 +40,7 @@ fn main() {
                     matches!(x[0], "all" | "before" | "after" | "dump")
                         && x[1].parse::<f64>().unwrap() <= 6.
                 }
-                "light" => true,
+                "twins" | "light" => true,
                 "windows" => x[0] == "1.25",
                 "standby" => matches!(x[1], "together" | "opposed"),
                 "orbit" => matches!(x[0], "++" | "-+"),
