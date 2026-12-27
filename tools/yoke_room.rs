@@ -9,7 +9,7 @@ fn main() {
     let mut tables = Vec::new();
     for &(name, n) in &[
         ("trials", 102),
-        ("isolation", 96),
+        ("bearings", 54),
         ("hands", 204),
         ("fronts", 56),
         ("film", 1152),
@@ -41,8 +41,8 @@ fn main() {
             let x = line.split(',').collect::<Vec<_>>();
             let selected = match name {
                 "trials" => x[1] == "2048" || x[0] == "edge",
-                "hands" | "costs" | "fronts" | "isolation" => x[1] == "2048",
-                "prefix" => x[0] == "2048",
+                "hands" | "costs" | "fronts" => x[1] == "2048",
+                "prefix" | "bearings" => x[0] == "2048",
                 "film" => x[3].parse::<f64>().unwrap() >= 6.,
                 "optics" => {
                     x[0] == "fit" && x[2] == "256" && x[4] == "1" && x[1] == x[3] && x[5] == "true"
