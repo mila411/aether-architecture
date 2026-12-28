@@ -367,7 +367,7 @@ fn threshold(dir: &Path) -> Check {
 /// Count actual engagement with the recessed load separately from intervals
 /// of positive transfer and physical contact with the die.
 fn engagements(dir: &Path) -> Check {
-    let mut out=table(dir,"engage","depth_units,depth,n,contacts,touch,release,engagements,on_1,off_1,on_2,off_2,deliveries,work_1,work_2,total,de,dp")?;
+    let mut out=table(dir,"engage","depth_units,depth,n,contacts,touch,release,engagements,on_1,off_1,on_2,off_2,deliveries,begin_1,end_1,begin_2,end_2,work_1,work_2,total,de,dp")?;
     let state = fourth(112)?.start;
     for i in 36..=41 {
         for n in [4096, 8192, 16384, 32768] {
@@ -422,6 +422,10 @@ fn engagements(dir: &Path) -> Check {
                 on.get(1).copied(),
                 off.get(1).copied(),
                 p.deliveries,
+                log.starts.first().map(|x| x.0),
+                log.stops.first().map(|x| x.0),
+                log.starts.get(1).map(|x| x.0),
+                log.stops.get(1).map(|x| x.0),
                 work.first().copied(),
                 work.get(1).copied(),
                 w.work,

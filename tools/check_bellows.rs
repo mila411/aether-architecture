@@ -271,6 +271,15 @@ fn materials(dir: &Path) {
         assert_eq!(r.v("contacts"), 1.);
         assert_eq!(r.v("engagements"), [1., 1., 1., 2., 1., 0.][d - 36]);
         assert_eq!(r.v("deliveries"), [2., 2., 2., 2., 1., 0.][d - 36]);
+        for i in 1..=r.v("deliveries") as usize {
+            let begin = r.v(&format!("begin_{i}"));
+            let end = r.v(&format!("end_{i}"));
+            assert!(begin >= r.v("touch") && begin < end && end <= r.v("release"));
+            let j = i.min(r.v("engagements") as usize);
+            assert!(
+                begin >= r.v(&format!("on_{j}")) - 1e-12 && end <= r.v(&format!("off_{j}")) + 1e-12
+            );
+        }
         if d == 39 {
             assert!(r.v("off_1") < r.v("on_2") && r.v("off_2") < r.v("release"));
         }
