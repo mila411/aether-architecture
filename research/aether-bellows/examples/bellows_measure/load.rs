@@ -126,14 +126,15 @@ fn after(dir: &Path) -> Check {
                 }
                 last = (s.t, s.compression);
             })?;
-            // Both waves are free at this cut. Recover the passage of an
-            // outward tap at half a scale length by free flight backwards.
+            // Use only the section where the last ray has left. Free
+            // flight to an outward tap can extend either way in time.
+            let r = x.release;
             let tap = |j: usize| {
                 let d = if j == 0 { 1. } else { -1. };
-                let distance = -x.end.depth[j] - d * x.surfaces[j].x;
-                x.end.t - (distance - 0.5 * m.c * t) / m.c
+                let face = r.center + d * r.compression * 0.5;
+                let distance = -r.depth[j] - d * face;
+                r.t + (0.5 * m.c * t - distance) / m.c
             };
-            let r = x.release;
 
             let v = r.closing / omega;
             let amplitude = r.compression.hypot(v);
