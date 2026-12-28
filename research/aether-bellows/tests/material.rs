@@ -162,6 +162,24 @@ fn a_finite_mirror_from_launch_changes_what_the_same_light_can_do() {
 }
 
 #[test]
+fn a_finite_cut_can_hide_a_late_stroke() {
+    let c = Circuit {
+        solid: Anvil::default(),
+        end_mass: 1.,
+        c: 4.,
+        force: 1.,
+    };
+    let (s, _) = c.launch(111. / 64., 0.72).unwrap();
+    let early = c.travel(s, true, 10., 1. / 8192., |_| {}).unwrap();
+    let late = c.travel(s, true, 24., 1. / 8192., |_| {}).unwrap();
+    assert_eq!(early.report.deliveries, 1);
+    assert!(!c.reach(early.end).unwrap().excluded);
+    assert_eq!(late.report.deliveries, 2);
+    assert!(c.reach(late.end).unwrap().excluded);
+    assert!(late.end.energy > 0. && late.end.contact.ledger.max_dp < 1e-14);
+}
+
+#[test]
 fn use_the_keel_section_after_both_writes() {
     let r = point();
     for place in [0.5, 1., 1.5] {

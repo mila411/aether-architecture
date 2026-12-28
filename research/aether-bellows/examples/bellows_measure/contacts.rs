@@ -437,7 +437,71 @@ fn engagements(dir: &Path) -> Check {
     Ok(())
 }
 
+/// A later contact can overturn a finite observation. Re-run from the
+/// original section and keep the sufficient condition separate from the cut.
+fn horizon(dir: &Path) -> Check {
+    let mut out=table(dir,"horizon","start,span,force,n,cut,contacts,deliveries,second_start,second_work,work,remaining,ray,momentum,die,speed,required,gap,extension,excluded,de,dp")?;
+    for span in [111, 112] {
+        let r = fourth(span)?;
+        for force in [0.125, 0.5, 1., 2., 4.] {
+            let c = Circuit {
+                solid: Anvil::default(),
+                c: 4.,
+                end_mass: 1.,
+                force,
+            };
+            for (start, state) in [
+                ("third", r.start),
+                ("launch", c.launch(span as f64 / 64., 0.72)?.0),
+            ] {
+                for cut in [24., 48.] {
+                    let n = 32768;
+                    let mut log = Intervals::default();
+                    let j = c.travel(state, true, cut, 1. / n as f64, |x| {
+                        log.read(x.contact, c.solid.load.depth)
+                    })?;
+                    let bound = c.reach(j.end)?;
+                    let p = j.report;
+                    let a = j.end.contact;
+                    assert_eq!(p.deliveries, log.stops.len());
+                    let second = log
+                        .starts
+                        .get(1)
+                        .zip(log.stops.get(1))
+                        .map(|(x, y)| y.1 - x.1);
+                    row!(
+                        out,
+                        start,
+                        span,
+                        force,
+                        n,
+                        cut,
+                        p.contacts,
+                        p.deliveries,
+                        log.starts.get(1).map(|x| x.0),
+                        second,
+                        a.ledger.work,
+                        a.energy,
+                        j.end.energy,
+                        a.momentum,
+                        a.bodies[2].v,
+                        bound.speed,
+                        bound.required,
+                        bound.gap,
+                        bound.extension,
+                        bound.excluded,
+                        a.ledger.max_de,
+                        a.ledger.max_dp
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 pub fn run(dir: &Path) -> Check {
+    horizon(dir)?;
     engagements(dir)?;
     collision(dir)?;
     threshold(dir)?;

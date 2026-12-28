@@ -13,6 +13,7 @@ const TABLES: &[(&str, usize)] = &[
     ("circuit", 80),
     ("engage", 24),
     ("flight", 40),
+    ("horizon", 40),
     ("intervals", 84),
     ("limits", 64),
     ("mask", 24),
@@ -282,6 +283,39 @@ fn materials(dir: &Path) {
         }
         if d == 39 {
             assert!(r.v("off_1") < r.v("on_2") && r.v("off_2") < r.v("release"));
+        }
+    }
+    for r in rows(dir, "horizon") {
+        let u = r.v("die");
+        let speed = 2.625 * u - r.v("momentum");
+        near(r.v("speed"), speed, 1e-12);
+        near(
+            r.v("required"),
+            0.5 * (2.625 * u * u + speed * speed),
+            1e-12,
+        );
+        near(
+            r.v("extension"),
+            2. / 2.125 * (2. * r.v("remaining")).sqrt(),
+            1e-12,
+        );
+        let test = u >= 0.
+            && (0. ..=4.).contains(&speed)
+            && r.v("required") > r.v("remaining")
+            && r.v("gap") > r.v("extension");
+        assert_eq!(r.s("excluded") == "true", test);
+        if r.v("cut") == 48. {
+            assert!(test);
+            assert!(
+                r.v("required") - r.v("remaining") > 0.04 && r.v("gap") - r.v("extension") > 0.32
+            );
+            if r.s("start") == "launch" {
+                assert_eq!(r.v("contacts"), 2.);
+                assert_eq!(r.v("deliveries"), if r.v("force") == 4. { 1. } else { 2. });
+            } else {
+                assert_eq!(r.v("contacts"), 1.);
+                assert_eq!(r.v("deliveries"), if r.v("span") == 111. { 0. } else { 2. });
+            }
         }
     }
     let events = rows(dir, "intervals");

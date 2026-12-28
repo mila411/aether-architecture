@@ -110,10 +110,46 @@ impl<const B: usize, const L: usize> Motion<B, L> {
         }
     }
 
+    fn zero() -> Self {
+        Self {
+            bodies: [Body::default(); B],
+            light: [Light::default(); L],
+        }
+    }
+    /// Keep the rounding remainder of each accepted increment local to
+    /// this integration. No balance or past measurement enters this sum.
+    fn accumulate(&mut self, inc: &Self, rem: &mut Self) {
+        let add = |x: &mut f64, delta: f64, error: &mut f64| {
+            if delta == 0. {
+                return;
+            }
+            let y = delta - *error;
+            let sum = *x + y;
+            *error = (sum - *x) - y;
+            *x = sum;
+        };
+        for ((a, b), e) in self.bodies.iter_mut().zip(&inc.bodies).zip(&mut rem.bodies) {
+            add(&mut a.x, b.x, &mut e.x);
+            add(&mut a.v, b.v, &mut e.v);
+        }
+        for ((a, b), e) in self.light.iter_mut().zip(&inc.light).zip(&mut rem.light) {
+            add(&mut a.x, b.x, &mut e.x);
+            add(&mut a.p, b.p, &mut e.p);
+        }
+    }
+
     fn moved(mut self, rate: &Self, h: f64) -> Self {
         self.add(rate, h);
         self
     }
+}
+
+struct Step<const B: usize, const L: usize> {
+    next: Motion<B, L>,
+    end: Slope<B, L>,
+    loss: f64,
+    work: f64,
+    remainder: Motion<B, L>,
 }
 
 impl<M, const L: usize> Bench<M, L> {
@@ -191,7 +227,8 @@ impl<M, const L: usize> Bench<M, L> {
         m: Motion<B, L>,
         a: Slope<B, L>,
         h: f64,
-    ) -> Result<(Motion<B, L>, Slope<B, L>, f64, f64)>
+        mut remainder: Motion<B, L>,
+    ) -> Result<Step<B, L>>
     where
         M: Material<B>,
     {
@@ -199,16 +236,24 @@ impl<M, const L: usize> Bench<M, L> {
         let c = self.slope(&m.moved(&b.rate, h * 0.5))?;
         let d = self.slope(&m.moved(&c.rate, h))?;
         let mut next = m;
+        let mut increment = Motion::zero();
         let mut loss = 0.;
         let mut work = 0.;
         for (stage, weight) in [(&a, 1.), (&b, 2.), (&c, 2.), (&d, 1.)] {
             let dt = h * (weight / 6.);
-            next.add(&stage.rate, dt);
+            increment.add(&stage.rate, dt);
             loss += dt * stage.loss;
             work += dt * stage.work;
         }
+        next.accumulate(&increment, &mut remainder);
         let end = self.slope(&next)?;
-        Ok((next, end, loss, work))
+        Ok(Step {
+            next,
+            end,
+            loss,
+            work,
+            remainder,
+        })
     }
 
     fn crossed<const B: usize>(
@@ -259,6 +304,7 @@ impl<M, const L: usize> Bench<M, L> {
             return Err("invalid bench or excessive cut");
         }
         let mut m = initial;
+        let mut carry = Motion::zero();
         let mut s = self.slope(&m)?;
         let (e0, p0) = (s.energy, s.momentum);
         let mut ledger = Ledger::default();
@@ -277,13 +323,15 @@ impl<M, const L: usize> Bench<M, L> {
                 return Ok(reading);
             }
             let mut h = (until - t).min(step);
-            let mut trial = self.trial(m, s, h)?;
-            if self.crossed(&m, &s, &trial.0, &trial.1) {
+            let mut trial = self.trial(m, s, h, carry)?;
+            if self.crossed(&m, &s, &trial.next, &trial.end) {
                 let mut lo = 0.;
                 let mut hi = h;
                 for _ in 0..46 {
                     let mid = (lo + hi) * 0.5;
-                    let (x, f, ..) = self.trial(m, s, mid)?;
+                    let Step {
+                        next: x, end: f, ..
+                    } = self.trial(m, s, mid, carry)?;
                     if self.crossed(&m, &s, &x, &f) {
                         hi = mid;
                     } else {
@@ -293,13 +341,20 @@ impl<M, const L: usize> Bench<M, L> {
                 // Step through a root rounded back onto the starting surface.
                 // This never pins positions, switches forces or groups hits.
                 h = hi.max(h * 1e-8);
-                trial = self.trial(m, s, h)?;
+                trial = self.trial(m, s, h, carry)?;
             }
             if t + h <= t {
                 return Err("unresolved substep");
             }
             t += h;
-            let (n, r, dl, dw) = trial;
+            let Step {
+                next: n,
+                end: r,
+                loss: dl,
+                work: dw,
+                remainder,
+            } = trial;
+            carry = remainder;
             ledger.loss += dl;
             ledger.work += dw;
             ledger.max_de = ledger

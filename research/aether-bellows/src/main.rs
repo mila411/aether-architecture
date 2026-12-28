@@ -110,6 +110,7 @@ fn run(args: &[&str]) -> Result<()> {
             };
             let (start, cost) = c.launch(number(length)?, 0.72)?;
             let journey = c.travel(start, true, number(time)?, 1. / 16384., |_| {})?;
+            let bound = c.reach(journey.end)?;
             for x in &journey.returns {
                 println!(
                     "arrival={} energy={} work_so_far={}",
@@ -117,14 +118,14 @@ fn run(args: &[&str]) -> Result<()> {
                 );
             }
             println!(
-                "cost={} contacts={} deliveries={} work={} loss={} in_flight={} residual={}",
+                "cost={} contacts={} deliveries={} work={} loss={} ray={} residual={} no_more_contact={}",
                 cost,
                 journey.report.contacts,
                 journey.report.deliveries,
                 journey.end.contact.ledger.work,
                 journey.end.contact.ledger.loss,
                 journey.end.energy,
-                journey.end.contact.ledger.max_de
+                journey.end.contact.ledger.max_de,bound.excluded
             );
         }
         ["three", k, gap] => {

@@ -299,6 +299,46 @@ pub struct Journey {
     pub releases: Vec<Flight>,
 }
 
+/// Sufficient conditions for no further contact after a flying section.
+/// These bounds are diagnostics only. See CONTACT.md for the momentum test.
+#[derive(Clone, Copy, Debug)]
+pub struct Reach {
+    pub speed: f64,
+    pub required: f64,
+    pub gap: f64,
+    pub extension: f64,
+    pub excluded: bool,
+}
+
+impl Circuit {
+    /// Evaluate only for this circuit's own output, with no new input.
+    pub fn reach(self, x: Flight) -> Result<Reach> {
+        let [m, b, d] = self.solid.mass;
+        let [s, h, die, _] = x.state.bodies;
+        let a = x.contact;
+        let total = m + b + d;
+        let speed = (total * die.v - a.momentum) / self.end_mass;
+        let required = 0.5 * (total * die.v * die.v + self.end_mass * speed * speed);
+        let gap = die.x - (m * s.x + b * h.x) / (m + b);
+        let extension = m / (m + b) * (2. * a.energy / self.solid.spring).sqrt();
+        if ![speed, required, gap, extension]
+            .iter()
+            .all(|x| x.is_finite())
+        {
+            return Err("no finite reach bound");
+        }
+        let excluded =
+            die.v >= 0. && speed >= 0. && speed <= self.c && required > a.energy && gap > extension;
+        Ok(Reach {
+            speed,
+            required,
+            gap,
+            extension,
+            excluded,
+        })
+    }
+}
+
 impl Circuit {
     /// A single emission recoil is still part of the preparation.
     pub fn launch(self, span: f64, e: f64) -> Result<(Section, f64)> {
