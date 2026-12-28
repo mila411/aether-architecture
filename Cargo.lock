@@ -10,6 +10,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-bellows"
+version = "0.1.0"
+dependencies = [
+ "aether-keel",
+]
+
+[[package]]
 name = "aether-chime"
 version = "0.1.0"
 dependencies = [

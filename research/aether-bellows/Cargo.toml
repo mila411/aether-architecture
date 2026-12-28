@@ -1,0 +1,17 @@
+[package]
+name = "aether-bellows"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "Finite reflection, simultaneous contact and work during compression"
+publish = false
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+aether-keel = { path = "../aether-keel" }
+
+[[bin]]
+name = "bellows"
+path = "src/main.rs"

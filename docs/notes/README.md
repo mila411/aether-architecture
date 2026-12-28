@@ -114,6 +114,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **30 · [Keel](ETHER_KEEL.md)** releases the seat, the die and the distant reflector. A dark guide can light up on contact. A first blow changes how far the next ray must travel. [Observatory](../keel/index.html#flight) · [Reproduction](../keel/README.md#reproduction)
 
+**31 · [Bellows](ETHER_BELLOWS.md)** gives a reflection and a collision time to unfold. A mirror can answer before it does the work. Two springs can pay a load twice in one contact. [Observatory](../bellows/index.html#light) · [Reproduction](../bellows/README.md#reproduction)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
