@@ -6,7 +6,28 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-two research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-three research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 31 · The mirror answered first
+
+[Bellows](../docs/notes/ETHER_BELLOWS.md) lets light slow to rest inside a moving face. [Two coupled faces](aether-bellows/src/optics.rs) can pass the order of two overlapping arrivals to the brightness of the returning light. Give both experiments the same opening motion. Two opposite orders now look alike to the detector.
+
+```sh
+cargo build --release --offline --locked -p aether-bellows -p aether-ebb -j 1
+b=target/release/bellows
+"$b" order 0.5 0 | "$b" read 1.4551915228366852e-11
+"$b" ring 0.5 -0.009828485 | "$b" read 1.4551915228366852e-11
+"$b" ring -0.5 -0.009828485 | "$b" read 1.4551915228366852e-11
+"$b" three 128 0
+"$b" serial back
+"$b" serial front
+"$b" three 256 0
+"$b" light 1.5 0 0.00000095 | "$b" listen | target/release/ebb standby 1
+```
+
+The detector reports `L`, `tie` and `tie`. The two serial controls conserve momentum and energy but disagree on whether any work was done. The last command asks for a copy. [Sending that copy](../docs/bellows/PRESS.md#sending-the-same-two-rays-again) can suppress future output or make a previously idle load work.
+
+[Observe](../docs/bellows/index.html#order) · [Plan](../docs/bellows/PROTOCOL.md) · [Energy law](../docs/bellows/MEDIUM.md) · [Three starting sections](../docs/bellows/CONTACT.md#three-starting-sections) · [Independent checks](../docs/bellows/CHECKS.md) · [Reproduce all 26 tables](../docs/bellows/README.md#reproduction)
 
 ## Construction 30 · The distance a receipt travels
 
