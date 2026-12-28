@@ -16,6 +16,9 @@ fn main() {
         ("trio",108,"rear lead n peak joint_time work s h d"),
         ("serial",4,"loaded path s h d work"),
         ("engage",24,"depth_units n touch release on_1 off_1 on_2 off_2 engagements deliveries begin_1 end_1 begin_2 end_2 work_1 work_2 total"),
+        ("circuit",80,"span force cut contacts deliveries"),
+        ("intervals",84,"span force begin"),
+        ("horizon",40,"span force cut contacts deliveries second_start excluded"),
         ("path",288,"zeta depth path n quiet extra quiet_bound extra_bound"),
         ("standby",10,"gap zeta depth path tag decision first extra"),
     ] {
@@ -38,6 +41,9 @@ fn main() {
                 "trio"=>n("n")==8192. && n("lead")==0.,
                 "serial"=>cells[key("loaded")]=="true",
                 "engage"=>n("n")==16384.,
+                "circuit"|"intervals"=>cells[key("start")]=="launch" && cells[key("port")]=="closed"
+                    && n("n")==16384. && (name=="circuit" || n("part")==2.),
+                "horizon"=>cells[key("start")]=="launch",
                 "path"=>n("zeta")==0. && n("n")==512.,
                 _=>true,
             };

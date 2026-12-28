@@ -99,7 +99,7 @@ noscript p{padding:16px 0}
 </header>
 <nav aria-label="Experiments"><a href="#light"><b>01</b>Afterlight</a><a href="#order"><b>02</b>Order</a><a href="#contact"><b>03</b>Contact</a><a href="#copy"><b>04</b>Retry</a></nav>
 <main>
-<noscript><p>Enable JavaScript for the measured traces. All <a href="https://github.com/mila411/aether-architecture/blob/main/docs/bellows/TABLES.md">25 tables</a> are also available as plain text.</p></noscript>
+<noscript><p>Enable JavaScript for the measured traces. All <a href="https://github.com/mila411/aether-architecture/blob/main/docs/bellows/TABLES.md">26 tables</a> are also available as plain text.</p></noscript>
 <section id="light">
 <div class="lead">
 <div><div class="k">Bellows &nbsp; / &nbsp; Construction 31</div><h1>The light has left.<br><em>Now work begins.</em></h1></div>
@@ -193,7 +193,24 @@ noscript p{padding:16px 0}
 <figcaption id="count" aria-live="polite"></figcaption>
 </figure>
 </div>
-<div class="source"><a href="trio.csv">Simultaneous</a><a href="serial.csv">Pair priority</a><a href="onset.csv">First reach</a><a href="engage.csv">Engagements</a><a href="circuit.csv">Full flight</a></div>
+<div class="grid readout" id="waiting">
+<figure>
+<div class="split"><strong>When does a second stroke start?</strong><span class="units">Time from launch</span></div>
+<svg class="chart" id="second" viewBox="0 0 560 243" role="img" aria-label="Second strokes by optical force and observation time"></svg>
+<div class="keys"><span><b class="warm">●</b> Second stroke</span><span><b class="bright">■</b> Die out of reach at the cut</span></div>
+<figcaption id="lateCount" aria-live="polite"></figcaption>
+</figure>
+<aside>
+<div class="tag">The closed road</div>
+<h3>How long is long enough?</h3>
+<p class="fine">Start again at the lamp with both ends reflecting. Use the original depth. Each row changes the optical force F. Read the five trials at three different times.</p>
+<div class="controls"><span class="units">Stop at</span>
+<div class="switch" id="stop" role="group" aria-label="Laboratory cut from launch"><button data-t="10" aria-pressed="true">10</button><button data-t="24" aria-pressed="false">24</button><button data-t="48" aria-pressed="false">48</button></div></div>
+<div class="controls"><label for="span">Original distance</label><select id="span"><option value="111">111/64</option><option value="112" selected>112/64</option></select></div>
+<p class="fine" id="escape" aria-live="polite"></p>
+</aside>
+</div>
+<div class="source"><a href="trio.csv">Simultaneous</a><a href="serial.csv">Pair priority</a><a href="onset.csv">First reach</a><a href="engage.csv">Engagements</a><a href="circuit.csv">Full flight</a><a href="horizon.csv">Late work</a><a href="https://github.com/mila411/aether-architecture/blob/main/docs/bellows/CONTACT.md#waiting-past-ten">Escape bound ↗</a></div>
 </section>
 <section id="copy">
 <div class="grid"><div><div class="k">04 &nbsp; / &nbsp; A passive press</div><h2>What is a retry worth?</h2>
@@ -223,7 +240,7 @@ noscript p{padding:16px 0}
 <div class="source"><a href="path.csv">Copy paths</a><a href="press.csv">Press</a><a href="standby.csv">Live client</a><a href="https://github.com/mila411/aether-architecture/tree/main/research/aether-bellows">Rust source ↗</a></div>
 </section>
 </main>
-<footer><span>Bellows · 10 extracts · Offline replay</span><a href="#top">Back to the mirror ↑</a><a href="../index.html#rooms">All observatories →</a></footer>
+<footer><span>Bellows · 13 extracts · Offline replay</span><a href="#top">Back to the mirror ↑</a><a href="../index.html#rooms">All observatories →</a></footer>
 <script id="archive" type="text/plain">
 @after
 depth,n,release,tap_l,tap_r,amplitude,first_work,work_at_cut,left,right
@@ -1564,6 +1581,44 @@ depth_units,n,touch,release,on_1,off_1,on_2,off_2,engagements,deliveries,begin_1
 39,16384,1.0586029414247884e0,1.2435919697585627e0,1.1349453070614091e0,1.1518761869274010e0,1.1604369639636973e0,1.1706332238297135e0,2,2,1.1349453070614091e0,1.1416661080309520e0,1.1604369639636973e0,1.1663659291964366e0,9.9083159916593975e-7,3.3346947783225856e-8,1.0241785469491656e-6
 40,16384,1.0586029414247884e0,1.2436643878640372e0,1.1389323201139634e0,1.1448474199205654e0,none,none,1,1,1.1389323201139634e0,1.1417239202886040e0,none,none,1.0398150906647738e-8,none,1.0398150934603447e-8
 41,16384,1.0586029414247884e0,1.2436658415869453e0,none,none,none,none,0,0,none,none,none,none,none,none,0.0000000000000000e0
+@circuit
+span,force,cut,contacts,deliveries
+111,1.2500000000000000e-1,1.0000000000000000e1,1,1
+111,5.0000000000000000e-1,1.0000000000000000e1,1,1
+111,1.0000000000000000e0,1.0000000000000000e1,1,1
+111,2.0000000000000000e0,1.0000000000000000e1,2,2
+111,4.0000000000000000e0,1.0000000000000000e1,2,1
+112,1.2500000000000000e-1,1.0000000000000000e1,1,1
+112,5.0000000000000000e-1,1.0000000000000000e1,1,1
+112,1.0000000000000000e0,1.0000000000000000e1,1,1
+112,2.0000000000000000e0,1.0000000000000000e1,2,2
+112,4.0000000000000000e0,1.0000000000000000e1,2,1
+@intervals
+span,force,begin
+111,2.0000000000000000e0,9.5605569978166045e0
+112,2.0000000000000000e0,9.6199595777189391e0
+@horizon
+span,force,cut,contacts,deliveries,second_start,excluded
+111,1.2500000000000000e-1,2.4000000000000000e1,1,1,none,false
+111,1.2500000000000000e-1,4.8000000000000000e1,2,2,3.6219596802539940e1,true
+111,5.0000000000000000e-1,2.4000000000000000e1,2,2,1.3465394068198773e1,false
+111,5.0000000000000000e-1,4.8000000000000000e1,2,2,1.3465394068198773e1,true
+111,1.0000000000000000e0,2.4000000000000000e1,2,2,1.0676247516335085e1,true
+111,1.0000000000000000e0,4.8000000000000000e1,2,2,1.0676247516335085e1,true
+111,2.0000000000000000e0,2.4000000000000000e1,2,2,9.5605569982848841e0,true
+111,2.0000000000000000e0,4.8000000000000000e1,2,2,9.5605569982848841e0,true
+111,4.0000000000000000e0,2.4000000000000000e1,2,1,none,false
+111,4.0000000000000000e0,4.8000000000000000e1,2,1,none,true
+112,1.2500000000000000e-1,2.4000000000000000e1,1,1,none,false
+112,1.2500000000000000e-1,4.8000000000000000e1,2,2,3.6257201997022598e1,true
+112,5.0000000000000000e-1,2.4000000000000000e1,2,2,1.3506893654681768e1,false
+112,5.0000000000000000e-1,4.8000000000000000e1,2,2,1.3506893654681768e1,true
+112,1.0000000000000000e0,2.4000000000000000e1,2,2,1.0730380353296272e1,true
+112,1.0000000000000000e0,4.8000000000000000e1,2,2,1.0730380353296272e1,true
+112,2.0000000000000000e0,2.4000000000000000e1,2,2,9.6199595778952389e0,true
+112,2.0000000000000000e0,4.8000000000000000e1,2,2,9.6199595778952389e0,true
+112,4.0000000000000000e0,2.4000000000000000e1,2,1,none,false
+112,4.0000000000000000e0,4.8000000000000000e1,2,1,none,true
 @path
 zeta,depth,path,n,quiet,extra,quiet_bound,extra_bound
 0.0000000000000000e0,9.5000000000000001e-7,2.5000000000000000e-1,512,7.1568122982468748e-9,4.7147029636794750e-7,4.7325277776311421e-8,2.1665414779138752e-7
@@ -1746,6 +1801,38 @@ bind('recess',engage);
 el('original').onclick=()=>{el('recess').value=36;engage()};
 el('double').onclick=()=>{el('recess').value=39;engage()};
 engage();
+
+let stopTime=10;
+function waitForStroke(){
+ const span=+el('span').value, t=stopTime;
+ const trials=(t===10?data.circuit:data.horizon).filter(r=>r.span===span&&r.cut===t);
+ const x=v=>85+v*6.8;
+ let svg=label(6,20,'F','start','anno')+label(552,20,'Start','end','anno');
+ for(const n of [0,10,24,36,48])svg+=line(x(n),32,x(n),208)+label(x(n),231,n,'middle','tick');
+ svg+=line(x(t),22,x(t),209,paper,'4 4',1.5);
+ let text=[];
+ for(const [i,r] of trials.entries()){
+   const y=48+36*i,out=r.excluded==='true';
+   const when=t===10?data.intervals.find(a=>a.span===span&&a.force===r.force)?.begin:r.second_start;
+   const reading=when!=null?num(when,6):out?'none':'—';
+   svg+=label(6,y+6,r.force,'start','anno')+line(x(0),y,x(48),y);
+   svg+=line(x(0),y,x(t),y,soft,'',1.6);
+   if(when!=null)svg+=dot(x(when),y,fire,6);
+   if(out)svg+=box(x(t)-4,y-6,8,12,sea);
+   svg+=label(552,y+6,reading,'end','anno');
+   text.push('F '+r.force+', '+r.contacts+' contacts, '+r.deliveries+' strokes. Second start '+(reading==='—'?'unobserved':reading)+(out?'. Further contact excluded.':'.'));
+ }
+ draw('second',svg);
+ el('second').setAttribute('aria-label',text.join(' '));
+ const paid=trials.filter(r=>r.deliveries===2).length,twice=trials.filter(r=>r.contacts===2).length;
+ const word=['zero','one','two','three','four','five'];
+ put('lateCount',`By time ${t}, ${twice===5?'all five':word[twice]+' of five'} strikers have touched the die twice. Only ${word[paid]} ${paid===1?'has':'have'} delivered twice. At F = 4 the second touch transfers no work.`);
+ const escaped=trials.filter(r=>r.excluded==='true').map(r=>r.force);
+ put('escape',t===10?'A dash leaves the future open. This short run stops before the escape check.':`At time ${t} the energy and the gap rule out all later contact ${escaped.length===5?'in all five trials. The ray can still reflect.':'at F = '+escaped.join(' and ')+'. The remaining cases are still open.'}`);
+}
+group('stop',d=>{stopTime=+d.t;waitForStroke()});
+bind('span',waitForStroke);
+waitForStroke();
 
 function retry(){
  const rows=data.path.filter(x=>eq(x.depth,depths[copy])),p=rows[+el('distance').value-1];
