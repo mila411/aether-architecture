@@ -178,7 +178,15 @@ fn the_load_can_start_only_after_both_replies_have_left() {
         let quiet = a.finish("original").unwrap();
         let early = a.finish("copy").unwrap();
         let late = a.finish_at("copy", 2.).unwrap();
+        use aether_bellows::press::future_bound;
         assert_eq!(early.cost, late.cost);
+        assert_eq!(future_bound(early.bodies, 0.95e-6), 0.);
+        assert!(late.ledger.work > 10. * (quiet.ledger.work + future_bound(quiet.bodies, 0.95e-6)));
+        assert_eq!(
+            future_bound(b.finish("original").unwrap().bodies, 1.25e-6),
+            0.
+        );
+        assert_eq!(future_bound(b.finish("copy").unwrap().bodies, 1.25e-6), 0.);
         assert!(
             early.ledger.work < quiet.ledger.work && late.ledger.work > quiet.ledger.work * 80.
         );

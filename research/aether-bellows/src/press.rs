@@ -110,6 +110,17 @@ impl Waiting {
     }
 }
 
+/// With the light clear, the centre coasts. The internal energy decreases.
+/// During a loaded stroke it must be at least k*depth²/2.
+pub fn future_bound(bodies: [Body; 2], depth: f64) -> f64 {
+    let b = point();
+    let omega = PI / b.period(E);
+    let [l, r] = bodies;
+    let q = l.x - r.x;
+    let v = l.v - r.v;
+    b.mass * (v * v + omega * omega * (q * q - depth * depth)).max(0.) / 8.
+}
+
 /// A fallible external receipt. Missing light also pays for motion and loss.
 pub fn listen([l, r]: [f64; 2]) -> Result<&'static str> {
     if !(l > 0. && r > 0. && (l + r).is_finite()) {
