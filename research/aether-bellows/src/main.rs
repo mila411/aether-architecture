@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 use aether_bellows::{
     optics::{brighter, opposed},
-    press::{deliver, listen, point, E},
+    press::{deliver, listen, point, press, E},
     trio::{collide, fixture, serial},
     Result,
 };
@@ -10,6 +10,7 @@ use std::io::{self, BufRead, Write};
 const HELP: &str = "usage: bellows <command>
   order <gap> <drift> | ring <gap> <half-speed> | read <bin>
   light <gap> <zeta> <depth> | press <gap> <zeta> <depth>
+  spacing <gap> <zeta> <depth>
   exchange <gap> <zeta> <depth> <path> | listen
   three <rear-stiffness> <lead> | serial <front|back>
   orbit <length> <force> <duration>";
@@ -101,6 +102,21 @@ fn run(args: &[&str]) -> Result<()> {
                 }
             }
         }
+        ["spacing", gap, z, depth] => {
+            // Compare the entire preparation sweep on the same eight-tau cut.
+            let g = number(gap)?;
+            if g.abs() > 4. {
+                return Err("expected a spacing from -4 to 4");
+            }
+            let solid = press(number(z)?, number(depth)?)?;
+            let tau = solid.period(E);
+            let pair = opposed(E, g * solid.c * tau);
+            let x = solid.follow(pair, tau / 256., Some(8. * tau), |_| {})?;
+            println!(
+                "peak={} work_at_release={} work_at_cut={} loss={}",
+                x.peak, x.release.ledger.work, x.end.ledger.work, x.end.ledger.loss
+            );
+        }
         ["orbit", length, force, time] => {
             let c = aether_bellows::anvil::Circuit {
                 solid: Default::default(),
@@ -109,13 +125,26 @@ fn run(args: &[&str]) -> Result<()> {
                 force: number(force)?,
             };
             let (start, cost) = c.launch(number(length)?, 0.72)?;
-            let journey = c.travel(start, true, number(time)?, 1. / 16384., |_| {})?;
+            // Use the extended run's grid even when the observer stops early.
+            let mut previous = None;
+            let mut strokes = Vec::new();
+            let journey = c.travel(start, true, number(time)?, 1. / 32768., |x| {
+                if let Some(p) = previous {
+                    if let Some(t) = x.contact.began_after(p, c.solid.load.depth) {
+                        strokes.push(t);
+                    }
+                }
+                previous = Some(x.contact);
+            })?;
             let bound = c.reach(journey.end)?;
             for x in &journey.returns {
                 println!(
                     "arrival={} energy={} work_so_far={}",
                     x.contact.t, x.energy, x.contact.ledger.work
                 );
+            }
+            for t in strokes {
+                println!("power_start={t}");
             }
             println!(
                 "cost={} contacts={} deliveries={} work={} loss={} ray={} residual={} no_more_contact={}",
@@ -125,7 +154,8 @@ fn run(args: &[&str]) -> Result<()> {
                 journey.end.contact.ledger.work,
                 journey.end.contact.ledger.loss,
                 journey.end.energy,
-                journey.end.contact.ledger.max_de,bound.excluded
+                journey.end.contact.ledger.max_de,
+                bound.excluded
             );
         }
         ["three", k, gap] => {

@@ -38,6 +38,25 @@ fn a_reader_gets_two_numbers_and_nothing_else() {
 }
 
 #[test]
+fn the_laboratory_can_wait_past_the_receipt_without_a_copy() {
+    for g in 0..=4 {
+        let (ok, line) = run(&["spacing", &g.to_string(), "0", "0.00000095"], "");
+        assert!(ok);
+        let work = line
+            .split_whitespace()
+            .find_map(|x| x.strip_prefix("work_at_cut="))
+            .unwrap()
+            .parse::<f64>()
+            .unwrap();
+        assert_eq!(work > 0., g % 2 == 0);
+    }
+    assert!(!run(&["spacing", "5", "0", "0.00000095"], "").0);
+    let (ok, orbit) = run(&["orbit", "1.75", "1", "0.25"], "");
+    assert!(ok && orbit.contains("contacts=1 deliveries=1"));
+    assert_eq!(orbit.matches("power_start=").count(), 1);
+}
+
+#[test]
 fn no_copy_on_eof_and_no_hidden_tag() {
     let exchange = ["exchange", "1.5", "0", "0.00000095", "1"];
     let (ok, a) = run(&exchange, "");
