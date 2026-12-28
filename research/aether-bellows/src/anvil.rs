@@ -123,6 +123,30 @@ pub struct Snapshot {
     pub ledger: Ledger,
 }
 
+impl Snapshot {
+    /// A complete stroke can fit between entry at the recess and maximum
+    /// compression. Both endpoint powers then vanish. A positive quadrature
+    /// plus the two bounding surfaces witnesses the open interval between.
+    pub fn began_after(self, p: Self, depth: f64) -> Option<f64> {
+        let inside = p.compression <= depth
+            && self.compression > depth
+            && p.closing > 0.
+            && self.closing <= 0.
+            && self.ledger.work > p.ledger.work;
+        if p.power > 0. || (self.power <= 0. && !inside) {
+            return None;
+        }
+        let part = if p.compression <= depth {
+            (depth - p.compression) / (self.compression - p.compression)
+        } else if p.closing <= 0. {
+            -p.closing / (self.closing - p.closing)
+        } else {
+            0.
+        };
+        Some(p.t + part * (self.t - p.t))
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Report {
     pub peak: f64,
@@ -177,17 +201,9 @@ impl Record {
                 let part = p.compression / (p.compression - x.compression);
                 a.first_release.get_or_insert(p.t + part * (x.t - p.t));
             }
-            if x.power > 0. && p.power <= 0. {
+            if let Some(t) = x.began_after(p, solid.load.depth) {
                 a.deliveries += 1;
-                let depth = solid.load.depth;
-                let part = if p.compression <= depth {
-                    (depth - p.compression) / (x.compression - p.compression)
-                } else if p.closing <= 0. {
-                    -p.closing / (x.closing - p.closing)
-                } else {
-                    0.
-                };
-                a.first_work.get_or_insert(p.t + part * (x.t - p.t));
+                a.first_work.get_or_insert(t);
             }
         } else {
             if x.compression > 0. {

@@ -55,6 +55,19 @@ fn putting_one_pair_first_changes_the_answer_without_breaking_the_balance() {
 }
 
 #[test]
+fn one_power_interval_can_fit_between_two_zero_samples() {
+    let mut a = fixture();
+    a.rear = 171.527;
+    a.load.drag = 1e6;
+    for n in [4096, 8192, 16384] {
+        let r = collide(a, 0., 1. / n as f64).unwrap();
+        assert!(r.end.ledger.work > 1e-11 && r.end.ledger.max_de < 1e-13);
+        assert_eq!(r.report.deliveries, 1);
+        assert!((r.report.first_work.unwrap() - 0.14361125).abs() < 1e-6);
+    }
+}
+
+#[test]
 fn the_rear_contact_can_do_work_at_the_front() {
     let mut a = fixture();
     a.rear = 256.;
