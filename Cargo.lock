@@ -33,6 +33,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-drum"
+version = "0.1.0"
+dependencies = [
+ "aether-bellows",
+]
+
+[[package]]
 name = "aether-ebb"
 version = "0.1.0"
 

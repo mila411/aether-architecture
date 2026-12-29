@@ -1,0 +1,17 @@
+[package]
+name = "aether-drum"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "One optical field, pressure on an elastic strip and work outside the light"
+publish = false
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+aether-bellows = { path = "../aether-bellows" }
+
+[[bin]]
+name = "drum"
+path = "src/main.rs"
