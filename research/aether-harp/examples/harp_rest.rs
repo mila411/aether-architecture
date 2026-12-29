@@ -494,18 +494,18 @@ fn main() {
         // Hold g=35/32 fixed. Only the spring parameters vary.
         BoxTest {
             target: 1,
-            f: 30.882_336_095_113_402,
+            f: 30.882_336_052_537_12,
             gear: 1.09375,
-            width: 43.891_032_212_815_41,
+            width: 43.891_032_120_674_49,
             fixed_gear: true,
             mix: [1111, 19829, 2419, 42917],
             bits: 26,
         },
         BoxTest {
             target: -1,
-            f: 43.428_855_796_208_86,
+            f: 43.428_855_748_485_36,
             gear: 1.09375,
-            width: 41.715_886_896_382_06,
+            width: 41.715_886_838_181_66,
             fixed_gear: true,
             mix: [1804, 24972, 2208, 30455],
             bits: 26,
