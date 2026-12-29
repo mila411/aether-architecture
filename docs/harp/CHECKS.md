@@ -22,7 +22,7 @@ rustc --edition 2021 -D warnings tools/harp_room.rs -o "$work/room"
 "$work/room"
 ~~~
 
-The recorded run passed 37 Cargo tests and two verifier tests. The [room checker](../../tools/harp_room.rs) reconstructs 10,608 selected rows from 14 tables in memory. Its explicit `--write` mode replaces the embedded selection in [the observatory](index.html). The page displays recorded data. Moving a control never starts a simulation.
+The recorded run passed 40 Cargo tests and two verifier tests. The [room checker](../../tools/harp_room.rs) reconstructs 10,608 selected rows from 14 tables in memory. Its explicit `--write` mode replaces the embedded selection in [the observatory](index.html). The page displays recorded data. Moving a control never starts a simulation.
 
 [The archive verifier](../../tools/check_harp.rs) checks the exact 40 CSV filenames, headers, representations, finite values, counts and byte checksums on 42,598 records. The FNV checksums detect accidental changes. The checker does not link the simulator. It also tests selected claims.
 
@@ -47,9 +47,11 @@ e="$CARGO_TARGET_DIR/release/examples"
 "$e/harp_split" --sample "$work/read"
 "$h" run duet 10 64 both
 "$h" wheels duet 24 | "$h" compare
+"$h" bench wheels once 24 | "$h" compare
+"$h" bench wheels late 48 | "$h" compare
 ~~~
 
-Expect a refund on the second drive, a compression on section 512 in the sign control and `PRESS` in the separate, unchanged preparation. The time limit ends the laboratory's observation. No sample signifies that there is no more light to come.
+Expect a refund on the second drive and a compression on section 512 in the sign control. Expect `PRESS` with the extra springs in place, `PRESS` after removal and silence after late installation. [Both changes](SPLIT.md#one-road-at-a-time) are bench operations. The time limit ends the laboratory's observation. No sample signifies that there is no more light to come.
 
 ## Full recomputation
 

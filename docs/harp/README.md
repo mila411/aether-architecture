@@ -4,7 +4,7 @@ Construction 34 · [Observe](https://mila411.github.io/aether-architecture/harp/
 
 The lamp fired once. A spring compressed at section 600. The last of the extra springs relaxed at 686. We took the extra springs away. At 1458 the returning light first differed from the light of a road with no extra springs. At 1495 the lamp reported the earlier press.
 
-On a narrower road the spring still compressed at 600. The entire light record at the lamp, all 1,156 bytes of it, was also available in a world that had never had the spring.
+On a narrower road the spring still compressed at 600. The entire `beam` record at the lamp, all 1,156 bytes of it, was also available in a world that had never had the spring.
 
 ## Start here
 
@@ -16,12 +16,12 @@ h=target/release/harp
 "$h" run duet 10
 "$h" run duet 10 64 both
 "$h" run duet 10 64 q
-"$h" wheels duet 24 | "$h" compare
-"$h" wheels unguarded 48 | "$h" compare
+"$h" bench wheels once 24 | "$h" compare
+"$h" bench wheels late 48 | "$h" compare
 "$h" wheels unguarded 48 16 | "$h" compare
 ~~~
 
-The first run gains energy and presses a second spring. In the next run the strip **returns** energy and still presses it. In the third the press is missing at the cut. Let it run to 17. It was late. The three pipes give `PRESS`, silence and a false `PRESS`. No message travels back to the lamp except a fraction of the light it once launched.
+The first run gains energy and presses a second spring. In the next run the strip **returns** energy and still presses it. In the third the press is missing at the cut. Let it run to 17. It was late. The [bench](SPLIT.md#one-road-at-a-time) lifts the slack springs in `once` and fits them after the opportunity in `late`. The three pipes give `PRESS`, silence and a false `PRESS`. No message travels back to the lamp except a fraction of the light it once launched.
 
 `both` and `q` are laboratory changes to the signs of both coordinates or just the displacement at time 6. Every pair keeps exactly the same energy. The other preparations use no intervention. The tests at a chosen date, the four lifetime controls and the client reading the lamp all have different rights to the experiment.
 

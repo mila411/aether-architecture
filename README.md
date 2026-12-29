@@ -24,12 +24,12 @@ The lamp fires once. A spring compresses at 600. We remove it when it relaxes at
 cargo build --release --offline --locked -p aether-harp -j 1
 h=target/release/harp
 "$h" run sixteen 24
-"$h" wheels duet 24 | "$h" compare
-"$h" wheels unguarded 48 | "$h" compare
+"$h" bench wheels once 24 | "$h" compare
+"$h" bench wheels late 48 | "$h" compare
 "$h" wheels unguarded 48 16 | "$h" compare
 ~~~
 
-First try a spring that gives back 99.983% of the first stroke. Then try a different receiver with an extra spring. The pipes say `PRESS`, nothing and `PRESS`. The last answer is wrong. On a narrow road even a perfect display would have [the same 1,156 bytes](docs/harp/DUET.md#when-there-is-nothing-left-to-read) with or without the extra spring.
+First try a spring that gives back 99.983% of the first stroke. Then try a different receiver with an extra spring. The [bench](docs/harp/SPLIT.md#one-road-at-a-time) removes it after the first engagement in `once` and fits it too late in `late`. The pipes say `PRESS`, nothing and `PRESS`. The last answer is wrong. On a narrow road the original `beam` port gives [the same 1,156 bytes](docs/harp/DUET.md#when-there-is-nothing-left-to-read) with or without the extra spring.
 
 [Read the field note](docs/notes/ETHER_HARP.md) · [Compare two ways of coming to rest](docs/harp/REST.md) · [Check all 40 tables](docs/harp/CHECKS.md)
 

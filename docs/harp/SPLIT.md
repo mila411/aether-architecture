@@ -65,6 +65,25 @@ Every one of the 71 settings passed the [two-drive test](DUET.md). The first pre
 
 A no in the scoring table requires the laboratory's view of a road exhausted of light. The recipient of the pipe never declares failure from a pause or an end of file. The table counts settings, including deliberate controls. It estimates no probability. The four preparations leave many other possible histories untested. We have supplied a lossless way to switch rotors, a perfectly coasting reference, a calibrated measurement interval and a free display at a fixed material port.
 
+## One road at a time
+
+In the [four-history experiment](../../research/aether-harp/examples/harp_split.rs) the bench watched both a guarded road and a bare one before installing the stops late. We asked whether the bench could repeat these controls without the other road or a timetable.
+
+On a single strip wait until any pair moves past the clearance. At the first subsequent section when **all** pairs have returned to or below it, change the apparatus once. On the guarded road lift the extra springs. On the bare road fit them. In the second case the bench is watching an empty gap. This intervention and its memory belong to the laboratory. The expense of moving the parts is still outside the model. The lamp has access only to the usual port.
+
+At 64 sites per unit these events occur at 686 and 728. The [test](../../research/aether-harp/src/main.rs) recovers all 64 intervention sections in [the nominal sweep](split.csv) this way. The [native process tests](../../research/aether-harp/tests/cli.rs) compare 1,016 illuminated samples on the three calibration grids with [the archived spin and power](duet_light.csv). The sender never reads the archive. This agreement is specific to the preparations tried.
+
+~~~sh
+h=target/release/harp
+"$h" bench beam once 48 | "$h" listen
+"$h" bench beam late 48 | "$h" listen
+"$h" bench wheels once 24 | "$h" compare
+"$h" bench wheels late 48 | "$h" compare
+"$h" bench wheels once 24 | tail -n 1 | "$h" compare
+~~~
+
+Expect silence, `TOUCH`, `PRESS`, silence and `PRESS`. The old display reports the late spring. The new one reports the earlier press. At 64 the last illuminated sample through time 24 is section 1495. A fresh reader receives just four words in the final pipe. A `beam` sample instead has two words, spin and power.
+
 ## Reproduce the distinction
 
 ~~~sh
@@ -76,4 +95,4 @@ h=target/release/harp
 "$h" wheels duet 24 64 | tail -n 1 | "$h" level
 ~~~
 
-Expect silence, `PRESS`, silence, a false `PRESS` and `PRESS`. The last reader gets one sample. Each command prepares its own world. The [bench](../../research/aether-harp/examples/harp_split.rs) also tests both deliberate changes to the lifetime of the extra spring. [The tables](TABLES.md) distinguish the first accepted sample from the one with the greatest margin. [The independent check](../../tools/harp/split.rs) uses the original optical records for the three calibration meshes.
+Expect silence, `PRESS`, silence, a false `PRESS` and `PRESS`. The last reader gets one sample. Each command prepares its own world. In these five commands the apparatus stays in its initial configuration. [The tables](TABLES.md) distinguish the first accepted sample from the one with the greatest margin. [The independent check](../../tools/harp/split.rs) uses the original optical records for the three calibration meshes.

@@ -22,9 +22,9 @@ Something had kept the two strokes apart in memory. We traced every path by whic
 
 ## The price of a bit
 
-Give a spring two positions of rest. There is a hill between them. The first stroke can leave a pair with enough energy to visit both sides. The second finds it on the right and takes away most of its energy. The pair can no longer get home.
+Give a spring two positions of rest. There is a hill between them. The first stroke can leave a pair with enough energy to visit both sides. The second finds it on the right and takes away most of its energy. It cannot get home on what it has left.
 
-At the centre of one strip the pair had given back [1.420597 times the height of the barrier](../harp/WELLS.md) per unit length. The strip as a whole had gained energy. We had written a mark by making the right part of the medium poorer.
+At the centre of one strip the pair had given back [1.420597 times the height of the barrier](../harp/WELLS.md) per unit length. The strip as a whole had gained energy. We had written a mark by making the right part of the medium poorer. It lasted 519 steps. On section 1819 the skins paid again and the confinement ended. At time 37 the [pair was back on the left](../harp/wells.csv).
 
 We asked whether the pair could give *everything* back.
 
@@ -36,11 +36,11 @@ The ordinary floating runs missed both zeros. The existence argument has a last 
 
 On another road we left a little light in circulation and placed a shorter spring beside each ordinary one. The new spring could do nothing until the pair closed a gap.
 
-We disconnected the receiver after the first drive. The pairs kept moving. They missed the extra springs. We left the travelling waves intact and supplied fresh pairs for the second drive. Those missed too.
+We disconnected the receiver after the first drive. The pairs kept moving. They missed the extra springs. We left the travelling waves intact and supplied fresh pairs for the second drive. Those missed too. We looked until time 10 in both controls.
 
 We did neither. At site 50 the local drive ended on section 563. The pair went on moving. It [touched the extra spring at 600](../harp/DUET.md).
 
-There was an uncomfortable detail. Taking the deformation away had also taken most of the energy away. We tried turning it over instead. We tried turning the momentum over with it. On eleven grids, on each of six dates, [the strip gave energy back and the rightmost pair pressed](../harp/TURN.md). At the end of the measurement the extra springs were already slack again. On the same eleven grids another intervention gave us a positive payment with no press by that date.
+There was an uncomfortable detail. Taking the deformation away had also taken most of the energy away. We tried turning it over instead. We tried turning the momentum over with it. On eleven grids, on each of six dates, [the strip gave energy back and the rightmost pair pressed](../harp/TURN.md). At time 10 the extra springs were already slack again. On the same eleven grids another intervention gave us a positive payment with no press by that date. Those presses came later.
 
 A list of signed payments would have been a remarkably poor description of what the aether had done.
 
@@ -57,6 +57,8 @@ Our first display happily reported the spring fitted late. It missed the one we 
 We divided the returning light's contribution to rotation between [two pairs of rotors](../harp/SPLIT.md). At a faint arrival, once the first pair was moving fast enough, the second began to turn. The first went on coasting. Now the source carried its own earlier scale.
 
 At section 1495 it reported a press on a spring that had been missing for 809 steps.
+
+We had compared two roads to decide when it was safe to fit the spring late. Could the bench dispense with one? It watched the pairs pass the clearance and waited for the last one to come back. The same instruction worked on [all 32 grids](../harp/SPLIT.md#one-road-at-a-time). The lamp never saw the instruction.
 
 On 29 of 32 grids the lamp could answer the same question across all four histories. We increased the fraction of light intercepted by the source from 0.25 to 0.250025. On all three grids tried, the lamp with all its springs kept quiet. Even the lamp on the road that had never had the extra springs reported a press.
 
