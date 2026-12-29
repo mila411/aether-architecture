@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 224" role="img" aria-labelledby="title desc">
+<title id="title">A press with its own period</title>
+<desc id="desc">Output energy versus spacing for a shallow load. Damping weakens the later responses.</desc>
+<style>text{font:16px Arial,sans-serif;font-variant-numeric:tabular-nums}.b{font-weight:700}.s{font-size:14px}</style>
+<text x="5.00" y="18.00" text-anchor="start" fill="#17353b" class="b">Work through 8τ, in units of 10⁻⁷</text>
+<path d="M54.00 172.00L618.00 172.00" stroke="#c6d6d2" stroke-width="1"/>
+<text x="41.00" y="176.00" text-anchor="end" fill="#52696e" class="s">0</text>
+<path d="M54.00 104.00L618.00 104.00" stroke="#c6d6d2" stroke-width="1"/>
+<text x="41.00" y="108.00" text-anchor="end" fill="#52696e" class="s">1</text>
+<path d="M54.00 36.00L618.00 36.00" stroke="#c6d6d2" stroke-width="1"/>
+<text x="41.00" y="40.00" text-anchor="end" fill="#52696e" class="s">2</text>
+<text x="54.00" y="193.00" text-anchor="middle" fill="#52696e" class="s">0</text>
+<text x="195.00" y="193.00" text-anchor="middle" fill="#52696e" class="s">1</text>
+<text x="336.00" y="193.00" text-anchor="middle" fill="#52696e" class="s">2</text>
+<text x="477.00" y="193.00" text-anchor="middle" fill="#52696e" class="s">3</text>
+<text x="618.00" y="193.00" text-anchor="middle" fill="#52696e" class="s">4</text>
+<path d="M54.00 47.19L62.81 50.26L71.62 59.23L80.44 73.40L89.25 91.61L98.06 112.29L106.88 133.45L115.69 152.57L124.50 166.43L133.31 171.60L142.12 172.00L150.94 172.00L159.75 172.00L168.56 172.00L177.38 172.00L186.19 172.00L195.00 172.00L203.81 172.00L212.62 172.00L221.44 172.00L230.25 172.00L239.06 172.00L247.88 172.00L256.69 172.00L265.50 167.85L274.31 154.19L283.12 134.70L291.94 113.21L300.75 92.68L309.56 75.37L318.38 62.80L327.19 55.86L336.00 54.87L344.81 59.66L353.62 69.67L362.44 83.98L371.25 101.37L380.06 120.32L388.88 139.06L397.69 155.46L406.50 167.05L415.31 171.56L424.12 172.00L432.94 172.00L441.75 172.00L450.56 172.00L459.38 172.00L468.19 172.00L477.00 172.00L485.81 172.00L494.62 172.00L503.44 172.00L512.25 172.00L521.06 172.00L529.88 172.00L538.69 172.00L547.50 169.32L556.31 159.41L565.12 144.34L573.94 127.00L582.75 109.99L591.56 95.39L600.38 84.69L609.19 78.75L618.00 77.87" fill="none" stroke="#006859" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="54.00" cy="47.19" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<circle cx="124.50" cy="166.43" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<circle cx="195.00" cy="172.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<circle cx="265.50" cy="167.85" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<circle cx="336.00" cy="54.87" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<circle cx="406.50" cy="167.05" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<circle cx="477.00" cy="172.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<circle cx="547.50" cy="169.32" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<circle cx="618.00" cy="77.87" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<path d="M54.00 139.10L62.81 140.17L71.62 143.26L80.44 147.99L89.25 153.74L98.06 159.74L106.88 165.15L115.69 169.22L124.50 171.46L133.31 172.00L142.12 172.00L150.94 172.00L159.75 172.00L168.56 172.00L177.38 172.00L186.19 172.00L195.00 172.00L203.81 172.00L212.62 172.00L221.44 172.00L230.25 172.00L239.06 172.00L247.88 172.00L256.69 172.00L265.50 172.00L274.31 172.00L283.12 171.78L291.94 170.44L300.75 168.11L309.56 165.46L318.38 163.17L327.19 161.71L336.00 161.33L344.81 162.03L353.62 163.64L362.44 165.83L371.25 168.18L380.06 170.22L388.88 171.56L397.69 172.00L406.50 172.00L415.31 172.00L424.12 172.00L432.94 172.00L441.75 172.00L450.56 172.00L459.38 172.00L468.19 172.00L477.00 172.00L485.81 172.00L494.62 172.00L503.44 172.00L512.25 172.00L521.06 172.00L529.88 172.00L538.69 172.00L547.50 172.00L556.31 172.00L565.12 172.00L573.94 172.00L582.75 171.90L591.56 171.50L600.38 170.96L609.19 170.51L618.00 170.34" fill="none" stroke="#a33e1e" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5"/>
+<circle cx="54.00" cy="139.10" r="4.6" fill="white" stroke="#a33e1e" stroke-width="2.2"/>
+<circle cx="124.50" cy="171.46" r="4.6" fill="white" stroke="#a33e1e" stroke-width="2.2"/>
+<circle cx="195.00" cy="172.00" r="4.6" fill="white" stroke="#a33e1e" stroke-width="2.2"/>
+<circle cx="265.50" cy="172.00" r="4.6" fill="white" stroke="#a33e1e" stroke-width="2.2"/>
+<circle cx="336.00" cy="161.33" r="4.6" fill="white" stroke="#a33e1e" stroke-width="2.2"/>
+<circle cx="406.50" cy="172.00" r="4.6" fill="white" stroke="#a33e1e" stroke-width="2.2"/>
+<circle cx="477.00" cy="172.00" r="4.6" fill="white" stroke="#a33e1e" stroke-width="2.2"/>
+<circle cx="547.50" cy="172.00" r="4.6" fill="white" stroke="#a33e1e" stroke-width="2.2"/>
+<circle cx="618.00" cy="170.34" r="4.6" fill="white" stroke="#a33e1e" stroke-width="2.2"/>
+<text x="632.00" y="82.87" text-anchor="start" fill="#006859" class="b">Undamped</text>
+<text x="632.00" y="163.00" text-anchor="start" fill="#a33e1e" class="b">ζ = 0.05</text>
+<text x="334.00" y="218.00" text-anchor="middle" fill="#52696e" class="s">Initial length difference in units of cτ</text>
+</svg>

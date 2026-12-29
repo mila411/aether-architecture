@@ -2,7 +2,9 @@
 
 **[The Luminiferous Aether as a Runtime Dependency](paper/sigbovik/index.html)** · Draft for SIGBOVIK · [Six-page PDF](paper/sigbovik/aether-runtime-dependency.pdf) · [Measurements and replay](paper/sigbovik/README.md)
 
-[Full report (PDF)](paper/aether-architecture.pdf) · [Full report (HTML)](paper/index.html) · [Stage notes](notes/README.md) · [Experiment book](../research/README.md) · [Publication](PUBLISHING.md)
+**[Building a medium from its contradictions](paper/index.html)** · Research edition 05 · [40-page PDF](paper/aether-architecture.pdf) · [Refrain to Harp, p. 17](paper/index.html#construction) · [Repeat the lamp test, p. 40](paper/index.html#repeat)
+
+[Stage notes](notes/README.md) · [Experiment book](../research/README.md) · [Publication](PUBLISHING.md)
 
 To use the observatories, open [index.html](index.html) from an extracted copy of the repository. GitHub shows HTML source in a code view. The landing page needs the adjacent `dial.js`. Each individual room can be opened by itself. The browser replays archived measurements. No simulation worker runs in the background.
 
