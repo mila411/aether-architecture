@@ -2,32 +2,9 @@
 //! This verifier knows no optical delays or equations of the turning bodies.
 use std::{collections::BTreeMap, f64::consts::PI, fs, path::Path};
 
-type Row<'a> = BTreeMap<&'a str, &'a str>;
+use super::table::{close, iter as rows, n as i, x, Row};
 type Cuts<'a> = BTreeMap<(usize, usize, &'a str, usize), Row<'a>>;
 const MATERIALS: [(usize, usize); 3] = [(14, 22), (14, 40), (19, 19)];
-
-fn rows(text: &str) -> impl Iterator<Item = Row<'_>> {
-    let mut lines = text.lines();
-    let keys = lines.next().unwrap().split(',');
-    lines.map(move |line| {
-        let row: Row = keys.clone().zip(line.split(',')).collect();
-        assert_eq!(row.len(), keys.clone().count());
-        assert_eq!(row.len(), line.split(',').count());
-        row
-    })
-}
-fn i(r: &Row<'_>, k: &str) -> usize {
-    r[k].parse().unwrap()
-}
-fn x(r: &Row<'_>, k: &str) -> f64 {
-    let v = r[k].parse::<f64>().unwrap();
-    assert!(v.is_finite());
-    v
-}
-#[track_caller]
-fn close(a: f64, b: f64, tol: f64) {
-    assert!((a - b).abs() <= tol, "{a:e} vs {b:e}, tolerance {tol:e}");
-}
 
 // Coordinates are q/d and p/(mu omega d). The barrier is mu (omega d)^2/8.
 fn well(q: f64, p: f64) -> f64 {

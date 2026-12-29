@@ -1,27 +1,9 @@
 //! Archive-only replay. No simulator or client implementation is linked.
 use std::{collections::BTreeMap, fs, path::Path};
 
-type Row<'a> = BTreeMap<&'a str, &'a str>;
+use super::table::{n, rows, x, Row};
 type Hits<'a> = BTreeMap<(&'a str, &'a str), [usize; 4]>;
 const LABELS: [&str; 4] = ["strip", "centre", "positive", "either"];
-
-fn rows(csv: &str) -> Vec<Row<'_>> {
-    let mut lines = csv.lines();
-    let fields = lines.next().unwrap().split(',');
-    lines
-        .map(|line| fields.clone().zip(line.split(',')).collect())
-        .collect()
-}
-
-fn n(r: &Row<'_>, key: &str) -> usize {
-    r[key].parse().unwrap()
-}
-
-fn x(r: &Row<'_>, key: &str) -> f64 {
-    let y = r[key].parse::<f64>().unwrap();
-    assert!(y.is_finite());
-    y
-}
 
 fn scales<'a>(data: &[Row<'a>]) -> Hits<'a> {
     let mut hits = Hits::new();
@@ -261,7 +243,7 @@ fn carriage(data: &[Row<'_>], hits: &Hits<'_>) {
 pub(super) fn check(dir: &Path) {
     let [port, returns, scale, motion] = ["port.csv", "returns.csv", "scale.csv", "carriage.csv"]
         .map(|name| fs::read_to_string(dir.join(name)).unwrap());
-    let hits = scales(&rows(&scale));
-    ports(&rows(&port), &rows(&returns), &hits);
-    carriage(&rows(&motion), &hits);
+    let hits = scales(&rows(&scale, 130));
+    ports(&rows(&port, 480), &rows(&returns, 1960), &hits);
+    carriage(&rows(&motion, 486), &hits);
 }

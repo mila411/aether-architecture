@@ -27,18 +27,12 @@ impl Row<'_> {
     }
 }
 
-fn rows(csv: &str, expected: usize) -> Vec<Row<'_>> {
-    let mut lines = csv.lines();
-    let header = lines.next().unwrap().split(',');
-    let data: Vec<_> = lines
-        .map(|line| Row(header.clone().zip(line.split(',')).collect()))
-        .collect();
-    assert_eq!(data.len(), expected);
-    data
-}
-
-fn close(a: f64, b: f64, tolerance: f64) {
-    assert!((a - b).abs() <= tolerance, "{a} vs {b}")
+use super::table::close;
+fn rows(csv: &str, count: usize) -> Vec<Row<'_>> {
+    super::table::rows(csv, count)
+        .into_iter()
+        .map(Row)
+        .collect()
 }
 
 // Total absorbed energy fixes the source energy. Subtract the remaining

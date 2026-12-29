@@ -1,37 +1,11 @@
 //! Reconstruct the incident velocities and the map from archived tables.
 //! The integer checks here verify reported face inequalities. Rebuilding
 //! the enclosures themselves requires the independent harp_rest executable.
-use std::{collections::BTreeMap, fs, path::Path};
+use std::{fs, path::Path};
 
-type Row<'a> = BTreeMap<&'a str, &'a str>;
+use super::table::{close, n, rows, x, Row};
 const UNIT: i128 = 1 << 88;
 
-fn rows(csv: &str, count: usize) -> Vec<Row<'_>> {
-    let mut lines = csv.lines();
-    let headers = lines.next().unwrap().split(',');
-    let records: Vec<Row> = lines
-        .map(|line| {
-            let fields = line.split(',');
-            assert_eq!(headers.clone().count(), fields.clone().count());
-            headers.clone().zip(fields).collect()
-        })
-        .collect();
-    assert_eq!(records.len(), count);
-    records
-}
-
-fn n(r: &Row<'_>, name: &str) -> usize {
-    r[name].parse().unwrap()
-}
-fn x(r: &Row<'_>, name: &str) -> f64 {
-    let val: f64 = r[name].parse().unwrap();
-    assert!(val.is_finite());
-    val
-}
-#[track_caller]
-fn close(a: f64, b: f64, t: f64) {
-    assert!((a - b).abs() <= t, "{a:e} vs {b:e}, tolerance {t:e}");
-}
 fn energy(q: f64, p: f64) -> f64 {
     (q * q - 1.).powi(2) + 4. * p * p
 }

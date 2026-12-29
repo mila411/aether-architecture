@@ -1,35 +1,7 @@
 //! Check the archived amplitudes and work using only the eight tables.
-use std::{collections::BTreeMap, f64::consts::TAU, fs, path::Path};
+use std::{f64::consts::TAU, fs, path::Path};
 
-type Row<'a> = BTreeMap<&'a str, &'a str>;
-
-fn rows(data: &str, count: usize) -> Vec<Row<'_>> {
-    assert!(data.is_ascii() && !data.contains('"'));
-    let mut lines = data.lines();
-    let keys: Vec<_> = lines.next().unwrap().split(',').collect();
-    let result: Vec<_> = lines
-        .map(|line| {
-            let fields: Vec<_> = line.split(',').collect();
-            assert_eq!(keys.len(), fields.len());
-            let row: Row = keys.iter().copied().zip(fields).collect();
-            assert_eq!(keys.len(), row.len());
-            row
-        })
-        .collect();
-    assert_eq!(result.len(), count);
-    result
-}
-
-fn x(r: &Row<'_>, k: &str) -> f64 {
-    let value = r[k].parse::<f64>().unwrap();
-    assert!(value.is_finite());
-    value
-}
-
-#[track_caller]
-fn close(a: f64, b: f64, tol: f64) {
-    assert!((a - b).abs() <= tol, "{a:e} vs {b:e}, tolerance {tol:e}");
-}
+use super::table::{close, rows, x, Row};
 
 fn frozen(cpu: &[Row<'_>], gpu: &[Row<'_>], dense: &[Row<'_>], minima: &[Row<'_>]) {
     for (m, (r, d)) in cpu.iter().zip(gpu).enumerate() {
