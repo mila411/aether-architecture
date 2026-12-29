@@ -88,12 +88,13 @@ impl Field {
             let z = (j as f64 + 0.5) * grid.h();
             let mut row = Vec::new();
             for i in 0..grid.len_x() {
-                let a = amplitude(grid.x(i), z) * scale;
+                let raw = amplitude(grid.x(i), z);
+                let a = raw * scale;
                 if !a.is_finite() || !(a * a).is_finite() {
                     return Err("non-finite field");
                 }
-                if a != 0. {
-                    if a * a == 0. || count >= 4_000_000 {
+                if raw != 0. {
+                    if !(a * a * grid.h()).is_normal() || count >= 4_000_000 {
                         return Err("field below range or too large");
                     }
                     row.push(Sample { i, a });
@@ -133,6 +134,9 @@ impl Field {
         let scale = (energy / raw).sqrt();
         for s in self.planes.iter_mut().flatten() {
             s.a *= scale;
+            if !(s.a * s.a * self.grid.h()).is_normal() {
+                return Err("rescaled site outside energy range");
+            }
         }
         let c = self.charge();
         if !(c.price.is_finite() && c.light > 0. && (c.light - energy).abs() <= 2e-13 * energy) {

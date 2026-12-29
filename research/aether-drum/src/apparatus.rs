@@ -66,7 +66,8 @@ pub fn write(grid: Grid, source: Exposure, law: Bridge, cut: f64) -> Result<(Run
     Ok((r, recorder))
 }
 
-/// Pause the press at a laboratory cut. All original light must be out.
+/// Pause the press after the last light and before any work. This also
+/// prevents the tail recorder from splitting a mark at the decision cut.
 /// Only an explicit decision can pay for another preparation.
 #[derive(Clone, Debug)]
 pub struct Waiting {
@@ -76,6 +77,9 @@ pub struct Waiting {
 impl Waiting {
     pub fn launch(grid: Grid, source: Exposure, law: Bridge) -> Result<Self> {
         let (run, _) = write(grid, source, law, CUT)?;
+        if run.first_work.is_some() {
+            return Err("the decision cut must precede all paid work");
+        }
         Ok(Self { run, source })
     }
     pub fn finish(&self, decision: &str, extra_flight: f64) -> Result<(Run, Recorder)> {
