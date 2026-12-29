@@ -6,7 +6,26 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-eight research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-nine research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 37 · Can the path answer on its own?
+
+[Tether](../docs/notes/ETHER_TETHER.md) replaces the instantaneous link to the recipient with two massive, elastic spans. One pulse moves a remote mass. After both ends are at rest, a travelling disturbance can move the pointer again. On the original road a reflection at the join arrives a full time unit before an answer from the remote mass could reach it.
+
+~~~sh
+cargo build --release --offline --locked -p aether-tether -j 1
+t=target/release/tether
+"$t" run once echo
+"$t" run once sink
+"$t" run once short
+"$t" run once pure
+"$t" run bare duet
+"$t" run bare cross
+~~~
+
+The first two returns agree until the load can matter. The shorter uniform string tests a different origin at the same time of arrival. In the last two instruments a positive reading occurs without an early press. Exchange the recipients between two roads without that event and the date of exchange can decide whether a positive mark clears. With [staggered ages](../docs/tether/INTERFERENCE.md#a-mark-that-neither-original-made) the pair can produce a mark that neither unaltered road produced. The [test](aether-tether/tests/phase.rs) rebuilds both roads from a fresh launch.
+
+[Path](../docs/tether/index.html#path) · [Two moving ends](../docs/tether/INTERFERENCE.md) · [Original protocol](../docs/tether/PROTOCOL.md) · [Local motion](aether-tether/src/lib.rs) · [Reproduction](../docs/tether/CHECKS.md)
 
 ## Construction 36 · What can give an observation back?
 

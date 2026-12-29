@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The thirty-eight library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The thirty-nine library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -67,6 +67,7 @@ The thirty-eight library crates and their experiments form a family of models. T
 | [Harp](research/aether-harp/src/lib.rs) | A mass pair at every contact, energy in deformation and motion, recoil and rotation at the source | A periodic road, a yield law, fixed material tap, coasting rotors and a free display | Can a second stroke take the first one back and still do a new job? |
 | [Witness](research/aether-witness/src/lib.rs) | Two loaded shafts, a sprung pointer and optional friction contacts or a moving reference | Harp's fixed optical tap, ideal clutch, stop geometry, heat sink and a wire at the stops | Can the cost of a comparison consume the evidence that enabled it? |
 | [Reprise](research/aether-reprise/src/lib.rs) | A contact fork, a spring of finite mass and a return onto the seated pointer | Witness through release, ideal guides, shared orientation, instantaneous collisions and a dissipative seat | Can the recipient give a forgotten observation back and keep a legible mark? |
+| [Tether](research/aether-tether/src/lib.rs) | Two velocity characteristics per cell, a local striker, the sprung recipient and the original pointer | Fixed mounts, integral transit times, slipping contact, seats, a heat outlet and an ideal local fork | Can the path give a reading after both ends stop? |
 
 ## Build a system from a consequence
 
@@ -170,6 +171,10 @@ One variant drives a [carriage](research/aether-witness/src/carriage.rs) on the 
 
 The [integrator](research/aether-reprise/src/lib.rs) has no wire. The [recorder](research/aether-reprise/examples/book/run.rs) writes a contact after it happens. The [swap experiment](research/aether-reprise/examples/book/cross.rs) operates on laboratory copies. The [reader](tools/check_reprise.rs) reconstructs the ledger, dark intervals and a [bound on a second readable copy](docs/reprise/RESIDUE.md#a-limit-between-the-samples) without linking the simulator.
 
+[Tether](docs/notes/ETHER_TETHER.md) keeps the optical road and local strike. The original fork can now touch only a local drum. Its first outgoing velocity travels on the [string](research/aether-tether/src/line.rs) for a finite number of steps. The [far load](research/aether-tether/src/end.rs) and the pointer see only their own incident waves. A moving mass can emit a disturbance even as it returns to its seat. The displacement of the pointer is the only return reading.
+
+The [interventions](research/aether-tether/examples/bench/cuts.rs) either separate the path and recipient or keep every wave while removing endpoint motions. The [exchange](research/aether-tether/examples/tether_cross.rs) moves a mass and its spring state between two different histories. The [relative ages](research/aether-tether/examples/bench/phase.rs) in that experiment are a laboratory choice. The [independent reader](tools/check_tether.rs) reconstructs the fields from sparse boundary samples. None of these records participates in a mechanical step.
+
 ## Follow one observation through the code
 
 In the [fusion laboratory](research/aether-sea/src/lab/fusion.rs) the writer displaces a distribution at two phase windows. The [field driver](research/aether-sea/src/lab/fusion/field.rs) advances the state. The shared strain and its rate are the only additional material state in the inertial law. The law has no count of observers, stimulus string, ancestry flag or scheduled reunion.
@@ -259,6 +264,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - [Harp](docs/harp/SPLIT.md) sends [a fresh process](research/aether-harp/src/main.rs) the recoil, two spins and current absorbed power. A single sample can register an earlier engagement at a calibrated gate. Moving the tap from 0.25 to 0.250025 makes the bare lamp speak and the fully guarded lamp stay silent on all three grids tested.
 - [Witness](docs/witness/RETURN.md#what-reaches-another-process) sends the [reader](research/aether-witness/src/main.rs) only a word for each positive impact. It receives no clock, rotor sample or history. Two pointers drawing on one lamp can agree on a press that never happened. The stops and the external wire still provide an ideal way to announce a hit.
 - [Reprise](docs/reprise/RETURN.md) makes the recipient part of the mechanism. A mass can give the same sign back to two observers that arrived at rest by different paths. At double mass, 320 reports have one common three-sign sequence. The bench can distinguish them by time or energy. The sign alone cannot.
+- [Tether](docs/tether/PATH.md) lets the path carry the only remaining motion in the reporting apparatus. The first mark may already be legible before any influence of the far load can reach the observer. [Exchange two recipients](docs/tether/INTERFERENCE.md) and the first change in the pointer must wait one transit.
 
 ## Transport
 
