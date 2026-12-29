@@ -125,6 +125,70 @@ fn the_lamp_can_lose_every_witness_before_the_skin_reacts() {
 }
 
 #[test]
+fn an_earlier_return_can_keep_turning_inside_the_lamp() {
+    let decode = |s: &str| f64::from_bits(u64::from_str_radix(s, 16).unwrap());
+    for name in ["duet", "unguarded", "slipped"] {
+        let sample = output(&["wheels", name, "48"]);
+        let sum = output(&["beam", name, "48"]);
+        assert!(!sample.is_empty());
+        assert_eq!(sample.lines().count(), sum.lines().count());
+        let mut prev = [0., 0.];
+        for (split, scalar) in sample.lines().zip(sum.lines()) {
+            let fields = split.split(' ').map(decode).collect::<Vec<_>>();
+            let [p, r, t, power] = fields[..] else {
+                panic!("bad sample")
+            };
+            let (spin, input) = scalar.split_once(' ').unwrap();
+            assert_eq!(power, decode(input));
+            assert!((r.hypot(t) - decode(spin)).abs() < 2e-14);
+            // The price of the shot can be recovered in every light plane.
+            assert!((r * r + t * t + p * p / 16. - 8. * p - 0.25006103515625).abs() < 1e-14);
+            assert!(prev[0] <= r && prev[1] <= t);
+            assert!(prev[0] == r || prev[1] == t);
+            if prev[1] > 0. {
+                assert_eq!(prev[0], r);
+            }
+            prev = [r, t];
+        }
+        assert_eq!(prev[1] > 0., name != "slipped");
+        for how in ["compare", "level"] {
+            let expected = if name == "duet" { "PRESS\n" } else { "" };
+            assert_eq!(detect(how, &sample), expected);
+            assert_eq!(detect(how, ""), "");
+        }
+    }
+    let pulse = output(&["wheels", "duet", "24"]);
+    assert_eq!(detect("compare", &output(&["wheels", "duet", "23"])), "");
+    let last = format!("{}\n", pulse.lines().last().unwrap());
+    assert_eq!(detect("compare", &last), "PRESS\n");
+    assert_eq!(detect("level", &last.repeat(3)), "PRESS\n");
+}
+
+#[test]
+fn reject_damaged_wheel_readings_before_any_decision() {
+    let zero = "0000000000000000";
+    let one = "3ff0000000000000";
+    for line in [
+        format!("{zero} {one} {one}"),
+        format!("{zero} {one} {one} {zero}"),
+        format!("{zero} {one} {one} {one} {one}"),
+        format!("{zero} {one} 7ff8000000000000 {one}"),
+        format!("{zero} bff0000000000000 {one} {one}"),
+    ] {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_harp"))
+            .arg("level")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        writeln!(child.stdin.take().unwrap(), "{line}").unwrap();
+        let r = child.wait_with_output().unwrap();
+        assert!(!r.status.success() && r.stdout.is_empty());
+    }
+}
+
+#[test]
 fn joint_observation_requires_only_one_illuminated_plane() {
     let signal = output(&["beam", "duet", "48", "64"]);
     let empty = output(&["beam", "unguarded", "48", "64"]);
