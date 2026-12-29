@@ -15,8 +15,11 @@ fn output(args: &[&str]) -> String {
     String::from_utf8(out.stdout).unwrap()
 }
 fn read(input: &str) -> String {
+    detect("read", input)
+}
+fn detect(command: &str, input: &str) -> String {
     let mut p = Command::new(env!("CARGO_BIN_EXE_harp"))
-        .arg("read")
+        .arg(command)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
@@ -63,6 +66,30 @@ fn no_fresh_flash_or_wait_can_supply_a_missing_sample() {
         assert_eq!(read(&output(&["lamp", name, "48"])), answer);
     }
 }
+#[test]
+fn the_rotor_is_a_local_mark_with_a_finite_calibration() {
+    for (n, name, fired) in [
+        ("16", "live", true),
+        ("16", "slack", true),
+        ("24", "live", true),
+        ("24", "slack", false),
+        ("64", "live", true),
+        ("64", "slack", false),
+        ("64", "leaky", true),
+        ("64", "faint", false),
+        ("64", "strong", true),
+    ] {
+        let stream = output(&["spin", name, "48", n]);
+        assert!(!stream.is_empty());
+        let last = stream.lines().last().unwrap();
+        let expected = if fired { "TOUCH\n" } else { "" };
+        assert_eq!(detect("trip", &stream), expected);
+        // No previously delivered sample or timestamp is necessary.
+        assert_eq!(detect("trip", &format!("{last}\n")), expected);
+    }
+    assert_eq!(detect("trip", ""), "");
+}
+
 #[test]
 fn a_control_with_no_meaning_is_rejected() {
     for args in [

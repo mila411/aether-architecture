@@ -3,7 +3,7 @@
 //! a local state of the original source. Silence never authorizes a claim.
 use aether_harp::{
     lab::Lab,
-    rig::{prepare, signal},
+    rig::{prepare, SPIN_MARK, TRIP},
     Harp, Intervention, Setup, Spring,
 };
 use std::{
@@ -13,11 +13,12 @@ use std::{
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 const USAGE: &str = "harp run NAME UNTIL [N] [keep|replace|loose|q|p|both]
 harp lamp NAME UNTIL [N] | harp read
+harp spin NAME UNTIL [N] | harp trip
 harp mark NAME UNTIL [N]
 NAME = eight, sixteen, free, catch, assist, return, pad, bare,
-       open, narrow, full, dim or bright
+       open, narrow, full, dim, bright, live, slack, leaky, faint or strong
 UNTIL = 1..96 whole time units. N = 8..256 in steps of 8 (default 64).
-Only the pad/bare pair at N=64 is calibrated for read.";
+Use pad/bare at N=64 for read, live/slack for trip.";
 
 fn rig(fields: &[String]) -> Result<(Setup, usize)> {
     if !(2..=3).contains(&fields.len()) {
@@ -31,12 +32,13 @@ fn rig(fields: &[String]) -> Result<(Setup, usize)> {
     Ok((prepare(&fields[0], n).ok_or(USAGE)?, t * n))
 }
 
-fn lamp(s: Setup, until: usize, mut out: impl Write) -> Result<()> {
+fn lamp(s: Setup, until: usize, spin: bool, mut out: impl Write) -> Result<()> {
+    let sample = |w: &Harp| if spin { w.lamp().spin } else { w.lamp().axial };
     let mut w = Harp::new(s)?;
-    let mut last = w.lamp().axial;
+    let mut last = sample(&w);
     for _ in 0..until {
         w.step()?;
-        let p = w.lamp().axial;
+        let p = sample(&w);
         if p != last {
             writeln!(out, "{:016x}", p.to_bits())?;
             out.flush()?;
@@ -45,18 +47,20 @@ fn lamp(s: Setup, until: usize, mut out: impl Write) -> Result<()> {
     }
     Ok(())
 }
-fn read(input: impl BufRead, mut out: impl Write) -> Result<()> {
+fn read(input: impl BufRead, mut out: impl Write, mark: f64) -> Result<()> {
     let mut previous = f64::NEG_INFINITY;
     for word in input.lines() {
         let w = word?;
         if w.len() != 16 || !w.bytes().all(|c| c.is_ascii_hexdigit()) {
-            return Err("bad axial sample".into());
+            return Err("bad lamp sample".into());
         }
         let p = f64::from_bits(u64::from_str_radix(&w, 16)?);
         if !p.is_finite() || p <= previous {
-            return Err("expected increasing axial momentum".into());
+            return Err("expected increasing lamp readings".into());
         }
-        if !signal(previous) && signal(p) {
+        // The mark tests the current measurement. The previous word
+        // is for stream validation and printing a rising edge only.
+        if previous < mark && p >= mark {
             writeln!(out, "TOUCH")?;
             out.flush()?;
         }
@@ -195,17 +199,21 @@ fn run(s: Setup, until: usize, control: &str) -> Result<()> {
 fn main() -> Result<()> {
     let a: Vec<_> = env::args().skip(1).collect();
     match a.as_slice() {
-        [verb] if verb == "read" => read(io::stdin().lock(), io::stdout().lock()),
+        [verb] if verb == "read" || verb == "trip" => read(
+            io::stdin().lock(),
+            io::stdout().lock(),
+            if verb == "trip" { SPIN_MARK } else { TRIP },
+        ),
         [verb, tail @ ..] if verb == "run" && tail.len() == 4 => {
             let (s, end) = rig(&tail[..3])?;
             run(s, end, &tail[3])
         }
-        [verb, rest @ ..] if ["run", "lamp", "mark"].contains(&verb.as_str()) => {
+        [verb, rest @ ..] if ["run", "lamp", "spin", "mark"].contains(&verb.as_str()) => {
             let (s, end) = rig(rest)?;
             match verb.as_str() {
                 "run" => run(s, end, "keep"),
                 "mark" => mark(s, end),
-                _ => lamp(s, end, io::stdout().lock()),
+                _ => lamp(s, end, verb == "spin", io::stdout().lock()),
             }
         }
         _ => Err(USAGE.into()),
@@ -219,7 +227,7 @@ mod tests {
     fn silence_and_end_of_file_do_not_speak() {
         for v in ["", "bfa0000000000000\n"] {
             let mut out = Vec::new();
-            read(v.as_bytes(), &mut out).unwrap();
+            read(v.as_bytes(), &mut out, TRIP).unwrap();
             assert!(out.is_empty());
         }
     }
@@ -232,7 +240,7 @@ mod tests {
             "bfa0000000000000\nbfa0000000000000\n",
         ] {
             let mut out = Vec::new();
-            assert!(read(v.as_bytes(), &mut out).is_err());
+            assert!(read(v.as_bytes(), &mut out, TRIP).is_err());
             assert!(out.is_empty());
         }
     }
