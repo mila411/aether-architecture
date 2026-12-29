@@ -3,6 +3,7 @@
 //! can inspect the transfer after the fact. No record returns to the law.
 pub mod bench;
 pub mod carriage;
+pub mod flyback;
 pub mod hand;
 pub mod pointer;
 #[path = "../../aether-harp/src/split.rs"]
@@ -10,6 +11,7 @@ pub mod split;
 
 use aether_harp::{Lamp, Reading, Result};
 pub use carriage::Carriage;
+pub use flyback::Flyback;
 pub use hand::{Hand, Rub};
 pub use pointer::{Catch, Pointer, Shape, Travel};
 use split::Wheels;

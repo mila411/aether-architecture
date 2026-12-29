@@ -3,7 +3,7 @@
 //! a finite run, but neither a date nor a silence generates a word.
 use aether_witness::{
     bench::{nominal, History, Road},
-    Carriage, LampEnd, Load, Pointer, Rub, Shape,
+    Carriage, Flyback, LampEnd, Load, Pointer, Rub, Shape,
 };
 use std::{
     env,
@@ -11,7 +11,7 @@ use std::{
 };
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 const USAGE: &str =
-    "witness wire live|once|late|bare UNTIL [N] [solo|twin|halves|off|narrow|slide|parked] | witness read
+    "witness wire live|once|late|bare UNTIL [N] [solo|twin|halves|off|narrow|slide|parked|return|rub] | witness read
 witness bench live|once|late|bare UNTIL [N] [FRICTION]
 UNTIL = 1..48. N = 8..384 by eights (default 64). Friction = 0..16 (default 1).";
 
@@ -84,6 +84,15 @@ fn run(args: &[String]) -> Result<()> {
     let mut g = Shape::calibrated();
     match args.get(4).map_or("solo", String::as_str) {
         "solo" => (),
+        "return" | "rub" => {
+            return run_wire(
+                Road::new(s, past)?,
+                Flyback::new(if args[4] == "rub" { 1. } else { 0. }, false)?,
+                1,
+                until,
+                n,
+            )
+        }
         "twin" => g.copies = 2,
         "halves" => {
             g.copies = 2;
