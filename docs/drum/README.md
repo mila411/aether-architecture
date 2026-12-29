@@ -32,7 +32,7 @@ printf 'original\n' | "$d" exchange 6
 printf 'copy\n' | "$d" exchange 6
 ```
 
-The optical reader reports `tie tie L tie L`. The last two commands offer the same light at time 2, then continue the existing ring through time 26. The first produces three marks. A copy produces five. The [live process experiment](RETURN.md#the-standby) lets Ebb make this choice.
+The optical reader reports `tie tie L tie L`. The last two commands report the same two optical energies at time 2, then continue the existing ring through time 26. The first produces three marks. A copy produces five. The [live process experiment](RETURN.md#the-standby) lets Ebb make this choice.
 
 ## Which question?
 
@@ -67,6 +67,8 @@ e=target/release/examples
 "$e/drum_quartic" > "$tmp/run/quartic.csv"
 "$e/drum_quartic" --copies > "$tmp/run/correction.csv"
 "$e/drum_precision" "$tmp/run" core
+rustc --edition 2021 --test tools/check_drum.rs -o "$tmp/check-tests"
+"$tmp/check-tests" --test-threads=1
 rustc -O --edition 2021 tools/check_drum.rs -o "$tmp/check"
 "$tmp/check" --core "$tmp/run"
 rustc -O --edition 2021 tools/drum_room.rs -o "$tmp/room"
