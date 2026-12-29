@@ -223,21 +223,25 @@ pub fn standard(name: &str, case: &str, q: usize, speed: f64) -> Result<Trial> {
         return Err("the echo experiment starts with empty lines");
     }
     let mut t = Trial::new(d, q, speed);
-    let width = if name == "pair" { 24 } else { 16 };
+    let (gap, width, sign) = match name {
+        "fork" => (240, 24, -0.875),
+        "pair" => (192, 24, 0.75),
+        _ => (192, 16, 0.75),
+    };
     match case {
         "main" => (),
-        "both" => t = t.tail(192, width, 0.75),
-        "opposite" => t = t.tail(192, width, -0.75),
-        "later" => t = t.tail(288, width, 0.75),
+        "both" => t = t.tail(gap, width, sign),
+        "opposite" => t = t.tail(gap, width, -sign),
+        "later" => t = t.tail(288, width, sign),
         "tail" => {
             t.speed = 0.;
-            t = t.tail(192, width, 0.75)
+            t = t.tail(gap, width, sign)
         }
         "empty" => t.speed = 0.,
         "reverse" => t.speed = -speed,
         "mirror" => {
             t.speed = -speed;
-            t = t.tail(192, width, -0.75);
+            t = t.tail(gap, width, -sign);
         }
         _ => return Err("unknown preparation"),
     }

@@ -48,6 +48,11 @@ pub fn setup(name: &str) -> Result<Layout> {
     match name {
         "plain" => (),
         "echo" => return returned(1, 0.25),
+        "fork" => {
+            d = setup("shed")?;
+            d.sites[1].drag = [6.25e-5, 4e-5];
+            d.sites[2].drag[0] = 1e-5;
+        }
         "hold" => {
             d.sites[1].spring = [4., 2.];
             d.sites[1].drag = [0.0006, 0.00015];

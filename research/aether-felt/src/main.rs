@@ -7,7 +7,8 @@ use aether_harp::Result;
 use aether_witness::bench::History;
 use std::{env, process::ExitCode};
 
-const HELP: &str = "felt run|trace live|once|late|bare plain|hold|echo|shed|pair PREPARATION [q]
+const HELP: &str =
+    "felt run|trace live|once|late|bare plain|hold|echo|shed|pair|fork PREPARATION [q]
 PREPARATION = main|empty|reverse or, on a single branch, tail|both|opposite|later|mirror
 Copy the positive retreat in shed with omit|keep|before|after|flip|strict|mute.
 q = 2, 4 (default), 8, 16, 32, 64, 128 or 256 steps per section after impact.";
