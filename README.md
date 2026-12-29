@@ -16,6 +16,25 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Can forgetting leave a mark?
+
+**[Felt · Construction 38](docs/felt/README.md)** &nbsp;·&nbsp; [Return a wave](https://mila411.github.io/aether-architecture/felt/#echo) &nbsp;·&nbsp; [Cut the retreat](https://mila411.github.io/aether-architecture/felt/#retreat) &nbsp;·&nbsp; [Two possible futures](https://mila411.github.io/aether-architecture/felt/#fork)
+
+At tick 891 a hand falls below its mark. At 2834 a hand at the other end of the line makes a record. The wave announcing the first blank could arrive no earlier than 2939.
+
+**The work of losing the mark is already on its way.** Absorb that part of the wave and the distant hand never reads. Give it just that part and it keeps a mark of its own. In two other worlds its entire three-sign record agrees even though only one of the original hands went blank.
+
+~~~sh
+cargo build --release --offline --locked -p aether-felt -j 1
+f=target/release/felt
+"$f" run bare hold main
+"$f" run bare echo main
+"$f" run bare shed omit
+"$f" run bare shed strict
+~~~
+
+[How a hand can save its own mark](docs/felt/RETENTION.md) · [The price of the return](docs/felt/TRANSFER.md) · [A bound before silence](https://mila411.github.io/aether-architecture/felt/#future) · [Repeat the experiment](docs/felt/CHECKS.md)
+
 ## Can the path remember?
 
 **[Tether · Construction 37](docs/tether/README.md)** &nbsp;·&nbsp; [Watch the wave](https://mila411.github.io/aether-architecture/tether/#path) &nbsp;·&nbsp; [Separate the two memories](https://mila411.github.io/aether-architecture/tether/#mix) &nbsp;·&nbsp; [Exchange the recipients](https://mila411.github.io/aether-architecture/tether/#exchange)
@@ -665,7 +684,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-six rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-seven rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -715,6 +734,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Witness](docs/witness/README.md) | Let the lamp drive the observer | A reader can spend its evidence on a correct report. Two readers can agree on a spring that never existed. |
 | [Reprise](docs/reprise/README.md) | Give the report a material recipient | A pointer can regain a borrowed past. Returning a report can leave a static copy too small to read. |
 | [Tether](docs/tether/README.md) | Give the path inertia and elasticity | A string can outlast both moving ends. Together two motions can clear the mark for a past neither experienced. |
+| [Felt](docs/felt/README.md) | Give each catch a moving shoe and friction | A return too weak to move an unloaded shoe can save a record. The work of losing a mark can write one elsewhere. |
 
 ## Who decides when to shine?
 
@@ -798,6 +818,7 @@ cargo test --release --offline --locked -p aether-harp -j 1 --all-targets -- --t
 cargo test --release --offline --locked -p aether-witness -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-reprise -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-tether -j 1 --all-targets -- --test-threads=1
+cargo test --release --offline --locked -p aether-felt -j 1 --all-targets -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -852,6 +873,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-witness`](research/aether-witness/) | Loaded rotors, a returning pointer, a moving stop and a contact-only reader |
 | [`research/aether-reprise`](research/aether-reprise/) | A reciprocal impact, a sprung recipient, a dark return and a static residue |
 | [`research/aether-tether`](research/aether-tether/) | Finite elastic transport, recall after joint rest and interference across different histories |
+| [`research/aether-felt`](research/aether-felt/) | Material catches, self-return, transfer during forgetting and future displacement bounds |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

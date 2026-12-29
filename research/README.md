@@ -6,7 +6,25 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-nine research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 38 · Can forgetting leave a mark?
+
+[Felt](../docs/notes/ETHER_FELT.md) removes both exact silence tests. Each hand moves against a sprung brake shoe. A hand can save a mark with an echo too weak to move an unloaded shoe. In a different apparatus a wave emitted during retreat leaves a permanent mark elsewhere.
+
+~~~sh
+cargo build --release --offline --locked -p aether-felt -j 1
+f=target/release/felt
+"$f" run bare hold main
+"$f" run bare echo main
+"$f" run bare shed main
+"$f" run bare shed omit
+"$f" run bare pair both
+"$f" run bare fork main
+"$f" run bare fork both
+~~~
+
+The final pair has the same remote sign at every step but only one upstream blank. [Two worlds](../docs/felt/index.html#fork) · [Contact law](aether-felt/src/contact.rs) · [Future intervals](../docs/felt/index.html#future) · [Independent reader](../tools/check_felt.rs) · [Reproduction](../docs/felt/CHECKS.md)
 
 ## Construction 37 · Can the path answer on its own?
 
