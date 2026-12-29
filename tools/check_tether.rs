@@ -13,6 +13,8 @@ mod copies;
 mod fields;
 #[path = "tether/ledger.rs"]
 mod ledger;
+#[path = "tether/phase.rs"]
+mod phase;
 const ROOT: &str = "docs/tether";
 const CLEAR: f64 = 1e-5;
 const PAST: [&str; 4] = ["live", "once", "late", "bare"];
@@ -29,6 +31,7 @@ const TABLES: &[(&str, usize, u64)] = &[
     ("mix", 2479, 0xc2ebbef2c71d041a),
     ("calibration", 540, 0x74c7ad66b529340b),
     ("exchange", 1740, 0x3f04d7464672f770),
+    ("phase", 1084, 0x2622a83a0fe1faa4),
 ];
 struct Row {
     names: Rc<BTreeMap<String, usize>>,
@@ -109,6 +112,7 @@ fn compare(root: &Path, sample: bool) {
                 "runs" | "windows" | "ledger" => a.retain(Row::base),
                 "search" | "calibration" => a.clear(),
                 "branches" | "cuts" => a.retain(|r| &r["pass"] == "selected"),
+                "phase" => a.retain(|r| r.main() && &r["pass"] != "grid"),
                 "exchange" => a.retain(|r| r.main() && [48, 56].contains(&r.u("offset"))),
                 _ => (),
             }
@@ -148,6 +152,7 @@ fn verify() {
     ledger::verify();
     fields::verify();
     copies::verify();
+    phase::verify();
     println!(
         "Verified {} tables, {} rows",
         TABLES.len(),
