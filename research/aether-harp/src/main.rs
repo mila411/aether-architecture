@@ -3,7 +3,7 @@
 //! a local state of the original source. Silence never authorizes a claim.
 use aether_harp::{
     lab::Lab,
-    rig::{duet_signal, prepare, SPIN_MARK, TRIP},
+    rig::{duet_signal, early_signal, prepare, SPIN_MARK, TRIP},
     Harp, Intervention, Setup, Spring,
 };
 use std::{
@@ -16,6 +16,7 @@ harp lamp NAME UNTIL [N] | harp read
 harp spin NAME UNTIL [N] | harp trip
 harp mark NAME UNTIL [N]
 harp beam NAME UNTIL [N] | harp listen
+harp beam NAME UNTIL [N] | harp early  (fitted at N=64)
 NAME = eight, sixteen, free, catch, assist, return, pad, bare,
        open, narrow, full, dim, bright, live, slack, leaky, faint, strong, duet or unguarded
 UNTIL = 1..96 whole time units. N = 8..256 in steps of 8 (default 64).
@@ -93,7 +94,7 @@ fn beam(s: Setup, until: usize, mut out: impl Write) -> Result<()> {
     }
     Ok(())
 }
-fn listen(input: impl BufRead, mut out: impl Write) -> Result<()> {
+fn listen(input: impl BufRead, mut out: impl Write, accepts: fn(f64, f64) -> bool) -> Result<()> {
     // A single illuminated sample suffices. Suppress duplicate messages.
     let mut said = false;
     for line in input.lines() {
@@ -103,7 +104,7 @@ fn listen(input: impl BufRead, mut out: impl Write) -> Result<()> {
         if power <= 0. || spin <= 0. {
             return Err("requires a positive measurement".into());
         }
-        if !said && duet_signal(spin, power) {
+        if !said && accepts(spin, power) {
             writeln!(out, "TOUCH")?;
             out.flush()?;
             said = true;
@@ -244,7 +245,15 @@ fn run(s: Setup, until: usize, control: &str) -> Result<()> {
 fn main() -> Result<()> {
     let a: Vec<_> = env::args().skip(1).collect();
     match a.as_slice() {
-        [verb] if verb == "listen" => listen(io::stdin().lock(), io::stdout().lock()),
+        [verb] if verb == "listen" || verb == "early" => listen(
+            io::stdin().lock(),
+            io::stdout().lock(),
+            if verb == "listen" {
+                duet_signal
+            } else {
+                early_signal
+            },
+        ),
         [verb] if verb == "read" || verb == "trip" => read(
             io::stdin().lock(),
             io::stdout().lock(),

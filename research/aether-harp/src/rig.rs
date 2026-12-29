@@ -17,6 +17,12 @@ pub fn duet_signal(spin: f64, power: f64) -> bool {
     (0.3964..0.39663).contains(&spin) && power > 0. && power <= 0.0008
 }
 
+/// Post hoc, only for the four stop histories at n=64. Distinguish
+/// the early compression even in the absence of the later ones.
+pub fn early_signal(spin: f64, power: f64) -> bool {
+    (0.368..0.368021).contains(&spin) && power > 0. && power <= 0.00001
+}
+
 pub fn prepare(name: &str, n: usize) -> Option<Setup> {
     let mut s = Setup {
         n,

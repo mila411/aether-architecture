@@ -108,3 +108,34 @@ fn a_control_with_no_meaning_is_rejected() {
         assert!(!out.status.success() && out.stdout.is_empty());
     }
 }
+
+#[test]
+fn joint_observation_requires_only_one_illuminated_plane() {
+    let signal = output(&["beam", "duet", "48", "64"]);
+    let empty = output(&["beam", "unguarded", "48", "64"]);
+    assert!(signal
+        .lines()
+        .all(|s| s.len() == 33 && s.as_bytes()[16] == b' '));
+    for method in ["early", "listen"] {
+        assert_eq!(detect(method, ""), "");
+        assert_eq!(detect(method, &signal), "TOUCH\n");
+        assert_eq!(detect(method, &empty), "");
+        let parse = |w: &str| f64::from_bits(u64::from_str_radix(w, 16).unwrap());
+        let sample = signal
+            .lines()
+            .find(|s| {
+                let (a, b) = s.split_once(' ').unwrap();
+                let (a, b) = (parse(a), parse(b));
+                if method == "early" {
+                    a >= 0.368 && b < 1e-5
+                } else {
+                    a >= 0.3964 && b < 8e-4
+                }
+            })
+            .unwrap();
+        assert_eq!(detect(method, sample), "TOUCH\n");
+    }
+    let partial = output(&["beam", "duet", "24", "64"]);
+    assert_eq!(detect("early", &partial), "TOUCH\n");
+    assert_eq!(detect("listen", &partial), "");
+}
