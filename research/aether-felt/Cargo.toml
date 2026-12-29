@@ -1,0 +1,19 @@
+[package]
+name = "aether-felt"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "Physical catches, weak disturbances and recoil on elastic lines"
+publish = false
+
+[[bin]]
+name = "felt"
+path = "src/main.rs"
+
+[dependencies]
+aether-harp = { path = "../aether-harp" }
+aether-reprise = { path = "../aether-reprise" }
+aether-witness = { path = "../aether-witness" }
+
+[lints]
+workspace = true
