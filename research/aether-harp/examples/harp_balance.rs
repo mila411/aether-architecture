@@ -156,7 +156,7 @@ fn pair(s: Setup, mark: f64) -> Trial {
     // apart. Their cell centres add one more elastic step.
     assert!(stats.reaction == 0 || stats.compressed > 0 && stats.reaction >= stats.compressed);
     assert!(
-        stats.light == 0 || stats.reaction > 0 && stats.light >= stats.reaction + 11 * n / 4 + 1
+        stats.light == 0 || stats.reaction > 0 && stats.light > stats.reaction + 11 * n / 4
     );
     assert!(stats.diverged == 0 || stats.light > 0 && stats.diverged >= stats.light);
     for i in 0..2 {
