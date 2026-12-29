@@ -4,7 +4,7 @@
 
 ## A paid distinction, its loss and its return
 
-All numbers in this section are **sections** on the original mesh of 64 sites per unit. Divide by 64 for time. An integer section is a sample after an integration step. A fractional section gives the time of an event inside a step. The one initial pulse continues around the apparatus. The lamp absorbs the first distinguishing part at 1458 and the last part of that burst at 1495. It absorbs nothing from 1496 through 1973.
+All event dates here are in **sections** on the original mesh of 64 sites per unit. Divide by 64 for time. An integer section is a sample after an integration step. A fractional section gives the time of an event inside a step. The one initial pulse continues around the apparatus. The lamp absorbs the first distinguishing part at 1458 and the last part of that burst at 1495. It absorbs nothing from 1496 through 1973.
 
 Put a mass of one at the receiving fork with $k=0.45$, $b=3200$, no friction and unit restitution. The design uses the two known impact times and energies from [Witness](../witness/POINTER.md). We selected these constants to test a possibility. See the [first plan](PROTOCOL.md).
 
@@ -73,7 +73,7 @@ Values include a repeated reference across families. These counts describe the c
 
 For an elastic strike against a resting mass the received fraction is $4M/(1+M)^2$. Both $M=1/2$ and $M=2$ take $8/9$. They leave opposite pointer velocities relative to the incoming direction. They also have different return times. The work transmitted in each later successful crossing is one ninth of the previous payment when intervening passes lose no energy.
 
-On the removed road at double mass the initial blow arrives at 1796.910769. The recipient crosses an empty seat at 2038.432548. The pointer arrives at 2043.294906. The first payment at 2279.954331 now goes **negative**. A positive comes at 2633.214367, then another negative at 3044.626224. The original spring had already left at 686.
+On the removed road at double mass the initial blow arrives at 1796.910769. The recipient crosses an empty seat at 2038.432548. The pointer arrives at 2043.294906. The first return at 2279.954331 drives the pointer in the **negative direction**. It moves in the positive direction at 2633.214367, then in the negative direction at 3044.626224. All three supply positive work, respectively $1.95020\times10^{-4}$, $2.16689\times10^{-5}$ and $2.40766\times10^{-6}$. The original spring had already left at 686.
 
 [Compare all contacts](index.html#events) through time 48 on 320 paid preparations. The remaining 12 had no incoming strike.
 
@@ -83,7 +83,7 @@ On the removed road at double mass the initial blow arrives at 1796.910769. The 
 | Equal mass | + | − | 0 |
 | Double mass | − + − | − + − | 179 |
 
-At double mass all 320 sign strings coincide. A reader issuing a credit for each positive return credits every road exactly once, even all 80 roads with no extra spring. Magnitudes, dates and misses remain distinguishable. Giving a reader just the signs is a restriction of its access. Removing all subsequent light after the first distinguishing burst in [960 paired runs](../../research/aether-reprise/tests/dark.rs) changes the final axial momentum every time. The guide and both oscillators' positions and velocities agree at every later sample within each pair.
+At double mass all 320 sign strings coincide. A reader issuing a credit for each positive stroke credits every road exactly once, even all 80 roads with no extra spring. Magnitudes, dates and misses remain distinguishable. Giving a reader just the signs is a restriction of its access. Removing all subsequent light after the first distinguishing burst in [960 paired runs](../../research/aether-reprise/tests/dark.rs) changes the final axial momentum every time. The guide and both oscillators' positions and velocities agree at every later sample within each pair.
 
 ## The cost of faithful transmission
 

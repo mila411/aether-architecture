@@ -40,7 +40,7 @@ r=target/release/reprise
 "$r" run bare heavy 64 48
 ~~~
 
-The first two motions come back at sections 1963.488 and 1964.123. The next two return with the same sign and leave opposite offsets. The last road has no extra spring. It pays for a positive return between two negative ones.
+The first two motions come back at sections 1963.488 and 1964.123. The next two return with the same sign and leave opposite offsets. The last road has no extra spring. It drives the pointer first in the negative direction, then positive, then negative again. Each stroke transfers energy to the pointer.
 
 ### Read the construction
 

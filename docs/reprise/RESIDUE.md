@@ -34,7 +34,7 @@ A centre arrival at zero speed transmits no work. At the boundary use $2U(A)=E$ 
 
 For an elastic return to a unit pointer at rest, the recipient leaves the centre with a fraction $(M-1)/(M+1)$ of its incoming velocity. Just below unit mass it bounces. Just above it continues through. Either way, the pointer receives the same **direction**. A little friction can hold the small remainder.
 
-The [second design](RESIDUE_PLAN.md) proposed masses 0.999 and 1.001 at $F=5\times10^{-6}$. Both return all four signs on the first pass, with common readings at 1967–1973. Here is what remains on the **recipient** at time 48.
+The [second design](RESIDUE_PLAN.md) proposed masses 0.999 and 1.001 at $F=5\times10^{-6}$. The plan requires exactly one return with positive **work** per history. Either direction of motion can transfer positive work. Both materials return all four signs on the first pass, with common readings at 1967–1973. Here is what remains on the **recipient** at time 48.
 
 | History | Pointer at reading | $y$ at 0.999 | $y$ at 1.001 |
 |---|:---:|---:|---:|

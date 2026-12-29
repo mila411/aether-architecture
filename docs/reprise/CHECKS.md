@@ -45,7 +45,7 @@ The short comparison uses 6,024 rows. It replays only the original 64-site prepa
 "$r" trace late recall 64 48 > "$work/late.csv"
 ~~~
 
-The first two return at about 1963.488 and 1964.123 sections. The absorbing stop has no paid transfer. The open seat has a paid first strike and empty passes. Each heavy run gives three paid strokes with signs − + −. The held mass stops away from the origin. The last two `run` commands give positive returns with opposite static marks. In the trace compare `x` at 1966 and 1967, then `light` at 1974.
+The first two return at about 1963.488 and 1964.123 sections. The absorbing stop has no paid transfer. The open seat has a paid first strike and empty passes. Each heavy run gives three paid strokes with signs − + −. The held mass stops away from the origin. The last two `run` commands drive the pointer in the positive direction and leave opposite static marks. In the trace compare `x` at 1966 and 1967, then `light` at 1974.
 
 The argument order is `run|trace HISTORY DEVICE MESH CUT`. The last three arguments default to `recall 64 48`. Use `live once late bare` and the ten [device names](TABLES.md#shared-keys). Additional names are `keep` and `flip` for masses 0.999 and 1.001 at friction 0.000005, and `narrow` for the restricted entrance. Meshes run from 8 to 384 in steps of eight. The cut is an integer from 1 to 48. Output goes to the bench. No parsed word is returned to the apparatus.
 
