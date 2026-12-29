@@ -41,6 +41,15 @@ pub fn setup(name: &str) -> Result<Material> {
                 d.end = End::Matched
             }
         }
+        // Follow-up to the archived fifteen, outside the initial sweep.
+        "cross" => {
+            d.spans = [Span::new(1., 8., 1.), Span::new(5. / 16., 8., 1.)];
+            d.receiver = crate::Spring {
+                mass: 48.,
+                stiffness: 8.,
+                grip: 0.51,
+            };
+        }
         "duet" => {
             d.spans[1] = Span::new(11. / 8., 6.75, 1.);
             d.receiver.mass = 48.;

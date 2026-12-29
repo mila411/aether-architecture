@@ -11,7 +11,7 @@ use std::{
     env,
     io::{self, BufWriter, Write},
 };
-const HELP:&str="tether run|trace live|once|late|bare [echo|uniform|reverse|sink|fixed|free|ring|slow|short|short-sink|phantom|drag|duet|short-pin|pure] [mesh 8..384 by eights] [substeps 2|4|8|16]";
+const HELP:&str="tether run|trace live|once|late|bare [echo|uniform|reverse|sink|fixed|free|ring|slow|short|short-sink|phantom|drag|duet|short-pin|pure|cross] [mesh 8..384 by eights] [substeps 2|4|8|16]";
 fn run(out: &mut impl Write) -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = env::args().skip(1).collect();
     if !(2..=5).contains(&args.len()) {

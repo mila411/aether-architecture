@@ -233,6 +233,26 @@ impl Tether {
         Ok(a)
     }
 
+    /// Bench control. Exchange two like masses and spring states
+    /// between histories without duplicating either. A slipping
+    /// joint carries no elastic energy of its own.
+    pub fn swap_recipient(&mut self, other: &mut Self) -> Result<()> {
+        let r = self.d.receiver;
+        if self.d.end != End::Mobile
+            || other.d.end != End::Mobile
+            || r.grip >= 1.
+            || r.mass != other.d.receiver.mass
+            || r.stiffness != other.d.receiver.stiffness
+            || r.grip != other.d.receiver.grip
+            || self.d.spans[1].impedance() != other.d.spans[1].impedance()
+            || self.h != other.h
+        {
+            return Err("unlike or nonslipping terminations");
+        }
+        std::mem::swap(&mut self.bob, &mut other.bob);
+        Ok(())
+    }
+
     /// The cut leaves a matched load in place of a resting far end.
     pub fn terminate(&self) -> Result<Self> {
         if self.bob != Motion::default() {
