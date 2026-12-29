@@ -6,6 +6,10 @@ license.workspace = true
 description = "The work of one circulating light stored in a deformable receiver"
 publish = false
 
+[[bin]]
+name = "harp"
+path = "src/main.rs"
+
 [lints]
 workspace = true
 

@@ -1,0 +1,239 @@
+#![forbid(unsafe_code)]
+//! The cut belongs to the experimenter. The passive reader accepts only
+//! a local state of the original source. Silence never authorizes a claim.
+use aether_harp::{
+    lab::Lab,
+    rig::{prepare, signal},
+    Harp, Intervention, Setup, Spring,
+};
+use std::{
+    env,
+    io::{self, BufRead, Write},
+};
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+const USAGE: &str = "harp run NAME UNTIL [N] [keep|replace|loose|q|p|both]
+harp lamp NAME UNTIL [N] | harp read
+harp mark NAME UNTIL [N]
+NAME = eight, sixteen, free, catch, assist, return, pad, bare,
+       open, narrow, full, dim or bright
+UNTIL = 1..96 whole time units. N = 8..256 in steps of 8 (default 64).
+Only the pad/bare pair at N=64 is calibrated for read.";
+
+fn rig(fields: &[String]) -> Result<(Setup, usize)> {
+    if !(2..=3).contains(&fields.len()) {
+        return Err(USAGE.into());
+    }
+    let t = fields[1].parse::<usize>()?;
+    let n = fields.get(2).map_or(Ok(64), |x| x.parse::<usize>())?;
+    if !(1..=96).contains(&t) || !(8..=256).contains(&n) || n % 8 != 0 {
+        return Err(USAGE.into());
+    }
+    Ok((prepare(&fields[0], n).ok_or(USAGE)?, t * n))
+}
+
+fn lamp(s: Setup, until: usize, mut out: impl Write) -> Result<()> {
+    let mut w = Harp::new(s)?;
+    let mut last = w.lamp().axial;
+    for _ in 0..until {
+        w.step()?;
+        let p = w.lamp().axial;
+        if p != last {
+            writeln!(out, "{:016x}", p.to_bits())?;
+            out.flush()?;
+            last = p;
+        }
+    }
+    Ok(())
+}
+fn read(input: impl BufRead, mut out: impl Write) -> Result<()> {
+    let mut previous = f64::NEG_INFINITY;
+    for word in input.lines() {
+        let w = word?;
+        if w.len() != 16 || !w.bytes().all(|c| c.is_ascii_hexdigit()) {
+            return Err("bad axial sample".into());
+        }
+        let p = f64::from_bits(u64::from_str_radix(&w, 16)?);
+        if !p.is_finite() || p <= previous {
+            return Err("expected increasing axial momentum".into());
+        }
+        if !signal(previous) && signal(p) {
+            writeln!(out, "TOUCH")?;
+            out.flush()?;
+        }
+        previous = p;
+    }
+    Ok(())
+}
+
+fn mark(s: Setup, until: usize) -> Result<()> {
+    if !matches!(s.load.spring, Spring::Wells { .. }) {
+        return Err("mark requires catch, assist or return".into());
+    }
+    let mut w = Harp::new(s)?;
+    for _ in 0..until {
+        w.step()?;
+    }
+    let x = w.pairs()[s.n - 1];
+    println!(
+        "{}",
+        match s.load.confined(x) {
+            -1 => "LEFT",
+            1 => "RIGHT",
+            _ => "UNBOUND",
+        }
+    );
+    Ok(())
+}
+
+fn run(s: Setup, until: usize, control: &str) -> Result<()> {
+    let mode = match control {
+        "keep" => Intervention::Untouched,
+        "replace" => Intervention::Replace,
+        "loose" => Intervention::Disconnect,
+        "q" => Intervention::ReverseQ,
+        "p" => Intervention::ReverseP,
+        "both" => Intervention::ReverseBoth,
+        _ => return Err(USAGE.into()),
+    };
+    if mode != Intervention::Untouched && until <= 16 * s.n {
+        return Err("the intervention needs a cut after 16".into());
+    }
+    if !matches!(
+        mode,
+        Intervention::Replace | Intervention::Disconnect | Intervention::Untouched
+    ) && !matches!(s.load.spring, Spring::Harmonic { .. })
+    {
+        return Err("phase controls need a harmonic receiver".into());
+    }
+    let mut l = Lab::new(s);
+    let mut baseline = 0.;
+    let mut onset = None;
+    println!(
+        "n={} launch={} price={:.12e} tap={} gear={} load={:?} branch={control}",
+        s.n,
+        s.dose,
+        s.price(),
+        s.tap,
+        s.load.gear,
+        s.load.spring
+    );
+    println!("t      held          net change    centre q      centre p      side  in flight     lamp momentum");
+    while l.tick < until {
+        if l.tick == 16 * s.n && mode != Intervention::Untouched {
+            l = l.branch(mode);
+            baseline = l.world().receiver_energy();
+            println!("control at 16 with {:.9e} set aside", l.carried.get());
+        }
+        l.step();
+        if matches!(s.load.spring, Spring::Pad { .. })
+            && onset.is_none()
+            && l.world().pairs().iter().any(|v| s.load.potential(v.q) > 0.)
+        {
+            onset = Some(l.tick)
+        }
+        let t = l.tick / s.n;
+        if l.tick == until
+            || (l.tick % s.n == 0
+                && (matches!(t, 8 | 11 | 12 | 13 | 16 | 20 | 21 | 24 | 28) || t % 8 == 5))
+        {
+            let v = l.audit();
+            let p = l.world().pairs()[s.n - 1];
+            let side = match s.load.confined(p) {
+                -1 => "L",
+                1 => "R",
+                _ => {
+                    if s.load.barrier().is_some() {
+                        "?"
+                    } else {
+                        "-"
+                    }
+                }
+            };
+            println!(
+                "{t:2}  {:>13.6e} {:>13.6e} {:>13.6e} {:>13.6e}    {side}   {:>13.6e} {:>15.9e}",
+                v.receiver,
+                v.receiver - baseline,
+                p.q,
+                p.p,
+                v.light(),
+                v.source.axial
+            );
+            baseline = v.receiver;
+        }
+    }
+    let v = l.audit();
+    println!(
+        "visits={} escapes={:.9e} absorbed={:.9e} held={:.9e} removed={:.9e}",
+        l.visits,
+        l.lost.get(),
+        l.received.get(),
+        v.receiver,
+        l.carried.get()
+    );
+    if let Some(k) = onset {
+        println!("first pad compression on section {k}");
+    }
+    for event in &l.contacts {
+        println!(
+            "gain [{}, {})  deposit={:.9e} refund={:.9e} net={:+.9e}",
+            event.start,
+            event.end,
+            event.deposit.get(),
+            event.refund.get(),
+            event.net()
+        );
+    }
+    println!(
+        "audit energy={:.3e} momentum={:.3e} work={:.3e} unresolved={:.3e}",
+        l.balance_error,
+        l.momentum_error,
+        l.work_error,
+        l.unresolved.get()
+    );
+    Ok(())
+}
+fn main() -> Result<()> {
+    let a: Vec<_> = env::args().skip(1).collect();
+    match a.as_slice() {
+        [verb] if verb == "read" => read(io::stdin().lock(), io::stdout().lock()),
+        [verb, tail @ ..] if verb == "run" && tail.len() == 4 => {
+            let (s, end) = rig(&tail[..3])?;
+            run(s, end, &tail[3])
+        }
+        [verb, rest @ ..] if ["run", "lamp", "mark"].contains(&verb.as_str()) => {
+            let (s, end) = rig(rest)?;
+            match verb.as_str() {
+                "run" => run(s, end, "keep"),
+                "mark" => mark(s, end),
+                _ => lamp(s, end, io::stdout().lock()),
+            }
+        }
+        _ => Err(USAGE.into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn silence_and_end_of_file_do_not_speak() {
+        for v in ["", "bfa0000000000000\n"] {
+            let mut out = Vec::new();
+            read(v.as_bytes(), &mut out).unwrap();
+            assert!(out.is_empty());
+        }
+    }
+    #[test]
+    fn malformed_or_nonfinite_samples_do_not_authorize_a_touch() {
+        for v in [
+            "bad\n",
+            "7ff0000000000000\n",
+            "7ff8000000000000\n",
+            "bfa0000000000000\nbfa0000000000000\n",
+        ] {
+            let mut out = Vec::new();
+            assert!(read(v.as_bytes(), &mut out).is_err());
+            assert!(out.is_empty());
+        }
+    }
+}

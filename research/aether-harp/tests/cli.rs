@@ -1,0 +1,83 @@
+#![forbid(unsafe_code)]
+use std::io::Write;
+use std::process::{Command, Stdio};
+
+fn output(args: &[&str]) -> String {
+    let out = Command::new(env!("CARGO_BIN_EXE_harp"))
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).unwrap()
+}
+fn read(input: &str) -> String {
+    let mut p = Command::new(env!("CARGO_BIN_EXE_harp"))
+        .arg("read")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    p.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
+    let r = p.wait_with_output().unwrap();
+    assert!(r.status.success());
+    String::from_utf8(r.stdout).unwrap()
+}
+#[test]
+fn a_mark_has_a_lifetime() {
+    for (name, t, state) in [
+        ("catch", "16", "UNBOUND"),
+        ("catch", "21", "RIGHT"),
+        ("catch", "28", "RIGHT"),
+        ("catch", "29", "UNBOUND"),
+        ("assist", "20", "LEFT"),
+        ("assist", "24", "UNBOUND"),
+        ("assist", "29", "RIGHT"),
+        ("assist", "61", "LEFT"),
+        ("return", "21", "LEFT"),
+    ] {
+        assert_eq!(output(&["mark", name, t]).trim(), state);
+    }
+}
+#[test]
+fn no_fresh_flash_or_wait_can_supply_a_missing_sample() {
+    let pad = output(&["lamp", "pad", "48"]);
+    let bare = output(&["lamp", "bare", "48"]);
+    let a = output(&["lamp", "pad", "24"]);
+    assert!(!a.is_empty());
+    assert_eq!(a, output(&["lamp", "bare", "24"]));
+    assert!(pad.starts_with(&a) && bare.starts_with(&a));
+    assert!(a
+        .lines()
+        .all(|w| w.len() == 16 && w.bytes().all(|b| b.is_ascii_hexdigit())));
+    assert_eq!(read(&a), "");
+    assert_eq!(read(&pad), "TOUCH\n");
+    assert_eq!(read(&bare), "");
+    assert_eq!(pad, output(&["lamp", "pad", "64"]));
+    assert_eq!(bare, output(&["lamp", "bare", "64"]));
+    // The immutable display can miss a real engagement or fire in its absence.
+    for (name, answer) in [("dim", "TOUCH\n"), ("narrow", ""), ("full", "TOUCH\n")] {
+        assert_eq!(read(&output(&["lamp", name, "48"])), answer);
+    }
+}
+#[test]
+fn a_control_with_no_meaning_is_rejected() {
+    for args in [
+        &["run", "catch", "22", "64", "q"][..],
+        &["run", "catch", "15", "64", "loose"],
+        &["run", "eight", "0"],
+        &["run", "nine", "16"],
+        &["mark", "pad", "24"],
+        &["lamp", "pad", "48", "15"],
+        &["read", "clock"],
+    ] {
+        let out = Command::new(env!("CARGO_BIN_EXE_harp"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(!out.status.success() && out.stdout.is_empty());
+    }
+}

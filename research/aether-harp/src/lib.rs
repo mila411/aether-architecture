@@ -10,6 +10,7 @@ pub mod math;
 #[path = "../../aether-coil/src/pipe.rs"]
 mod pipe;
 pub mod receiver;
+pub mod rig;
 #[path = "../../aether-coil/src/skin.rs"]
 pub mod skin;
 use corner::Corner;
