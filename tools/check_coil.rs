@@ -375,6 +375,21 @@ fn witnesses(b: &Book) {
         }
     }
     for r in b.get("clients") {
+        assert_eq!(r.num("wake"), usize::from(r.x("escaped") >= 0.125));
+        let dial = r.text("dial");
+        if r.num("closed") < 2 {
+            assert_eq!(dial, "pending");
+        } else if matches!(r.text("case"), "pair" | "edge") {
+            assert_eq!(dial, "UNREADABLE");
+        } else {
+            let flight = match r.text("case") {
+                "short" => 3.75,
+                "long" => 4.25,
+                "loop" | "tap-0.05" | "tap-0.14" => 4.0,
+                other => panic!("unexpected double stroke for {other}"),
+            };
+            assert!((r.x("dial") - flight).abs() < 0.5 / r.x("n"));
+        }
         if r.num("load") == 0 {
             assert_eq!(r.x("work"), 0.)
         }

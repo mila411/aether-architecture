@@ -295,11 +295,29 @@ fn clients(out: &Path) -> Result<()> {
                 return Err("worker differs from simulation".into());
             }
             let wake = child(&["wait", "0.125"], bytes)?;
-            if !wake.is_empty() && wake != b"WAKE\n" {
-                return Err("unexpected response".into());
+            let expected_wake = if b.balance.escape() >= 0.125 {
+                "WAKE\n"
+            } else {
+                ""
+            };
+            if wake != expected_wake.as_bytes() {
+                return Err("wake differs from escaped energy".into());
             }
             let strip = collect("strip", bare)?;
             let position = String::from_utf8(child(&["dial"], &strip)?)?;
+            // The reader only has the work stream. Compare its raw answer
+            // to the laboratory, including silence when the last stroke
+            // is still open. Never use the reference to supply an answer.
+            let expected_position = if b.count() < 2 {
+                String::new()
+            } else if let Some(value) = b.marks.estimate(b.tick) {
+                format!("{value:.9}\n")
+            } else {
+                "UNREADABLE\n".into()
+            };
+            if position != expected_position {
+                return Err("dial differs from the two completed strokes".into());
+            }
             let label = if position.is_empty() {
                 "pending"
             } else {
