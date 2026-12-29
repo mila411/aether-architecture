@@ -8,6 +8,11 @@ pub enum Spring {
     Harmonic {
         omega: f64,
     },
+    /// A spring with clearance. It is slack through q = gap.
+    Pad {
+        gap: f64,
+        omega: f64,
+    },
     /// Minima at ±d. Omega is the small-amplitude angular frequency
     /// at either minimum, not the frequency of a large excursion.
     Wells {
@@ -67,6 +72,11 @@ impl Instrument {
         {
             return Err("invalid receiver");
         }
+        if let Spring::Pad { gap, .. } = self.spring {
+            if !(0. ..=10.).contains(&gap) {
+                return Err("invalid pad clearance");
+            }
+        }
         if let Spring::Wells { d, .. } = self.spring {
             if !(1e-7..=1.).contains(&d) {
                 return Err("invalid well spacing");
@@ -89,7 +99,9 @@ impl Instrument {
     pub fn omega(self) -> f64 {
         match self.spring {
             Spring::Free => 0.,
-            Spring::Harmonic { omega } | Spring::Wells { omega, .. } => omega,
+            Spring::Harmonic { omega }
+            | Spring::Pad { omega, .. }
+            | Spring::Wells { omega, .. } => omega,
         }
     }
     pub fn barrier(self) -> Option<f64> {
@@ -102,6 +114,7 @@ impl Instrument {
         match self.spring {
             Spring::Free => 0.,
             Spring::Harmonic { omega } => self.mu * (omega * q).powi(2) * 0.5,
+            Spring::Pad { gap, omega } => self.mu * (omega * (q - gap).max(0.)).powi(2) * 0.5,
             // Do not manufacture a well at the saddle by rounding d*d/d.
             Spring::Wells { d, omega } => {
                 let q = q.abs();
@@ -160,6 +173,39 @@ impl Instrument {
             Spring::Harmonic { omega } => {
                 let k = self.mu * omega * omega;
                 (rhs - h * k * old.q) / (l + 0.5 * h * h * k)
+            }
+            Spring::Pad { gap, omega } => {
+                // For V=k[x]_+^2/2 use the exact secant across the corner.
+                // In either direction that slope is nonnegative and its
+                // derivative in the new coordinate is bounded by k/2.
+                // Thus the iteration contracts by at most (h omega)^2/4.
+                let k = self.mu * omega * omega;
+                let x = old.q - gap;
+                let mut v = rhs / l;
+                let mut converged = false;
+                for _ in 0..32 {
+                    let y = (old.q + h * v) - gap;
+                    let df = if x <= 0. && y <= 0. {
+                        0.
+                    } else if x >= 0. && y >= 0. {
+                        0.5 * k * (x + y)
+                    } else {
+                        0.5 * k * x.max(y).powi(2) / (x - y).abs()
+                    };
+                    let next = (rhs - h * df) / l;
+                    let scale =
+                        rhs.abs() + h * df.abs() + l * v.abs() + h * k * (x.abs() + y.abs() + gap);
+                    if next == v || (next - v).abs() * l <= 16. * f64::EPSILON * scale {
+                        v = next;
+                        converged = true;
+                        break;
+                    }
+                    v = next;
+                }
+                if !converged {
+                    return Err("pad contact did not settle");
+                }
+                v
             }
             Spring::Wells { d, omega } => {
                 // (V(s)-V(q))/(s-q) is polynomial even when s=q.
