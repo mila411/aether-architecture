@@ -126,10 +126,13 @@ impl Lab {
     }
 
     pub fn branch(&self, mode: Intervention) -> Self {
+        self.try_branch(mode).expect("admissible diagnostic branch")
+    }
+    pub fn try_branch(&self, mode: Intervention) -> crate::Result<Self> {
         let mut b = self.clone();
-        b.carried.add(b.body.intervene(mode).unwrap());
+        b.carried.add(b.body.intervene(mode)?);
         b.audit();
-        b
+        Ok(b)
     }
 
     pub fn audit(&mut self) -> Inventory {

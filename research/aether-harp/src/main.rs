@@ -20,6 +20,7 @@ harp beam NAME UNTIL [N] | harp early  (fitted at N=64)
 NAME = eight, sixteen, free, catch, assist, return, pad, bare,
        open, narrow, full, dim, bright, live, slack, leaky, faint, strong, duet or unguarded
 UNTIL = 1..96 whole time units. N = 8..256 in steps of 8 (default 64).
+Branches at time 6 on duet/unguarded and 16 otherwise.
 Use pad/bare at N=64 for read, live/slack for trip, duet/unguarded for listen.";
 
 fn rig(fields: &[String]) -> Result<(Setup, usize)> {
@@ -132,7 +133,7 @@ fn mark(s: Setup, until: usize) -> Result<()> {
     Ok(())
 }
 
-fn run(s: Setup, until: usize, control: &str) -> Result<()> {
+fn run(s: Setup, until: usize, control: &str, cut: usize) -> Result<()> {
     let mode = match control {
         "keep" => Intervention::Untouched,
         "replace" => Intervention::Replace,
@@ -142,15 +143,8 @@ fn run(s: Setup, until: usize, control: &str) -> Result<()> {
         "both" => Intervention::ReverseBoth,
         _ => return Err(USAGE.into()),
     };
-    if mode != Intervention::Untouched && until <= 16 * s.n {
-        return Err("the intervention needs a cut after 16".into());
-    }
-    if !matches!(
-        mode,
-        Intervention::Replace | Intervention::Disconnect | Intervention::Untouched
-    ) && !matches!(s.load.spring, Spring::Harmonic { .. })
-    {
-        return Err("phase controls need a harmonic receiver".into());
+    if mode != Intervention::Untouched && until <= cut * s.n {
+        return Err(format!("the intervention needs a cut after {cut}").into());
     }
     let mut l = Lab::new(s);
     let mut baseline = 0.;
@@ -166,10 +160,10 @@ fn run(s: Setup, until: usize, control: &str) -> Result<()> {
     );
     println!("t      held          net change    centre q      centre p      side  in flight     lamp momentum");
     while l.tick < until {
-        if l.tick == 16 * s.n && mode != Intervention::Untouched {
-            l = l.branch(mode);
+        if l.tick == cut * s.n && mode != Intervention::Untouched {
+            l = l.try_branch(mode)?;
             baseline = l.world().receiver_energy();
-            println!("control at 16 with {:.9e} set aside", l.carried.get());
+            println!("control at {cut} with {:.9e} set aside", l.carried.get());
         }
         l.step();
         if matches!(s.load.spring, Spring::Pad { .. } | Spring::Guarded { .. })
@@ -261,12 +255,17 @@ fn main() -> Result<()> {
         ),
         [verb, tail @ ..] if verb == "run" && tail.len() == 4 => {
             let (s, end) = rig(&tail[..3])?;
-            run(s, end, &tail[3])
+            let cut = if matches!(tail[0].as_str(), "duet" | "unguarded") {
+                6
+            } else {
+                16
+            };
+            run(s, end, &tail[3], cut)
         }
         [verb, rest @ ..] if ["run", "lamp", "spin", "mark", "beam"].contains(&verb.as_str()) => {
             let (s, end) = rig(rest)?;
             match verb.as_str() {
-                "run" => run(s, end, "keep"),
+                "run" => run(s, end, "keep", 16),
                 "beam" => beam(s, end, io::stdout().lock()),
                 "mark" => mark(s, end),
                 _ => lamp(s, end, verb == "spin", io::stdout().lock()),

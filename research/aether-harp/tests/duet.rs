@@ -17,6 +17,7 @@ fn removing_an_engaged_pad_is_not_a_free_change() {
         assert!(Harp::new(s).is_err());
     }
     l.through(300);
+    assert!(l.try_branch(Intervention::ReverseQ).is_err());
     for op in [Control::Lift, Control::RemoveP, Control::RemoveQ] {
         assert!(l.control(op).is_err());
     }
@@ -28,6 +29,45 @@ fn removing_an_engaged_pad_is_not_a_free_change() {
     assert_eq!(after.world().pairs(), l.world().pairs());
     assert_eq!(after.world().receiver_energy(), l.world().receiver_energy());
     assert_eq!(after.carried.get(), 0.);
+}
+
+#[test]
+fn reversing_the_slack_extension_keeps_each_energy_but_changes_the_second_job() {
+    use Intervention::{ReverseBoth, ReverseP, ReverseQ, Untouched};
+    let mut l = Lab::new(prepare("duet", 64).unwrap());
+    l.through(384);
+    let first = l.world();
+    let load = first.setup().load;
+    for (mode, positive, touch) in [
+        (Untouched, true, 600),
+        (ReverseQ, false, 0),
+        (ReverseP, true, 513),
+        (ReverseBoth, false, 512),
+    ] {
+        let mut trial = l.try_branch(mode).unwrap();
+        assert_eq!(trial.carried.get(), 0.);
+        assert_eq!(trial.world().inventory(), first.inventory());
+        for (&x, &y) in first.pairs().iter().zip(trial.world().pairs()) {
+            assert_eq!(load.density(x).to_bits(), load.density(y).to_bits());
+        }
+        let mut hit = 0;
+        for i in 385..=640 {
+            trial.step();
+            if hit == 0
+                && trial
+                    .world()
+                    .pairs()
+                    .iter()
+                    .any(|x| load.pad_density(x.q) > 0.)
+            {
+                hit = i;
+            }
+        }
+        assert_eq!(hit, touch);
+        assert_eq!(trial.contacts.len(), 2);
+        assert_eq!(trial.contacts[1].net() > 0., positive);
+        trial.audit();
+    }
 }
 
 #[test]

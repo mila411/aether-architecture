@@ -26,7 +26,7 @@ pub const SOURCE_MASS: f64 = 8.;
 /// The port stays at a material cross-section of arm A. Initial emission
 /// sets the carriage momentum. A returning share is absorbed, with its
 /// excess energy spinning two balanced rotors (unit inertia each).
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Lamp {
     pub axial: f64,
     pub spin: f64,
@@ -108,7 +108,7 @@ impl Setup {
 
 /// Full mechanical and optical inventory of a cross-section. The source
 /// and recipient live inside the evolution. Escaped beams coast freely.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Inventory {
     pub front: f64,
     pub receiver: f64,
@@ -318,10 +318,14 @@ impl Harp {
             self.setup.load.gear = 0.;
             return Ok(0.);
         }
-        if !matches!(self.setup.load.spring, Spring::Harmonic { .. })
-            && !matches!(which, Intervention::Replace | Intervention::Untouched)
-        {
-            return Err("phase control requires a harmonic load");
+        if !matches!(which, Intervention::Replace | Intervention::Untouched) {
+            match self.setup.load.spring {
+                Spring::Harmonic { .. } => (),
+                // Require both positions to be slack before making any
+                // changes. No spring energy can enter with the sign.
+                Spring::Guarded { gap, .. } if self.pairs.iter().all(|x| x.q.abs() <= gap) => (),
+                _ => return Err("phase control requires harmonic motion clear of any stop"),
+            }
         }
         let cost = if which == Intervention::Replace {
             self.receiver_energy()
