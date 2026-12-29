@@ -90,9 +90,80 @@ fn bend(v: Wide, col: &mut [Wide], angles: &[Face]) -> Check<(Wide, Wide)> {
     Err("wide iteration did not settle".into())
 }
 
-fn run(n: usize, linear: bool, dose: f64) -> Check<[f64; 7]> {
+#[derive(Clone)]
+struct Waves {
+    r: Vec<Wide>,
+    l: Vec<Wide>,
+    e: Wide,
+    p: Wide,
+}
+
+struct Stage {
+    outgoing: Vec<Vec<Wide>>,
+    input: Wide,
+    output: Wide,
+    de: f64,
+    dp: f64,
+}
+
+impl Waves {
+    // At the second spot, both x-t and x+t mod L agree with the first
+    // at the same local time. Only the two compact profiles are needed.
+    fn pass(&mut self, g: Grid, angle: &[Face], values: &[Vec<Wide>], s: Wide) -> Check<Stage> {
+        let h = Wide(g.h(), 0.);
+        let (w, m) = (values.len(), angle.len());
+        let mut depth = vec![vec![ZERO; m]; w];
+        let mut outgoing = vec![vec![ZERO; w]; w];
+        let mut input = ZERO;
+        let mut output = ZERO;
+        for j in 0..w + m - 1 {
+            for (i, col) in depth.iter_mut().enumerate() {
+                if let Some(plane) = values.get(j) {
+                    col[0] = plane[i];
+                    input = input + col[0] * h;
+                }
+                let (a, b) = (i + w + m - 2 - j, i + j);
+                let (k, emitted) = bend(s * (self.r[a] + self.l[b]), col, angle)?;
+                output = output + emitted * h;
+                if j + 1 >= m {
+                    outgoing[j + 1 - m][i] = emitted;
+                } else {
+                    assert_eq!(emitted.0, 0.)
+                }
+                self.r[a] = self.r[a] + s * k * HALF;
+                self.l[b] = self.l[b] + s * k * HALF;
+            }
+        }
+        assert!(depth.iter().flatten().all(|x| x.0 == 0. && x.1 == 0.));
+        let e = self
+            .r
+            .iter()
+            .chain(&self.l)
+            .fold(ZERO, |q, &x| q + x * x * h);
+        let p = self.r.iter().chain(&self.l).fold(ZERO, |q, &x| q + x * h);
+        let de = (e - self.e + output - input).0.abs();
+        let dp = (p - self.p - s * (output + input) / C).0.abs();
+        self.e = e;
+        self.p = p;
+        assert!(de < 1e-25 && dp < 1e-25);
+        Ok(Stage {
+            outgoing,
+            input,
+            output,
+            de,
+            dp,
+        })
+    }
+}
+fn run(
+    n: usize,
+    kind: &str,
+    linear: bool,
+    dose: f64,
+    base: &mut csv::Table,
+    replay: &mut csv::Table,
+) -> Check {
     let g = Grid::new(n)?;
-    let h = Wide(g.h(), 0.);
     let (m, w) = (n / 4, n / 2);
     let mu = |k: usize| {
         let a = k as f64 / m as f64;
@@ -107,49 +178,92 @@ fn run(n: usize, linear: bool, dose: f64) -> Check<[f64; 7]> {
     let light = Spot::new(0., 0., dose.sqrt());
     let coord = |i: usize| (i as f64 + 0.5) * g.h();
     let mut values = vec![vec![ZERO; w]; w];
-    let mut incoming = ZERO;
     for (j, row) in values.iter_mut().enumerate() {
         for (i, a) in row.iter_mut().enumerate() {
             let u = light.value(g, coord(i) - 0.25, coord(j)) * g.h().sqrt();
             *a = Wide(u * u, 0.);
-            incoming = incoming + *a * h;
         }
     }
-    // At the second spot, both x-t and x+t mod L agree with the first
-    // at the same local time. Only the two compact profiles are needed.
+
     let span = 2 * w + m - 2;
-    let (mut r, mut l) = (vec![ZERO; span], vec![ZERO; span]);
-    let (mut e, mut p, mut de, mut dp) = (ZERO, ZERO, 0_f64, 0_f64);
-    let mut first = ZERO;
-    for s in [Wide(1., 0.), Wide(-1., 0.)] {
-        let mut depth = vec![vec![ZERO; m]; w];
-        let mut out = ZERO;
-        for j in 0..w + m - 1 {
-            for (i, col) in depth.iter_mut().enumerate() {
-                if let Some(plane) = values.get(j) {
-                    col[0] = plane[i];
-                }
-                let (a, b) = (i + w + m - 2 - j, i + j);
-                let (k, emitted) = bend(s * (r[a] + l[b]), col, &angle)?;
-                out = out + emitted * h;
-                r[a] = r[a] + s * k * HALF;
-                l[b] = l[b] + s * k * HALF;
+    let mut seed = Waves {
+        r: vec![ZERO; span],
+        l: vec![ZERO; span],
+        e: ZERO,
+        p: ZERO,
+    };
+    let first = seed.pass(g, &angle, &values, Wide(1., 0.))?;
+    assert!(seed.e.0 > 0.);
+    let factor = first.output / first.input;
+    // All continuations start from the very same first wave. Preparation
+    // is external, including any reversal in the order of the planes.
+    for label in ["equal", "scaled", "profile", "backward"] {
+        let mut state = seed.clone();
+        let mut next = if matches!(label, "profile" | "backward") {
+            first.outgoing.clone()
+        } else {
+            values.clone()
+        };
+        if label == "scaled" {
+            for a in next.iter_mut().flatten() {
+                *a = *a * factor;
             }
         }
-        assert!(depth.iter().flatten().all(|x| x.0 == 0. && x.1 == 0.));
-        let skin_e = r.iter().chain(&l).fold(ZERO, |q, &x| q + x * x * h);
-        let skin_p = r.iter().chain(&l).fold(ZERO, |q, &x| q + x * h);
-        de = de.max((skin_e - e + out - incoming).0.abs());
-        dp = dp.max((skin_p - p - s * (out + incoming) / C).0.abs());
-        if s.0 > 0. {
-            first = skin_e;
+        if label == "backward" {
+            next.reverse();
         }
-        e = skin_e;
-        p = skin_p;
+        let second = state.pass(g, &angle, &next, Wide(-1., 0.))?;
+        let (k, p) = (state.e, state.p);
+        let (de, dp) = (first.de.max(second.de), first.dp.max(second.dp));
+        assert!(k.0 > 0.);
+        if label == "equal" {
+            assert!(p.0 < 0.);
+            row!(
+                base,
+                n,
+                kind,
+                dose,
+                first.input.0,
+                seed.e.0,
+                k.0,
+                p.0,
+                k.0 / dose.powi(4),
+                de,
+                dp
+            );
+        } else {
+            let miss = (first.output - second.input).0;
+            let edge = state.r[span - 1].0;
+            let price = |e: Wide| e + (e * e) / Wide(512., 0.);
+            let charge = (price(first.input) + price(second.input)).0;
+            let net = (second.input - first.input) / C;
+            assert!(miss.abs() < 1e-25);
+            if label == "scaled" {
+                assert!(edge > 0.)
+            }
+            row!(
+                replay,
+                label,
+                n,
+                kind,
+                dose,
+                first.input.0,
+                first.output.0,
+                second.input.0,
+                second.output.0,
+                charge,
+                net.0,
+                miss,
+                k.0,
+                p.0,
+                edge,
+                k.0 / dose.powi(4),
+                de,
+                dp
+            );
+        }
     }
-    assert!(first.0 > 0. && e.0 > 0. && p.0 < 0.);
-    assert!(de < 1e-25 && dp < 1e-25);
-    Ok([incoming.0, first.0, e.0, p.0, e.0 / dose.powi(4), de, dp])
+    Ok(())
 }
 
 fn main() -> Check {
@@ -167,18 +281,22 @@ fn main() -> Check {
             continue;
         }
         let mut out = csv::table(dir, name, "n,bend,dose,input,loss,k,p,quartic,de,dp")?;
+
+        let mut replay = csv::table(
+            dir,
+            if name == "wide" { "relaunch" } else { "shapes" },
+            "case,n,bend,dose,a,left,b,right,price,recoil,mismatch,k,p,edge,quartic,de,dp",
+        )?;
         for &n in grid {
             for (kind, linear) in [("cosine", false), ("linear", true)] {
                 for dose in [0.25, 1. / 1024., 1. / 16384.] {
-                    let [a, loss, k, p, r, de, dp] = run(n, linear, dose)?;
-                    row!(out, n, kind, dose, a, loss, k, p, r, de, dp);
+                    run(n, kind, linear, dose, &mut out, &mut replay)?;
                 }
             }
         }
     }
     Ok(())
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
