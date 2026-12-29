@@ -1,0 +1,13 @@
+[package]
+name = "aether-harp"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "The work of one circulating light stored in a deformable receiver"
+publish = false
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+aether-coil = { path = "../aether-coil" }
