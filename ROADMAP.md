@@ -188,9 +188,15 @@ A [retry on the long ring](docs/drum/RETURN.md#the-short-ring) agrees with a sin
 
 On the shorter road one launch pays the same load six times by 35. Let the entrance drift out of reach. [Two equal strokes](docs/coil/DARK.md) remain after the last light. A client with [the entire optical record](docs/coil/READERS.md) also wakes in the world with no load. At lower resistance a [saved section](docs/coil/TAIL.md) can have infinitely many smaller strokes under a real continuation and a last one under binary64.
 
-### Next construction · What moved when the bill was paid?
+### Construction 34 · What moved when the bill was paid?
 
-1. **Give the work a recipient inside the medium.** Remove the passive sink and the external decision that a stroke has closed. Let the strip move a finite local body that can store, return or redistribute the transferred energy. Can the first stroke leave a durable change that the second one reverses, repeats or never reaches? Compare a free receiver, a loaded one and the present [non-radiating port](docs/coil/MEDIUM.md#the-work-port) with the same initial light. Require a change in the recipient for a claimed operation. Can evidence of that change reach a waiting client without another launch?
+[Harp](docs/harp/README.md) removes the external work sink. A period-sixteen spring returns 99.983% of its first payment. At unchanged energy the [orientation of the deformation](docs/harp/PHASE.md) can change the sign of the second transfer. A pair at the bottom of a [different well](docs/harp/REST.md) can keep a mark at zero energy. The existence argument starts at a saved dark section. Its neighbour still has energy.
+
+A local press can accompany a [net withdrawal](docs/harp/TURN.md). At the original emitter [two rotor pairs](docs/harp/SPLIT.md) can keep an earlier reference long enough to report a spring lifted after the press. The four-history test passes on 29 of 32 nominal grids. Alter the intercepted fraction by 0.01% and the same display can report a spring that was never there.
+
+### Next construction · Who turns the dial?
+
+1. **Let the source pay to make its own reading.** Harp intercepts a fraction of the light, then lets the rotors coast indefinitely. Its clutch costs nothing. Give the comparison a finite mass, a restoring force and a path back into the source. Can the recovered motion operate that comparison and leave a readable result? Can comparing the two spins change the same return, erase the reference or start another press? Compare against the [two ideal rotors](docs/harp/SPLIT.md), the [missing report](docs/harp/DUET.md#when-there-is-nothing-left-to-read) and an entirely disconnected display. Account for every transfer. Supply no second light or scheduled read.
 2. **Charge the comparison itself.** A free position in Vane stores a difference without potential energy. Limit [the response](docs/vane/saturation.csv), then let the position relax and give the waste heat somewhere to go. Can the second body act without the laboratory naming two episodes, summing outlets or supplying an inquiry? Compare [overlapping reads](docs/vane/wear.csv) and [an older light reference](docs/ember/tap_delay.csv).
 3. **Bring the two constructions into contact.** Wake dispenses with heat. Whether an isolated thermal patch can give usable correlated motion without a work account remains open. Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
 4. **Remove the common meeting step.** The [crossed spacing and delay trial](docs/foam/lattice.csv) exposes a preference for integer intersections. Preserve arrival energy and transport distance as far as possible while changing step size, update order and the treatment of crossings between samples. Test whether any [work after exit](docs/foam/index.html#survivor) survives those changes. Preserve failures to distinguish a [hidden worker](docs/kindling/services.csv) from a vanished one.
@@ -291,6 +297,9 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | A complete nonempty optical record certifies that the load did work. | [Identical exit planes](docs/coil/READERS.md) precede two strokes and none. |
 | A positive work formula always means stored motion changed. | On the [repeated circuit](docs/coil/TAIL.md#the-other-continuation) every nominal transfer can leave every stored wave value unchanged. |
 | Two equal strokes can always measure a delay. | [A double stroke](docs/coil/DARK.md#reading-the-resting-road) with like signs defeats a dial calibrated on opposite impulses. |
+| Giving all the energy back restores the original position. | The [local rest calculation](docs/harp/REST.md) allows a pair at rest on the opposite side while a neighbour is still excited. |
+| A positive net payment is necessary or sufficient for a new compression. | [Both work signs](docs/harp/TURN.md) occur with and without an early press. |
+| The lamp can always tell whether the second drive pressed a spring. | [Two complete streams](docs/harp/DUET.md#when-there-is-nothing-left-to-read) agree. On a longer-lived road a [change in the tap](docs/harp/SPLIT.md) can reverse the report. |
 
 ## What changed with paid observation?
 
