@@ -116,6 +116,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **31 · [Bellows](ETHER_BELLOWS.md)** gives a reflection and a collision time to unfold. A mirror can answer before it does the work. Two springs can pay a load twice in one contact. [Observatory](../bellows/index.html#light) · [Reproduction](../bellows/README.md#reproduction)
 
+**32 · [Drum](ETHER_DRUM.md)** lets one field press on a moving surface. A dark strip recovers delay from two positions. A retry supplies a second mark from another history. A new push can remove nearly all the energy of the old one. [Observatory](../drum/index.html#dark) · [Reproduction](../drum/README.md#reproduction)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

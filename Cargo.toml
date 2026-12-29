@@ -33,6 +33,7 @@ members = [
     "research/aether-toll",
     "research/aether-keel",
     "research/aether-bellows",
+    "research/aether-drum",
 ]
 exclude = ["prototype"]
 resolver = "2"

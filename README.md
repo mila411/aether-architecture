@@ -14,6 +14,22 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Can a place that never saw the light measure its arrival?
+
+**[Drum · Construction 32](docs/drum/README.md)** &nbsp;·&nbsp; [Watch the dark strip](https://mila411.github.io/aether-architecture/drum/#dark) &nbsp;·&nbsp; [Ask for a copy](https://mila411.github.io/aether-architecture/drum/#alias) &nbsp;·&nbsp; [Take back a push](https://mila411.github.io/aether-architecture/drum/#antipodes)
+
+All the light has left by 1.734375. At 2.75 a strip that received none of it does work half a unit to the right. At 14.75 it does the same amount of work half a unit to the left. Subtract the two positions and you have the delay between the lights.
+
+```sh
+cargo build --release --offline --locked -p aether-drum -j 1
+d=target/release/drum
+"$d" marks 1 0 | "$d" infer
+printf 'original\n' | "$d" exchange 6
+printf 'copy\n' | "$d" exchange 6
+```
+
+The last two commands offer the same optical evidence. With a copy, both positions are +0.5. The reader would infer simultaneous lights shifted half a unit to the right. Neither lamp moved. On a shorter ring [the inferred history](docs/drum/RETURN.md#the-short-ring) produces 626,688 identical local samples, including both work episodes. [Read the field note](docs/notes/ETHER_DRUM.md) or [repeat the 30 tables](docs/drum/README.md#reproduction).
+
 ## Can a mirror answer before it has done the work?
 
 **[Bellows · Construction 31](docs/bellows/README.md)** &nbsp;·&nbsp; [Inside the mirror](https://mila411.github.io/aether-architecture/bellows/#light) &nbsp;·&nbsp; [Three bodies](https://mila411.github.io/aether-architecture/bellows/#contact) &nbsp;·&nbsp; [Field note](docs/notes/ETHER_BELLOWS.md)
@@ -542,7 +558,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-one rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -586,6 +602,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Toll](docs/toll/README.md) | Remove the tally of work | Two identical optical histories can accompany a first blow and a second blow at the same instant. |
 | [Keel](docs/keel/README.md) | Give the seat, die and mirror finite mass | Recoil can bring back light in a dark guide. The first blow can shorten the road for the second. |
 | [Bellows](docs/bellows/README.md) | Let the light turn inside a moving face | Opposite orders can look alike. One continuous contact can supply two intervals of power. |
+| [Drum](docs/drum/README.md) | Let the skin carry the pressure of a single field | Two dark marks can measure a delay. A retry can supply the second mark of another history. |
 
 ## Who decides when to shine?
 
@@ -663,6 +680,7 @@ cargo test --release --offline --locked -p aether-chime -j 1 -- --test-threads=1
 cargo test --release --offline --locked -p aether-toll -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-keel -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-bellows -j 1 --all-targets -- --test-threads=1
+cargo test --release --offline --locked -p aether-drum -j 1 --all-targets -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -711,6 +729,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-toll`](research/aether-toll/) | A striker without a count, equal optical records, a late standby and a guide that changes when read |
 | [`research/aether-keel`](research/aether-keel/) | Moving endpoints, a dark interval, a fallible receipt and a balance that can reverse under inquiry |
 | [`research/aether-bellows`](research/aether-bellows/) | Overlapping reflections, three bodies in contact and a press that works after both rays have left |
+| [`research/aether-drum`](research/aether-drum/) | Shared optical pressure, two travelling skins, a dark recorder and the motion left after a second push |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

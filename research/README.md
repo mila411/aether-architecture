@@ -6,7 +6,27 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-three research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-four research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 32 · Two marks in the dark
+
+[Drum](../docs/notes/ETHER_DRUM.md) replaces the independent guides in Bellows with a single signed field. Motion crosses a periodic elastic surface. Two lights can leave a delay in the positions where a passive load receives energy, long after all the light has left. A second reading can also belong to the wrong encounter.
+
+```sh
+cargo build --release --offline --locked -p aether-drum -j 1
+d=target/release/drum
+"$d" inspect 1 0 19
+"$d" marks 1 0 | "$d" infer
+"$d" marks 0 0.5 | "$d" infer
+"$d" marks 1 1 | "$d" infer
+printf 'copy\n' | "$d" exchange 6
+```
+
+The first two readings recover the lamps. The third gives two wrong numbers. Asking for a copy in the first experiment supplies the positions of the second. [Change the circumference](../docs/drum/RETURN.md#the-short-ring) and the two histories can agree on every local sample through both marks.
+
+With the load removed, a light at the far side of the ring can take back nearly all the energy a previous one lost. Reversing the order of a reflected profile changes how much motion remains even at the same price. [Compare the independent integral](../docs/drum/ANTIPODES.md#why-the-order-enters).
+
+[Observe](../docs/drum/index.html#dark) · [Plan](../docs/drum/PROTOCOL.md) · [Shared pressure](aether-drum/src/contact.rs) · [Late work](../docs/drum/WRITING.md) · [Native clients](aether-drum/examples/drum_controls.rs) · [Reproduction](../docs/drum/README.md#reproduction)
 
 ## Construction 31 · The mirror answered first
 
