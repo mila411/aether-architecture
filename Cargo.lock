@@ -65,6 +65,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-felt"
+version = "0.1.0"
+dependencies = [
+ "aether-harp",
+ "aether-reprise",
+ "aether-witness",
+]
+
+[[package]]
 name = "aether-foam"
 version = "0.1.0"
 dependencies = [
