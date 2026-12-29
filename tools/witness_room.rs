@@ -11,7 +11,7 @@ const TABLES:&[(&str,usize,usize,&str)]=&[
     ("sharing",129,129,"scale live once late bare"),
     ("standards",83,83,"case n qualified free solo parked slide reverse"),
     ("carriage",996,664,"case n device past roof margin stop"),
-    ("words",1456,16,"past pressure sequence"),
+    ("words",1456,1088,"case n past pressure sequence"),
     ("cross",272,4,"body light first_R end_R"),
 ];
 fn main() {
@@ -34,7 +34,11 @@ fn main() {
             if !match stem {
                 "throws" => main() && matches!(token("device"), "solo" | "twin" | "halves" | "off"),
                 "carriage" => matches!(token("device"), "slide" | "parked"),
-                "words" => main() && token("edge") == "start" && token("substeps") == "1",
+                "words" => {
+                    token("case") != "narrow"
+                        && token("edge") == "start"
+                        && token("substeps") == "1"
+                }
                 "cross" => main(),
                 _ => true,
             } {
