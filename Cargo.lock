@@ -231,6 +231,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-witness"
+version = "0.1.0"
+dependencies = [
+ "aether-harp",
+]
+
+[[package]]
 name = "aether-yoke"
 version = "0.1.0"
 dependencies = [
