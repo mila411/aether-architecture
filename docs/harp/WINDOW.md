@@ -16,7 +16,7 @@ $$
 \max_{\rm outside}|u^0| + 2 \sum_t\max_i |j_{ti}| < y .
 $$
 
-A first activation outside would contradict that bound, since all its earlier reactions would have been inside. The largest second term was below 0.001056, leaving more than 0.0054 below yield. This reduction would need a new support check for a different aperture or gain. We use it only for the stated time cut. The [path check](CONE.md) traces the underlying characteristics.
+A first activation outside would contradict that bound, since all its earlier reactions would have been inside. These are binary64 consistency checks on a sufficient condition derived in exact arithmetic. Only the [five boxes](REST.md) have independent integer enclosures. The largest second term was below 0.001056, leaving more than 0.0054 below yield. This reduction would need a new support check for a different aperture or gain. We use it only for the stated time cut. The [path check](CONE.md) traces the underlying characteristics.
 
 ## What the map says
 
@@ -33,7 +33,7 @@ Use $g=\mu=1$, $\omega=f/64$, $d=w/(8000\omega)$, with $16\le f\le1024$ and $16\
 
 No preparation showed an R at the first cut. The narrowest observed energy margin from the barrier divided by $B$ was about $6.32\times10^{-6}$. The smallest $H_2/B$ on the right was $2.75443\times10^{-6}$ at $(f,w)=(30,42)$. The absence of LR is a finite scan result. Crossing can still require two payments and a third contact to make the mark.
 
-At every fourth index through 224, [overlap.csv](overlap.csv) gives the 2,809 cases of the [original whole-road scan](well_map.csv). The original sections 13 and 21 come a little later in free motion. All well labels agree. The largest absolute difference of the reported energy ratios is below $4.83\times10^{-9}$, including rounding to eleven significant figures in the original table.
+At every fourth index through 224, [overlap.csv](overlap.csv) gives the 2,809 cases of the [original whole-road scan](well_map.csv). The original times 13 and 21 (sections 416 and 672) come a little later in free motion. All well labels agree. The largest absolute difference of the reported energy ratios is below $4.83\times10^{-9}$, including rounding to eleven significant figures in the original table.
 
 ## Try a different coordinate system
 
@@ -46,7 +46,7 @@ $$
 
 Then $p_*'=2m-p_*$, $j=\beta s m$, $H/B=4p_*^2+(x^2-1)^2$. Use seven Newton corrections in parallel over each block of frequencies, widths and sites. There is no call to the Rust root finder. The only material data supplied to the GPU are the 112 previously recorded velocities. The [CPU and device](GPU.md) use the same aperture, pressure record and reduction assumption. Agreement tests the different numerical paths.
 
-All 421,762 endpoint labels and all 1,009 per-frequency minimizing width indices agree. The largest absolute difference in the per-frequency right minima is below $8.41\times10^{-11}$. The [block checks](blocks.csv) bound the observed velocity equation residual by $3.56\times10^{-15}$ and the relative drift during the 249 free steps by $1.54\times10^{-14}$, normalized by $1+H_1/B$. The device run took 7.127 seconds in a temporary Tesla T4 session with PyTorch 2.14.1+cu130. Runtime figures from different hosts and algorithms are not benchmarks.
+All 421,762 endpoint labels and 1,008 minimizing width indices agree. At $f=16$ both calculations find no right capture and report $w=0$, minimum $-1$. The largest absolute difference in the per-frequency right minima is below $8.41\times10^{-11}$. The [block checks](blocks.csv) bound the observed velocity equation residual by $3.56\times10^{-15}$ and the relative change between the start and end of the 249 free steps by $1.54\times10^{-14}$, normalized by $1+H_1/B$. The device run took 7.127 seconds in a temporary Tesla T4 session with PyTorch 2.14.1+cu130. Runtime figures from different hosts and algorithms are not benchmarks.
 
 ## Optional device cell
 

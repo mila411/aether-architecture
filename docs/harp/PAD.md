@@ -26,7 +26,7 @@ At $n=64$ the primary pair of roads produced the following sections.
 | 2168 | No pad is compressed for the first time since 1333 |
 | 2190 | Both roads are optically empty |
 
-The first changed reading is the 109th illuminated plane of the fourth detected return. The motion of the source already differs before the remaining share of that plane reaches the face. No second light is emitted.
+The first changed reading is the first plane of the fourth detected return, the 109th illuminated plane overall. The motion of the source already differs before the remaining share of that plane reaches the face. No second light is emitted.
 
 ## A very poor measuring instrument
 

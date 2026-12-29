@@ -10,7 +10,7 @@ Keep the finite [two-arm road](MEDIUM.md) and the same tap and opening as the [r
 
 For $n=64$ the first drive of the strip occupies ticks $[201,357)$, the second $[457,613)$. The signed work over all pairs is $+0.00021214110$ then $+0.00037950446$. Make four copies at the quiet section 384, time 6. Change no skin or optical plane. Energy taken with a component stays in the bench's accounts. Inspect through section 640, time 10.
 
-| Copy | Highest $q$ anywhere by 10 | First pad compression | Energy of the strip at 10 |
+| Copy | Highest recorded $q$ through 10 | First pad compression | Energy of the strip at 10 |
 |---|---:|---:|---:|
 | Undisturbed | 0.031139 | 600 | 0.000591646 |
 | Disconnect after the first | 0.020687 | None | 0.000212141 |
@@ -18,7 +18,7 @@ For $n=64$ the first drive of the strip occupies ticks $[201,357)$, the second $
 | Remove only $q$ | 0.019353 | None | 0.000210188 |
 | Remove only $p$ | 0.030218 | 571 | 0.000572518 |
 
-The maximum free amplitude $\sqrt{q^2+(p/\mu\omega)^2}$ at 10 is 0.0206872 or less in either of the first two interventions. Without further contact neither can reach the stop, even later. The replacement leaves all waves from the first drive in the skins. It tests the need for the *recipient's* past. The time 6 cut matters. Free motion trades extension for momentum.
+The four controls record maxima from section 385 through 640. The intact strip includes the common prefix, which has no compression. The maximum free amplitude $\sqrt{q^2+(p/\mu\omega)^2}$ at 10 is 0.0206872 or less in either of the first two interventions. The measured controls stop at 10. In real arithmetic, an undriven harmonic continuation of either measured state cannot reach the stop. The replacement leaves all waves from the first drive in the skins. It tests the need for the *recipient's* past. The time 6 cut matters. Free motion trades extension for momentum.
 
 At section 600 take the lowest index of the first compressed sites, 50. At section 384 it held $q=-0.0187641$, $p=-0.00172311$. Its first local energy density was $0.000110078$. A second $0.000220440$ came through the skins. The site's **last local drive ended at 563**. It took 37 more steps to touch the stop. At 600 the new pad contains only $3.98\times10^{-13}$ in density. Its first engagement grows to $6.6562\times10^{-5}$ integrated over the strip. [The local trace](duet_site.csv) separates the free flight of this one pair from a gain that is still nonzero elsewhere on the strip.
 

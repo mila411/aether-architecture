@@ -8,7 +8,7 @@ One site can give back **all** the work of the first contact and come to rest in
 
 Start at section 352 of the $n=32$ narrow road. Regard the [two front characteristics at each of 512 sites](rest_seed.csv) as exact binary rational numbers. Set the back characteristics and light in the road to zero and each receiver to $(-d,0)$. The optical evolution producing this section used binary64. Only the **continuation of the dark subsystem**, with the same discrete step and real arithmetic, is being enclosed. Outgoing flight and the guides have no further input to it.
 
-With the same incoming skin data, mass density 1, yield $1/8$ and coupling $g=35/32$, there are two choices of spring constants and well spacings for which the following statements hold.
+With the same incoming skin data, reduced mass per unit length $\mu=1$, yield $1/8$ and coupling $g=35/32$, there are two choices of spring constants and well spacings for which the following statements hold.
 
 1. At site 31 of the strip the energy after the first contact exceeds the saddle energy. The coordinate subsequently takes positive values.
 2. At section 655 the state is exactly $(+d,0)$ for one choice and $(-d,0)$ for the other. The adjacent site 32 has strictly positive energy.
@@ -31,7 +31,7 @@ The exact centres and radii are integers in the file divided by $2^{88}$. Decima
 
 ## What the integer code checks
 
-Use the [eight-site reduction](WINDOW.md) with velocities reconstructed from the saved left and right waves. No extra force is supplied. At each step outside the two rectangles the upper bound on the disconnected relative speed plus twice the sum of the largest absolute skin kicks per tick must be smaller than yield. The remaining margin is `slack`. The next possible wrap to an active site would arrive after the second window. All five lower bounds on the unused margin exceed 0.00584. The measured maximum incident speed before the saved section was about 0.0858. Every spring in question was still in its undriven initial condition then.
+Use the [eight-site reduction](WINDOW.md) with velocities reconstructed from the saved left and right waves. No extra force is supplied. At each step outside the two rectangles the upper bound on the disconnected relative speed plus twice the sum of the largest absolute skin kicks per tick must be smaller than yield. The remaining margin is `slack`. The next possible wrap to an active site would arrive after the second window. All five lower bounds on the unused margin exceed 0.00584. The measured maximum absolute relative skin speed on the strip before the saved section was about 0.0858. Every spring in question was still in its undriven initial condition then.
 
 ### Affine enclosures
 
@@ -78,4 +78,4 @@ For the first component require $x_1-|y_1|-|c_1|-r_1>0$. For the second require 
 
 The program also launches from the original light at each rounded centre. For the two fixed-gain settings, the computed local residuals $H_2/B$ are $3.89\times10^{-29}$ and $4.45\times10^{-28}$. They are positive. The next nonzero local drive occurs in the step ending on section 905 in both floating runs. That future is measured at the centres. The integer argument stops at 768.
 
-Use `harp_rest NEW_DIRECTORY` to create both tables. Use `harp_rest OTHER_DIRECTORY docs/harp/rest_seed.csv` for the exact stored dark input. The independent floating launches in the last columns always use the local build. A platform whose light preparation differs can still check the archived real continuation. The generating run repeated both paths and compared both tables byte for byte.
+Use `harp_rest NEW_DIRECTORY` to create both tables. Use `harp_rest OTHER_DIRECTORY docs/harp/rest_seed.csv` for the exact stored dark input. On replay, the early speed bound, the check of darkness, the check of the back skin and the floating launches in the last columns all use the local build. The program replaces only the front characteristics used in the enclosure and does not require bitwise agreement between the stored section and a new launch. A platform whose light preparation differs can still check the archived real continuation. The generating run repeated both paths and compared both tables byte for byte.
