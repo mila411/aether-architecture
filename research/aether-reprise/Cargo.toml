@@ -1,0 +1,18 @@
+[package]
+name = "aether-reprise"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "A material recipient of a paid observation and its mechanical return"
+publish = false
+
+[dependencies]
+aether-harp = { path = "../aether-harp" }
+aether-witness = { path = "../aether-witness" }
+
+[[bin]]
+name = "reprise"
+path = "src/main.rs"
+
+[lints]
+workspace = true
