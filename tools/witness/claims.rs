@@ -151,8 +151,76 @@ fn hand() {
         }
     }
 }
+// A post-measurement regularity. Groups have a common optical history,
+// grid and contact convention. Only the pressure varies within a group.
+fn reports(words: &[Row]) {
+    let mut groups = BTreeMap::new();
+    let mut roads = BTreeMap::new();
+    for r in words.iter().filter(|r| r.wide()) {
+        let key = (r.key(), &r["past"], &r["edge"], r.u("substeps"));
+        let pressures = groups.entry(key).or_insert_with(BTreeMap::new);
+        assert!(pressures.insert(&r["pressure"], r).is_none());
+        if &r["edge"] == "start" && r.u("substeps") == 1 {
+            let road = roads
+                .entry((r.key(), &r["pressure"]))
+                .or_insert_with(BTreeMap::new);
+            assert!(road.insert(&r["past"], r).is_none());
+        }
+    }
+    assert_eq!(groups.len(), 272 + 80);
+    for group in groups.values() {
+        let first = group["0"];
+        assert_eq!(group.len(), 4);
+        for (limit, lip, roof) in [
+            ("0", "LRRRRR", "RLRRR"),
+            ("0.01", "LRRRR", "RLRRR"),
+            ("0.1", "LRRRL", "RRR"),
+            ("1", "L", "R"),
+        ] {
+            let r = group[limit];
+            for field in ["release", "mark", "word", "heat"] {
+                assert_eq!(&r[field], &first[field]);
+            }
+            let sequence: String = r["sequence"]
+                .split('.')
+                .map(|s| s.chars().last().unwrap())
+                .collect();
+            assert_eq!(
+                sequence,
+                match &r["word"] {
+                    "LIP" => lip,
+                    "ROOF" => roof,
+                    _ => panic!("missing first impact"),
+                }
+            );
+        }
+    }
+    for (limit, expected) in [
+        ("0", [68, 143, 9, 68, 0, 0]),
+        ("0.01", [68, 143, 9, 68, 0, 0]),
+        ("0.1", [68, 143, 9, 9, 46, 0]),
+        ("1", [68, 143, 9, 9, 0, 9]),
+    ] {
+        let mut tally = [0usize; 6];
+        for ((_, pressure), roads) in &roads {
+            if *pressure != limit {
+                continue;
+            }
+            let reports = PAST.map(|past| roads[past]["sequence"].matches('L').count());
+            tally[0] += 1;
+            tally[1] += roads.values().filter(|w| &w["word"] == "LIP").count();
+            tally[2] += usize::from(roads["once"]["word"] != roads["late"]["word"]);
+            tally[3] += usize::from(reports[3] > 0);
+            tally[4] += usize::from(reports[1] > 1);
+            tally[5] += usize::from(reports == [1, 1, 0, 0]);
+        }
+        assert_eq!(tally, expected);
+    }
+    println!("Verified four pressure sweeps on 272 histories and 80 contact controls. All 272 unbraked runs yield exactly one PRESS.");
+}
 fn flight() {
     let words = rows("words");
+    reports(&words);
     for (r, g) in rows("flight").iter().zip(words.chunks_exact(4)) {
         assert!(r.f("error") < 1e-12);
         let mut count = 0;

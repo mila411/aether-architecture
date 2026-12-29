@@ -89,6 +89,26 @@ fn more_readers_can_create_a_false_agreement() {
 }
 
 #[test]
+fn contact_order_can_disappear_from_the_positive_stream() {
+    for (i, past) in ["live", "once", "late", "bare"].into_iter().enumerate() {
+        let free = words(past, "48", "return");
+        let braked = words(past, "48", "rub");
+        let (first, expected) = if i < 2 {
+            ("LIP\n", "PRESS\n")
+        } else {
+            ("ROOF\n", "")
+        };
+        assert!(free.starts_with(first));
+        assert_eq!(braked, first);
+        let a = read(free.as_bytes());
+        let b = read(braked.as_bytes());
+        assert!(a.status.success() && b.status.success());
+        assert_eq!(a.stdout, b"PRESS\n");
+        assert_eq!(b.stdout, expected.as_bytes());
+    }
+}
+
+#[test]
 fn reject_unusable_settings() {
     for v in [
         ["wire", "once", "0", "64", "slide"],
