@@ -89,6 +89,16 @@ impl Pointer {
             shape: g,
         })
     }
+    pub(crate) fn set_roof(&mut self, height: f64) -> Result<()> {
+        if self.phase != Travel::Driven
+            || self.motion != Motion::default()
+            || !(height > self.shape.lip && height <= 1.)
+        {
+            return Err("cannot move roof");
+        }
+        self.shape.roof = height;
+        Ok(())
+    }
     pub fn shape(self) -> Shape {
         self.shape
     }

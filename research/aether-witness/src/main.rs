@@ -3,7 +3,7 @@
 //! a finite run, but neither a date nor a silence generates a word.
 use aether_witness::{
     bench::{nominal, History, Road},
-    LampEnd, Pointer, Rub, Shape,
+    Carriage, LampEnd, Load, Pointer, Rub, Shape,
 };
 use std::{
     env,
@@ -11,9 +11,9 @@ use std::{
 };
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 const USAGE: &str =
-    "witness wire live|once|late|bare UNTIL [N] [solo|twin|off|narrow] | witness read
+    "witness wire live|once|late|bare UNTIL [N] [solo|twin|halves|off|narrow|slide|parked] | witness read
 witness bench live|once|late|bare UNTIL [N] [FRICTION]
-UNTIL = 1..48. N = 8..256 by eights (default 64). Friction = 0..16 (default 1).";
+UNTIL = 1..48. N = 8..384 by eights (default 64). Friction = 0..16 (default 1).";
 
 fn read(mut input: impl BufRead, mut out: impl Write) -> Result<()> {
     loop {
@@ -47,7 +47,7 @@ fn run(args: &[String]) -> Result<()> {
     let past = History::parse(&args[1])?;
     let until = args[2].parse::<usize>()?;
     let n = args.get(3).map_or(Ok(64), |s| s.parse::<usize>())?;
-    if !(1..=48).contains(&until) || !(8..=256).contains(&n) || n % 8 != 0 {
+    if !(1..=48).contains(&until) || !(8..=384).contains(&n) || n % 8 != 0 {
         return Err(USAGE.into());
     }
     let mut s = nominal(n);
@@ -85,6 +85,22 @@ fn run(args: &[String]) -> Result<()> {
     match args.get(4).map_or("solo", String::as_str) {
         "solo" => (),
         "twin" => g.copies = 2,
+        "halves" => {
+            g.copies = 2;
+            g.mass *= 0.5;
+            g.stiffness *= 0.5;
+            g.reference *= 0.5;
+            g.drive *= 0.5;
+        }
+        "slide" | "parked" => {
+            return run_wire(
+                Road::new(s, past)?,
+                Carriage::calibrated(args[4] == "slide", false),
+                1,
+                until,
+                n,
+            )
+        }
         "off" => {
             g.drive = 0.;
             g.reference = 0.
@@ -92,13 +108,15 @@ fn run(args: &[String]) -> Result<()> {
         "narrow" => s.gap = Some((0.012, 0.002)),
         _ => return Err(USAGE.into()),
     }
-    let mut road = Road::new(s, past)?;
-    let mut pointer = LampEnd::new(road.lab.world().lamp(), Pointer::new(g)?);
+    run_wire(Road::new(s, past)?, Pointer::new(g)?, g.copies, until, n)
+}
+fn run_wire(mut road: Road, load: impl Load, copies: u8, until: usize, n: usize) -> Result<()> {
+    let mut pointer = LampEnd::new(road.lab.world().lamp(), load);
     let mut out = io::stdout().lock();
     for _ in 0..until * n {
         if let Some(hit) = pointer.step(&road.step()?, n)?.impact {
             if hit.heat > 0. {
-                for _ in 0..g.copies {
+                for _ in 0..copies {
                     writeln!(out, "{}", hit.at.word())?
                 }
                 out.flush()?;

@@ -126,53 +126,84 @@ fn test(case: &str, s: Setup, roads: &mut String, planes: &mut String) {
 
 fn main() {
     let mut args = env::args_os().skip(1);
-    let arg = args.next().expect("witness_roads [--sample] NEW_DIRECTORY");
+    let arg = args
+        .next()
+        .expect("witness_roads [--sample|--reserve] NEW_DIRECTORY");
     let small = arg == "--sample";
-    let dir = PathBuf::from(if small { args.next().unwrap() } else { arg });
+    let reserve = arg == "--reserve";
+    let dir = PathBuf::from(if small || reserve {
+        args.next().unwrap()
+    } else {
+        arg
+    });
     assert!(args.next().is_none());
     fs::create_dir(&dir).unwrap();
     let mut planes = String::from("case,n,k,live,once,late,bare\n");
     let mut roads=String::from("case,n,past,dose,tap,opening,valid,press,change,difference,free,impact,stop,disconnect,replace,light,axial,R,T,strain,heat,loaded_error,road_error,momentum_error,work_error,unresolved,absorbed\n");
-    for n in (8..=256).step_by(8) {
-        if small && n != 64 {
-            continue;
+    if reserve {
+        for n in [264, 288, 320, 384] {
+            test("fine", nominal(n), &mut roads, &mut planes)
         }
-        let s = nominal(n);
-        test("base", s, &mut roads, &mut planes);
-        if small || !matches!(n, 32 | 64 | 128) {
-            continue;
+        for n in [96, 192] {
+            for (label, bias) in [
+                ("left10", -0.01),
+                ("left1", -0.001),
+                ("right1", 0.001),
+                ("right10", 0.01),
+            ] {
+                test(
+                    label,
+                    Setup {
+                        bias: Some(bias),
+                        ..nominal(n)
+                    },
+                    &mut roads,
+                    &mut planes,
+                );
+            }
         }
-        test(
-            "narrow",
-            Setup {
-                gap: Some((0.012, 0.002)),
-                ..s
-            },
-            &mut roads,
-            &mut planes,
-        );
-        for (j, ratio) in [0.99, 0.999, 0.9999, 1.0001, 1.001, 1.01]
-            .into_iter()
-            .enumerate()
-        {
+    } else {
+        for n in (8..=256).step_by(8) {
+            if small && n != 64 {
+                continue;
+            }
+            let s = nominal(n);
+            test("base", s, &mut roads, &mut planes);
+            if small || !matches!(n, 32 | 64 | 128) {
+                continue;
+            }
             test(
-                &format!("dose{j}"),
+                "narrow",
                 Setup {
-                    dose: s.dose * ratio,
+                    gap: Some((0.012, 0.002)),
                     ..s
                 },
                 &mut roads,
                 &mut planes,
             );
-            test(
-                &format!("tap{j}"),
-                Setup {
-                    tap: s.tap * ratio,
-                    ..s
-                },
-                &mut roads,
-                &mut planes,
-            );
+            for (j, ratio) in [0.99, 0.999, 0.9999, 1.0001, 1.001, 1.01]
+                .into_iter()
+                .enumerate()
+            {
+                test(
+                    &format!("dose{j}"),
+                    Setup {
+                        dose: s.dose * ratio,
+                        ..s
+                    },
+                    &mut roads,
+                    &mut planes,
+                );
+                test(
+                    &format!("tap{j}"),
+                    Setup {
+                        tap: s.tap * ratio,
+                        ..s
+                    },
+                    &mut roads,
+                    &mut planes,
+                );
+            }
         }
     }
     fs::write(dir.join("roads.csv"), roads).unwrap();
