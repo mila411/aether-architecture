@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The thirty-three library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The thirty-four library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -62,6 +62,7 @@ The thirty-three library crates and their experiments form a family of models. T
 | [Toll](research/aether-toll/src/lib.rs) | Displacement and velocity between two stops, light in both directions and a preloaded seat | Fixed supports, heat sinks, finite strip means, prepared lamps and launch roads | Can a seated body strike again without a tally? Can all the light agree while the counts differ? |
 | [Keel](research/aether-keel/src/lib.rs) | A pair of masses on a spring, a free die, an independent reflector and a travelling ray | Rails, a medium speed, instantaneous contacts, matched differential ports and an initial preparation | Can a stroke leave the light, persist as recoil and return on a different path? |
 | [Bellows](research/aether-bellows/src/lib.rs) | Body positions and velocities, ray positions and signed momenta | Independent guides, a penetration energy, a spring, a one-way load and a frame clock | Can light carry the order of overlapping pushes or work that begins after release? |
+| [Drum](research/aether-drum/src/lib.rs) | Signed amplitudes in the turn, travelling strain and velocity on two skins | A periodic lattice, normal direction, turn profile, passive resistance and an external recorder | How much can a dark strip learn from the places where it does work? |
 
 ## Build a system from a consequence
 
@@ -144,6 +145,10 @@ In [Duet](research/aether-vigil/src/duet.rs) a routed beam goes to another ident
 [Bellows](docs/notes/ETHER_BELLOWS.md) replaces the instantaneous optical turn and pair collision with [joint motion](research/aether-bellows/src/motion.rs). A ray can have zero momentum at positive penetration. Its pressure acts on the moving face until it leaves. [Relative motion](research/aether-bellows/src/optics.rs) can store the effect of the first wave during the second. The [recessed load](research/aether-bellows/src/load.rs) resists closing and feeds back on both partners. There is no count or work integral in the state that generates the forces.
 
 The [three bodies](research/aether-bellows/src/anvil.rs) advance under both contacts at the same stage. The [serial controls](research/aether-bellows/src/trio.rs) explicitly move the third body aside. Three [starting sections](docs/bellows/CONTACT.md#three-starting-sections) separate continuing an old collision from changing every reflection since launch. A [reach test](docs/bellows/CONTACT.md#waiting-past-ten) can exclude future contact even with a ray still in flight. The laboratory records the test without altering the forces.
+
+[Drum](docs/notes/ETHER_DRUM.md) prepares [one scalar field](research/aether-drum/src/field.rs) by adding signed amplitudes before charging the source. A [local solve](research/aether-drum/src/contact.rs) gives every optical depth at a site the same midpoint speed. The [two skins](research/aether-drum/src/drum.rs) carry right- and left-going elastic characteristics. Each position can transfer work to a passive port. Only the laboratory [groups transfers](research/aether-drum/src/marks.rs) into episodes. The constitutive law still supplies the turn, its duration and the rest frame of the lattice.
+
+An [independent solve](research/aether-drum/examples/drum_normal.rs) uses retarded coordinates to reverse the incidence direction on one half of the ring. When both elastic waves meet, opposite illumination cancels the leading response. A [two-word measurement](research/aether-drum/examples/drum_precision.rs) and an [integral of the pressure](research/aether-drum/examples/drum_quartic.rs) find a small remaining energy. The second source can be prepared with the first outgoing intensities. The apparatus has no physical link that can carry them back.
 
 ## Follow one observation through the code
 
@@ -229,6 +234,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - [Toll](research/aether-toll/src/observer.rs) gives a late listener only sent and returned light. [Ebb can issue a live retry](docs/toll/WITNESS.md). A separate [launcher](research/aether-toll/src/instrument.rs) sends an inquiry down a longer road without consulting the mass. [The audit](research/aether-toll/examples/toll_audit.rs) resolves the mechanics independently at fixed optical spacing.
 - [Keel](docs/keel/BALANCE.md#the-client) sends two energies to a listener. The listener and Ebb decide while the same physical simulation is paused. [Changing the die or moving a mirror between laps](docs/keel/CIRCUIT.md#move-only-one-body) is a laboratory control. A [separate integrator](research/aether-keel/examples/keel_audit.rs) resolves the four trajectories from their absolute positions.
 - [Bellows](docs/bellows/PRESS.md#the-standby) passes two optical energies to a listener and a tag to Ebb. The [press](research/aether-bellows/src/press.rs) continues from its last positions and velocities, with a separately paid copy or no more light. The [polar replay](research/aether-bellows/examples/bellows_audit.rs) checks reflection on four unloaded readers.
+- [Drum](docs/drum/RETURN.md#the-standby) keeps a ring alive while [three clients](research/aether-drum/examples/drum_controls.rs) compare two energies, decide whether to copy and infer delay from two positions. The same light can leave a free or a loaded surface. A [paid probe](docs/drum/RETURN.md#a-probe) can change the record while giving the same optical reply in both.
 
 ## Transport
 
