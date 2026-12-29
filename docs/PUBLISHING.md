@@ -1,6 +1,6 @@
 # Serving the observatories
 
-The site is a plain static tree. Open [index.html](index.html) directly or serve this directory under any path prefix. The landing page reads a small adjacent [script](dial.js). The forty-three individual rooms each embed their own measurements and drawing code. The [long report](paper/index.html) uses five local vector figures and the [short manuscript](paper/sigbovik/index.html) uses three. No build service, application server, cookies, analytics, access tokens, custom domain or external font is needed.
+The site is a plain static tree. Open [index.html](index.html) directly or serve this directory under any path prefix. The landing page reads a small adjacent [script](dial.js). The forty-three individual rooms each embed their own measurements and drawing code. The [long report](paper/index.html) uses fifteen local vector figures and the [short manuscript](paper/sigbovik/index.html) uses three. No build service, application server, cookies, analytics, access tokens, custom domain or external font is needed.
 
 ## GitHub Pages
 
@@ -18,17 +18,27 @@ Inspect all six pages. The title and opening figure share the first page. Sectio
 
 ## Refreshing the figures
 
-Run the following from the repository root. The small Rust program reads five CSVs, checks the arrow counts, shape classifications, shutter intervals and path outcomes, and compares the saved exhibits. To replace the four derived files after reviewing new measurements, pass `--write`.
+Run the following from the repository root. The first Rust program checks the original exhibits. The second rebuilds the ten new plots in research edition 05 from archived CSV tables. Both compare the results with the saved files. Pass `--write` to the relevant program to replace derived files after reviewing new measurements.
 
 ```sh
 lab=$(mktemp -d)
 rustc --edition 2021 -D warnings tools/plates.rs -o "$lab/plates"
 "$lab/plates"
+rustc --edition 2021 -D warnings tools/report.rs -o "$lab/report"
+"$lab/report"
 ```
 
-Use the reproduction instructions in [light](light/README.md), [frames](frames/README.md), [origin](origin/README.md), [resonance](resonance/README.md), [continuity](continuity/README.md), [fusion](fusion/README.md), [backaction](backaction/README.md), [afterlight](afterlight/README.md), [recall](recall/README.md), [refrain](refrain/README.md), [undertone](undertone/README.md), [ember](ember/README.md), [kindling](kindling/README.md), [wake](wake/README.md), [vigil](vigil/README.md), [accord](accord/README.md), [vane](vane/README.md), [shoal](shoal/README.md), [foam](foam/README.md), [spindrift](spindrift/README.md), [fathom](fathom/README.md), [span](span/README.md), [knock](knock/README.md), [vestige](vestige/README.md), [landfall](landfall/README.md), [Ebb](ebb/README.md), [Undertow](undertow/README.md), [Riffle](riffle/README.md), [Weft](weft/README.md), [Swell](swell/README.md), [Crease](crease/README.md), [Whorl](whorl/README.md), [Selvage](selvage/README.md), [Shuttle](shuttle/README.md), [Reed](reed/README.md), [Yoke](yoke/README.md), [Chime](chime/README.md), [Toll](toll/README.md), [Keel](keel/README.md), [Bellows](bellows/README.md), [Drum](drum/README.md), [Coil](coil/CHECKS.md) and [Harp](harp/CHECKS.md) to regenerate each room in a scratch directory. Keep the old data until the differences have been accounted for. The paper uses the repository figures [waiting](frames/waiting.svg), [silence](origin/silence.svg), [reunion](paper/reunion.svg), [shutters](afterlight/shutters.svg) and [the delayed chain](recall/chain.svg).
+Use the reproduction instructions in [light](light/README.md), [frames](frames/README.md), [origin](origin/README.md), [resonance](resonance/README.md), [continuity](continuity/README.md), [fusion](fusion/README.md), [backaction](backaction/README.md), [afterlight](afterlight/README.md), [recall](recall/README.md), [refrain](refrain/README.md), [undertone](undertone/README.md), [ember](ember/README.md), [kindling](kindling/README.md), [wake](wake/README.md), [vigil](vigil/README.md), [accord](accord/README.md), [vane](vane/README.md), [shoal](shoal/README.md), [foam](foam/README.md), [spindrift](spindrift/README.md), [fathom](fathom/README.md), [span](span/README.md), [knock](knock/README.md), [vestige](vestige/README.md), [landfall](landfall/README.md), [Ebb](ebb/README.md), [Undertow](undertow/README.md), [Riffle](riffle/README.md), [Weft](weft/README.md), [Swell](swell/README.md), [Crease](crease/README.md), [Whorl](whorl/README.md), [Selvage](selvage/README.md), [Shuttle](shuttle/README.md), [Reed](reed/README.md), [Yoke](yoke/README.md), [Chime](chime/README.md), [Toll](toll/README.md), [Keel](keel/README.md), [Bellows](bellows/README.md), [Drum](drum/README.md), [Coil](coil/CHECKS.md) and [Harp](harp/CHECKS.md) to regenerate each room in a scratch directory. Keep the old data until the differences have been accounted for. Pages 1–16 use the repository figures [waiting](frames/waiting.svg), [silence](origin/silence.svg), [reunion](paper/reunion.svg), [shutters](afterlight/shutters.svg) and [the delayed chain](recall/chain.svg).
 
-For an updated PDF print [the paper](paper/index.html) in Chromium with A4 paper, 100% scale, backgrounds on, and browser headers and footers off. Wait for the five local images and fonts. For a local print, change relative evidence links in the print DOM to their HTTPS repository URLs under `https://github.com/mila411/aether-architecture/blob/main/docs/`. Keep in-document jumps local. Leave the HTML on disk portable. Check the printed folios (16 pages in edition 04) and confirm that no machine-local links were embedded.
+## Research edition 05
+
+Pages 17–40 take up the [34 constructions](paper/index.html#construction) from Refrain through Harp. Figures 6–15 each open their own local vector file. Their captions link to the tables. The [16-page report](https://github.com/mila411/aether-architecture/blob/2d4a9924c2bfa0872477dd83ed7ced17e3c9c67f/docs/paper/aether-architecture.pdf) mentioned in the draft guide remains available at the edition 04 commit.
+
+Print [the paper](paper/index.html) in Chromium with the CSS A4 page size, 100% scale, backgrounds and tagging on, browser headers and footers off. Wait for all fifteen images and fonts. Leave the HTML on disk portable. In the print DOM only, keep fragment jumps local, resolve rooms and full-size plots against `https://mila411.github.io/aether-architecture/` and point evidence files to the [research snapshot](https://github.com/mila411/aether-architecture/tree/7e4e524fa03e8be6f978d816c7657c6fa013b68b). Include the report title, team, edition and bookmarks in the PDF.
+
+Check all 40 folios, the links on pages 1 and 17, the sources on pages 11 and 40 and the absence of machine-local URLs. Replay the three lamp pipelines on the last page. Expect a single-sample `PRESS`, silence and a false `PRESS`, in order.
+
+## Checking the observatories
 
 In the [eighth room](afterlight/index.html#phase), check that resetting phase at eight places changes 18 distinct receipts to one. In [the original sea](afterlight/index.html#shared), changing the order must keep the total fixed. Check the anchored links on narrow and wide screens. The room embeds six tables. The remaining seven are available through the [data guide](afterlight/README.md).
 

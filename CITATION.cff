@@ -8,7 +8,8 @@ repository-code: "https://github.com/mila411/aether-architecture"
 abstract: >-
   Reproducible experiments in Rust on light, memory, clocks and observers
   in constructed media. The archive includes the recorded trajectories,
-  numerical controls and nine interactive observatories.
+  numerical controls and interactive observatories. The fifth research
+  edition follows the experiments from the stopped ring through Harp.
 keywords:
   - computational experiments
   - distributed systems
@@ -20,5 +21,6 @@ preferred-citation:
   title: "Building a medium from its contradictions"
   authors:
     - name: Aether Architecture Team
+  edition: "5"
   year: 2026
   url: "https://github.com/mila411/aether-architecture/blob/main/docs/paper/aether-architecture.pdf"

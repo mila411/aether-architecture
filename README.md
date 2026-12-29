@@ -8,7 +8,9 @@ In one of our worlds, all 32 grains wait for the neighbour on their right. The l
 
 **[The Luminiferous Aether as a Runtime Dependency](docs/paper/sigbovik/aether-runtime-dependency.pdf)** · Six-page draft for SIGBOVIK · [HTML](docs/paper/sigbovik/index.html) · [Check the measurements](docs/paper/sigbovik/README.md)
 
-[Full report (PDF)](docs/paper/aether-architecture.pdf) · [Experiment book](research/README.md) · [Stage notes](docs/notes/README.md) · [Open questions](ROADMAP.md)
+**[Building a medium from its contradictions](docs/paper/aether-architecture.pdf)** · Research edition 05 · 40 pages · [Read online](https://mila411.github.io/aether-architecture/paper/) · [Start at page 17](https://mila411.github.io/aether-architecture/paper/#construction)
+
+[Experiment book](research/README.md) · [Stage notes](docs/notes/README.md) · [Open questions](ROADMAP.md)
 
 We build a succession of digital worlds in Rust. Each takes a demand once made of the light-bearing aether seriously. Make it rigid enough to transmit a wave. Let matter move through it. Give it a rest frame, then give an inhabitant only light with which to find that frame. One line of experiments follows these demands until something breaks. A second builds instruments around the properties that survive.
 
@@ -780,6 +782,6 @@ The [architecture](ARCHITECTURE.md) says which assumptions each model retains. T
 
 ## Citation and license
 
-[Building a medium from its contradictions](docs/paper/aether-architecture.pdf) is the research report for this edition. The [citation file](CITATION.cff) uses the project team name from the original workspace. When citing a measurement, include the commit, table and selection of rows.
+[Research edition 05](docs/paper/aether-architecture.pdf) adds the 34 constructions from Refrain to Harp on pages 17–40. The [previous edition](https://github.com/mila411/aether-architecture/blob/2d4a9924c2bfa0872477dd83ed7ced17e3c9c67f/docs/paper/aether-architecture.pdf) ends at Recall. The [citation file](CITATION.cff) uses the project team name from the original workspace. When citing a measurement, include the commit, table and selection of rows.
 
 The workspace manifests declare the MIT license.
