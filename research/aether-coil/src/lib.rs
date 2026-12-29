@@ -3,6 +3,7 @@
 //! and opposite faces of the same elastic ring. Units and bounds are
 //! specified in the experiment book under docs/coil.
 mod corner;
+pub mod lab;
 pub mod math;
 mod pipe;
 pub mod skin;

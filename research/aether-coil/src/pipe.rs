@@ -154,3 +154,49 @@ impl Span {
         self.0.iter_mut().for_each(|s| s.plane.0.clear())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn moving_volumes_match_independent_characteristic_intersections() {
+        let mut flight = Span::new(8);
+        let (mut a, mut b) = (8., 0.);
+        let mut segments = Vec::new();
+        for k in 0..100 {
+            let v = -(k % 5) as f64 / 8.;
+            let w = (k % 3) as f64 / 4.;
+            let (start, end) = (a, a + 1. - v / C);
+            a = end;
+            let (left, right) = (b, b + 1. - w / C);
+            b = right;
+            let energy = (k + 1) as f64;
+            segments.push((start, end, energy));
+            let e: f64 = segments
+                .iter()
+                .map(|&(x, y, q)| {
+                    let covered = (right.min(y) - left.max(x)).max(0.);
+                    q * covered / (y - x)
+                })
+                .sum();
+            let got = flight.fly(Plane(vec![energy, 3. * energy]), v, w).unwrap();
+            assert!((got.energy() - 4. * e).abs() < 1e-12);
+            assert_eq!(flight.width(), a - b);
+            if e > 0. {
+                assert!((got.0[0] - e).abs() < 2e-13);
+            }
+        }
+    }
+
+    #[test]
+    fn a_tap_cannot_leave_every_bit_of_the_light_in_the_arm() {
+        let mut ray = Plane(vec![0.25]);
+        assert!(ray.release(1e-20).is_err());
+        assert_eq!(ray.energy(), 0.25);
+        let small = 2_f64.powi(-42);
+        let missed = ray.release(1. - small).unwrap();
+        assert_eq!(ray.energy(), small / 4.);
+        assert_eq!(missed[0] + ray.energy(), 0.25);
+    }
+}
