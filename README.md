@@ -16,6 +16,28 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Whose past comes back?
+
+**[Reprise · Construction 36](docs/reprise/README.md)** &nbsp;·&nbsp; [Wait for the pointer](https://mila411.github.io/aether-architecture/reprise/#return) &nbsp;·&nbsp; [Exchange the recipients](https://mila411.github.io/aether-architecture/reprise/#swap) &nbsp;·&nbsp; [Reverse a memory](https://mila411.github.io/aether-architecture/reprise/#mark)
+
+Two lamps fire once each. An extra spring compressed early in one world. It was fitted late in the other. The lamps turn two pointers. This time each pointer gives its answer to a mass on a spring.
+
+At section 1956 the two observers are at exactly the same local rest. Only the recipients are still moving at the contacts. **Exchange the recipients. Each observer now recalls the other observer's past.** At 1967 both signs are legible. The next light reaches the lamps at 1974.
+
+~~~sh
+cargo build --release --offline --locked -p aether-reprise -j 1
+r=target/release/reprise
+"$r" run once recall 64 48
+"$r" run late recall 64 48
+"$r" run once keep 64 48
+"$r" run once flip 64 48
+"$r" run bare heavy 64 48
+~~~
+
+The first two commands run the unaltered worlds. The second pair gives the same sign back to the pointer and leaves opposite marks on the recipient. The last command has no extra spring. Its three replies are negative, positive, negative. Double mass gives [this same sequence on all 320 paid roads](docs/reprise/RETURN.md#the-same-expense-can-erase-the-difference).
+
+[Stage note](docs/notes/ETHER_REPRISE.md) · [Why the weak mark cannot clear the scale](docs/reprise/RESIDUE.md#a-limit-between-the-samples) · [Ten materials on 83 settings](https://mila411.github.io/aether-architecture/reprise/#atlas) · [Check all seven tables](docs/reprise/CHECKS.md)
+
 ## What can a lamp remember after it has paid for a reading?
 
 **[Witness · Construction 35](docs/witness/README.md)** &nbsp;·&nbsp; [Find the last difference](https://mila411.github.io/aether-architecture/witness/#flight) &nbsp;·&nbsp; [Add a second reader](https://mila411.github.io/aether-architecture/witness/#load) &nbsp;·&nbsp; [Move the roof](https://mila411.github.io/aether-architecture/witness/#roof)
@@ -620,7 +642,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-four rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-five rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -668,6 +690,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Coil](docs/coil/README.md) | Let one light pay for its own return | Two equal strokes can follow the last report. The client gets that very report without a working load. |
 | [Harp](docs/harp/README.md) | Give the work an elastic recipient | A strip can press a spring while returning energy. The same light can bring back news of a spring already gone. |
 | [Witness](docs/witness/README.md) | Let the lamp drive the observer | A reader can spend its evidence on a correct report. Two readers can agree on a spring that never existed. |
+| [Reprise](docs/reprise/README.md) | Give the report a material recipient | A pointer can regain a borrowed past. Returning a report can leave a static copy too small to read. |
 
 ## Who decides when to shine?
 
@@ -749,6 +772,7 @@ cargo test --release --offline --locked -p aether-drum -j 1 --all-targets -- --t
 cargo test --release --offline --locked -p aether-coil -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-harp -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-witness -j 1 --all-targets -- --test-threads=1
+cargo test --release --offline --locked -p aether-reprise -j 1 --all-targets -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -801,6 +825,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-coil`](research/aether-coil/) | One optical field, two inertial bends, a changing span, a dark load and two restricted readers |
 | [`research/aether-harp`](research/aether-harp/) | Finite recipients, two wells, a spring with clearance and an emitting body that keeps its own reference |
 | [`research/aether-witness`](research/aether-witness/) | Loaded rotors, a returning pointer, a moving stop and a contact-only reader |
+| [`research/aether-reprise`](research/aether-reprise/) | A reciprocal impact, a sprung recipient, a dark return and a static residue |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

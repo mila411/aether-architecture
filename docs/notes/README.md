@@ -124,6 +124,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **35 · [Witness](ETHER_WITNESS.md)** lets the lamp pay for the motion of its reader. The pointer can strike different stops in two histories and then return to the same rest. Two such pointers can also agree on a false press. [Observatory](../witness/index.html#flight) · [Moving stop](../witness/CARRIAGE.md) · [Reproduction](../witness/CHECKS.md)
 
+**36 · [Reprise](ETHER_REPRISE.md)** lets each pointer strike a mass on a spring. The observers settle at the same local rest. Exchange the moving recipients and each observer recovers the other's past before any more light reaches it. [Observatory](../reprise/index.html#return) · [Limit on the residue](../reprise/RESIDUE.md#a-limit-between-the-samples) · [Reproduction](../reprise/CHECKS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
