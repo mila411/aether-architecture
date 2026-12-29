@@ -11,6 +11,8 @@ mod rest;
 mod rotor;
 #[path = "harp/spectrum.rs"]
 mod spectrum;
+#[path = "harp/split.rs"]
+mod split;
 #[path = "harp/table.rs"]
 mod table;
 #[path = "harp/turn.rs"]
@@ -54,6 +56,7 @@ const FILES:&[(&str,usize,u64,&str)]=&[
     ("scale", 130, 0x633331c2254d1039, "snnnnsnnnnnnnnnnnnnnnnnnnnnsnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"),
     ("seed", 112, 0xe69f28f26af4c442, "nnn"),
     ("spectrum", 513, 0xac0fb9f9dacf6fe8, "nsn-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"),
+    ("split", 71, 0x384b9848d700c78c, "snnnnnnnnnnnnnnnnnnnn"),
     ("strip", 1920, 0x6ba0a889c79b2c37, "snnnnnnnn"),
     ("turn", 264, 0x24f1f9e3c23b09fa, "nnsnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"),
     ("weak", 144, 0x7e354c3fc5efe8a4, "ns-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"),
@@ -62,6 +65,7 @@ const FILES:&[(&str,usize,u64,&str)]=&[
     ("well_sites", 2688, 0x9e457df714ae2de5, "nnnnnnnnnn"),
     ("well_trace", 5967, 0x0d83bdba49ccd59b, "nnnsnnnnnnnn"),
     ("wells", 945, 0x19cd2809b361afea, "nnnsnnnnnnnnnnnnnnnnnnnnnnn"),
+    ("wheels", 284, 0xc5627bfc45911f9a, "snsnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"),
     ("window", 1009, 0x9909744c02609914, "nnnnnnns"),
 ];
 
@@ -127,7 +131,7 @@ fn verify(dir: &Path, claims: bool) {
         assert_eq!(n, rows, "{name} count");
         total += n;
     }
-    assert_eq!(total, 42243);
+    assert_eq!(total, 42598);
     spectrum::check(dir);
     wells::check(dir);
     rest::check(dir);
@@ -135,6 +139,7 @@ fn verify(dir: &Path, claims: bool) {
     rotor::check(dir);
     duet::check(dir);
     turn::check(dir);
+    split::check(dir);
     let mode = if claims {
         "claims only"
     } else {
