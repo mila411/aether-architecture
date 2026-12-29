@@ -206,7 +206,7 @@ struct Road {
     early: f64,
 }
 impl Road {
-    fn load() -> Self {
+    fn load(replay: Option<PathBuf>, seed: &mut String) -> Self {
         let mut s = Setup {
             n: 32,
             ..Setup::default()
@@ -228,7 +228,37 @@ impl Road {
             .iter()
             .chain(back.waves().1)
             .all(|&v| v == 0.));
-        let (right, left) = front.waves();
+        let (mut right, mut left) = ([0.; 512], [0.; 512]);
+        if let Some(path) = replay {
+            let text = fs::read_to_string(path).unwrap();
+            let mut rows = text.lines();
+            assert_eq!(rows.next(), Some("site,right,left"));
+            for k in 0..512 {
+                let mut row = rows.next().unwrap().split(',');
+                assert_eq!(row.next().unwrap().parse::<usize>(), Ok(k));
+                for dst in [&mut right[k], &mut left[k]] {
+                    let raw = row.next().unwrap();
+                    assert_eq!(raw.len(), 16);
+                    *dst = f64::from_bits(u64::from_str_radix(raw, 16).unwrap());
+                    assert!(dst.is_finite() && dst.abs() < 1.);
+                }
+                assert!(row.next().is_none());
+            }
+            assert!(rows.next().is_none());
+        } else {
+            right.copy_from_slice(front.waves().0);
+            left.copy_from_slice(front.waves().1);
+        }
+        writeln!(seed, "site,right,left").unwrap();
+        for k in 0..512 {
+            writeln!(
+                seed,
+                "{k},{:016x},{:016x}",
+                right[k].to_bits(),
+                left[k].to_bits()
+            )
+            .unwrap();
+        }
         let mut press = [[[ZERO; 8]; 7]; 2];
         let mut outside = 0;
         for t in START..768 {
@@ -282,7 +312,8 @@ struct BoxTest {
     target: i128,
     f: f64,
     gear: f64,
-    width: i128,
+    width: f64,
+    fixed_gear: bool,
     mix: [i128; 4],
     bits: u32,
 }
@@ -293,13 +324,18 @@ fn test(row: &mut String, road: &Road, b: BoxTest) {
         ..A::binary(b.f)
     };
     let gear = A {
-        y: radius,
+        y: if b.fixed_gear { 0 } else { radius },
         ..A::binary(b.gear)
     };
-    assert!(gear.lo() > 0);
+    let width = A {
+        y: if b.fixed_gear { radius } else { 0 },
+        ..A::binary(b.width)
+    };
+    assert!(gear.lo() > 0 && width.lo() > 0);
+    assert!(f.r == 0 && gear.r == 0 && width.r == 0);
     let a = Material {
         tau: f * A::exact(S / 2048),
-        scale: gear * A::integer(b.width) * A::integer(8000).inv(),
+        scale: gear * width * A::integer(8000).inv(),
         gear,
     };
     assert!(a.scale.lo() > 0);
@@ -337,7 +373,7 @@ fn test(row: &mut String, road: &Road, b: BoxTest) {
     // Distinct question. What happens at the rounded centre in the
     // ordinary full solver, with no substitutions of measured fields?
     let omega = b.f / 64.;
-    let d = b.width as f64 * b.gear / (8000. * omega);
+    let d = b.width * b.gear / (8000. * omega);
     let mut s = Setup {
         n: 32,
         ..Setup::default()
@@ -362,8 +398,23 @@ fn test(row: &mut String, road: &Road, b: BoxTest) {
     l0.audit();
     write!(
         row,
-        "{},{:.17e},{},{:.17e},{},{},{},{},{},{},{},{},{}",
-        b.target, b.f, b.width, b.gear, b.bits, u, v, w, j, radius, f.c, gear.c, slack
+        "{},{:.17e},{:.17e},{:.17e},{},{},{},{},{},{},{},{},{},{},{},{}",
+        b.target,
+        b.f,
+        b.width,
+        b.gear,
+        b.bits,
+        u,
+        v,
+        w,
+        j,
+        radius,
+        f.c,
+        gear.c,
+        width.c,
+        if b.fixed_gear { "w" } else { "gear" },
+        slack,
+        road.outside
     )
     .unwrap();
     for proof in [
@@ -403,16 +454,22 @@ fn test(row: &mut String, road: &Road, b: BoxTest) {
 
 fn main() {
     let mut args = env::args_os().skip(1);
-    let dir = PathBuf::from(args.next().expect("harp_rest NEW_DIRECTORY"));
+    let dir = PathBuf::from(
+        args.next()
+            .expect("harp_rest NEW_DIRECTORY [DARK_SECTION.csv]"),
+    );
+    let replay = args.next().map(PathBuf::from);
     assert!(args.next().is_none());
-    let r = Road::load();
-    let mut row=String::from("target,f,w,gear,bits,a,b,c,d,radius,f0,g0,slack,first_lower,neighbour_lower,c1,x1,y1,r1,c2,x2,y2,r2,margin1,margin2,early,omega,width,first,offset,speed,residual,neighbour,held,energy_error,p_error,work_error,next_contact\n");
+    let mut seed = String::new();
+    let r = Road::load(replay, &mut seed);
+    let mut row=String::from("target,f,w,gear,bits,a,b,c,d,radius,f0,g0,w0,axis,slack,outside,first_lower,neighbour_lower,c1,x1,y1,r1,c2,x2,y2,r2,margin1,margin2,early,omega,width,first,offset,speed,residual,neighbour,held,energy_error,p_error,work_error,next_contact\n");
     for b in [
         BoxTest {
             target: 1,
             f: 30.009_668_913_207_225,
             gear: 1.100_663_394_228_902_1,
-            width: 42,
+            width: 42.,
+            fixed_gear: false,
             mix: [-6, 10, 9, 158],
             bits: 29,
         },
@@ -420,9 +477,38 @@ fn main() {
             target: -1,
             f: 76.313_478_237_902_13,
             gear: 1.065_232_920_675_354,
-            width: 76,
+            width: 76.,
+            fixed_gear: false,
             mix: [-1, 83, 35, 276],
             bits: 29,
+        },
+        BoxTest {
+            target: -1,
+            f: 43.661_732_348_508_92,
+            gear: 1.091_979_640_075_313_7,
+            width: 42.,
+            fixed_gear: false,
+            mix: [-5, 18, 11, 157],
+            bits: 29,
+        },
+        // Hold g=35/32 fixed. Only the spring parameters vary.
+        BoxTest {
+            target: 1,
+            f: 30.882_336_095_113_402,
+            gear: 1.09375,
+            width: 43.891_032_212_815_41,
+            fixed_gear: true,
+            mix: [1111, 19829, 2419, 42917],
+            bits: 26,
+        },
+        BoxTest {
+            target: -1,
+            f: 43.428_855_796_208_86,
+            gear: 1.09375,
+            width: 41.715_886_896_382_06,
+            fixed_gear: true,
+            mix: [1804, 24972, 2208, 30455],
+            bits: 26,
         },
     ] {
         test(&mut row, &r, b);
@@ -430,6 +516,7 @@ fn main() {
     let width = row.lines().next().unwrap().split(',').count();
     assert!(row.lines().all(|line| line.split(',').count() == width));
     fs::create_dir(&dir).unwrap();
+    fs::write(dir.join("rest_seed.csv"), seed).unwrap();
     fs::write(dir.join("rest.csv"), row).unwrap();
 }
 
