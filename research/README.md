@@ -6,7 +6,28 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-seven research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-eight research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 36 · What can give an observation back?
+
+[Reprise](../docs/notes/ETHER_REPRISE.md) puts a mass and a nonlinear spring at the two faces of the reporting fork. The recipient starts at rest, has no access to light and receives only an impulse from the pointer. On its return it can find that pointer at rest or travel through an empty seat.
+
+~~~sh
+cargo build --release --offline --locked -p aether-reprise -j 1
+r=target/release/reprise
+"$r" run once recall 64 48
+"$r" run late recall 64 48
+"$r" run once open 64 48
+"$r" run once stiff 64 48
+"$r" run bare heavy 64 48
+"$r" run once hold 64 48
+"$r" run once keep 64 48
+"$r" run once flip 64 48
+~~~
+
+The first two give opposite returns after eight common still samples. Uncoupling the seat allows the mass to pass through. Raising the cubic coefficient from 3200 to 4000 brings the mass back too early. It has to come round again with the opposite sign. A double mass on a bare road gives three paid replies. The last three cases keep the first blow, keep a trace after giving it back, and reverse the trace while preserving the answer.
+
+[Exchange two recipients](../docs/reprise/index.html#swap) · [First plan](../docs/reprise/PROTOCOL.md) · [Force and friction](aether-reprise/src/bob.rs) · [What can stay legible](../docs/reprise/RESIDUE.md) · [Reproduction](../docs/reprise/CHECKS.md)
 
 ## Construction 35 · Can the lamp move the observer?
 

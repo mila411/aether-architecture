@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The thirty-seven library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The thirty-eight library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -66,6 +66,7 @@ The thirty-seven library crates and their experiments form a family of models. T
 | [Coil](research/aether-coil/src/lib.rs) | A single optical field in flight, two elastic skins, guide momenta, slip and occupied widths | Periodic axial arms, contact angles, a common step and a passive external load | Can one light bring itself back, pay twice and leave the same report as an idle load? |
 | [Harp](research/aether-harp/src/lib.rs) | A mass pair at every contact, energy in deformation and motion, recoil and rotation at the source | A periodic road, a yield law, fixed material tap, coasting rotors and a free display | Can a second stroke take the first one back and still do a new job? |
 | [Witness](research/aether-witness/src/lib.rs) | Two loaded shafts, a sprung pointer and optional friction contacts or a moving reference | Harp's fixed optical tap, ideal clutch, stop geometry, heat sink and a wire at the stops | Can the cost of a comparison consume the evidence that enabled it? |
+| [Reprise](research/aether-reprise/src/lib.rs) | A contact fork, a spring of finite mass and a return onto the seated pointer | Witness through release, ideal guides, shared orientation, instantaneous collisions and a dissipative seat | Can the recipient give a forgotten observation back and keep a legible mark? |
 
 ## Build a system from a consequence
 
@@ -165,6 +166,10 @@ The [weak calculation](research/aether-coil/examples/coil_projection.rs) predict
 
 One variant drives a [carriage](research/aether-witness/src/carriage.rs) on the reference pair. A second lets a [returning pointer](research/aether-witness/src/flyback.rs) engage two [rubbing hands](research/aether-witness/src/hand.rs) during flight. The hands can empty the shafts after the first throw. Lamp translation, lost heat, the circulating fields and the laboratory record lie outside the eight local coordinates tested for [joint rest](docs/witness/RETURN.md). Translation can still affect the next absorption.
 
+[Reprise](docs/notes/ETHER_REPRISE.md) lets that pointer meet an initially resting recipient at either stop. The [arm](research/aether-reprise/src/arm.rs) takes over after release and resolves contact before the old stop can dissipate the kinetic energy. One [receiving mass](research/aether-reprise/src/bob.rs) carries just displacement and velocity. When it crosses the centre it can strike the pointer again through the seat. Delay, missed passes, the direction of the return and stationary deformation arise from the motion.
+
+The [integrator](research/aether-reprise/src/lib.rs) has no wire. The [recorder](research/aether-reprise/examples/book/run.rs) writes a contact after it happens. The [swap experiment](research/aether-reprise/examples/book/cross.rs) operates on laboratory copies. The [reader](tools/check_reprise.rs) reconstructs the ledger, dark intervals and a [bound on a second readable copy](docs/reprise/RESIDUE.md#a-limit-between-the-samples) without linking the simulator.
+
 ## Follow one observation through the code
 
 In the [fusion laboratory](research/aether-sea/src/lab/fusion.rs) the writer displaces a distribution at two phase windows. The [field driver](research/aether-sea/src/lab/fusion/field.rs) advances the state. The shared strain and its rate are the only additional material state in the inertial law. The law has no count of observers, stimulus string, ancestry flag or scheduled reunion.
@@ -253,6 +258,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - [Coil](docs/coil/READERS.md) gives an [optical process](research/aether-coil/src/main.rs) only escaping planes, and a separate spatial reader only work, impulse, position and a pause marker. The apparatus accepts no reply. On two preparations the common 18,564 bytes are all the light that either can ever send.
 - [Harp](docs/harp/SPLIT.md) sends [a fresh process](research/aether-harp/src/main.rs) the recoil, two spins and current absorbed power. A single sample can register an earlier engagement at a calibrated gate. Moving the tap from 0.25 to 0.250025 makes the bare lamp speak and the fully guarded lamp stay silent on all three grids tested.
 - [Witness](docs/witness/RETURN.md#what-reaches-another-process) sends the [reader](research/aether-witness/src/main.rs) only a word for each positive impact. It receives no clock, rotor sample or history. Two pointers drawing on one lamp can agree on a press that never happened. The stops and the external wire still provide an ideal way to announce a hit.
+- [Reprise](docs/reprise/RETURN.md) makes the recipient part of the mechanism. A mass can give the same sign back to two observers that arrived at rest by different paths. At double mass, 320 reports have one common three-sign sequence. The bench can distinguish them by time or energy. The sign alone cannot.
 
 ## Transport
 
