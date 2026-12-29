@@ -1,5 +1,5 @@
 //! A second load on the reference pair. A departing pointer pins the
-//! moving carriage, wherever it actually is, until the apparatus is reset.
+//! moving carriage wherever it is while the pointer is off the seat.
 use crate::{Load, Motion, Pointer, Shape, Transfer, Travel};
 use aether_harp::Result;
 const G: f64 = 0.002;

@@ -69,6 +69,12 @@ impl Windows {
             .skip(end + 1)
             .find(|(_, p)| differs(p))
             .map_or(0, |(k, _)| k);
+        if next > 0 {
+            assert!(
+                t.planes[end + 1..next].iter().all(|p| !on(p)),
+                "light before next difference"
+            );
+        }
         Self {
             start,
             end,

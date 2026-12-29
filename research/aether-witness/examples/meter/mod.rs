@@ -5,6 +5,7 @@ use aether_harp::{Lamp, Reading, Sum, C};
 use aether_witness::{bench::HISTORIES, LampEnd, Load, Transfer};
 use std::{fs, path::Path};
 pub mod carriage;
+pub mod cross;
 pub mod flight;
 pub mod loss;
 pub mod sharing;

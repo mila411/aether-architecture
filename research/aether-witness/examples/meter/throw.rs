@@ -29,6 +29,7 @@ pub fn run(t: &Tape, table: &mut String, votes: &mut String, trace: &mut String)
     )
     .unwrap();
     let mut margins = [0.; 4];
+    let mut complete = true;
     for name in [
         "solo", "twin", "off", "unpaid", "retimed", "light", "heavy", "halves",
     ] {
@@ -115,6 +116,7 @@ pub fn run(t: &Tape, table: &mut String, votes: &mut String, trace: &mut String)
             if name == "solo" {
                 assert_eq!((r.hit, r.stop.to_string()), t.contact[i]);
                 margins[i] = r.energy - g.threshold();
+                complete &= r.release > 0;
             }
             pass &= r.hit
                 > (if i == 3 {
@@ -134,11 +136,20 @@ pub fn run(t: &Tape, table: &mut String, votes: &mut String, trace: &mut String)
                 );
                 assert!((r.energy - m.load.stored() - r.impact).abs() < 1e-13)
             }
-            writeln!(table,"{},{},{name},{},{},{:.16e},{:.16e},{},{},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{},{:.16e},{:.16e}",
-                t.key(),past.name(),r.start,r.release,r.energy,r.energy-g.threshold(),r.hit,r.stop,r.offset,r.impact,m.load.energy(),a.heat.get(),
+            let margin = if r.release > 0 {
+                format!("{:.16e}", r.energy - g.threshold())
+            } else {
+                String::new()
+            };
+            writeln!(table,"{},{},{name},{},{},{:.16e},{margin},{},{},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{},{:.16e},{:.16e}",
+                t.key(),past.name(),r.start,r.release,r.energy,r.hit,r.stop,r.offset,r.impact,m.load.energy(),a.heat.get(),
                 a.work[0].get(),a.work[1].get(),m.wheels.reference,m.wheels.moving,a.split,a.error,a.torque_error).unwrap();
         }
         write!(votes, ",{}", u8::from(pass)).unwrap();
+    }
+    if !complete {
+        votes.push_str(",,,\n");
+        return;
     }
     let lower = -margins[0].max(margins[1]);
     let upper = margins[2].min(margins[3]);

@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 //! Reuse the paid optical boundary to change only the local instrument.
 mod meter;
-use meter::{carriage, flight, loss, sharing, throw};
+use meter::{carriage, cross, flight, loss, sharing, throw};
 use std::{env, fs, path::PathBuf};
 fn main() {
     let mut args = env::args_os().skip(1);
@@ -28,7 +28,9 @@ fn main() {
         .map(String::from);
     let [mut flights, mut words, mut guide] =
         [flight::FLIGHT, flight::WORDS, flight::GUIDE].map(String::from);
+    let mut exchange = String::from(cross::CROSS);
     for t in &tapes {
+        cross::run(t, &mut exchange);
         flight::run(t, &mut flights, &mut words, &mut guide);
         throw::run(t, &mut throws, &mut votes, &mut paths);
         loss::run(t, &mut loss, &mut hands, &mut trace);
@@ -41,6 +43,7 @@ fn main() {
         carriage::run(t, &mut gauges, &mut scores, &mut path)
     }
     for (name, contents) in [
+        ("cross", exchange),
         ("flight", flights),
         ("words", words),
         ("guide", guide),

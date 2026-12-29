@@ -17,7 +17,21 @@ struct Row {
 }
 
 fn zero(m: &LampEnd<Flyback>) -> bool {
-    m.load.at_rest() && m.wheels.reference.to_bits() == 0 && m.wheels.moving.to_bits() == 0
+    let [a, b] = m.load.pads.hands.map(|h| h.motion);
+    let y = m.load.motion();
+    m.load.at_rest()
+        && [
+            y.x,
+            y.v,
+            a.x,
+            a.v,
+            b.x,
+            b.v,
+            m.wheels.reference,
+            m.wheels.moving,
+        ]
+        .into_iter()
+        .all(|v| v.to_bits() == 0)
 }
 fn check_one(
     t: &Tape,
@@ -105,7 +119,20 @@ fn check_one(
         }
         let (x, y) = (&port[1], &port[2]);
         let both = rows[1].hits.first().zip(rows[2].hits.first());
-        if k < w.next && k >= w.end && both.is_some() && zero(x) && zero(y) {
+        let clear = k < w.next && k > w.end && both.is_some() && zero(x) && zero(y);
+        if t.primary() && f == 1. && !end && steps == 1 {
+            assert_eq!(clear, (1956..=1973).contains(&k));
+            if clear {
+                let (left, right) = both.unwrap();
+                assert!(left.0 < k && right.0 < k);
+                assert_eq!((left.1, right.1), (Catch::Lip, Catch::Roof));
+            }
+        }
+        if quiet > 0 && k < w.next {
+            assert!(clear, "rest must be continuous")
+        }
+        if clear {
+            assert!(p[1] == 0. && p[2] == 0.);
             if quiet == 0 {
                 quiet = k;
                 dp = x.wheels.axial - y.wheels.axial;
@@ -121,7 +148,9 @@ fn check_one(
         }
         if quiet > 0
             && hand_again == 0
-            && (x.load.motion() != y.load.motion() || x.load.pads.hands != y.load.pads.hands)
+            && (x.load.guide() != y.load.guide()
+                || x.load.motion() != y.load.motion()
+                || x.load.pads.hands != y.load.pads.hands)
         {
             hand_again = k
         }

@@ -187,11 +187,29 @@ impl Load for Pointer {
                 (g.stiffness, 0., g.lip, g.roof)
             };
             let w = (k / g.mass).sqrt();
-            let hit = event(y, w, centre, left, lo, hi);
+            // At a free turning point many adjacent times can round to
+            // the same height. An exact energy tie reaches the stop at
+            // the turn with zero speed. A position root alone would
+            // manufacture a small positive impact.
+            let grazing = !coupled && y.v >= 0. && self.stored() == g.threshold();
+            let hit = if grazing {
+                let turn = y.v.atan2(w * y.x) / w;
+                (turn <= left).then_some((turn, hi))
+            } else {
+                let ceiling = if !coupled && self.stored() < g.threshold() {
+                    f64::INFINITY
+                } else {
+                    hi
+                };
+                event(y, w, centre, left, lo, ceiling)
+            };
             let dt = hit.map_or(left, |e| e.0);
             let mut next = y.arc(w, centre, dt);
             if let Some((_, target)) = hit {
-                next.x = target
+                next.x = target;
+                if grazing {
+                    next.v = 0.
+                }
             }
             if coupled {
                 let dx = next.x - y.x;

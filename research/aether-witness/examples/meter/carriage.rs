@@ -47,6 +47,7 @@ pub fn run(t: &Tape, rows: &mut String, votes: &mut String, path: &mut String) {
                 a.absorb(&mut m, p[i], t.n, k, &mut plane);
                 let tr = a.move_for(&mut m, t.step());
                 a.check(t, &m);
+                assert!(pin == 0 || m.load.pinned(), "carriage unclamped during run");
                 if m.load.pinned() && pin == 0 {
                     pin = k
                 }
@@ -97,7 +98,12 @@ pub fn run(t: &Tape, rows: &mut String, votes: &mut String, path: &mut String) {
                 assert!((e - p.energy() - paid).abs() < 1e-13)
             }
             pass &= hit > threshold(i) && stop == expected(i);
-            writeln!(rows,"{},{},{device},{},{pin},{y:.16e},{:.16e},{release},{e:.16e},{margin:.16e},{hit},{stop},{paid:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e}",
+            let margin = if release > 0 {
+                format!("{margin:.16e}")
+            } else {
+                String::new()
+            };
+            writeln!(rows,"{},{},{device},{},{pin},{y:.16e},{:.16e},{release},{e:.16e},{margin},{hit},{stop},{paid:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e}",
                 t.key(),past.name(),a.split,g.roof,m.load.held(),p.energy(),a.heat.get()-paid,a.heat.get(),a.work[0].get(),a.work[1].get(),m.wheels.reference,m.wheels.moving,a.error,a.torque_error).unwrap()
         }
         write!(votes, ",{}", u8::from(pass)).unwrap();
