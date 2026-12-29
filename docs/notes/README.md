@@ -118,6 +118,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **32 · [Drum](ETHER_DRUM.md)** lets one field press on a moving surface. A dark strip recovers delay from two positions. A retry supplies a second mark from another history. A new push can remove nearly all the energy of the old one. [Observatory](../drum/index.html#dark) · [Reproduction](../drum/README.md#reproduction)
 
+**33 · [Coil](ETHER_COIL.md)** lets the first light return on its own. The road takes a share of its energy at each turn. Two equal strokes can come after the last report. A saved state gives different answers about the last payment under two arithmetic rules. [Observatory](../coil/index.html#ring) · [Reproduction](../coil/CHECKS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

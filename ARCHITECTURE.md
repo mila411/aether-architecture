@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The thirty-four library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The thirty-five library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -63,6 +63,7 @@ The thirty-four library crates and their experiments form a family of models. Th
 | [Keel](research/aether-keel/src/lib.rs) | A pair of masses on a spring, a free die, an independent reflector and a travelling ray | Rails, a medium speed, instantaneous contacts, matched differential ports and an initial preparation | Can a stroke leave the light, persist as recoil and return on a different path? |
 | [Bellows](research/aether-bellows/src/lib.rs) | Body positions and velocities, ray positions and signed momenta | Independent guides, a penetration energy, a spring, a one-way load and a frame clock | Can light carry the order of overlapping pushes or work that begins after release? |
 | [Drum](research/aether-drum/src/lib.rs) | Signed amplitudes in the turn, travelling strain and velocity on two skins | A periodic lattice, normal direction, turn profile, passive resistance and an external recorder | How much can a dark strip learn from the places where it does work? |
+| [Coil](research/aether-coil/src/lib.rs) | A single optical field in flight, two elastic skins, guide momenta, slip and occupied widths | Periodic axial arms, contact angles, a common step and a passive external load | Can one light bring itself back, pay twice and leave the same report as an idle load? |
 
 ## Build a system from a consequence
 
@@ -150,6 +151,10 @@ The [three bodies](research/aether-bellows/src/anvil.rs) advance under both cont
 
 An [independent solve](research/aether-drum/examples/drum_normal.rs) uses retarded coordinates to reverse the incidence direction on one half of the ring. When both elastic waves meet, opposite illumination cancels the leading response. A [two-word measurement](research/aether-drum/examples/drum_precision.rs) and an [integral of the pressure](research/aether-drum/examples/drum_quartic.rs) find a small remaining energy. The second source can be prepared with the first outgoing intensities. The apparatus has no physical link that can carry them back.
 
+[Coil](docs/notes/ETHER_COIL.md) connects the outgoing light to the opposite face. Every depth at a [bend](research/aether-coil/src/corner.rs) contributes to one midpoint velocity. The [span](research/aether-coil/src/pipe.rs) transports actual light between moving endpoints. Both characteristic directions of the [elastic ring](research/aether-coil/src/skin.rs) can cross the dark strip after the beam has escaped. The step has no input for a lamp, date or previous work. The [laboratory](research/aether-coil/src/lab.rs) counts strokes and can collect a flight on a control branch.
+
+The [weak calculation](research/aether-coil/examples/coil_projection.rs) predicts a change of arrival shape when the ends recoil. [One integer test](research/aether-coil/src/tail.rs) bounds the future of a dark section interpreted as exact real data. [A second integrator](tools/coil_dark.rs) follows the same four travelling fields in binary64 without shifting the arrays. Both calculations can begin at the same section and disagree about whether there is a last stroke.
+
 ## Follow one observation through the code
 
 In the [fusion laboratory](research/aether-sea/src/lab/fusion.rs) the writer displaces a distribution at two phase windows. The [field driver](research/aether-sea/src/lab/fusion/field.rs) advances the state. The shared strain and its rate are the only additional material state in the inertial law. The law has no count of observers, stimulus string, ancestry flag or scheduled reunion.
@@ -235,6 +240,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - [Keel](docs/keel/BALANCE.md#the-client) sends two energies to a listener. The listener and Ebb decide while the same physical simulation is paused. [Changing the die or moving a mirror between laps](docs/keel/CIRCUIT.md#move-only-one-body) is a laboratory control. A [separate integrator](research/aether-keel/examples/keel_audit.rs) resolves the four trajectories from their absolute positions.
 - [Bellows](docs/bellows/PRESS.md#the-standby) passes two optical energies to a listener and a tag to Ebb. The [press](research/aether-bellows/src/press.rs) continues from its last positions and velocities, with a separately paid copy or no more light. The [polar replay](research/aether-bellows/examples/bellows_audit.rs) checks reflection on four unloaded readers.
 - [Drum](docs/drum/RETURN.md#the-standby) keeps a ring alive while [three clients](research/aether-drum/examples/drum_controls.rs) compare two energies, decide whether to copy and infer delay from two positions. The same light can leave a free or a loaded surface. A [paid probe](docs/drum/RETURN.md#a-probe) can change the record while giving the same optical reply in both.
+- [Coil](docs/coil/READERS.md) gives an [optical process](research/aether-coil/src/main.rs) only escaping planes, and a separate spatial reader only work, impulse, position and a pause marker. The apparatus accepts no reply. On two preparations the common 18,564 bytes are all the light that either can ever send.
 
 ## Transport
 

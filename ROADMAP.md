@@ -182,9 +182,15 @@ On [Keel's fourth lap](docs/bellows/CONTACT.md#three-starting-sections) a single
 
 A [retry on the long ring](docs/drum/RETURN.md#the-short-ring) agrees with a single pair on a shorter ring through both complete marks, including the strip's motion. At the [opposite face](docs/drum/ANTIPODES.md) a second light can take back almost the entire first loss. Supplying it with the original reflected profile leaves less motion than illuminating with the same total in reverse order in all 30 preparations.
 
-### Next construction · Can the ring return its own light?
+### Construction 33 · Can the ring return its own light?
 
-1. **Remove the prepared second illumination.** Let the actual outgoing field travel to the other face with no fresh copy, external trigger or stored transcript. Use a finite flight path and include all the light in transit. Account for any impulse and energy required to steer or hold it. Can it meet both elastic waves without an appointed arrival time? Change the route by one cell, follow repeated encounters and compare the [weak residual](docs/drum/ANTIPODES.md#deriving-the-small-residual) with an open path. Give a waiting client only the light that escapes. Can a single launch now supply its own retry, change the number of work episodes or leave the observer unable to ask again?
+[Coil](docs/coil/README.md) sends the first outgoing field through two mobile bends to the opposite face. It takes back almost all the motion it left there. Paying for the turn [prevents exact rest](docs/coil/RETURN.md#why-exact-rest-fails). A change of one optical cell leaves as much as 562 times the residual energy in one comparison.
+
+On the shorter road one launch pays the same load six times by 35. Let the entrance drift out of reach. [Two equal strokes](docs/coil/DARK.md) remain after the last light. A client with [the entire optical record](docs/coil/READERS.md) also wakes in the world with no load. At lower resistance a [saved section](docs/coil/TAIL.md) can have infinitely many smaller strokes under a real continuation and a last one under binary64.
+
+### Next construction · What moved when the bill was paid?
+
+1. **Give the work a recipient inside the medium.** Remove the passive sink and the external decision that a stroke has closed. Let the strip move a finite local body that can store, return or redistribute the transferred energy. Can the first stroke leave a durable change that the second one reverses, repeats or never reaches? Compare a free receiver, a loaded one and the present [non-radiating port](docs/coil/MEDIUM.md#the-work-port) with the same initial light. Require a change in the recipient for a claimed operation. Can evidence of that change reach a waiting client without another launch?
 2. **Charge the comparison itself.** A free position in Vane stores a difference without potential energy. Limit [the response](docs/vane/saturation.csv), then let the position relax and give the waste heat somewhere to go. Can the second body act without the laboratory naming two episodes, summing outlets or supplying an inquiry? Compare [overlapping reads](docs/vane/wear.csv) and [an older light reference](docs/ember/tap_delay.csv).
 3. **Bring the two constructions into contact.** Wake dispenses with heat. Whether an isolated thermal patch can give usable correlated motion without a work account remains open. Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
 4. **Remove the common meeting step.** The [crossed spacing and delay trial](docs/foam/lattice.csv) exposes a preference for integer intersections. Preserve arrival energy and transport distance as far as possible while changing step size, update order and the treatment of crossings between samples. Test whether any [work after exit](docs/foam/index.html#survivor) survives those changes. Preserve failures to distinguish a [hidden worker](docs/kindling/services.csv) from a vanished one.
@@ -282,6 +288,9 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | Two positions give a delay and a displacement. | Of [153 preparations](docs/drum/WRITING.md#where-the-instrument-fails), 44 give two positions and a wrong answer. A late start can reverse the order. |
 | A clock and the complete local motion always distinguish a retry from a return. | Two [circumferences and histories](docs/drum/RETURN.md#the-short-ring) agree on every strip sample until after the second mark closes. |
 | The correct second energy restores a quiet ring. | [Three profiles](docs/drum/ANTIPODES.md#the-right-amount-in-the-wrong-order) leave different positive energies at the same price. |
+| A complete nonempty optical record certifies that the load did work. | [Identical exit planes](docs/coil/READERS.md) precede two strokes and none. |
+| A positive work formula always means stored motion changed. | On the [repeated circuit](docs/coil/TAIL.md#the-other-continuation) every nominal transfer can leave every stored wave value unchanged. |
+| Two equal strokes can always measure a delay. | [A double stroke](docs/coil/DARK.md#reading-the-resting-road) with like signs defeats a dial calibrated on opposite impulses. |
 
 ## What changed with paid observation?
 
