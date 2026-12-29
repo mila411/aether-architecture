@@ -25,6 +25,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-coil"
+version = "0.1.0"
+dependencies = [
+ "aether-drum",
+]
+
+[[package]]
 name = "aether-crease"
 version = "0.1.0"
 dependencies = [

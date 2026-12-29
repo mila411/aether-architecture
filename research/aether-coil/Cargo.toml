@@ -1,0 +1,13 @@
+[package]
+name = "aether-coil"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "One optical field returning through two freely recoiling bends"
+publish = false
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+aether-drum = { path = "../aether-drum" }
