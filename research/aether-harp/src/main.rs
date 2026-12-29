@@ -243,14 +243,16 @@ fn mark(s: Setup, until: usize) -> Result<()> {
         w.step()?;
     }
     let x = w.pairs()[s.n - 1];
-    println!(
+    let mut out = io::stdout().lock();
+    writeln!(
+        out,
         "{}",
         match s.load.confined(x) {
             -1 => "LEFT",
             1 => "RIGHT",
             _ => "UNBOUND",
         }
-    );
+    )?;
     Ok(())
 }
 
@@ -279,7 +281,9 @@ fn run(s: Setup, until: usize, control: &str, cut: usize) -> Result<()> {
     let mut l = Lab::new(s);
     let mut baseline = 0.;
     let mut onset = None;
-    println!(
+    let mut out = io::stdout().lock();
+    writeln!(
+        out,
         "n={} launch={} price={:.12e} tap={} gear={} load={:?} branch={control}",
         s.n,
         s.dose,
@@ -287,13 +291,17 @@ fn run(s: Setup, until: usize, control: &str, cut: usize) -> Result<()> {
         s.tap,
         s.load.gear,
         s.load.spring
-    );
-    println!("t      held          net change    centre q      centre p      side  in flight     lamp momentum");
+    )?;
+    writeln!(out,"t      held          net change    centre q      centre p      side  in flight     lamp momentum")?;
     while l.tick < until {
         if l.tick == cut * s.n && mode != Intervention::Untouched {
             l = l.try_branch(mode)?;
             baseline = l.world().receiver_energy();
-            println!("control at {cut} with {:.9e} set aside", l.carried.get());
+            writeln!(
+                out,
+                "control at {cut} with {:.9e} set aside",
+                l.carried.get()
+            )?;
         }
         l.step();
         if matches!(s.load.spring, Spring::Pad { .. } | Spring::Guarded { .. })
@@ -323,7 +331,8 @@ fn run(s: Setup, until: usize, control: &str, cut: usize) -> Result<()> {
                     }
                 }
             };
-            println!(
+            writeln!(
+                out,
                 "{t:2}  {:>13.6e} {:>13.6e} {:>13.6e} {:>13.6e}    {side}   {:>13.6e} {:>15.9e}",
                 v.receiver,
                 v.receiver - baseline,
@@ -331,39 +340,42 @@ fn run(s: Setup, until: usize, control: &str, cut: usize) -> Result<()> {
                 p.p,
                 v.light(),
                 v.source.axial
-            );
+            )?;
             baseline = v.receiver;
         }
     }
     let v = l.audit();
-    println!(
+    writeln!(
+        out,
         "visits={} escapes={:.9e} absorbed={:.9e} held={:.9e} removed={:.9e}",
         l.visits,
         l.lost.get(),
         l.received.get(),
         v.receiver,
         l.carried.get()
-    );
+    )?;
     if let Some(k) = onset {
-        println!("first pad compression on section {k}");
+        writeln!(out, "first pad compression on section {k}")?;
     }
     for event in &l.contacts {
-        println!(
+        writeln!(
+            out,
             "gain [{}, {})  deposit={:.9e} refund={:.9e} net={:+.9e}",
             event.start,
             event.end,
             event.deposit.get(),
             event.refund.get(),
             event.net()
-        );
+        )?;
     }
-    println!(
+    writeln!(
+        out,
         "audit energy={:.3e} momentum={:.3e} work={:.3e} unresolved={:.3e}",
         l.balance_error,
         l.momentum_error,
         l.work_error,
         l.unresolved.get()
-    );
+    )?;
     Ok(())
 }
 fn main() -> Result<()> {
