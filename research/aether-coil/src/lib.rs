@@ -7,6 +7,7 @@ pub mod lab;
 pub mod math;
 mod pipe;
 pub mod skin;
+pub mod tail;
 use corner::Corner;
 pub use math::{Sum, Vector};
 use pipe::{Arm, Plane, Span};
