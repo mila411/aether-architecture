@@ -3,6 +3,8 @@
 //! report one when the spring was never present, using the same scale?
 #[path = "../../aether-reprise/examples/book/input.rs"]
 mod input;
+#[path = "bench/phase.rs"]
+mod phase;
 use aether_harp::{Reading, Sum};
 use aether_tether::{setups::setup, Material, Span, Spring, Tether};
 use input::{Road, HIST};
@@ -294,7 +296,9 @@ fn main() {
             }
         }
     }
+    let phases = phase::collect(&s, small);
     fs::create_dir(root).unwrap();
+    fs::write(root.join("phase.csv"), phases).unwrap();
     fs::write(root.join("exchange.csv"), result).unwrap();
     fs::write(root.join("calibration.csv"), grid).unwrap()
 }

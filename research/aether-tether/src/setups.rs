@@ -42,6 +42,14 @@ pub fn setup(name: &str) -> Result<Material> {
             }
         }
         // Follow-up to the archived fifteen, outside the initial sweep.
+        "phase" => {
+            d = setup("cross")?;
+            d.receiver = crate::Spring {
+                mass: 24.,
+                stiffness: 24.,
+                grip: 0.525,
+            };
+        }
         "cross" => {
             d.spans = [Span::new(1., 8., 1.), Span::new(5. / 16., 8., 1.)];
             d.receiver = crate::Spring {
