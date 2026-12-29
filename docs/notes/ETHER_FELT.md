@@ -20,7 +20,7 @@ Here the sliding and static limits coincide. The viscous resistance at each load
 
 A mark disappears when a hand falls below clearance. A mechanical reset requires its position, its shoe and both velocities to return to the origin. On four paths, each carrying 320 actual strokes from the earlier optical records, A never achieved that reset before the first return. On the short path both catches were already still and blank together in 17 trials. The springs retained strain. [Comparison](../felt/RETENTION.md#what-the-old-test-loses)
 
-An incident packet can leave all six masses exactly stationary while it dissipates. In a preloaded instrument the same packet can change a final reading. Even continuous knowledge of B's hand alone would miss one later packet entirely. A second reading taken from the shoe would distinguish the histories. Forgetting depends on where a scale is attached.
+An incident packet can leave all six masses exactly stationary while it dissipates. In a preloaded instrument the same packet can change a final reading. Even a record of B's hand position at every tick would miss one later packet entirely. A second reading taken from the shoe would distinguish the histories. Forgetting depends on where a scale is attached.
 
 ## What the medium did with the error
 
@@ -36,7 +36,7 @@ An incident packet can leave all six masses exactly stationary while it dissipat
 
 We can sometimes bound all later motions while a wave remains. Compare the apparatus with a nearby equilibrium. Dry friction is monotone. The energy of the difference can only decrease. At tick 2880 in the uniform comparison the remaining motion can never push B past 0.90323 marks under the unforced discrete law. This bound uses the entire world. B lacks that view. Of 194 uniform controls without a certificate of complete rest, the same method can decide B's band in 15. [Bound and unresolved cases](../felt/RETENTION.md#before-the-last-return)
 
-There is a further distinction between the mechanical construction and the scheme that advances it. The latter loses a measured amount of energy on velocity changes. Seven time steps retain the main examples. A weaker reflector changes sides of the mark as the step shrinks. An external fixture and an ideal support still know how to take a force without moving. The two springs that hold a history can lean on the same perfectly reliable world.
+There is a further distinction between the mechanical construction and the scheme that advances it. The latter loses a measured amount of energy on velocity changes. The main examples survive at seven step sizes. A weaker reflector changes sides of the mark as the step shrinks. An external fixture and an ideal support still know how to take a force without moving. The two springs that hold a history can lean on the same perfectly reliable world.
 
 What would one hand recall if the support itself could flinch?
 

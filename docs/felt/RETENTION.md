@@ -79,7 +79,7 @@ k_{\rm eff}=k_0+\frac{\kappa k_1}{\kappa+k_1},\qquad
 |x_0-\widetilde{x}_0|\le\sqrt{2D/k_{\rm eff}}.
 $$
 
-The initial difference in the packet trials costs precisely the packet energy. On hold the absolute bound is 1.17007 marks. The measured difference for the early packet is 0.30923 marks. The sign change is compatible with passivity. The [42 comparisons](contrast.csv) close the difference ledger to within $4\times10^{-23}$ at the sampled checkpoints.
+The initial difference in the packet trials costs precisely the packet energy. On hold the absolute bound is 1.17007 marks. The measured difference for the early packet is 0.30923 marks. The change from a blank to a readable positive mark is compatible with passivity. The [42 comparisons](contrast.csv) close the difference ledger to within $4\times10^{-23}$ at the sampled checkpoints.
 
 **Use a stationary world as the second solution.** Pick static reference displacements $z$ supported by friction at all sites, with zero velocities and empty lines. Keep the real state intact. At any snapshot, compute $D$ relative to that reference. In the absence of additional input all future hand positions must lie in the interval of radius $\sqrt{2D/k_{\rm eff}}$ about $z_0$. The laboratory can calculate this from the world. The hand cannot.
 

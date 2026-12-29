@@ -14,7 +14,7 @@ One flash pays for a local impact at A. Two elastic spans carry it to B. There a
 |---|---|---|
 | [Self-return](index.html#echo) | Replace the distal material beyond the first 1/16 of the branch. Keep its total length. | B's own reflection turns a final 0.8594 marks into 1.0477. Replay just that reflection on an empty apparatus. No mass moves. |
 | [Transfer](index.html#retreat) | Remove the wave sent while B loses its mark. Then isolate that wave instead. | The intact C stops at 1.1759. Removal leaves 0.0681. The isolated part alone leaves 1.0613 at a locally stationary C. |
-| [Two worlds](index.html#fork) | Allow a weak packet to reach B after enough motion for C's first reading has already left. | B forgets in one world. C's entire sequence of three signs is identical. Continuous motion at C distinguishes the worlds later. |
+| [Two worlds](index.html#fork) | Allow a weak packet to reach B after enough motion for C's first reading has already left. | B forgets in one world. C's entire sequence of three signs is identical. C's measured displacement distinguishes the worlds later. |
 | [Two inputs](index.html#pair) | Move a packet along a rail before the stroke. Change its sign. | Neither input alone marks C. One combination leaves 1.1147 marks at rest. A later placement leaves 0.8677. |
 | [In flight](index.html#future) | Bound future motion from the remaining energy in the apparatus. | The laboratory can sometimes bound a hand forever inside its blank band while the lines still carry a wave. |
 | [Limits](index.html#limits) | Try 83 optical settings and four histories. | Seven of 332 comparisons certify retention by self-return. In 194 comparisons at least one static certificate is missing. |

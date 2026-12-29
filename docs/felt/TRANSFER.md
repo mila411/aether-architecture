@@ -68,7 +68,7 @@ Hold the mechanical load unchanged. Intercept only the branch component leaving 
 | keep | 751–891 | 2870 | 1.35246 |
 | before | Through 750 | — | 0.46261 |
 | after | After 891 | — | −0.37867 |
-| flip | All with 751–891 reversed | 3086 | −1.38871 |
+| flip | All with the polarity of 751–891 inverted | 3086 | −1.38871 |
 | strict | 751–891 alone, then closed forever | 2870 | 1.06128 |
 | mute | Closed forever | — | 0 |
 
@@ -98,10 +98,10 @@ The `fork` material can retain a full mark at B. Make two otherwise identical wo
 | 961 | B's shoe and its output begin to differ between worlds | First packet sample at B |
 | 1171 | B remains legible | B goes blank |
 | 2838 | C reads | Same reading and same full local state at C |
-| 3009 | C's continuous state begins to differ | First different incident sample at C |
+| 3009 | C's local motion starts to differ | First different incident sample at C |
 | By 13312 | B holds 1.02262 and C holds 1.39137 | B holds 0.96570 and C holds 1.19173 |
 
-Before tick 3009 every incoming sample and every local position and velocity at C coincide. Thereafter the continuous positions differ by up to 0.21276 marks. Reduce the reading to negative, blank or positive. The sequences agree on **every** tick through the later certificate, hence also afterwards in this unforced model. The same distinction survives all seven time steps. At 128 steps per section B holds 1.01718 or 0.95892.
+Before tick 3009 every incoming sample and every local position and velocity at C coincide. The sampled hand positions subsequently differ by up to 0.21276 marks. Reduce the reading to negative, blank or positive. The sequences agree on **every** tick through the later certificate, hence also afterwards in this unforced model. The same distinction survives all seven step sizes. At 128 steps per section B holds 1.01718 or 0.95892.
 
 The search intentionally put the disturbance too late to change the first C reading. The equality of the later three-sign record and the eventual fate of B were measured. The [earlier choice](fork_search.csv) with B friction limits $(6,4)\times10^{-5}$ instead of $(6.25,4)\times10^{-5}$ still looked legible on 3328. B subsequently went blank on 9290 even in the undisturbed world. A short observation would have assigned the wrong fate.
 
