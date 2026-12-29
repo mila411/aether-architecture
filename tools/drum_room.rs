@@ -23,6 +23,7 @@ fn main() {
         ("antipodes",414,"case bend dose k"),
         ("precision",12,"bend dose loss k p"),
         ("quartic",12,"profile quartic"),
+        ("correction",12,"bend scaled profile backward"),
         ("shapes",36,"case bend dose k"),
     ] {
         let source=fs::read_to_string(format!("docs/drum/{name}.csv")).unwrap();
@@ -39,7 +40,7 @@ fn main() {
             let n=|s:&str|v(s).parse::<f64>().unwrap();
             let keep=match name {
                 "antipodes"=>n("n")==256. && n("gap")==8. && v("case")!="matched",
-                "precision"|"quartic"|"shapes"=>n("n")==256.,
+                "precision"|"quartic"|"shapes"|"correction"=>n("n")==256.,
                 "witness"=>n("n")==32.,
                 "survey"|"probe"|"matched"|"alias"=>n("n")==64.,
                 "order"=>n("bias")==0.,

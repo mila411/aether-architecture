@@ -36,6 +36,7 @@ const TABLES:&[(&str,usize,&str)]=&[
     ("precision",12,"n,bend,dose,input,loss,k,p,quartic,de,dp"),
     ("relaunch",54,"case,n,bend,dose,a,left,b,right,price,recoil,mismatch,k,p,edge,quartic,de,dp"),
     ("shapes",36,"case,n,bend,dose,a,left,b,right,price,recoil,mismatch,k,p,edge,quartic,de,dp"),
+    ("correction",12,"bend,n,loss,max_p,reversal,scaled,profile,backward,cross"),
 ];
 
 fn compare(table: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str> {
@@ -123,6 +124,8 @@ fn compare(table: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str
         // Both bounds are recalculated from p and support in drum_claims.
         "floor" | "sharp" => 2e-8 * a.abs() + 1e-28,
         "mismatch" => 1e-27,
+        "max_p" | "reversal" => 1e-14,
+        "scaled" | "profile" | "backward" | "cross" => 1e-12 * a.abs(),
         "p" if matches!(table, "precision" | "wide" | "relaunch" | "shapes") => 1e-12 * a.abs(),
         "p" if table == "normal" || table == "antipodes" => 2e-12 * a.abs() + 5e-15,
         "contrast" | "first_loss" => 3e-10,

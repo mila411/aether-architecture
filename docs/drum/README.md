@@ -65,6 +65,7 @@ e=target/release/examples
 "$e/drum_characteristics" > "$tmp/run/characteristics.csv"
 "$e/drum_normal" "$tmp/run" core
 "$e/drum_quartic" > "$tmp/run/quartic.csv"
+"$e/drum_quartic" --copies > "$tmp/run/correction.csv"
 "$e/drum_precision" "$tmp/run" core
 rustc -O --edition 2021 tools/check_drum.rs -o "$tmp/check"
 "$tmp/check" --core "$tmp/run"
@@ -72,7 +73,7 @@ rustc -O --edition 2021 tools/drum_room.rs -o "$tmp/room"
 "$tmp/room"
 ```
 
-The short check covers 10,184 rows. The eight additional tables below require more computation, including a mesh with 512 sites per unit. The reference sweeps ran on a CPU in a separate, offline environment. Continue in the same shell and directory to check all 12,260 rows.
+The short check covers 10,196 rows. The eight additional tables below require more computation, including a mesh with 512 sites per unit. The reference sweeps ran on a CPU in a separate, offline environment. Continue in the same shell and directory to check all 12,272 rows.
 
 ```sh
 "$e/drum_measure" "$tmp/run" extend
@@ -81,6 +82,6 @@ The short check covers 10,184 rows. The eight additional tables below require mo
 "$tmp/check" "$tmp/run"
 ```
 
-Alternatively run `all` once in place of `core` and `extend`. The directory writers refuse to overwrite a table. Use a fresh directory for the three redirected streams as well. The room checker compares embedded data against the tracked files. Its explicit `--write` mode refreshes only the embedded block after the archive has been reviewed.
+Alternatively run `all` once in place of `core` and `extend`. The directory writers refuse to overwrite a table. Use a fresh directory for the four redirected streams as well. The room checker compares embedded data against the tracked files. Its explicit `--write` mode refreshes only the embedded block after the archive has been reviewed.
 
-The 29 main tables have one [native companion](native/alias.csv). One control differs by a single sample in the first detectable bit difference. The verifier accepts either entire measured record and requires the central counterexample on both builds. [Details](CHECKS.md#the-one-step-disagreement).
+The 30 main tables have one [native companion](native/alias.csv). One control differs by a single sample in the first detectable bit difference. The verifier accepts either entire measured record and requires the central counterexample on both builds. [Details](CHECKS.md#the-one-step-disagreement).

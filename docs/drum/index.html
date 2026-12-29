@@ -361,7 +361,7 @@ footer a{color:var(--text)}
 <p class="note">Now reduce the second energy to the first reflected total. These three new launches cost the same. Change only the distribution of light.</p>
 <dl class="data"><div><dt>Copy in order</dt><dd id="kCopy"></dd></div><div><dt>Scale original</dt><dd id="kScale"></dd></div><div><dt>Copy in reverse</dt><dd id="kReverse"></dd></div></dl>
 <p class="insight" id="fraction"></p>
-<div class="meta"><a href="ANTIPODES.md">Derivation</a><a href="antipodes.csv">Dose sweep</a><a href="precision.csv">Two words</a><a href="shapes.csv">Three launches</a></div>
+<div class="meta"><a href="ANTIPODES.md">Derivation</a><a href="antipodes.csv">Dose sweep</a><a href="precision.csv">Two words</a><a href="shapes.csv">Three launches</a><a href="CORRECTION.md">Why order matters</a></div>
 </aside>
 </div>
 </section>
@@ -369,7 +369,7 @@ footer a{color:var(--text)}
 <div class="chapter">Scope</div>
 <div class="strips">
 <p>Drum is a constructed medium. The ring, wave speeds, optical turn, numerical step and resisting strip are supplied. A laboratory collects and orders the marks. The reader receives two positions. The experiment makes no claim about an aether in nature.</p>
-<p>This file replays selected rows from fifteen measured tables, with no network requests or browser simulation. The <a href="TABLES.md">data guide</a> covers the full archive. See the <a href="CHECKS.md">independent calculations</a> and the <a href="README.md#reproduction">Rust commands</a> for a fresh run.</p>
+<p>This file replays selected rows from sixteen measured tables, with no network requests or browser simulation. The <a href="TABLES.md">data guide</a> covers the full archive. See the <a href="CHECKS.md">independent calculations</a> and the <a href="README.md#reproduction">Rust commands</a> for a fresh run.</p>
 </div>
 </section>
 </main>
@@ -10038,6 +10038,10 @@ linear,0.00006103515625,0.00000000022030854390577257,0.0000000000000000000037154
 profile,quartic
 cosine,0.00029934223223674055
 linear,0.00026772352425645464
+@correction
+bend,scaled,profile,backward
+cosine,0.00003601580928716783,0.000011631083401913794,0.00006979617203779882
+linear,0.00004875232606141975,0.000026944143610583523,0.0000755537570494546
 @shapes
 case,bend,dose,k
 scaled,cosine,0.25,0.00000013437365146683907
@@ -10376,7 +10380,8 @@ function antipodes(){
   const profile=relaunch("profile"),backward=relaunch("backward");
   for(const [id,v] of [["kSame",same.k],["kOpp",opposed.k],["kTheory",theory*e**4],["kCopy",profile],["kScale",relaunch("scaled")],["kReverse",backward]])text(id,sci(v));
   text("taken",`The ring keeps ${sci(opposed.k/opposed.loss)} of the first loss. Its momentum is ${sci(opposed.p)}.`);
-  text("fraction",`Reversing the copy leaves ${(backward/profile).toFixed(2)} times as much energy. All three require a new source. None gives a still ring.`);
+  const leading=db.correction.find(r=>r.bend===bend);
+  text("fraction",`Reversing the copy leaves ${(backward/profile).toFixed(5)} times as much energy. An independent weak-light calculation gives ${(leading.backward/leading.profile).toFixed(5)}. All three need a new source.`);
   const {W,H,label,boxAt,stroke,dot}=sheet("energyCurve");
   const left=43,right=W-16,top=28,bottom=H-45;
   const x=t=>left+(right-left)*(Math.log2(t)+14)/13;

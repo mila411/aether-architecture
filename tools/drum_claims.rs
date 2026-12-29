@@ -505,6 +505,23 @@ fn echoes(dir: &Path, core: bool) -> Check {
     Ok(())
 }
 fn relaunch(dir: &Path, core: bool) -> Check {
+    let mut limits = BTreeMap::new();
+    let projection = rows(dir, "quartic")?;
+    for (r, q) in rows(dir, "correction")?.into_iter().zip(projection) {
+        let n = r.n("n");
+        require!(r["bend"] == q["profile"] && r["n"] == q["n"]);
+        require!((r.n("loss") - q.n("single")).abs() < 0.021 / n.powi(4));
+        require!((0.0..0.007 / n.powi(4)).contains(&r.n("max_p")));
+        require!((0.0..2e-14).contains(&r.n("reversal")));
+        let (s, f, b) = (r.n("scaled"), r.n("profile"), r.n("backward"));
+        require!(0. < f && f < s && s < b && b < q.n("quartic"));
+        require!((b - f - r.n("cross")).abs() < 1e-15);
+        if r["n"] == "256" {
+            require!(limits.insert(r["bend"].clone(), r).is_none());
+        }
+    }
+    require!(limits.len() == 2);
+    let mut comparisons = 0;
     let mut groups = 0;
     for (name, base) in [("relaunch", "wide"), ("shapes", "precision")] {
         if name == "shapes" && core {
@@ -517,6 +534,11 @@ fn relaunch(dir: &Path, core: bool) -> Check {
             let scaled = &triple[0];
             for (r, label) in triple.iter().zip(["scaled", "profile", "backward"]) {
                 require!(r["case"] == label);
+                if r["n"] == "256" && r.n("dose") == 1. / 16384. {
+                    let coefficient = limits[&r["bend"]].n(label);
+                    require!((r.n("quartic") / coefficient - 1.).abs() < 0.00043);
+                    comparisons += 1;
+                }
                 for key in ["n", "bend", "dose"] {
                     require!(r[key] == control[key]);
                 }
@@ -542,6 +564,7 @@ fn relaunch(dir: &Path, core: bool) -> Check {
         }
     }
     require!(groups == if core { 18 } else { 30 });
+    require!(comparisons == if core { 0 } else { 6 });
     println!("Matched second inputs in {groups} preparations with three time profiles each");
     Ok(())
 }
