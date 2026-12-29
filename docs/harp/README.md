@@ -23,7 +23,7 @@ h=target/release/harp
 
 The first run gains energy and presses a second spring. In the next run the strip **returns** energy and still presses it. In the third the press is missing at the cut. Let it run to 17. It was late. The [bench](SPLIT.md#one-road-at-a-time) lifts the slack springs in `once` and fits them after the opportunity in `late`. The three pipes give `PRESS`, silence and a false `PRESS`. No message travels back to the lamp except a fraction of the light it once launched.
 
-`both` and `q` are laboratory changes to the signs of both coordinates or just the displacement at time 6. Every pair keeps exactly the same energy. The other preparations use no intervention. The tests at a chosen date, the four lifetime controls and the client reading the lamp all have different rights to the experiment.
+`both` and `q` are laboratory changes to the signs of both coordinates or just the displacement at time 6. Every pair keeps exactly the same energy. The ordinary `duet` and `unguarded` runs use no intervention. Only the bench changes the springs in `once` and `late`. The lamp reader receives neither a date nor a record of the change.
 
 ## Replace the work outlet
 
