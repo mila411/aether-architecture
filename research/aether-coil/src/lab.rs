@@ -129,13 +129,20 @@ impl Marks {
         }
         let a = &self.whole[0];
         let b = &self.whole[1];
-        (a.sign() == 1 && b.sign() == -1).then(|| 4. + (b.centre() - a.centre()) * 0.5)
+        read_centres((a.centre(), a.impulse.get()), (b.centre(), b.impulse.get()))
     }
+}
+
+/// Two spatial centroids and signed impulses. The calibration comes
+/// from the resting circumference and acoustic speed of the strip.
+pub fn read_centres((x, a): (f64, f64), (y, b): (f64, f64)) -> Option<f64> {
+    (a > 0. && b < 0.).then_some(4. + (y - x) * 0.5)
 }
 
 #[derive(Debug, Clone, Default)]
 pub struct Balance {
     pub work: Sum,
+    pub rounded_away: Sum,
     pub emitted: [Sum; 2],
     pub tap: [Sum; 2],
     pub miss: [Sum; 2],
@@ -255,7 +262,6 @@ impl Bench {
     pub fn ended(&self) -> bool {
         self.dark_since
             .is_some_and(|dark| self.tick - dark.max(self.last_active) >= 16 * self.setup.n)
-            || self.world.no_future_work_in_dark()
     }
     pub fn count(&self) -> usize {
         self.marks.closed(self.tick)
@@ -265,6 +271,7 @@ impl Bench {
     }
     pub fn step(&mut self) -> Result<Reading> {
         let r = self.world.step()?;
+        self.balance.rounded_away.add(r.rounded_away.get());
         let n = self.setup.n;
         for i in 0..2 {
             observe(&mut self.visits[i], self.tick, r.incoming[i]);

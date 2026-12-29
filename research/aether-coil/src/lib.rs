@@ -173,6 +173,9 @@ pub struct Reading {
     /// One transfer per site of the two-unit dark band, in signed impulse
     /// and nonnegative work, including the material cell width.
     pub band: Vec<(f64, f64)>,
+    /// Nominal work for which no stored characteristic moved at all.
+    /// This is a resolution diagnostic, never an energy source.
+    pub rounded_away: Sum,
 }
 
 #[derive(Clone, Debug)]
@@ -265,21 +268,6 @@ impl Coil {
     pub fn steering_momenta(&self) -> [Vector; 2] {
         self.guides.each_ref().map(|g| g.momentum)
     }
-    pub fn no_future_work_in_dark(&self) -> bool {
-        if self.inventory().light() != 0. {
-            return false;
-        }
-        let [a, b] = &self.skins;
-        let (ar, al) = a.waves();
-        let (br, bl) = b.waves();
-        let peak = |r: &[f64], s: &[f64]| {
-            r.iter()
-                .zip(s)
-                .map(|(x, y)| (x - y).abs())
-                .fold(0., f64::max)
-        };
-        self.lambda == 0. || peak(ar, br) + peak(al, bl) < self.threshold
-    }
     /// Collect the entire travelling field in an external control branch.
     /// Nothing can be introduced this way. A contact cannot be split.
     pub fn intercept(&mut self) -> Result<(f64, Vector)> {
@@ -356,8 +344,19 @@ impl Coil {
                 return Err("invalid work at bridge");
             }
             if j != 0. {
+                if j * h == 0. || work * h == 0. {
+                    return Err("unresolved transfer");
+                }
+                let pair = |s: &Skin| {
+                    let (u, v) = s.waves();
+                    (u[i].to_bits(), v[i].to_bits())
+                };
+                let previous = (pair(front), pair(back));
                 front.add(i, -j);
-                back.add(i, j)
+                back.add(i, j);
+                if previous == (pair(front), pair(back)) {
+                    r.rounded_away.add(work * h)
+                }
             }
             r.band.push((j * h, work * h));
         }

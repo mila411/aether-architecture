@@ -28,7 +28,7 @@ fn main() {
     fs::create_dir(out).unwrap();
     let mut inputs = String::from("n,drag,time,i,front_r,front_l,back_r,back_l\n");
     let mut proofs=String::from("n,drag,time,light,positive,ticks,conflicts,ambiguous,upper,lower,excess,infinite,quiet,future\n");
-    let mut cycles=String::from("n,drag,last,closed,over_1e_6,over_1e_12,over_1e_16,final_bill,work,round,repeat,ended,error\n");
+    let mut cycles=String::from("n,drag,last,closed,over_1e_6,over_1e_12,over_1e_16,final_bill,work,round,repeat,ended,error,nominal_in_cycle,unmoved_in_cycle\n");
     let mut series = String::from("n,drag,number,tick,work,sites,core,x\n");
     for (n, gamma, times) in [
         (64, 96, &[24][..]),
@@ -97,12 +97,24 @@ fn main() {
             }
             state = later;
         }
+        let (mut report, mut immobile) = (Sum::default(), Sum::default());
+        if repeat {
+            // Replay a single cycle on a clone at the repeated state.
+            let mut copy = a.world().clone();
+            for _ in 0..16 * n {
+                let r = copy.step().unwrap();
+                for &(_, w) in &r.band {
+                    report.add(w)
+                }
+                immobile.add(r.rounded_away.get());
+            }
+        }
         let marks = &a.marks.whole[..a.count()];
         let count = |q| marks.iter().filter(|p| p.work.get() >= q).count();
         let final_bill = marks.last().unwrap().work.get();
         writeln!(
             cycles,
-            "{n},{gamma},{},{},{},{},{},{final_bill:.16e},{:.16e},{round},{},{},{:.6e}",
+            "{n},{gamma},{},{},{},{},{},{final_bill:.16e},{:.16e},{round},{},{},{:.6e},{:.16e},{:.16e}",
             a.tick / n,
             marks.len(),
             count(1e-6),
@@ -111,7 +123,9 @@ fn main() {
             a.balance.work.get(),
             repeat as u8,
             a.ended() as u8,
-            a.balance.de
+            a.balance.de,
+            report.get(),
+            immobile.get()
         )
         .unwrap();
         for (i, k) in marks.iter().enumerate() {
