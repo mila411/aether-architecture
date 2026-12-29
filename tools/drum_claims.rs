@@ -401,5 +401,147 @@ pub fn verify(dir: &Path, core: bool) -> Check {
     field(dir)?;
     optics(dir, core)?;
     strip(dir, core)?;
-    process(dir, core)
+    process(dir, core)?;
+    echoes(dir, core)?;
+    relaunch(dir, core)
+}
+
+fn echoes(dir: &Path, core: bool) -> Check {
+    let mut limits = BTreeMap::new();
+    for r in rows(dir, "quartic")? {
+        let a = r.n("single");
+        require!(r.n("bound") < r.n("l1_bound") && r.n("l1_bound") < r.n("quartic"));
+        if r["n"] == "256" {
+            require!((r.n("momentum") + a / 4.).abs() < 2e-12);
+            require!(limits
+                .insert(r["profile"].clone(), r.n("quartic"))
+                .is_none());
+        }
+    }
+    require!(limits.len() == 2);
+    let mut aligned = Vec::new();
+    for name in ["normal", "antipodes"] {
+        if name == "antipodes" && core {
+            continue;
+        }
+        let mut same = None;
+        for r in rows(dir, name)? {
+            let (n, d, t, e) = (r.n("n"), r.n("distance"), r.n("gap"), r.n("dose"));
+            let (a, b, l, h) = (r.n("a"), r.n("b"), r.n("left"), r.n("right"));
+            let (k, p) = (r.n("k"), r.n("p"));
+            let s = if r["case"] == "same" { 1. } else { -1. };
+            require!(r.n("replay_error") < 1e-13);
+            require!((a + b + (a * a + b * b) / 512. - r.n("price")).abs() < 1e-14);
+            require!((r.n("recoil") + (a + s * b) / 8.).abs() < 1e-15);
+            require!(
+                (k + l + h - a - b).abs() < 1e-13 && (p - (a + l + s * (b + h)) / 8.).abs() < 1e-13
+            );
+            require!(r.n("support") > 0.);
+            require!((p * p / 32. - r.n("floor")).abs() <= r.n("floor") * 1e-12);
+            require!((p * p / r.n("support") - r.n("sharp")).abs() <= r.n("sharp") * 1e-12);
+            require!(r.n("floor") <= r.n("sharp") && r.n("sharp") <= k * (1. + 1e-12));
+            require!(k > 0. && (k / e.powi(4) - r.n("quartic")).abs() < 1e-12 * r.n("quartic"));
+            match r["case"].as_str() {
+                "same" => {
+                    if t == d {
+                        require!(l > h)
+                    }
+                    same = Some((a, b, l, r.n("price")));
+                }
+                "opposed" => {
+                    require!(same.take() == Some((a, b, l, r.n("price"))));
+                    if t == d {
+                        require!(h > l)
+                    }
+                    if d == 8. && t == 8. {
+                        require!(p < 0. && k < r.n("loss") && h > b && r.n("support") <= 2.5);
+                        if n == 256. && e == 1. / 16384. {
+                            let reference = limits[&r["bend"]];
+                            require!((k / e.powi(4) / reference - 1.).abs() < 0.0002);
+                        }
+                        aligned.push(r);
+                    }
+                }
+                "matched" => require!((b - l).abs() < 1e-13 && d == 8. && t == 8.),
+                _ => return Err("unknown orientation".into()),
+            }
+        }
+        require!(same.is_none());
+    }
+    for name in ["wide", "precision"] {
+        if name == "precision" && core {
+            continue;
+        }
+        for r in rows(dir, name)? {
+            require!(r.n("de") < 1e-25 && r.n("dp") < 1e-25);
+            let (e, k, p) = (r.n("dose"), r.n("k"), r.n("p"));
+            require!(k > 0. && p < 0. && (k / e.powi(4) / r.n("quartic") - 1.).abs() < 1e-12);
+            require!((p - (k - 2. * r.n("loss")) / 8.).abs() < p.abs() * 1e-12);
+            let mut found = false;
+            for a in &aligned {
+                if r["n"] == a["n"] && r["bend"] == a["bend"] && r["dose"] == a["dose"] {
+                    require!((a.n("k") / k - 1.).abs() < 2e-8);
+                    require!((a.n("p") / p - 1.).abs() < 2e-8);
+                    found = true
+                }
+            }
+            if !core {
+                require!(found);
+            }
+        }
+    }
+    for r in &aligned {
+        if r.n("dose") == 1. / 16384. {
+            let a = aligned
+                .iter()
+                .find(|a| {
+                    a["n"] == r["n"] && a["bend"] == r["bend"] && a.n("dose") == 4. * r.n("dose")
+                })
+                .ok_or("missing neighbouring dose")?;
+            let power = (a.n("k") / r.n("k")).log(4.);
+            require!((power - 4.).abs() < 0.00003);
+        }
+    }
+    Ok(())
+}
+fn relaunch(dir: &Path, core: bool) -> Check {
+    let mut groups = 0;
+    for (name, base) in [("relaunch", "wide"), ("shapes", "precision")] {
+        if name == "shapes" && core {
+            continue;
+        }
+        let data = rows(dir, name)?;
+        let equal = rows(dir, base)?;
+        require!(data.len() == equal.len() * 3);
+        for (triple, control) in data.chunks_exact(3).zip(&equal) {
+            let scaled = &triple[0];
+            for (r, label) in triple.iter().zip(["scaled", "profile", "backward"]) {
+                require!(r["case"] == label);
+                for key in ["n", "bend", "dose"] {
+                    require!(r[key] == control[key]);
+                }
+                for key in ["a", "left", "b", "price", "recoil"] {
+                    require!(r[key] == scaled[key]);
+                }
+                let (a, b, k, p) = (r.n("a"), r.n("b"), r.n("k"), r.n("p"));
+                require!(a > b && b == r.n("left") && r.n("mismatch").abs() < 1e-27);
+                require!(
+                    (a - control.n("input")).abs() < 1e-14
+                        && (a - b - control.n("loss")).abs() < 1e-14
+                );
+                require!((a + b + (a * a + b * b) / 512. - r.n("price")).abs() < 1e-14);
+                require!((r.n("recoil") + (a - b) / 8.).abs() < 1e-15);
+                require!((a - r.n("right") - k).abs() < 1e-14);
+                require!(r.n("de") < 1e-25 && r.n("dp") < 1e-25);
+                require!(k > 0. && r.n("edge") > 0. && (8. * p / k - 1.).abs() < 1e-11);
+                require!((k / r.n("dose").powi(4) / r.n("quartic") - 1.).abs() < 1e-12);
+            }
+            require!(triple[1].n("k") < scaled.n("k") && scaled.n("k") < triple[2].n("k"));
+            require!(triple[2].n("k") < control.n("k"));
+            groups += 1;
+        }
+    }
+    require!(groups == if core { 18 } else { 30 });
+    println!("Matched second inputs in {groups} preparations with three time profiles each");
+    Ok(())
 }

@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 //! Verify archived shapes, controls and event records, then test the physical
-//! claims against both measurements. The short mode omits five large sweeps.
+//! claims against both measurements. The short mode omits eight sweeps.
 pub mod compare_tables;
 mod drum_claims;
 use std::{env, fs, path::Path, process::ExitCode};
@@ -29,6 +29,13 @@ const TABLES:&[(&str,usize,&str)]=&[
     ("bellows",63,"case,n,delay,period,left,right,order,de,dp"),
     ("standby",10,"flight,policy,left,right,stroke,decision,price,extra,marks,open,first,second,gap_hat,shift_hat,display,work,de,dp"),
     ("weak",56,"gap,n,single,contrast"),
+    ("normal",42,"case,n,bend,distance,gap,dose,a,b,price,recoil,left,right,loss,gain,k,p,support,floor,sharp,quartic,replay_error,de,dp"),
+    ("antipodes",414,"case,n,bend,distance,gap,dose,a,b,price,recoil,left,right,loss,gain,k,p,support,floor,sharp,quartic,replay_error,de,dp"),
+    ("quartic",12,"profile,n,single,momentum,quartic,bound,l1_bound"),
+    ("wide",18,"n,bend,dose,input,loss,k,p,quartic,de,dp"),
+    ("precision",12,"n,bend,dose,input,loss,k,p,quartic,de,dp"),
+    ("relaunch",54,"case,n,bend,dose,a,left,b,right,price,recoil,mismatch,k,p,edge,quartic,de,dp"),
+    ("shapes",36,"case,n,bend,dose,a,left,b,right,price,recoil,mismatch,k,p,edge,quartic,de,dp"),
 ];
 
 fn compare(table: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str> {
@@ -68,6 +75,7 @@ fn compare(table: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str
                 | "end"
                 | "first_work"
                 | "last_light"
+                | "support"
         )
     {
         return Err("control, event, integer or label changed");
@@ -109,6 +117,14 @@ fn compare(table: &str, key: &str, x: &str, y: &str) -> Result<f64, &'static str
     }
     let d = (a - b).abs();
     let bound = match key {
+        "k" | "quartic" | "gain" | "loss" | "edge" | "bound" | "l1_bound" => {
+            2e-8 * a.abs().max(1e-28)
+        }
+        // Both bounds are recalculated from p and support in drum_claims.
+        "floor" | "sharp" => 2e-8 * a.abs() + 1e-28,
+        "mismatch" => 1e-27,
+        "p" if matches!(table, "precision" | "wide" | "relaunch" | "shapes") => 1e-12 * a.abs(),
+        "p" if table == "normal" || table == "antipodes" => 2e-12 * a.abs() + 5e-15,
         "contrast" | "first_loss" => 3e-10,
         "de" | "dp" => 5e-13,
         "delta_state" | "delta_work" | "difference" | "work" | "width" | "coefficient" => {
@@ -143,7 +159,14 @@ fn run() -> Check {
         if core
             && matches!(
                 name,
-                "refinement" | "routes" | "limits" | "survey" | "probe"
+                "refinement"
+                    | "routes"
+                    | "limits"
+                    | "survey"
+                    | "probe"
+                    | "antipodes"
+                    | "precision"
+                    | "shapes"
             )
         {
             continue;
