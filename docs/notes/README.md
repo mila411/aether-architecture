@@ -122,6 +122,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **34 · [Harp](ETHER_HARP.md)** gives each stroke a recipient that can pay it back. A second spring can compress during a net withdrawal. A coasting rotor can keep a reference for light arriving after the spring has gone. [Observatory](../harp/index.html#duet) · [Reading](../harp/SPLIT.md) · [Reproduction](../harp/CHECKS.md)
 
+**35 · [Witness](ETHER_WITNESS.md)** lets the lamp pay for the motion of its reader. The pointer can strike different stops in two histories and then return to the same rest. Two such pointers can also agree on a false press. [Observatory](../witness/index.html#flight) · [Moving stop](../witness/CARRIAGE.md) · [Reproduction](../witness/CHECKS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

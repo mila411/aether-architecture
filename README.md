@@ -16,6 +16,30 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## What can a lamp remember after it has paid for a reading?
+
+**[Witness · Construction 35](docs/witness/README.md)** &nbsp;·&nbsp; [Find the last difference](https://mila411.github.io/aether-architecture/witness/#flight) &nbsp;·&nbsp; [Add a second reader](https://mila411.github.io/aether-architecture/witness/#load) &nbsp;·&nbsp; [Move the roof](https://mila411.github.io/aether-architecture/witness/#roof)
+
+In one world an extra spring compressed at 600 and was gone by 686. In the other we fitted it at 728. The same lamp design fires once in each world. This time the lamp must turn its own pointer. One pointer strikes the lip at 1797. The other hits the roof at 1665.
+
+At 1956 both instruments are at rest. Every speed and displacement available to the reader agrees for 18 samples. The two different answers have already left.
+
+~~~sh
+cargo build --release --offline --locked -p aether-witness -j 1
+w=target/release/witness
+"$w" wire once 48 64 rub
+"$w" wire late 48 64 rub
+"$w" wire bare 48 64 return | "$w" read
+"$w" wire bare 48 64 twin | "$w" read
+"$w" wire bare 48 64 halves | "$w" read
+~~~
+
+Expect `LIP`, then `ROOF`. On the last three roads the extra spring never existed. A freely returning pointer reports one `PRESS`. Two full readers sharing the lamp report two. Give each half the load and the false reports disappear.
+
+Keep one pointer and let it return without a brake. On [272 different runs](docs/witness/RETURN.md#the-same-word-from-every-past) the contacts take two different paths. The process that forwards only positive readings sends the same six bytes every time, even if the spring was never there.
+
+[Stage note](docs/notes/ETHER_WITNESS.md) · [Listen to the contacts](https://mila411.github.io/aether-architecture/witness/#wire) · [What survived elsewhere](docs/witness/RETURN.md#one-light-two-recoils) · [Check all 19 tables](docs/witness/CHECKS.md)
+
 ## Can the lamp report a spring that is gone?
 
 **[Harp · Construction 34](docs/harp/README.md)** &nbsp;·&nbsp; [Watch the second stroke](https://mila411.github.io/aether-architecture/harp/#duet) &nbsp;·&nbsp; [Turn the motion over](https://mila411.github.io/aether-architecture/harp/#turn) &nbsp;·&nbsp; [Read the lamp](https://mila411.github.io/aether-architecture/harp/#wheels)
@@ -596,7 +620,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-three rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-four rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -643,6 +667,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Drum](docs/drum/README.md) | Let the skin carry the pressure of a single field | Two dark marks can measure a delay. A retry can supply the second mark of another history. |
 | [Coil](docs/coil/README.md) | Let one light pay for its own return | Two equal strokes can follow the last report. The client gets that very report without a working load. |
 | [Harp](docs/harp/README.md) | Give the work an elastic recipient | A strip can press a spring while returning energy. The same light can bring back news of a spring already gone. |
+| [Witness](docs/witness/README.md) | Let the lamp drive the observer | A reader can spend its evidence on a correct report. Two readers can agree on a spring that never existed. |
 
 ## Who decides when to shine?
 
@@ -723,6 +748,7 @@ cargo test --release --offline --locked -p aether-bellows -j 1 --all-targets -- 
 cargo test --release --offline --locked -p aether-drum -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-coil -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-harp -j 1 --all-targets -- --test-threads=1
+cargo test --release --offline --locked -p aether-witness -j 1 --all-targets -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -774,6 +800,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-drum`](research/aether-drum/) | Shared optical pressure, two travelling skins, a dark recorder and the motion left after a second push |
 | [`research/aether-coil`](research/aether-coil/) | One optical field, two inertial bends, a changing span, a dark load and two restricted readers |
 | [`research/aether-harp`](research/aether-harp/) | Finite recipients, two wells, a spring with clearance and an emitting body that keeps its own reference |
+| [`research/aether-witness`](research/aether-witness/) | Loaded rotors, a returning pointer, a moving stop and a contact-only reader |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

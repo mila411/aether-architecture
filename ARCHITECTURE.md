@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The thirty-six library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The thirty-seven library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -65,6 +65,7 @@ The thirty-six library crates and their experiments form a family of models. The
 | [Drum](research/aether-drum/src/lib.rs) | Signed amplitudes in the turn, travelling strain and velocity on two skins | A periodic lattice, normal direction, turn profile, passive resistance and an external recorder | How much can a dark strip learn from the places where it does work? |
 | [Coil](research/aether-coil/src/lib.rs) | A single optical field in flight, two elastic skins, guide momenta, slip and occupied widths | Periodic axial arms, contact angles, a common step and a passive external load | Can one light bring itself back, pay twice and leave the same report as an idle load? |
 | [Harp](research/aether-harp/src/lib.rs) | A mass pair at every contact, energy in deformation and motion, recoil and rotation at the source | A periodic road, a yield law, fixed material tap, coasting rotors and a free display | Can a second stroke take the first one back and still do a new job? |
+| [Witness](research/aether-witness/src/lib.rs) | Two loaded shafts, a sprung pointer and optional friction contacts or a moving reference | Harp's fixed optical tap, ideal clutch, stop geometry, heat sink and a wire at the stops | Can the cost of a comparison consume the evidence that enabled it? |
 
 ## Build a system from a consequence
 
@@ -160,6 +161,10 @@ The [weak calculation](research/aether-coil/examples/coil_projection.rs) predict
 
 [An emitter](docs/harp/MEDIUM.md#where-the-original-light-can-speak) takes its recoil at launch. It can intercept a fraction of the light approaching face A after the return bend. The [split display](research/aether-harp/src/split.rs) distributes the rotational part between two balanced pairs. The first keeps moving after the second starts. The original spin provides a check on their combined energy. The source never emits again. It still has a prescribed material location and an ideal mechanism for switching between rotors.
 
+[Witness](docs/notes/ETHER_WITNESS.md) takes each absorbed plane from a [Harp road](research/aether-witness/src/bench.rs). The clutch runs on the current loaded shafts. A [mechanical differential](research/aether-witness/src/pointer.rs) lets displacement change both speeds. After the pointer lifts, its energy and the heights of the stops decide where it lands. The optical tap remains insensitive to the load, so one can replay the [incident planes](docs/witness/planes.csv) against different instruments.
+
+One variant drives a [carriage](research/aether-witness/src/carriage.rs) on the reference pair. A second lets a [returning pointer](research/aether-witness/src/flyback.rs) engage two [rubbing hands](research/aether-witness/src/hand.rs) during flight. The hands can empty the shafts after the first throw. Lamp translation, lost heat, the circulating fields and the laboratory record lie outside the eight local coordinates tested for [joint rest](docs/witness/RETURN.md). Translation can still affect the next absorption.
+
 ## Follow one observation through the code
 
 In the [fusion laboratory](research/aether-sea/src/lab/fusion.rs) the writer displaces a distribution at two phase windows. The [field driver](research/aether-sea/src/lab/fusion/field.rs) advances the state. The shared strain and its rate are the only additional material state in the inertial law. The law has no count of observers, stimulus string, ancestry flag or scheduled reunion.
@@ -247,6 +252,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - [Drum](docs/drum/RETURN.md#the-standby) keeps a ring alive while [three clients](research/aether-drum/examples/drum_controls.rs) compare two energies, decide whether to copy and infer delay from two positions. The same light can leave a free or a loaded surface. A [paid probe](docs/drum/RETURN.md#a-probe) can change the record while giving the same optical reply in both.
 - [Coil](docs/coil/READERS.md) gives an [optical process](research/aether-coil/src/main.rs) only escaping planes, and a separate spatial reader only work, impulse, position and a pause marker. The apparatus accepts no reply. On two preparations the common 18,564 bytes are all the light that either can ever send.
 - [Harp](docs/harp/SPLIT.md) sends [a fresh process](research/aether-harp/src/main.rs) the recoil, two spins and current absorbed power. A single sample can register an earlier engagement at a calibrated gate. Moving the tap from 0.25 to 0.250025 makes the bare lamp speak and the fully guarded lamp stay silent on all three grids tested.
+- [Witness](docs/witness/RETURN.md#what-reaches-another-process) sends the [reader](research/aether-witness/src/main.rs) only a word for each positive impact. It receives no clock, rotor sample or history. Two pointers drawing on one lamp can agree on a press that never happened. The stops and the external wire still provide an ideal way to announce a hit.
 
 ## Transport
 
