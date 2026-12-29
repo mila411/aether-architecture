@@ -12,7 +12,15 @@ $$
 U_{\rm pad}=\frac{1}{n}\sum_i\frac{\mu\omega^2}{2}\max(q_i-b,0)^2.
 $$
 
-Until some pad compresses the two laws agree. The reaction on the skins can change the light that later returns through the bends. At the entrance of arm A the lamp takes a fraction of each return. Absorption pays for its recoil and two balanced rotors. Their spin magnitude $S$ starts at zero and can only increase or hold. The entire reading rule is **display TOUCH when $S\ge0.397442$**.
+Until some pad compresses the two laws agree. The reaction on the skins can change the light that later returns through the bends. At the entrance of arm A the lamp takes a fraction of each return. The returning light changes the source momentum and spins two balanced rotors. Their spin magnitude $S$ starts at zero and can only increase or hold. The entire reading rule is **display TOUCH when $S\ge0.397442$**.
+
+Let $D$ denote the launch energy of the light and $A$ the energy the lamp subsequently absorbs. Its axial momentum goes from $-D/8$ to $(A-D)/8$. In the sampled runs the returning light slows the recoil. The two unit rotors store the absorbed energy plus that drop in translational kinetic energy.
+
+$$
+S^2=A+\frac{D^2-(A-D)^2}{1024}.
+$$
+
+The [archive check](../../tools/harp/rotor.rs) sums the saved returning light and uses this equation to check the recorded spin. This also explains why changing the dose can defeat a single mark.
 
 The reader has no clock, reference path, arrival count or receiver model. The laboratory checks the order of compression, changed skin impulse, changed absorbed light and changed spin. It counts a pass when only the live lamp crosses, at or after the spin difference, and both optical fields have emptied by time 48. Zero light stays zero under this law. The reader gets no end signal and silence alone gives it no verdict.
 
@@ -51,7 +59,9 @@ The [42 comparisons](balance.csv) use section numbers after each step. Divide by
 | 2006 | Live rotor crosses the mark. Total pad elastic energy is zero at this section |
 | 2449 | Both internal optical fields are empty |
 
-Sections 541 and 2006 tell us the pad energy at those instants. The table leaves open intervening compressions and other motion in the receiver. The report concerns a past engagement.
+The [record of compression](engagements.csv) shows three intervals before the lamp spoke. Total pad energy was positive on $[260,541)$, $[885,1063)$ and $[1336,1416)$. The first difference at the lamp arrived during the second interval. At section 2006 the [live receiver](rotor.csv) still held 0.00288865 in kinetic energy. The report identifies a past engagement in this pair of preparations. It cannot say which one, how many, or whether the pad is still compressed.
+
+The receiver compressed again in darkness, on $[2556,2656)$ and from 2808 through the last recorded section, 3072. A zero in the release column means the pad remained engaged at the cut. Neither lamp changed again.
 
 The test passed on both selection grids and all eight held out from selection, $n=24,48,56,72,96,128,192,256$. The smallest held-out margin was 0.00011342 on the free side at $n=24$. At $n=16$ the live lamp crossed at 502 and the free lamp at 503. The free rotor reached 0.39749735. One extra section defeated the reading.
 
