@@ -1,12 +1,16 @@
 #![forbid(unsafe_code)]
 //! Reuse the paid optical boundary to change only the local instrument.
 mod meter;
-use meter::{loss, sharing, throw};
+use meter::{carriage, loss, sharing, throw};
 use std::{env, fs, path::PathBuf};
 fn main() {
     let mut args = env::args_os().skip(1);
-    let dir = PathBuf::from(args.next().expect("witness_measure ROADS NEW_DIRECTORY"));
+    let dir = PathBuf::from(
+        args.next()
+            .expect("witness_measure ROADS NEW_DIRECTORY [RESERVE]"),
+    );
     let out = PathBuf::from(args.next().unwrap());
+    let reserve = args.next().map(PathBuf::from);
     assert!(args.next().is_none());
     let tapes = meter::read(&dir);
     fs::create_dir(&out).unwrap();
@@ -27,7 +31,16 @@ fn main() {
         loss::run(t, &mut loss, &mut hands, &mut trace);
         sharing::run(t, &mut bounds, &mut sharing);
     }
+    let [mut gauges, mut scores, mut path] =
+        [carriage::SLIDES, carriage::SCORE, carriage::PATH].map(String::from);
+    let more = reserve.map_or_else(Vec::new, |d| meter::read(&d));
+    for t in tapes.iter().chain(&more) {
+        carriage::run(t, &mut gauges, &mut scores, &mut path)
+    }
     for (name, contents) in [
+        ("carriage", gauges),
+        ("standards", scores),
+        ("slide", path),
         ("throws", throws),
         ("votes", votes),
         ("paths", paths),
