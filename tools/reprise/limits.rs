@@ -154,6 +154,11 @@ fn residue() {
             assert_eq!(r.u("resolved"), (retained && clear) as usize);
             if retained && first.u("n") == 64 {
                 assert_eq!(r.f("speed") * r.f("y") > 0., m < 1.);
+                if &r["past"] == "late" {
+                    let weak = 0.5 * r.f("speed").powi(2);
+                    let strong = 0.5 * group[1].f("speed").powi(2);
+                    assert!(r.f("y").abs() < mark_limit(weak, strong, 0.45));
+                }
             }
         }
         if first.u("n") == 64 && first.main() {
@@ -167,7 +172,60 @@ fn residue() {
     assert_eq!(checks, 48);
     println!("50 of 84 retained four static marks after recall. None cleared the original scale. Checked {checks} local energy reconstructions.");
 }
+
+// Conditional upper bound, derived after the runs in RESIDUE.md.
+// Same passive recipient on both roads. One successful first crossing
+// apiece, then rest with no further crossing, including an empty pass.
+fn mark_limit(weak: f64, strong: f64, k: f64) -> f64 {
+    assert!(weak > 0. && weak < strong && k > 0.);
+    2. * (weak / strong) * (weak / k).sqrt()
+}
+
+fn clean_returns() {
+    let rows = table("runs");
+    let mut inputs = BTreeMap::new();
+    for batch in rows.chunks_exact(4).filter(|r| r[0].main()) {
+        let key = batch[0].key(2);
+        let speeds = std::array::from_fn::<_, 4, _>(|i| {
+            assert_eq!(batch[i].key(2), key);
+            assert_eq!(&batch[i]["past"], PAST[i]);
+            batch[i].f("speed")
+        });
+        // The material is idle up to contact, even on the control roads.
+        let (v, count) = inputs.entry(key).or_insert((speeds, 0));
+        assert_eq!(*v, speeds);
+        *count += 1;
+    }
+    assert_eq!(inputs.len(), 83);
+    let mut eligible = 0;
+    let mut largest = 0_f64;
+    for (key, (v, count)) in inputs {
+        assert_eq!(count, 10);
+        if !(v[0] < 0. && v[1] < 0. && v[2] > 0. && v[3] > 0.) {
+            continue;
+        }
+        let strong = 0.5 * v[1].powi(2);
+        let weak = 0.5 * v[2].powi(2);
+        assert!(strong > 2.46e-4 && weak < 8.51e-8);
+        let bound = mark_limit(weak, strong, 0.1);
+        if key == "base,64" {
+            assert!(weak < 5.34e-8);
+            close(bound, 3.15773e-7, 1e-12);
+            close(mark_limit(weak, strong, 0.45), 1.48857e-7, 1e-12);
+        }
+        largest = largest.max(bound);
+        eligible += 1;
+    }
+    assert_eq!(eligible, 9);
+    close(largest, 6.3595e-7, 1e-11);
+    // Conservative rounding of both inputs in the less favourable direction.
+    let upper = mark_limit(8.51e-8, 2.46e-4, 0.1);
+    assert!(largest < upper && upper < 6.4e-7 && upper < CLEAR);
+    println!("One clean return and rest, k >= 0.1. All {eligible} eligible roads require a weak offset below {upper:.4e}.");
+}
+
 pub fn verify() {
     flights();
+    clean_returns();
     residue()
 }
