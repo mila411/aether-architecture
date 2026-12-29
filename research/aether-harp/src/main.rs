@@ -3,9 +3,9 @@
 //! a local state of the original source. Silence never authorizes a claim.
 mod split;
 use aether_harp::{
-    lab::Lab,
+    lab::{Control, Lab},
     rig::{duet_signal, early_signal, prepare, SPIN_MARK, TRIP},
-    Harp, Intervention, Setup, Spring,
+    Harp, Intervention, Lamp, Reading, Setup, Spring,
 };
 use split::Wheels;
 use std::{
@@ -21,6 +21,9 @@ harp beam NAME UNTIL [N] | harp listen
 harp beam NAME UNTIL [N] | harp early  (fitted at N=64)
 harp wheels NAME UNTIL [N] | harp compare  (two rotor pairs)
 harp wheels NAME UNTIL [N] | harp level    (correct for recoil)
+harp bench wheels once|late UNTIL [N] | harp compare
+harp bench beam once|late UNTIL [N] | harp listen
+The bench lifts or fits a slack stop after the first excursion past its gap.
 NAME = eight, sixteen, free, catch, assist, return, pad, bare,
        open, narrow, full, dim, bright, live, slack, leaky, faint, strong,
        duet, unguarded, slipped or slipped-bare
@@ -28,16 +31,22 @@ UNTIL = 1..96 whole time units. N = 8..256 in steps of 8 (default 64).
 Branches at time 6 on duet, unguarded and both slipped roads, 16 otherwise.
 Use pad/bare at N=64 for read, live/slack for trip, duet/unguarded for listen.";
 
-fn rig(fields: &[String]) -> Result<(Setup, usize)> {
-    if !(2..=3).contains(&fields.len()) {
+fn extent(fields: &[String]) -> Result<(usize, usize)> {
+    if !(1..=2).contains(&fields.len()) {
         return Err(USAGE.into());
     }
-    let t = fields[1].parse::<usize>()?;
-    let n = fields.get(2).map_or(Ok(64), |x| x.parse::<usize>())?;
+    let t = fields[0].parse::<usize>()?;
+    let n = fields.get(1).map_or(Ok(64), |x| x.parse::<usize>())?;
     if !(1..=96).contains(&t) || !(8..=256).contains(&n) || n % 8 != 0 {
         return Err(USAGE.into());
     }
-    let (name, narrow) = match fields[0].as_str() {
+    Ok((n, t * n))
+}
+
+fn rig(fields: &[String]) -> Result<(Setup, usize)> {
+    let (name, rest) = fields.split_first().ok_or(USAGE)?;
+    let (n, end) = extent(rest)?;
+    let (name, narrow) = match name.as_str() {
         "slipped" => ("duet", true),
         "slipped-bare" => ("unguarded", true),
         name => (name, false),
@@ -46,7 +55,7 @@ fn rig(fields: &[String]) -> Result<(Setup, usize)> {
     if narrow {
         s.gap = Some((0.012, 0.002));
     }
-    Ok((s, t * n))
+    Ok((s, end))
 }
 
 fn lamp(s: Setup, until: usize, spin: bool, mut out: impl Write) -> Result<()> {
@@ -93,22 +102,96 @@ fn decode(word: &str) -> Result<f64> {
     }
     Ok(v)
 }
-fn beam(s: Setup, until: usize, mut out: impl Write) -> Result<()> {
-    let mut w = Harp::new(s)?;
-    for _ in 0..until {
-        let power = w.step()?.absorbed_power(s.n);
-        if power > 0. {
+
+// The natural preparation and the laboratory controls share this port.
+// No date, stroke, bench action or end marker goes into either stream.
+fn sample(
+    source: &mut Option<Wheels>,
+    lamp: Lamp,
+    plane: &Reading,
+    n: usize,
+    out: &mut impl Write,
+) -> Result<()> {
+    if let Some(rotors) = source {
+        let flux = rotors.receive(plane, n)?;
+        rotors.check(lamp);
+        if flux > 0. {
             writeln!(
                 out,
-                "{:016x} {:016x}",
-                w.lamp().spin.to_bits(),
-                power.to_bits()
+                "{:016x} {:016x} {:016x} {:016x}",
+                rotors.axial.to_bits(),
+                rotors.reference.to_bits(),
+                rotors.moving.to_bits(),
+                flux.to_bits()
             )?;
+            out.flush()?;
+        }
+    } else {
+        let power = plane.absorbed_power(n);
+        if power > 0. {
+            writeln!(out, "{:016x} {:016x}", lamp.spin.to_bits(), power.to_bits())?;
             out.flush()?;
         }
     }
     Ok(())
 }
+
+fn stream(s: Setup, until: usize, split: bool, mut out: impl Write) -> Result<()> {
+    let mut w = Harp::new(s)?;
+    let mut source = split.then(|| Wheels::launch(w.lamp()));
+    for _ in 0..until {
+        let plane = w.step()?;
+        sample(&mut source, w.lamp(), &plane, s.n, &mut out)?;
+    }
+    Ok(())
+}
+
+/// Repeat a lifetime control in one world. Only the laboratory watches
+/// the gap, including its empty location in the late installation trial.
+/// Both the lamp and the strip keep their motion across the change.
+fn bench(
+    history: &str,
+    n: usize,
+    until: usize,
+    split: bool,
+    mut out: impl Write,
+) -> Result<Option<usize>> {
+    let mut s = prepare("duet", n).ok_or(USAGE)?;
+    let Spring::Guarded { omega, gap, pad } = s.load.spring else {
+        return Err("duet needs a guarded spring".into());
+    };
+    let late = match history {
+        "once" => false,
+        "late" => true,
+        _ => return Err(USAGE.into()),
+    };
+    if late {
+        s.load.spring = Spring::Harmonic { omega };
+    }
+    let mut l = Lab::new(s);
+    let mut source = split.then(|| Wheels::launch(l.world().lamp()));
+    let mut crossed = false;
+    let mut changed = None;
+    for _ in 0..until {
+        let plane = l.step();
+        sample(&mut source, l.world().lamp(), &plane, n, &mut out)?;
+        if changed.is_none() {
+            if l.world().pairs().iter().any(|x| x.q > gap) {
+                crossed = true;
+            } else if crossed {
+                l = if late {
+                    l.fit_slack_stop(gap, pad)?
+                } else {
+                    l.control(Control::Lift)?
+                };
+                changed = Some(l.tick);
+            }
+        }
+    }
+    l.audit();
+    Ok(changed)
+}
+
 fn listen(input: impl BufRead, mut out: impl Write, accepts: fn(f64, f64) -> bool) -> Result<()> {
     // A single illuminated sample suffices. Suppress duplicate messages.
     let mut said = false;
@@ -127,27 +210,6 @@ fn listen(input: impl BufRead, mut out: impl Write, accepts: fn(f64, f64) -> boo
     }
     Ok(())
 }
-fn wheels(s: Setup, until: usize, mut out: impl Write) -> Result<()> {
-    let mut w = Harp::new(s)?;
-    let mut source = Wheels::launch(w.lamp());
-    for _ in 0..until {
-        let flux = source.receive(&w.step()?, s.n)?;
-        source.check(w.lamp());
-        if flux > 0. {
-            writeln!(
-                out,
-                "{:016x} {:016x} {:016x} {:016x}",
-                source.axial.to_bits(),
-                source.reference.to_bits(),
-                source.moving.to_bits(),
-                flux.to_bits()
-            )?;
-            out.flush()?;
-        }
-    }
-    Ok(())
-}
-
 fn compare(input: impl BufRead, mut out: impl Write, level: bool) -> Result<()> {
     let mut said = false;
     for line in input.lines() {
@@ -324,6 +386,16 @@ fn main() -> Result<()> {
         [verb] if matches!(verb.as_str(), "compare" | "level") => {
             compare(io::stdin().lock(), io::stdout().lock(), verb == "level")
         }
+        [verb, port, history, tail @ ..] if verb == "bench" => {
+            let split = match port.as_str() {
+                "wheels" => true,
+                "beam" => false,
+                _ => return Err(USAGE.into()),
+            };
+            let (n, end) = extent(tail)?;
+            bench(history, n, end, split, io::stdout().lock())?;
+            Ok(())
+        }
         [verb, tail @ ..] if verb == "run" && tail.len() == 4 => {
             let (s, end) = rig(&tail[..3])?;
             let cut = if matches!(
@@ -342,8 +414,7 @@ fn main() -> Result<()> {
             let (s, end) = rig(rest)?;
             match verb.as_str() {
                 "run" => run(s, end, "keep", 16),
-                "beam" => beam(s, end, io::stdout().lock()),
-                "wheels" => wheels(s, end, io::stdout().lock()),
+                "beam" | "wheels" => stream(s, end, verb == "wheels", io::stdout().lock()),
                 "mark" => mark(s, end),
                 _ => lamp(s, end, verb == "spin", io::stdout().lock()),
             }
@@ -355,6 +426,25 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn the_first_return_below_clearance_reproduces_the_two_world_bench() {
+        // This table is an independent comparison, never an input to bench.
+        let archive = include_str!("../../../docs/harp/split.csv");
+        let mut count = 0;
+        for line in archive.lines().filter(|l| l.starts_with("base,")) {
+            let fields: Vec<_> = line.split(',').collect();
+            let n: usize = fields[1].parse().unwrap();
+            for (history, index) in [("once", 16), ("late", 17)] {
+                let time = bench(history, n, 12 * n, true, io::sink()).unwrap();
+                assert_eq!(time, Some(fields[index].parse().unwrap()), "{history} {n}");
+                count += 1;
+            }
+        }
+        assert_eq!(count, 64);
+        assert_eq!(bench("once", 64, 685, false, io::sink()).unwrap(), None);
+        assert_eq!(bench("late", 64, 727, false, io::sink()).unwrap(), None);
+    }
+
     #[test]
     fn silence_and_end_of_file_do_not_speak() {
         for v in ["", "bfa0000000000000\n"] {

@@ -36,6 +36,7 @@ fn a_mark_has_a_lifetime() {
         ("catch", "21", "RIGHT"),
         ("catch", "28", "RIGHT"),
         ("catch", "29", "UNBOUND"),
+        ("catch", "37", "LEFT"),
         ("assist", "20", "LEFT"),
         ("assist", "24", "UNBOUND"),
         ("assist", "29", "RIGHT"),
@@ -100,6 +101,11 @@ fn a_control_with_no_meaning_is_rejected() {
         &["mark", "pad", "24"],
         &["lamp", "pad", "48", "15"],
         &["read", "clock"],
+        &["bench", "wheels", "once"],
+        &["bench", "wheels", "late", "24", "0"],
+        &["bench", "wheels", "duet", "24"],
+        &["bench", "time", "late", "24"],
+        &["wheels", "late", "24"],
     ] {
         let out = Command::new(env!("CARGO_BIN_EXE_harp"))
             .args(args)
@@ -112,7 +118,8 @@ fn a_control_with_no_meaning_is_rejected() {
 #[test]
 fn the_lamp_can_lose_every_witness_before_the_skin_reacts() {
     let seen = output(&["beam", "slipped", "11"]);
-    assert!(!seen.is_empty());
+    assert_eq!(seen.lines().count(), 34);
+    assert_eq!(seen.len(), 1156);
     for name in ["slipped", "slipped-bare"] {
         assert_eq!(seen, output(&["beam", name, "48"]));
     }
@@ -162,6 +169,67 @@ fn an_earlier_return_can_keep_turning_inside_the_lamp() {
     let last = format!("{}\n", pulse.lines().last().unwrap());
     assert_eq!(detect("compare", &last), "PRESS\n");
     assert_eq!(detect("level", &last.repeat(3)), "PRESS\n");
+}
+
+#[test]
+fn the_two_displays_disagree_about_a_spring_that_has_already_gone() {
+    let common = output(&["wheels", "unguarded", "22"]);
+    let bare = output(&["wheels", "unguarded", "23"]);
+    assert!(!common.is_empty());
+    for (history, old, new) in [("once", "", "PRESS\n"), ("late", "TOUCH\n", "")] {
+        let scalar = output(&["bench", "beam", history, "48"]);
+        let wheels = output(&["bench", "wheels", history, "48"]);
+        assert_eq!(detect("listen", &scalar), old);
+        assert_eq!(detect("compare", &wheels), new);
+        assert_eq!(detect("level", &wheels), new);
+        // A change of hardware is not itself a message to the lamp.
+        assert_eq!(output(&["bench", "wheels", history, "22"]), common);
+        let before = output(&["bench", "wheels", history, "23"]);
+        assert_ne!(before, bare);
+        assert_eq!(detect("compare", &before), "");
+        let first = output(&["bench", "wheels", history, "24"]);
+        assert!(wheels.starts_with(&first) && first.starts_with(&before));
+        let last = first.lines().last().unwrap();
+        assert_eq!(detect("compare", last), new);
+        assert_eq!(scalar.lines().count(), wheels.lines().count());
+        for (a, b) in scalar.lines().zip(wheels.lines()) {
+            // The difference in the two verdicts costs no second optical sample.
+            assert_eq!(a.len(), 33);
+            assert_eq!(b.len(), 67);
+            assert_eq!(&a[17..], &b[51..]);
+        }
+    }
+}
+
+#[test]
+fn single_world_controls_recover_the_archived_illuminated_planes() {
+    // Compare local optical readings only. Dates and reference values stay
+    // in this test process. The sender never opens the tables.
+    let table = include_str!("../../../docs/harp/duet_light.csv");
+    let number = |word: &str| f64::from_bits(u64::from_str_radix(word, 16).unwrap());
+    let mut total = 0;
+    for n in ["32", "64", "128"] {
+        for (history, j) in [("once", 8), ("late", 11)] {
+            let beam = output(&["bench", "beam", history, "48", n]);
+            let mut samples = beam.lines();
+            for line in table.lines().skip(1) {
+                let row: Vec<_> = line.split(',').collect();
+                if row[0] != n {
+                    continue;
+                }
+                let spin = row[j].parse::<f64>().unwrap();
+                let power = row[j + 1].parse::<f64>().unwrap();
+                if power > 0. {
+                    let (s, p) = samples.next().unwrap().split_once(' ').unwrap();
+                    assert!((number(s) - spin).abs() < 1e-13);
+                    assert!((number(p) - power).abs() < 1e-13);
+                    total += 1;
+                }
+            }
+            assert!(samples.next().is_none());
+        }
+    }
+    assert_eq!(total, 1016);
 }
 
 #[test]
