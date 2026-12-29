@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="author" content="Aether Architecture Team">
-<meta name="description" content="How to make a luminiferous aether visible by implementing its contradictions in Rust. Sixteen pages of arguments, controls, data and reproduction instructions.">
+<meta name="description" content="How to make a luminiferous aether visible by implementing its contradictions in Rust. Research edition 05 follows the evidence from a stopped clock to a light that reports the work of a missing spring.">
 <title>Building a medium from its contradictions | Aether Architecture</title>
 <style>
 :root{--ink:#112b30;--text:#173239;--sea:#006454;--mute:#476067;--sep:#b7c9c5;--warm:#893e27;--paper:#fffef9;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -90,26 +90,51 @@ pre{color:#173d3a;background:#e7f0eb;padding:1em;white-space:pre-wrap;line-heigh
  figure,table,pre{break-inside:avoid}
  #first figure img{width:94%;margin:auto}#first .deck{margin-bottom:.72em}#first .kicker{margin-bottom:.76em}#inheritance .call{font-size:12pt;margin:.72em 0}
 }
+.plate{display:block;cursor:zoom-in}
+.route th:first-child{white-space:nowrap}
+.route td:nth-child(2){width:40%}
+.next p,.next li{text-wrap:pretty}
+.next .eq{overflow-wrap:anywhere}
+.next .source{line-height:1.55}
+.next td,.next th{text-wrap:pretty}
+.next figure{margin-inline:0}
+@media screen and (max-width:640px){
+ nav span{gap:9px 17px}
+ .route td:nth-child(2){width:36%}
+ .next .eq{font-size:.94em}
+ .next .num th:first-child{width:31%}
+ pre .arg{white-space:nowrap}
+}
+@media print{
+ .next p,.next li,.next td,.next th{text-wrap:wrap}
+ .next .source{line-height:1.4}
+ #size figure{margin:.74em 0}
+ #size .body p,#person .body p,#inheritance .body p{margin:.53em 0}
+ #person .body>:last-child,#size .body>:last-child,#inheritance .body>:last-child{margin-bottom:0}
+ #person h3,#inheritance h3{margin-top:.83em}
+ #inheritance table{margin:.83em 0}
+}
 </style>
 </head>
 <body>
-<nav aria-label="Reading tools"><div><a href="../index.html">← All observatories</a><span><a href="#reunion">Reunion</a><a href="#limits">Limits</a><a href="#sources">Sources</a><a href="#afterword">Afterword</a><a href="#afterlight">Afterlight</a><a href="#late">Late arrival</a><a href="#recall">Recall</a><a href="#chain">Chain</a><a href="aether-architecture.pdf">PDF ↓</a></span></div></nav>
+<nav aria-label="Reading tools"><div><a href="../index.html">← All observatories</a><span><a href="#first">Abstract</a><a href="#reunion">Reunion</a><a href="#afterword">Observation</a><a href="#recall">Recall</a><a href="#construction">Constructions 01–34</a><a href="#recipient">Harp</a><a href="#conclusion">Conclusions</a><a href="#repeat">Reproduce</a><a href="aether-architecture.pdf">PDF ↓</a></span></div></nav>
 <main>
 
 <section class="leaf" id="first" aria-labelledby="h01">
-<header class="bar"><a href="#first">Aether Architecture</a><span>Experimental systems</span></header>
+<header class="bar"><a href="#first">Aether Architecture</a><span>Research edition 05</span></header>
 <div class="body">
 <div class="kicker">Aether Architecture Team &nbsp; / &nbsp; Research report &nbsp; / &nbsp; 2026</div>
 <h1 id="h01">Building a medium from its contradictions</h1>
 <p class="deck">Light, memory and the limits of observation inside a constructed luminiferous aether</p>
 <p class="drop">In one experiment a clock stopped after 1.55811 turns. Its observer could still have a record of the wind. No instrument left in that world could say how long the silence lasted.</p>
 <h3>Abstract</h3>
-<p>We build finite worlds in Rust. A medium carries light, forms the bodies that intercept it and supplies the clocks that judge its passage. We compare what the solver records with what an instrument inside can learn.</p>
-<p>A ring of grains runs out of possible encounters. In another world, doubling a connected population preserves 17,562 optical records under paired contacts. Two regions acquire different histories and reunite. Both returned peaks respond to both histories. Reading can prevent the next division. Old motion can emit again and start another eye’s clock without an appointment.</p>
+<p>We build finite worlds in Rust and ask what instruments made of the medium can know. A ring runs out of encounters. Doubling a connected world preserves 17,562 optical records under paired contacts. Two bodies reunite. Reading can prevent the next division.</p>
+<p>In 34 further constructions we put the motions that defeat these instruments to work. A lamp fires once and can report a press on a spring removed 809 steps earlier. Narrow the entrance and a real press leaves the same complete lamp record as an absent spring.</p>
 <figure><img src="../frames/waiting.svg" alt="At 0, 25,088 and 25,366 encounters the ring has 10, 4 and 0 mutually ready pairs."><figcaption><b>Figure 1.</b> Only mutual choices can move. The last snapshot has none. The laboratory counts encounters. The internal dial needs one to advance. <a href="../frames/index.html#clocks">Replay</a> · <a href="../frames/waits.csv">Records</a></figcaption></figure>
 <p class="small">This paper describes invented media. It makes no claim about an aether in nature, consciousness or protocol safety.</p>
+<p class="source"><a href="#method">I &nbsp; Making the medium · 2</a> &nbsp; / &nbsp; <a href="#construction">II &nbsp; Building with it · 17</a> &nbsp; / &nbsp; <a href="#conclusion">Findings · 39</a> &nbsp; / &nbsp; <a href="#repeat">Replay · 40</a></p>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>01 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>01 &nbsp; / &nbsp; 40</span></footer>
 </section>
 
 <section class="leaf" id="method" aria-labelledby="h02">
@@ -135,7 +160,7 @@ pre{color:#173d3a;background:#e7f0eb;padding:1em;white-space:pre-wrap;line-heigh
 <p>These models are alternatives. A later experiment can restore a global time removed by an earlier one. The test in each world is precise. Vary a hidden preparation, restrict the reader, then ask whether the observation can distinguish the two runs. Report both what breaks a match and what survives.</p>
 <p class="source"><b>Orientation.</b> <a href="https://github.com/mila411/aether-architecture/blob/main/ARCHITECTURE.md">Model boundaries</a> · <a href="https://github.com/mila411/aether-architecture/tree/main/prototype">Original transport</a> · <a href="https://github.com/mila411/aether-architecture/tree/main/research">Rust experiment book</a></p>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>02 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>02 &nbsp; / &nbsp; 40</span></footer>
 </section>
 
 <section class="leaf" id="material" aria-labelledby="h03">
@@ -155,7 +180,7 @@ pre{color:#173d3a;background:#e7f0eb;padding:1em;white-space:pre-wrap;line-heigh
 <p>The sheet offers another warning. A dense strip left by repeated flashes can span the interior. Restore the inlet and outlet and send a focused pulse. In all 15 matched tests, less energy crossed the matching strip at the final cut. A visible track alone cannot certify a better route.</p>
 <p class="source"><b>Records.</b> <a href="../light/crossing.csv">Crossing</a> · <a href="../light/glare.csv">Glare</a> · <a href="../dilemma/bodies.csv">Mass scaling</a> · <a href="../dilemma/echo.csv">Missing partner</a> · <a href="../records/plastic_aperture.csv">Cross sections</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/docs/notes/ETHER_DILEMMA.md#limit">Derivation</a></p>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>03 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>03 &nbsp; / &nbsp; 40</span></footer>
 </section>
 
 <section class="leaf" id="dilemmas" aria-labelledby="h04">
@@ -175,7 +200,7 @@ pre{color:#173d3a;background:#e7f0eb;padding:1em;white-space:pre-wrap;line-heigh
 <p>In a uniform optical calculation we fit ruler length, clock rate and remote offsets separately in 17 candidate winds. At resolution 0.0001 the corrected travel times in three directions collapse to one record. Let the light wind around the periodic world and return to the same clock. All 17 become distinguishable again.</p>
 <p class="source"><b>Records.</b> <a href="../paradox/pressure.csv">Pressure</a> · <a href="../paradox/gravity.csv">Gravity</a> · <a href="../paradox/orbit.csv">Drag</a> · <a href="../paradox/colours.csv">Dispersion</a> · <a href="../paradox/contact.csv">Reaction</a> · <a href="../paradox/heat.csv">Heat</a> · <a href="../paradox/classes.csv">17 winds</a></p>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>04 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>04 &nbsp; / &nbsp; 40</span></footer>
 </section>
 <section class="leaf" id="clock" aria-labelledby="h05">
 <header class="bar"><a href="#first">Aether Architecture</a><span>04 / Time</span></header>
@@ -201,7 +226,7 @@ pre{color:#173d3a;background:#e7f0eb;padding:1em;white-space:pre-wrap;line-heigh
 <p>Positive minimum gaps preclude infinitely many meetings below this bound. With ε = 0.0002, Δ = 1/64 and seed 211 the ring stops as in Figure 1 under three scheduling orders. Alternating the bias leaves ten ready pairs after 32,618 encounters. The bound disappears in this control. Indefinite progress remains an open question.</p>
 <p class="source"><b>Records.</b> <a href="../frames/slide.csv">Mesh velocity</a> · <a href="../frames/clocks.csv">Ring outcomes</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/docs/notes/ETHER_FRAMES.md#clocks">Age bound and controls</a></p>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>05 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>05 &nbsp; / &nbsp; 40</span></footer>
 </section>
 
 <section class="leaf" id="size" aria-labelledby="h06">
@@ -217,7 +242,7 @@ pre{color:#173d3a;background:#e7f0eb;padding:1em;white-space:pre-wrap;line-heigh
 <p>Across eight pause trials, six had overlapping write intervals and five had a causally unordered pair.<sup><a href="#r7">7</a></sup> Even the live control had one. This detector mistakes silence for permission. The model abstracts a pause. It measures no deployed runtime.</p>
 <p class="source"><b>Records.</b> <a href="../origin/cover.csv">Double world</a> · <a href="../origin/service.csv">Interventions</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/docs/notes/ETHER_ORIGIN.md#silence">Failure detector</a></p>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>06 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>06 &nbsp; / &nbsp; 40</span></footer>
 </section>
 
 <section class="leaf" id="person" aria-labelledby="h07">
@@ -240,7 +265,7 @@ pre{color:#173d3a;background:#e7f0eb;padding:1em;white-space:pre-wrap;line-heigh
 <p>Remove the grains themselves. In a <a href="../continuity/index.html#self">first density experiment</a>, two peaks read an earlier asymmetry of their common crest. At brightness 3.2 their joint rule answers correctly in 24 of 31 scored cases and abstains in seven. At 3.6 it abstains every time.</p>
 <p class="source"><b>Records.</b> <a href="../records/matter_pattern.csv">Formation</a> · <a href="../records/pair_contact.csv">Pairs</a> · <a href="../exchange/talk/lab.csv">Exchange</a> · <a href="../exchange/late.csv">Late signal</a> · <a href="../resonance/memory.csv">Recognition</a> · <a href="../resonance/remnant.csv">Trial 113</a></p>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>07 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>07 &nbsp; / &nbsp; 40</span></footer>
 </section>
 
 <section class="leaf" id="reunion" aria-labelledby="h08">
@@ -257,7 +282,7 @@ d<i>q</i>/d<i>t</i> = <i>p</i> &nbsp; &nbsp; d<i>p</i>/d<i>t</i> = |<i>Z</i><sub
 <p>At 9.80 the intervening valley clears the gate. At 10.40 one maximum remains. Two maxima return at 11.05, two readable regions at 11.35. Times are first detections on a 0.05 sampling grid. An unlit pair also reunites at 10.45. Illumination changes a reunion the medium can already produce.</p>
 <p class="source"><b>Methods.</b> <a href="https://github.com/mila411/aether-architecture/blob/main/docs/notes/ETHER_FUSION.md">Pulse map and equations</a> · <a href="../fusion/course.csv">Course</a> · <a href="../fusion/check.csv">Window leakage</a> · <a href="../fusion/scan.csv">Response controls</a></p>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>08 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>08 &nbsp; / &nbsp; 40</span></footer>
 </section>
 
 <section class="leaf" id="inheritance" aria-labelledby="h09">
@@ -285,11 +310,11 @@ d<i>q</i>/d<i>t</i> = <i>p</i> &nbsp; &nbsp; d<i>p</i>/d<i>t</i> = |<i>Z</i><sub
 <p class="call">The light reveals a dependence on two histories. It supplies no unique rule for being the same observer.</p>
 <p class="source"><b>Records.</b> <a href="../fusion/traces.csv">Apertures</a> · <a href="../fusion/effects.csv">Contrasts</a> · <a href="../fusion/control.csv">Apart</a> · <a href="../fusion/transport.csv">Accounting</a> · <a href="../fusion/cuts.csv">Selective erasure</a></p>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>09 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>09 &nbsp; / &nbsp; 40</span></footer>
 </section>
 
 <section class="leaf" id="limits" aria-labelledby="h10">
-<header class="bar"><a href="#first">Aether Architecture</a><span>09 / Limits and conclusions</span></header>
+<header class="bar"><a href="#first">Aether Architecture</a><span>09 / Limits of the first study</span></header>
 <div class="body">
 <h2 id="h10">What the light leaves out</h2>
 <p>At 10.65 copy the complete +− distribution, preserving every harmonic and the shared strain. Keep, zero or reverse its rate. The entire optical profile agrees at the cut. By 11.35 the free trajectory shows two regions, the zero-rate control a bridge and the reversed control one eye. Only the first continues without intervention.</p>
@@ -305,26 +330,26 @@ d<i>q</i>/d<i>t</i> = <i>p</i> &nbsp; &nbsp; d<i>p</i>/d<i>t</i> = |<i>Z</i><sub
 <tr><th>Damping</th><td>60 / 72</td><td>34 / 72</td></tr>
 </tbody></table>
 <p>The two readings in each world are correlated. A separate flux solver reproduces the reunion. With 512 cells at time 12, both eyes in the unlit pair claim a − stroke on their own side. At 1,024 cells this error disappears. At 2,048 cells the fixed library recovers the contents in 18 of 18 readings and assigns 14 correctly. The four errors all involve a single illuminated side.</p>
-<h3>Conclusion</h3>
+<h3>The first conclusion</h3>
 <p>Our construction repeatedly allows different worlds to present the same evidence. Some matches break with finer measurement or an asymmetric act. Some require a rule for what counts as the same object. In the stopped ring the operation needed to ask again has itself disappeared.</p>
 <p>The <a href="#afterword">next experiments</a> give reading an energy cost and strain a finite range. If the act of reading prevents reunion, that failure belongs in the work. Its artistic constraint is also its experimental discipline. Every instrument we put inside this world must live with what we made it out of.</p>
 <p class="source"><b>Controls.</b> <a href="../fusion/futures.csv">Three futures</a> · <a href="../fusion/episodes.csv">Damping</a> · <a href="../fusion/scores.csv">Fixed time</a> · <a href="../fusion/trigger.csv">Brightness</a> · <a href="../fusion/grid.csv">Grid</a> · <a href="../fusion/refinement.csv">Refinement</a></p>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>10 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>10 &nbsp; / &nbsp; 40</span></footer>
 </section>
 
 <section class="leaf" id="sources" aria-labelledby="h11">
-<header class="bar"><a href="#first">Aether Architecture</a><span>10 / Reproduction and sources</span></header>
+<header class="bar"><a href="#first">Aether Architecture</a><span>10 / First study and sources</span></header>
 <div class="body">
 <h2 id="h11">Repeat the observation</h2>
 <p>Use a current Rust toolchain and a checkout of <a href="https://github.com/mila411/aether-architecture">mila411/aether-architecture</a>. The research workspace uses the standard library. The original message transport has a separate manifest. Run from the repository root on a Unix host.</p>
-<pre>cargo build --release --offline --locked -p aether-sea -j 1
+<pre>cargo build --release --offline --locked <span class="arg">-p aether-sea -j 1</span>
 s=target/release/sea
 "$s" fusion measure +- fused | "$s" fusion read 5
 "$s" fusion measure +- fused | "$s" fusion read 5 fold
 "$s" frames waits | sed -n '1,4p'</pre>
 <p>Read the first two outputs side by side. The ordered answer changes from <code>+-</code> to <code>unknown</code>. The content stays <code>+-</code>. The last command displays the ring choices. Keep stimulus codes as strings in any external analysis.</p>
-<p class="small">The <a href="https://github.com/mila411/aether-architecture/tree/main/docs/notes">stage notes</a> specify initial conditions, equations and controls. The <a href="https://github.com/mila411/aether-architecture/tree/main/docs/fusion">fusion archive</a> lists all 16 tables and commands. The <a href="https://github.com/mila411/aether-architecture/tree/main/tools">figure code</a> reads the same records as the observatories. Use a commit permalink when citing a run. This is a project research paper, without external peer review.</p>
+<p class="small">The <a href="https://github.com/mila411/aether-architecture/tree/main/docs/notes">stage notes</a> specify initial conditions, equations and controls. The <a href="https://github.com/mila411/aether-architecture/tree/main/docs/fusion">fusion archive</a> lists all 16 tables and commands. The <a href="https://github.com/mila411/aether-architecture/tree/main/tools">figure code</a> reads the same records as the observatories. Use a commit permalink when citing a run. This project report has no external peer review. See also <a href="#repeat">the second study</a>.</p>
 <h3>Sources and scope</h3>
 <ol class="refs">
 <li id="r1">C. Huygens. <a href="https://www.gutenberg.org/files/14725/14725-h/14725-h.htm">Treatise on Light</a>, chapter I. Propagation of motion through successive material constituents.</li>
@@ -339,7 +364,7 @@ s=target/release/sea
 <li id="r10">N. M. Boffi and E. Vanden-Eijnden. <a href="https://arxiv.org/abs/2206.04642">Probability flow solution of the Fokker-Planck equation</a>. Deterministic transport of the same density.</li>
 </ol>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>11 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>11 &nbsp; / &nbsp; 40</span></footer>
 </section>
 
 <section class="leaf" id="afterword" aria-labelledby="h12">
@@ -364,7 +389,7 @@ s=target/release/sea
 <p>The medium still owes us an instrument. Only two of the ten withdrawals began with a visible pair. The circuits kept asking after the light ceased to distinguish their owners. The oscillator work, the shutters and their clocks still come from the laboratory.</p>
 <p class="source"><b>Evidence.</b> <a href="../backaction/index.html#equal">Replay</a> · <a href="../backaction/long.csv">Long runs</a> · <a href="../backaction/feedback.csv">Decisions</a> · <a href="../backaction/equal.csv">Equal cost</a> · <a href="../backaction/blackout.csv">Blackout</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/docs/backaction/METHODS.md">Equations and sources</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/docs/notes/ETHER_BACKACTION.md">Limits</a></p>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>12 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>12 &nbsp; / &nbsp; 40</span></footer>
 </section>
 <section class="leaf" id="afterlight" aria-labelledby="h13">
 <header class="bar"><a href="#first">Aether Architecture</a><span>12 / Afterlight</span></header>
@@ -383,7 +408,7 @@ s=target/release/sea
 <p class="small">A historical point of departure is <a href="https://upload.wikimedia.org/wikipedia/commons/b/bc/On_the_Change_of_Refrangibility_of_Light_%28IA_jstor-108550%29.pdf#page=90">Stokes on molecular vibration (1852, §232)</a>. <a href="https://arxiv.org/abs/1302.0557">Fiore et al. (2013)</a> use a coherent optical readout. Here only directional energies enter the mechanical mode.</p>
 <p class="source"><b>Evidence.</b> <a href="../afterlight/index.html">Replay</a> · <a href="../afterlight/envelope.csv">Equal energies</a> · <a href="../afterlight/shutters.csv">Openings</a> · <a href="../afterlight/scores.csv">Answers</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/docs/notes/ETHER_AFTERLIGHT.md">Equations, sources and limits</a></p>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>13 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>13 &nbsp; / &nbsp; 40</span></footer>
 </section>
 <section class="leaf" id="late" aria-labelledby="h14">
 <header class="bar"><a href="#first">Aether Architecture</a><span>13 / A late arrival</span></header>
@@ -404,7 +429,7 @@ s=target/release/sea
 <p class="call">The first eye can carry a trace across darkness. In a world still full of light, its strongest effect here is to change which light the other eye can take.</p>
 <p class="source"><b>Evidence.</b> <a href="../afterlight/index.html#shared">Exchange the shutters</a> · <a href="../afterlight/shared.csv">Original world</a> · <a href="../afterlight/gates.csv">Four interventions</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/research/aether-sea/src/continuity/local/afterlight/trace.rs">Passive audit</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/docs/afterlight/README.md">Reproduce</a></p>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>14 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>14 &nbsp; / &nbsp; 40</span></footer>
 </section>
 <section class="leaf" id="recall" aria-labelledby="h15">
 <header class="bar"><a href="#first">Aether Architecture</a><span>14 / Recall</span></header>
@@ -431,7 +456,7 @@ s=target/release/sea
 <p class="small">At width 0.01 the spring starts before the source crosses its old yield on four meshes. Earlier light paid for it. At 0.1 the leakage changes the motion so much that the crossing never comes.</p>
 <p class="source"><a href="https://upload.wikimedia.org/wikipedia/commons/2/27/John_William_Strutt%2C_3rd_Baron_Rayleigh_The_theory_of_sound_%281877%29.pdf#page=39">Rayleigh on beats, §30</a> · <a href="../recall/index.html#cue">Change the drive</a> · <a href="../recall/index.html#leak">Change the eye</a> · <a href="../recall/leak.csv">225 tests</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/docs/notes/ETHER_RECALL.md">Equations</a></p>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>15 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>15 &nbsp; / &nbsp; 40</span></footer>
 </section>
 
 <section class="leaf" id="chain" aria-labelledby="h16">
@@ -449,9 +474,501 @@ s=target/release/sea
 <p>Vary direction in nine prompted and 81 unprompted histories. Given eight deposits at eight decimal places, a second process can distinguish all 90 calibration records even after 180 extra dark steps. Speed the clock up by 1%. Exact matching fails in every case. The nearest record gives 88 wrong answers.</p>
 <p>Opposite inputs leave motions a quarter turn apart. At four turns per unit, give one an extra sixteenth of a unit. The lossless states now agree exactly before the next impact. No light escaped to tell the difference.</p>
 <p class="call">The medium can pay for an observation and erase the very distinction the observer hoped to find.</p>
-<p class="source"><a href="../recall/index.html#read">Read a past</a> · <a href="../recall/twins.csv">Rival histories</a> · <a href="../recall/scores.csv">All decisions</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/docs/recall/README.md">Reproduce</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/ROADMAP.md">Open questions</a></p>
+<p class="source"><a href="../recall/index.html#read">Read a past</a> · <a href="../recall/twins.csv">Rival histories</a> · <a href="../recall/scores.csv">All decisions</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/docs/recall/README.md">Reproduce</a> · <a href="https://github.com/mila411/aether-architecture/blob/main/ROADMAP.md">Open questions</a> · <a href="#construction">Part II →</a></p>
 </div>
-<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 04</span><span>16 &nbsp; / &nbsp; 16</span></footer>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>16 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="construction" aria-labelledby="h17">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>16 / A second experiment</span></header>
+<div class="body">
+<h2 id="h17">Did anything happen at the other end?</h2>
+<p class="drop">At section 600 a spring compressed. At 686 we took it away. At 1495 the lamp that had started the experiment received enough light to say that the spring had been pressed.</p>
+<p>A single pulse had left the lamp. We did the experiment again with a smaller opening. The spring still compressed. This time a reader given every bit the lamp could ever receive had exactly the same evidence as a reader in a world in which we had never fitted the spring.</p>
+<p>Section <i>k</i> names the state of the experiment after <i>k</i> steps. At the resolution used here, 64 steps advance the laboratory clock by one unit. No clock readings reach the lamp.</p>
+<h3>Three measurements</h3>
+<p>We use <i>E</i> for an event in a specified history, <i>M</i> for a later state of the material and <i>R</i> for the record available at a specified port. The bench can inspect all three. A newly started reader sees only <i>R</i>. If two preparations give it the same record it must return the same answer, given the same initial state and deterministic rule.</p>
+<p class="eq">R(a) = R(b) &nbsp; and &nbsp; E(a) ≠ E(b) &nbsp; imply at least one error in any forced binary answer.</p>
+<p>Abstaining avoids that error. A reader that waits for a difference needs the medium to deliver another sample. In the <a href="#clock">stopped ring</a> even the clock ran out of operations. Now we ask what we can build with precisely the motion that makes such an inference fail.</p>
+<table class="route"><caption>Table 9. Thirty-four constructions after <a href="#chain">Recall</a></caption><thead><tr><th>Pages</th><th>Constructions</th><th>What has to be supplied?</th></tr></thead><tbody>
+<tr><th><a href="#teaching">18–20</a></th><td>01–06 · Refrain to Vigil</td><td>A lamp and the price of remembering</td></tr>
+<tr><th><a href="#aperture">21–24</a></th><td>07–16 · Accord to Landfall</td><td>A place to receive a second light</td></tr>
+<tr><th><a href="#wait">25–27</a></th><td>17–20 · Ebb to Weft</td><td>The next encounter and its outcome</td></tr>
+<tr><th><a href="#overlap">28–31</a></th><td>21–27 · Swell to Yoke</td><td>A direction, a delay and a report</td></tr>
+<tr><th><a href="#tally">32–34</a></th><td>28–33 · Chime to Coil</td><td>A record and a second illumination</td></tr>
+<tr><th><a href="#recipient">35–38</a></th><td>34 · Harp</td><td>A recipient for the work</td></tr>
+</tbody></table>
+<p>Each construction starts with a fresh allowance of material and instruments. Contacts, ticks, distances and costs have local definitions. A later world can restore a privilege that an earlier one had surrendered. We compare questions across worlds and numbers within them.</p>
+<p class="source"><a href="#conclusion">Conclusions, p. 39</a> &nbsp; · &nbsp; <a href="#repeat">Reproduction and sources, p. 40</a> &nbsp; · &nbsp; <a href="#first">Back to the first study</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>17 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="teaching" aria-labelledby="h18">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>17 / 01–02 / Transmission</span></header>
+<div class="body">
+<h2 id="h18">Teaching a piece of matter to wait</h2>
+<p class="drop">We wanted to send thirteen contacts of silence. What should the receiving piece do with them?</p>
+<p>In <a href="../refrain/index.html#timing">Refrain</a> two flashes heat a set of oscillators. Interference selects which frequencies grow warm. The temperatures change the coupling met by a later beam. To test a delay we challenge a copy with each of the 256 eight-bit words. The untested piece teaches a fresh one with light. No contact count passes to the child.</p>
+<p>After 32 transfers a piece taught thirteen has its strongest response at three. Lowering the threshold until the eye admits the wanted return at thirteen admits the earlier one as well. Teach two pieces six contacts each. Join them with one contact of flight. With the same eye, the two pieces together pass all 256 words.</p>
+<figure><a class="plate" href="delay.svg"><img src="delay.svg" alt="After 32 transfers four single gaps pass every word. The two-piece delay of thirteen passes all 256."></a>
+<figcaption><b>Figure 6.</b> Twelve of 24 gaps peak on time. Only five through eight pass every word at the common threshold. Using two pieces doubles transfer energy and raises the initial cost from two to four. <a href="../refrain/intervals.csv">Gaps</a></figcaption></figure>
+<p>Fix the cost at 2,048 units and try all eleven splits of thirteen with one contact in flight. After 32 transfers only 5 + 1 + 7, 6 + 1 + 6 and 7 + 1 + 5 pass every isolated word. Join the words without gaps and all three make errors in both orders.</p>
+<h3>Take away the filing system</h3>
+<p>We had given each frequency a private store of heat. In <a href="../undertone/index.html#guide">Undertone</a> local springs supply the modes and heat spreads between neighbours. With 96 sites and diffusion coefficient 1/8, all 24 original gaps peak at contact one. Every first recipient peaks at two. Across 216 word tests, a wanted dark sample is at least as bright as a wanted flash in each test.</p>
+<p>The first recipient still betrays all 24 gaps to a laboratory measuring a signed interference signal to within 10⁻⁹. By transfer eleven that test singles out none. In a lamp-lit line of twelve sites we could instead pass a choice of brightness. At the selected coupling and length each of two preparations reversed category on every one of 32 transfers. The child needed its own light.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_REFRAIN.md">Refrain</a> · <a href="../refrain/budget.csv">Equal cost</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_UNDERTONE.md">Undertone</a> · <a href="../undertone/local.csv">Pulses</a> · <a href="../undertone/distances.csv">Precision</a> · <a href="../undertone/lineage.csv">Inversion</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>18 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="lamps" aria-labelledby="h19">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>18 / 03–04 / Birth</span></header>
+<div class="body">
+<h2 id="h19">The light of a failed service</h2>
+<p class="drop">We killed a process. We left it alive and covered its lamp. Its successor saw the same 8,136 exposures in both experiments.</p>
+<p>The source in <a href="../ember/index.html#failure">Ember</a> has finite reserves. Local motion sets its rhythm. In a closed circuit one moving site on a passive line starts the apparatus. We gave the primary and standby separate Rust processes. Each could remember the tickets it had already spent. The host routed their light and offered fresh tickets. It gave neither process the laboratory time.</p>
+<p>One standby waits for three local turns without fresh light after it has been armed. A second policy uses a load illuminated by two more paths. For each ticket the laboratory counts how many processes spent it.</p>
+<table class="num"><caption>Table 10. Ember. The three-turn policy in the closed circuit</caption><thead><tr><th>At 4,096</th><th>2,048</th><th>4,160</th><th>5,632</th><th>8,192</th></tr></thead><tbody>
+<tr><th>Leave both alone</th><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><th>Kill the primary</th><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><th>Cover its outlet</th><td>1</td><td>1</td><td>2</td><td>2</td></tr>
+</tbody></table>
+<p>The last two rows give the same local decisions at the standby, down to the light already travelling at the intervention. The difference at 5,632 belongs to the still active primary. The illuminated policy makes the same error here. Kill the primary before it shines and the standby lacks even the kick with which to begin waiting.</p>
+<p>Now pause the primary until 6,144. The turn policy loses the second ticket. The illuminated standby also loses it and duplicates the fourth. A glowing load can outlast the failure it was meant to signal.</p>
+<h3>Did the extinction light the next lamp?</h3>
+<p>In <a href="../kindling/index.html#crossing">Kindling</a> no site starts with a reserve. Neighbouring temperatures approach one another and can charge a bond. In 50 of 720 settings the third line first lit after both earlier ones ended in the specified order. Allow other orders, ties and repeated appearances and we count 85. Isolate the third line 32 contacts before the earlier of the two endings. All 85 still light. Convert the stored work into heat at isolation and none lights under the same sustained criterion.</p>
+<p>The instrument can count warm regions on the first pulse in all 924 arrangements of six warm sites among twelve. On a repetition after 4,096 contacts the same calibration gets zero right. The lamp has changed the background against which it reads.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_EMBER.md">Ember</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_KINDLING.md">Kindling</a> · <a href="../ember/closed.csv">Tickets</a> · <a href="../kindling/endings.csv">Isolation</a> · <a href="../kindling/seams.csv">First</a> · <a href="../kindling/repeat.csv">Again</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>19 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="debit" aria-labelledby="h20">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>19 / 05–06 / Reading</span></header>
+<div class="body">
+<h2 id="h20">How much future pays for a past?</h2>
+<p class="drop">A bond in Kindling could keep work because we had given it a place to put work. We removed the account.</p>
+<p>In <a href="../wake/index.html#order">Wake</a> each site keeps two signed components of motion. A predecessor spends motion to transmit three old replies in 32 fronts. A new line tries to read their signs and then gets 128 fresh offers. The application still has framing, keys and a ledger. Only motion remains in the material between encounters.</p>
+<p>Across 48 histories, a uniform front and a front alternating in sign each deliver all three replies correctly. Both leave 92 fresh grants against 96 in darkness with the reader off. Reverse the last site alone. All the old replies still arrive, but only 24 to 49 fresh grants remain.</p>
+<figure><a class="plate" href="future.svg"><img src="future.svg" alt="For the same notched light, a paid reading costs up to five replies and can add up to twenty-four."></a>
+<figcaption><b>Figure 7.</b> Hold that last reversal fixed. Subtract the fresh grants without digitisation from those with a paid reading. Each bar pairs one history with itself. Sorting by the difference exposes both signs. Both members receive the same light. <a href="../wake/inherit.csv">Pairs</a></figcaption></figure>
+<p>In history 25 reading takes the count from 29 to 24. In history 37 it takes it from 21 to 45. Discarding an answer while retaining its physical withdrawals can leave the whole later motion intact. The resulting distribution of motion matters to the next job.</p>
+<h3>Who opened the observation window?</h3>
+<p>Wake’s order test gave the reader sixteen contacts after the last front. An early crossing can also occur when that last front is omitted. In <a href="../vigil/index.html#exchange">Vigil</a> the aperture is open from rest. In 283 of 1,568 settings a second body radiates only when its past and the first body’s light are both present. In 39 settings a return changes which arm the first body illuminates, counting darkness as a choice. The reference path is still perfectly maintained.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_WAKE.md">Wake</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_VIGIL.md">Vigil</a> · <a href="../vigil/wake.csv">Omission</a> · <a href="../vigil/duet.csv">Exchange</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>20 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="aperture" aria-labelledby="h21">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>20 / 07–09 / Comparison</span></header>
+<div class="body">
+<h2 id="h21">Which side of the glass is the past?</h2>
+<p class="drop">A reader in Vigil could keep a sample of its own light, let it travel for thirteen contacts and get back exactly what it had sent. We had put an excellent road inside a poor one.</p>
+<h3>An instrument hears itself</h3>
+<p>In <a href="../accord/index.html#eye">Accord</a> each exposure alters both roads. A passing beam displaces the material that sets the optical thickness and tail of the next beam. If the two paths have different histories, the receiver can get a difference signal of its own making.</p>
+<p>In a pair of native processes the second exited after two encounters. It never emitted. At scale eight, spacing one and period eight, the first process acted 1,083 times. On 827 occasions there was neither an external prompt nor a beam from the other process. These include 104 actions after the prompts ended. Moving the splitter to the other end of the material eliminated all 827 in this comparison.</p>
+<h3>The direction of a difference</h3>
+<p>We had still supplied a division ratio, a phase shift and a direction in which to send the result. In <a href="../vane/index.html#orders">Vane</a> light moves a junction with three openings. Give two of the openings a pair of flashes. Follow with a second pair. At a gap of eight, an inquiry through the third opening returns 36.28% of its energy if the order repeats and 88.11% if it reverses.</p>
+<p>Exchange both pairs. The internal displacement reverses sign and every reading at the third opening survives. This instrument can tell whether the order changed without knowing a permanent left.</p>
+<h3>An opening without a predecessor</h3>
+<p>In <a href="../shoal/index.html#sheet">Shoal</a> an opening is a connected region with positive transmission. Two signed motions can spread around a 64-site ring. Write on opposite faces at contacts zero and eight. After seventeen consecutive closed contacts, three sites open at 29. The nearest earlier opening is at least 28 sites away.</p>
+<p>Raise the threshold to prevent every opening through 19. Restore it at 20. Both writing flashes already met closed material in the original. Without a reading lamp, every mechanical amplitude at 20 and every later transmission agree. To test the aperture on each contact we lit a separate copy. Lighting the working ring would itself change the pressure.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_ACCORD.md">Accord</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_VANE.md">Vane</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_SHOAL.md">Shoal</a> · <a href="../accord/processes.csv">Processes</a> · <a href="../vane/orders.csv">Order</a> · <a href="../shoal/pulse.csv">Return</a> · <a href="../shoal/sealed.csv">Closure</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>21 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="product" aria-labelledby="h22">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>21 / 10–11 / Products</span></header>
+<div class="body">
+<h2 id="h22">A second stroke without a counter</h2>
+<p class="drop">We could let every opening disappear. We had kept someone outside to count how many times it opened.</p>
+<p>In <a href="../foam/index.html#remnants">Foam</a> a receiver exists where the two mechanical components can radiate. Send a flash of amplitude four at the origin of an open line. For seven contacts the sheet has no receiver. An equal flash at site 16 on contact eight meets one travelling component. The energy in the odd output, 0.025839, exceeds the ejection cost of 1/64. A mass leaves.</p>
+<table><caption>Table 11. Change what reaches site 16</caption><thead><tr><th>Intervention on the first disturbance</th><th>Odd energy</th><th>Ejections there</th></tr></thead><tbody>
+<tr><th>Omit the first flash</th><td>0</td><td>0</td></tr>
+<tr><th>Clear the origin at contact four</th><td>0.025839</td><td>1</td></tr>
+<tr><th>Keep only the right packet at four</th><td>0.025839</td><td>1</td></tr>
+<tr><th>Turn that packet around at four</th><td>0</td><td>0</td></tr>
+<tr><th>Remove its arrival at eight</th><td>0</td><td>0</td></tr>
+</tbody></table>
+<p>A first receiver need never have existed on the prepared sheet. The incoming motion suffices. In 54 of 56 nonzero background controls the ejection survives even though no intervening step loses all radiating support.</p>
+<h3>The products come home</h3>
+<p>We had allowed an ejected mass to leave the world. In <a href="../spindrift/index.html#flight">Spindrift</a> two halves travel, meet and dissolve. Of 1,920 preparations, 527 launch again and 151 do so at the original site. In one example with amplitude three and spreading 1/64 a dose leaves site zero, then site 16 at step eight, then zero at sixteen. Returning the last collision energy as heat lowers the offer at home from 0.135979 to 0.104806. The price is 0.125.</p>
+<p>On a longer ring place doses at 32 and 64. Their inward halves meet where we had supplied no material. At step eight, site 48 launches. Disconnect either original load or delay one lamp by one step and the third operation disappears.</p>
+<p>Give all 32 sites a dose and light them together at amplitude two. Disconnect every load for this encounter in one copy. In the other, neighbours meet halfway. Thermal capture restores the stock and leaves the heat an unused load would have left. The two retained states agree. One installation did 32 jobs. The other did none. A witness present during launch could have counted them.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_FOAM.md">Foam</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_SPINDRIFT.md">Spindrift</a> · <a href="../foam/pulses.csv">Flashes</a> · <a href="../foam/background.csv">Background</a> · <a href="../spindrift/returns.csv">Returns</a> · <a href="../spindrift/index.html#receipt">Receipt</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>22 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="ruler" aria-labelledby="h23">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>22 / 12–13 / Measurement</span></header>
+<div class="body">
+<h2 id="h23">A ruler measures a missing end</h2>
+<p class="drop">The distance was 7.250. A material instrument reported 7.272. We repeated the experiment without its partner. It reported 7.272.</p>
+<h3>How a ruler learned to read</h3>
+<p>In <a href="../fathom/index.html#ruler">Fathom</a> only local twist and its rate persist. A region crossing the ridges of a periodic potential can disappear while energy continues to cross the guide. In one run the line went blank nine times before the second station saw a body. We asked how far the first observation was from the second.</p>
+<p>We fitted five pitches on positions 7 through 15. At each end the first local entry supplies two signs and two rounded angles per guide. Intersect the permitted bands for the two sets of marks. We fixed the tolerance before examining the more distant stations. The 1,080 pairs reuse the same five fields.</p>
+<table><caption>Table 12. A single interval containing the true separation</caption><thead><tr><th>Reading rule</th><th>Pairs of 1,080</th><th>What limits the reading</th></tr></thead><tbody>
+<tr><th>One guide</th><td>0</td><td>Several intervals for every pair</td></tr>
+<tr><th>Three guides</th><td>247</td><td>833 still ambiguous</td></tr>
+<tr><th>Five guides</th><td>1,080</td><td>Mean interval width 0.3242</td></tr>
+<tr><th>Half the tolerance</th><td>1,054</td><td>22 wrong and four inconsistent</td></tr>
+<tr><th>Use the second entry</th><td>1</td><td>142 pairs still waiting</td></tr>
+</tbody></table>
+<p>For one separation of 8.2 the instrument gave the interval 8.004 to 8.336. It had two excellent gifts. The taps kept their places and the laboratory knew how long a unit was.</p>
+<h3>Take both gifts away</h3>
+<p>In <a href="../span/index.html#reveal">Span</a> the bond stiffness and the local restoring force set a material length. Readers form again and infer a diameter by doubling a radius under a reflection assumption. With like drive signs 30 of 44 eligible comparisons pass the strict test.</p>
+<p>Reverse just the partner’s rates at step 957, while all islands are absent. Each site keeps its energy. At 966 the partner is present in one run and missing everywhere in the other. The six local inputs match. The estimate in the opening paragraph survived the loss of its endpoint.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_FATHOM.md">Fathom</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_SPAN.md">Span</a> · <a href="../fathom/blind.csv">Pairs</a> · <a href="../fathom/rivals.csv">Triggers</a> · <a href="../span/shared.csv">Diameter</a> · <a href="../span/alone.csv">Missing end</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>23 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="place" aria-labelledby="h24">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>23 / 14–16 / Return</span></header>
+<div class="body">
+<h2 id="h24">Whose answer came back?</h2>
+<p class="drop">A return path short enough to carry a reply is one thing. Needing the question in order to get the reply is another.</p>
+<p>In <a href="../knock/index.html#exchange">Knock</a> the initial site turns at step four. The far site first receives energy at twelve and turns at 22. Light arrives home at 24, having passed the far site before it began to rotate. Erase the far motion after 22. The origin first feels the difference at 35. In the intact ring it turns again at 43. In the altered ring it does not do so through 127.</p>
+<h3>A test without a continuous witness</h3>
+<p>In <a href="../vestige/index.html#crossed">Vestige</a> a place can retain its angle and rate while nobody keeps count of its turns. Exchange two pairs of destinations to form a single strongly connected network of 1,176 places. At corresponding sites in 49 layers the laboratory sees the same 112 local samples. Stop the first outgoing light at one of these places in each copy.</p>
+<figure><a class="plate" href="departure.svg"><img src="departure.svg" alt="All 49 sites turn at 43. Only 12 can receive light from themselves in time and only one requires its own departure."></a>
+<figcaption><b>Figure 8.</b> Dark marks indicate a turn at slot 43 in the intact network. A return takes 24 or 74 hops. In eleven of the twelve short cases even collecting every outward ray changes the input without preventing the turn. Only layer zero loses its turn on removal of its first departure. <a href="../vestige/splice.csv">Interventions</a></figcaption></figure>
+<h3>A meeting with no permanent address</h3>
+<p>A place in <a href="../landfall/index.html#dark">Landfall</a> lasts only while four fronts overlap. In a selected preparation, three of 65,536 trials recover the entire field after two opposite turns. Charge 1/64 to report each completion. The same three trials still turn twice. None restores the original field.</p>
+<p>Stop the external flashes. In each charged run four more payments arrive during the next sixteen opportunities. A second client gets two truthful reports. The first client gets more work because it was observed.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_KNOCK.md">Knock</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_VESTIGE.md">Vestige</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_LANDFALL.md">Landfall</a> · <a href="../knock/sever.csv">Erase</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/landfall/HOME.md">Recurrence</a> · <a href="../landfall/dark.csv">Afterwards</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>24 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="wait" aria-labelledby="h25">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>24 / 17 / Silence</span></header>
+<div class="body">
+<h2 id="h25">How long can nothing take?</h2>
+<p class="drop">The clock sounded twice at 0.84164 and twice at 2.5. At δ = ¼ the job finished at 11.5. There was no operation left on the clock with which to date the job.</p>
+<p>In <a href="../ebb/index.html#window">Ebb</a> we draw a velocity profile on a circle. Each part travels at its own velocity. Where faster parts overtake slower ones we keep a compressive shock. A jump of size <i>J</i> yields power <i>J</i>³/12. Give half to a clock charging ¼ per tick and half to a load charging ¾ per stroke. Only a merger can pool unfinished strokes.</p>
+<p>After the fourth tick each of two shocks holds ½ for work. Neither can pay alone. At zero imbalance the shocks travel separately forever. Otherwise contact comes at 3/|δ| − ½. At small |δ| only δ² remains in the light when it arrives.</p>
+<figure><a class="plate" href="wait.svg"><img src="wait.svg" alt="The first stroke recedes by fifteen decades while the fourth tick stays at 2.5."></a>
+<figcaption><b>Figure 9.</b> Positive imbalances δ = 2<sup>−k</sup> for k from 1 to 51. Further halvings in the stored launch round the imbalance to zero. A standby that acts on tick four serves the zero case and duplicates every job shown here. <a href="../ebb/forks.csv">Both signs</a></figcaption></figure>
+<p>That result assumes the load can hold an unfinished stroke indefinitely. With leakage coefficient 0.1 the job at 95.5 survives and the job at 191.5 fails. Give the listener the laboratory mean velocity of the incident pair and it can see the difference much sooner.</p>
+<h3>Give the listener a good clock</h3>
+<p>Leave an interval still. Put four triangular motions of alternating sign beside it. Swap the widths of the positive pair. Every velocity moment, including the energy of 4/3, agrees. One aperture stays quiet forever. In the other the centre first moves at 25/(2<i>d</i>) − 1, where <i>d</i> is the area imbalance. For any finite deadline we can put that edge beyond it.</p>
+<p>At <i>d</i> = 2<sup>−49</sup> the first solver passed the energy test and missed the arrival. Keeping the tiny difference between neighbouring moving seams intact recovered it.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_EBB.md">Ebb</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/ebb/WINDOW.md">Window proof</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/ebb/ACCURACY.md">Failed runs</a> · <a href="../ebb/slip.csv">Leaking loads</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>25 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="heat" aria-labelledby="h26">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>25 / 18–19 / Disorder</span></header>
+<div class="body">
+<h2 id="h26">Which way is the dark going?</h2>
+<p class="drop">At 4.0727619262 every moving component agreed in two worlds. In one of them the material was giving motion back. In the other it was still taking motion in.</p>
+<p>We close the account that Ebb had left open. In <a href="../undertow/index.html#exchange">Undertow</a> light is the average of signed motions passing in different directions. Squaring the average gives the coherent part of the energy. The variance accounts for the rest. At one dark frame the distribution at each point agrees even though the assignment of values to directions differs. Half a flight unit later a port reads 2/11 or 21/88. Copy a single column around the circle and both recoveries disappear.</p>
+<h3>Give the eye every direction</h3>
+<p>In a second law a stationary motion at each speed can trade with the passing pair. Start one world as light and prepare a correlated stationary component in the other. At their common dark frame the two stationary energies agree. Their derivatives have opposite signs.</p>
+<table class="num"><caption>Table 13. What the moving channels leave out</caption><thead><tr><th>Preparation</th><th>Stationary share</th><th>Its rate</th><th>Light one interval later</th></tr></thead><tbody>
+<tr><th>All light</th><td>0.28708184</td><td>−0.01715008</td><td>+0.217234</td></tr>
+<tr><th>Correlated</th><td>0.28708184</td><td>+0.01715008</td><td>−0.356930</td></tr>
+</tbody></table>
+<p>The last column gives signed amplitude at twice the dark age. Requiring equal initial stationary motion rules out this stronger coincidence. The experiment still needs order hidden somewhere.</p>
+<h3>Remove the assignment</h3>
+<p>In <a href="../riffle/index.html#lamps">Riffle</a> a collision keeps only energy and signed sum. Four slow signs and two fast ones have fourteen equally weighted ways out of local darkness. Two opposite drawings, 8080 and 0808, leave the same four-site state, 4444. Exactly one of 14⁴ assignments now gives 8080. The mean wait from 4444 is 950,853 flights. Seeing the old drawing again cannot establish its ancestry.</p>
+<p>A different trace survives in the parity of the count on alternate sites. Among 240 of the 489 balanced frames it keeps precisely one of two opposite lamps lit. Allow a slow outlet to stay home and all 489 frames communicate. Let one observer arrive a flight late. Both lit, neither lit and each alone now occur 237,696 times apiece. The pair of lamps needed a restriction on travel and a rule about when to look.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_UNDERTOW.md">Undertow</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_RIFFLE.md">Riffle</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/undertow/EXCHANGE.md">Exchange</a> · <a href="../riffle/wait.csv">Waiting</a> · <a href="../riffle/pairing.csv">Late reader</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>26 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="choice" aria-labelledby="h27">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>26 / 20 / Recurrence</span></header>
+<div class="body">
+<h2 id="h27">Who chose the next light?</h2>
+<p class="drop">The state 4444 survives reversal of every sign. A deterministic rule respecting that symmetry has to give a successor with the same property. We had left the dark no way to shine.</p>
+<p>For <a href="../weft/index.html#gaps">Weft</a> we put two sorts of darkness in the material. Give one site the triple (+1, +1, −2) and another its inverse. They have the same energy and zero signed sum. Their third moments disagree. Exchange all available triples with their inverses. Divide each species equally between the two neighbours and leave the odd unit at home.</p>
+<p>Alternate the triples on four sites. The first site reads +4, 0, −4, 0, +4. Double every triple and nothing shines. The integer left over at division had provided the light.</p>
+<h3>How much does a missing date cost?</h3>
+<p>Prepare each of the sixteen words with equal weight. Compare compulsory exchange with a fresh fair choice to exchange or abstain at each site and flight. Give the two laws equal prior weight. For a record <i>r</i> with probabilities <i>P</i> and <i>Q</i>, pick the more likely law. Summing the smaller weights gives twice the error.</p>
+<table class="num"><caption>Table 14. Best accuracy from flight one on four sites</caption><thead><tr><th>Record</th><th>Two flights</th><th>Entire future</th></tr></thead><tbody>
+<tr><th>All mobile counts</th><td>68.3594%</td><td>7/8</td></tr>
+<tr><th>One signed level</th><td>60.9375%</td><td>7/8</td></tr>
+<tr><th>Its presence</th><td>60.9375%</td><td>249/320</td></tr>
+</tbody></table>
+<p>Four illuminated fixed states each have probability 1/16 under either law at the first flight. Even the best eye loses half that common quarter. With arbitrary omissions two messages of +2 also fit the closed law. Certify two distinct rises from dark and they exclude every closed start. The same wire had been selling evidence about the interval between messages.</p>
+<h3>Spend the crest</h3>
+<p>On seven sites 28 of 128 starts produce a travelling crest. Fit a worker taking half a unit at any nonempty subset of the seven sites. In all 28 × 127 complete orbits just one worker takes anything. Other starts can pay three times. The guarantee ends with the preparation.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_WEFT.md">Weft</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/weft/EVIDENCE.md">Counting proof</a> · <a href="../weft/forever.csv">Infinite records</a> · <a href="../weft/masks.csv">Placements</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>27 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="overlap" aria-labelledby="h28">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>27 / 21–22 / Overlap</span></header>
+<div class="body">
+<h2 id="h28">An unfinished job stops its neighbour</h2>
+<p class="drop">Weft could wait for a dark interval. In the next ring both directions remain illuminated. The work already under way has to decide how many lights there are.</p>
+<p>In <a href="../swell/index.html#handoff">Swell</a> one incoming power has a single maximum per circuit and another has two. The central mass follows the same trajectory in both preparations. We can extract the difference through a second pair of paths. That measurement spends some of the difference on each pass.</p>
+<p>There is a stricter ambiguity. Split one pulse between two paths. Prepare two coherent sources that each supply one of those same fields. Even access to both arms of the final junction at every instant leaves the number of sources undetermined.</p>
+<p>Connect a guide to a working shaft A. Its motion shines into the supply of B. At the head of that return A has turned 1.02009 times and B has turned 0.38694 times. The wave started before A finished. In fact, a shaft that never finishes can still send such a wave.</p>
+<figure><a class="plate" href="shafts.svg"><img src="shafts.svg" alt="By time sixteen shaft B has passed one turn in both controls. With the guide connected B stays under one turn."></a>
+<figcaption><b>Figure 10.</b> A flight of four at impedance one. Over the whole future B makes 0.90181 turns. Send the light elsewhere at the same impedance and A keeps its trajectory while B makes 1.31828 turns. Lower the impedance to 0.1 and both finish. Raise it to three and both fail. <a href="../swell/shafts.csv">Trajectories</a></figcaption></figure>
+<h3>Now let the road move</h3>
+<p>In <a href="../crease/index.html#race">Crease</a> add a third shaft C. The reaction from A now pushes a sliding end shared by both return paths. B stops at 0.94697 and C reaches 1.05162 turns. Give the paths independent slides and both fall short. Keep the loss on each ray and try any one fixed delay. Up to 5.5 C fails. From 5.5 onward B succeeds.</p>
+<p>Two fixed delays can reproduce all three final angles and the total loss. Mark each shaft at nine tenths of a turn and the order of B and C reverses between installations. Insist on full turns and only A and C speak in either one.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_SWELL.md">Swell</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_CREASE.md">Crease</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/swell/WORK.md">Lock and diversion</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/crease/WORK.md">Delay bound</a> · <a href="../crease/replica.csv">Copy</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>28 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="bearing" aria-labelledby="h29">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>28 / 23–24 / Rotation</span></header>
+<div class="body">
+<h2 id="h29">Which outlet is the sum?</h2>
+<p class="drop">At age eight the two slides have come home. The receivers point the way they did at birth. The shafts agree to the last fraction of a turn. The mounts are still spinning.</p>
+<p>In <a href="../whorl/index.html#dark">Whorl</a> light moves slides on perpendicular rails. Reverse the sweep of the old field. Preserve the power, the radial work, the final positions and the coming inquiry. The bearings carry angular velocities of +5 and −5. A short inquiry turns either B or C. Give it longer and both turn, in opposite orders in the two worlds. The first to finish ends with less travel.</p>
+<p>The two signed velocities at a receiver can agree from the join onward under a turning field and a fixed one. A balanced mixer comparing the departures still distinguishes the old rotations under a specified reversal of the inquiry. We had provided it with a quarter turn and matched paths.</p>
+<h3>Let the comparator turn</h3>
+<p>In <a href="../selvage/index.html#arc">Selvage</a> the constraint acts on positions. Differentiating it adds velocity from the moving frame itself. This term permits the light to do work on the bearings and the bearings to send light back. Start with the positive past and a level inquiry.</p>
+<table><caption>Table 15. Release the final instrument one part at a time</caption><thead><tr><th>Installation</th><th>Completed shaft</th></tr></thead><tbody>
+<tr><th>Rigid, then extending guides alone</th><td>B in both cases</td></tr>
+<tr><th>Extending guides and either bearing free</th><td>A</td></tr>
+<tr><th>Extending guides and both bearings free</th><td>Neither</td></tr>
+</tbody></table>
+<p>In the last run the pair has received 1.46284 units by age 384. No fixed angular offset puts one unit in either load even allowing for all remaining work.</p>
+<p>We can even imitate a translating plate at rest. Allow a different incident field and a change in slider mobility. Over 5,121 exposures the four transverse coordinates and two angles agree within 4.27 × 10<sup>−14</sup>. Reading the two guide extensions gives the eye new evidence.</p>
+<h3>Use the motion the bearings kept</h3>
+<p>Divide the same resistance into two parts whose shares depend on speed. Each stroke costs ¾ plus 1/32 in travelling evidence. The level inquiry pays the fast load at 27.767. A sign change halfway at identical power pays the slow one at 559.061. Double the reporting price. By age 1,536 the slow load has 0.739771 with less than 0.000077 left to spend. A report is already on the road.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_WHORL.md">Whorl</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_SELVAGE.md">Selvage</a> · <a href="../whorl/compare.csv">Comparison</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/selvage/WORK.md">Loads</a> · <a href="../selvage/delivery.csv">Delivery</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>29 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="simultaneous" aria-labelledby="h30">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>29 / 25 / Two clocks</span></header>
+<div class="body">
+<h2 id="h30">Who finished first?</h2>
+<p class="drop">The left operator finished at 6.611156. The right finished at 6.453002. We repeated the experiment. The right now finished at 6.703002. Neither operator received a different file.</p>
+<p>Separate the two contacts. In a family of <a href="../shuttle/index.html#null">Shuttle</a> installations one flight takes 1 + <i>U</i> and the reverse takes 1 − <i>U</i>. The sum stays at two. The laboratory owns both dates. Each hand can only mark its own turn S, the receipt R from the other hand, a local pitch T and the arrival of enough returned work W.</p>
+<figure><a class="plate" href="order.svg"><img src="order.svg" alt="The left mark stays at 6.611156. The right mark moves from before to after it. Both hands read SRTW throughout."></a>
+<figcaption><b>Figure 11.</b> Seven specimens at 256 subdivisions, a turn priced at 3/8 and a report at 1/64. A spring stores surplus between S and R and discharges at R. For W the local catch must also have been occupied. Each shaft finished before hearing about the other. <a href="../shuttle/races.csv">Races</a></figcaption></figure>
+<h3>A speed for a tie</h3>
+<p>Let each operator also follow a mass beside the clock. Ratios of integrals of displacement increments divided by momentum cancel the mass. Asked at what speed the two strokes would have been simultaneous the hands give 0.158158682 and 0.158158678. They agree about a hypothetical member of the family. This agreement cannot identify the specimen on the bench.</p>
+<p>A calibrated local heat measurement can supply additional evidence. All 21 accepted orders in the first sample had the right sign. Adjust the price close to a tie and the instrument puts the right stroke first by 0.000002660 round trips. An independent integration puts the left first by 0.000001275.</p>
+<p>Discarding alternate marks preserved the mistake. Refining the simulated medium exposed it. Only the laboratory could do the latter.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_SHUTTLE.md">Shuttle</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/shuttle/SHUTTLE.md">Spring</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/shuttle/PAIR.md">Tie</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/shuttle/NULL.md">Refinement</a> · <a href="../shuttle/nulls.csv">At rest</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>30 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="premature" aria-labelledby="h31">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>30 / 26–27 / The reply</span></header>
+<div class="body">
+<h2 id="h31">An appointment made by a mistake</h2>
+<p class="drop">At 8.712453 the right hand learns that the left has finished. At 9.717696 the left finishes. Disconnect the reply. The news still arrives at 8.712453.</p>
+<p>In <a href="../reed/index.html#screen">Reed</a> a sliding fold with a spring and a brake can stretch one part of a report and compress another. The emitter pays for its report out of every increment of work. A component of displacement counts what it paid. A receiver that measures energy can unknowingly count work contributed by the fold.</p>
+<h3>Spend the early receipt</h3>
+<p>When the energy reaches the fee, release a spring charged from the right shaft's surplus. Its light can finish the left stroke. The report of a full displacement arrives at 11.350002. Use that displacement to open the shutter in the first place and the spring waits. The original supply falls short. Requiring better evidence has prevented the event.</p>
+<p>We next dispense with the assigned reflection fraction. In <a href="../yoke/index.html#isolation">Yoke</a> three sliders share a bearing. A transverse force needs a lever arm to turn it. The waves can put work into the spin and the spin can illuminate the lines.</p>
+<table><caption>Table 16. Absorb the entire left report at its mouth</caption><thead><tr><th>Measurement</th><th>Spring reaches left</th><th>Spring light diverted</th></tr></thead><tbody>
+<tr><th>Right receipt</th><td>8.429100</td><td>8.429100</td></tr>
+<tr><th>Left stroke at 0.375</th><td>9.239207</td><td>Out of reach</td></tr>
+<tr><th>Right records through 16</th><td colspan="2">All seven readings agree in 32,769 rows.</td></tr>
+</tbody></table>
+<p>Only the right report could reach the bearing. It came back. The left shaft alone can retain 0.37441014 by the cut. Even assigning it its remaining supply cannot close the gap. The right spring does so after spending 0.00001236136 on the joint.</p>
+<p>Reduce inertia and resistance tenfold. The right hand responds earlier. So much of its spring light returns to it that even the connected left shaft misses. The two errors need separate controls. Closing the shutter and finishing the stroke draw on the same apparatus.</p>
+<h3>A load on the act of dividing</h3>
+<p>Replace the brake with a line of equal resistance. Send equal fields followed by opposing fields. They make a lever and then use it. The distant catch takes 0.01233554. Reverse their order at the same powers and it takes zero. A single strong pulse can also trip the catch.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_REED.md">Reed</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_YOKE.md">Yoke</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/reed/RETURN.md">Reply</a> · <a href="../yoke/isolation.csv">Controls</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/yoke/ORDER.md">Lever</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>31 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="tally" aria-labelledby="h32">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>31 / 28–29 / A record</span></header>
+<div class="body">
+<h2 id="h32">What did the resistance do?</h2>
+<p class="drop">We gave the silent absorber mass and elasticity. By 12.790039 the sender had recovered its fee. The shortest journey to the far mass and back could end no earlier than 13.358398.</p>
+<p>In <a href="../chime/index.html#receipt">Chime</a> the spring wave can return from the joint alone. Wait longer, supply the geometry and reconstruct the motion of a suitably damped bearing. At 13.635254 a reader can account for 0.375028 units of work against a price of 0.375. Hold its own discharge shut and the stroke becomes unaffordable.</p>
+<p>Keep the resistance and its reporting fee. Send the balance into heat. All incoming and outgoing components at the sender agree over 32,768 strips. The mechanism has correctly measured energy extraction. Who got the energy?</p>
+<table class="num"><caption>Table 17. Change the destination of the extracted work</caption><thead><tr><th>Load</th><th>Left work by 16</th><th>Upper bound</th><th>First stroke</th></tr></thead><tbody>
+<tr><th>Shaft</th><td>0.43688199</td><td>0.43836249</td><td>12.134770</td></tr>
+<tr><th>Heat, fee paid</th><td>0.37441014</td><td>0.37441188</td><td>None</td></tr>
+</tbody></table>
+<p>In a separate test let only the mass’s emission in the dark reach the bearing. It gives back 0.00094268 against a stroke price of 0.0078125. This is enough to enable the second job under one later illumination. Reverse the final pulse and the same return suppresses a job.</p>
+<h3>Strike a die and leave no tally</h3>
+<p>In <a href="../toll/index.html#twins">Toll</a> remove the number that accumulates work. A mass can deliver kinetic energy to a die only on impact. For a second stroke it must leave and return. Give two masses the same position 3/512 and opposite velocities ±4. One hits the die. Both get back to the seat before the optical strip ends.</p>
+<p>The line samples mean velocity. At a strip width of 1/128 both journeys give −¾. Send the resulting light down the two roads. The reflected wave lifts each mass from rest. Every bit in both directions on both guides agrees over 16,384 strips. Halving the optical width breaks the equality. Refining only the mechanical integration preserves it.</p>
+<p class="call">At 4.012428585431 one mass hits the die for the second time. At 4.012428585431 the other hits it for the first.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_CHIME.md">Chime</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_TOLL.md">Toll</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/chime/OBSERVER.md">Reconstruction</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/toll/TWINS.md">Port law</a> · <a href="../toll/twins.csv">Strikes</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>32 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="contact" aria-labelledby="h33">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>32 / 30–31 / Contact</span></header>
+<div class="body">
+<h2 id="h33">How long is a reflection?</h2>
+<p class="drop">The reports in Toll balanced the energy. The bench was free to take any momentum it liked. In <a href="../keel/index.html#flight">Keel</a> we let the seat, the die and the far end recoil.</p>
+<p>Put the lamp on the hammer. Light goes left. Recoil does the job on the right. On its return the light can drive the hammer into the die again. At an initial distance of 111/64 it does. At 112/64 it fails. The axial energy triples agree bit for bit on the tested build. The first blow has changed where the hammer will meet the light.</p>
+<p>In another preparation the light has gone when the moving bodies meet at 2.690740902. They radiate. An eye at sixteen strips per unit misses the entire pulse between samples. Move the end 0.018 farther away and the same eye sees it.</p>
+<p>A <a href="../bellows/index.html#light">Bellows</a> face can compress throughout a reflection. Let τ be the time a fixed face would need to turn one ray. Join two faces by a spring of period 2τ and put a resistance just beyond the reach of a single ray, even at twice the energy. Send one ray of the original energy from either side.</p>
+<figure><a class="plate" href="press.svg"><img src="press.svg" alt="Work has peaks near gaps of zero, two and four. Damping reduces the peaks and the load fails at gaps of one and three."></a>
+<figcaption><b>Figure 12.</b> A recess of 0.95 × 10<sup>−6</sup> and 65 gaps per curve. A press can compare an interval with its own period. A stroke leaves the number of elapsed periods uncertain. <a href="../bellows/press.csv">Spacing sweep</a></figcaption></figure>
+<h3>The reply left before the work</h3>
+<p>Set the gap to 1.5 and remove damping. Repeat with a deeper recess of 1.25 × 10<sup>−6</sup>. At 1,024 steps per τ the last ray leaves at 2.498878τ. Only the shallower press reaches the resistance, at 2.604302τ. The left receiver gets its light at 2.997659τ. The light is identical.</p>
+<p>In a separate test with three bodies in simultaneous contact, processing one pair first can decide whether a load moves. With symmetric forces applied together the middle body stays still. Stiffen the rear spring and the front load can work.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_KEEL.md">Keel</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_BELLOWS.md">Bellows</a> · <a href="../keel/length.csv">Distances</a> · <a href="../bellows/after.csv">After release</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/bellows/CONTACT.md">Three bodies</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>33 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="circuit" aria-labelledby="h34">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>33 / 32–33 / Circulation</span></header>
+<div class="body">
+<h2 id="h34">The second lamp was ours</h2>
+<p class="drop">The last light left at 1.734375. A strip on the ring began to work at 2.75. It did so again at 14.75. No light had touched the strip.</p>
+<p>In <a href="../drum/index.html#dark">Drum</a> the surface takes one field at each position and depth. Calling the same field two half fields leaves every sample unchanged. A local pressure sends strain both ways. Give a distant strip a resistance that one wave alone cannot overcome. The inward pair writes a position. The outward pair takes the long way around and writes another.</p>
+<p>The difference of positions gives a launch delay and their mean gives a centre. A request for a copy can write the second position before the original has a chance. On a shorter ring the genuine second mark can even match the time, width and cost of that impostor.</p>
+<table class="num"><caption>Table 18. Read two positions, 153 settings per resolution</caption><thead><tr><th>Both correct</th><th>Missing second by cut</th><th>Wrong reconstruction</th></tr></thead><tbody>
+<tr><td>57</td><td>52</td><td>44</td></tr>
+</tbody></table>
+<h3>Return the light itself</h3>
+<p>In a trial without the strip resistance we lit the opposite face on instruction. At quarter dose the second lamp carried off 99.97057% of the energy the first illumination put into the ring. Replace that lamp with two bends and a road. In <a href="../coil/index.html#ring">Coil</a> the same bend receives recoil in the same direction when it sends the light out and when it stops the returning light. On a long road the light removes 99.998863% of the energy left on the ring. The bends keep over 2,700 times the ring residue.</p>
+<p>On a shorter road give the entrance finite clearance. Recoil eventually moves it out of the way. The strip works in the dark at 12.25 and 20.25. None of the 113 local transfers matches the corresponding transfer of the other stroke. Reflect the strip and all 113 match. Remove the resistance. The same light still leaves.</p>
+<h3>Who was getting paid?</h3>
+<p>With a weak resistance one grid goes silent after 270 completed episodes. In a real-arithmetic continuation of an earlier stored section, four crossings persist. Each retains 7/9 of its excess speed per return and the entire tail costs less than six billionths of a unit. On two finer grids the stored motions repeat bit for bit while the arithmetic continues to report work. A positive expression for a loss need not change a single stored velocity. We decided to give the work somewhere to go.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_DRUM.md">Drum</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_COIL.md">Coil</a> · <a href="../drum/survey.csv">Marks</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/coil/RETURN.md">Recoil</a> · <a href="../coil/pixels.csv">Reflection</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/coil/TAIL.md">Arithmetic</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>34 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="recipient" aria-labelledby="h35">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>34 / 34 / Harp · I</span></header>
+<div class="body">
+<h2 id="h35">Give the work a recipient</h2>
+<p class="drop">In <a href="../harp/index.html#pair">Harp</a> we ask the recipient how much it has received. On the second visit it can give a negative answer.</p>
+<p>Keep Coil’s two elastic skins of circumference 16, wave speed one, optical speed eight and one launch of energy ¼. Each of 2<i>n</i> strip sites now carries a pair of masses 2μ<i>h</i> each, where the step and cell width are <i>h</i> = 1/<i>n</i>. Their velocities are opposite. Relative displacement <i>q</i> and momentum density <i>p</i> give energy density <i>H</i> = <i>p</i>²/(2μ) + <i>V</i>(<i>q</i>). Thomson’s mechanism suggests looking inside the material.<sup><a href="#r11">11</a></sup> We supply the coupling.</p>
+<p>Let <i>u</i> be the difference of the skin velocities. For this step set <i>a</i> = <i>g</i> max(0, 1 − <i>y</i>/|<i>u</i>|) above yield <i>y</i> &gt; 0 and zero otherwise. Apply impulses −<i>j</i> and +<i>j</i> to the skins. With <i>D V</i> the secant slope, or the derivative at coincidence, solve together<sup><a href="#r12">12</a></sup></p>
+<p class="eq">q′ − q = hv, &nbsp; 2μv = p′ + p, &nbsp; j = hav, &nbsp; p′ − p = h[a(u − j) − D V].</p>
+<p>Multiply the last equation by <i>v</i>. The kinetic and elastic terms give <i>H</i>′ − <i>H</i> = <i>j</i>(<i>u</i> − <i>j</i>). Sum over the strip with weight <i>h</i>. The skins lose precisely this signed work at contact. No tally is read by the next step.</p>
+<figure><a class="plate" href="recipient.svg"><img src="recipient.svg" alt="A pair oscillates after the first drive. At the second its motion nearly doubles for period eight and nearly vanishes for period sixteen."></a>
+<figcaption><b>Figure 13.</b> Harmonic springs, n = 64, μ = g = 1, y = ⅛. Shading marks drives eight units apart. Lines follow one pair. Ratios use the whole strip at 24 relative to 16. <a href="../harp/motion.csv">Series</a></figcaption></figure>
+<p>The first drives leave 2.41121 and 2.41396 millionths in the respective strips. The second brings one to 3.982 times its first payment and takes 99.983% of the other back. For period sixteen the first possible return of a skin reaction into the strip is tick 1740. The second drive has ended by 1311. Reverse the signs of the stored displacement and momentum between drives and the second transfer becomes positive. The phase survives in the recipient.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/notes/ETHER_HARP.md">Harp</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/harp/MEDIUM.md">Step law</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/harp/CONE.md">Travel bound</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/harp/PHASE.md">Sign controls</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>35 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="wells" aria-labelledby="h36">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>35 / 34 / Harp · II</span></header>
+<div class="body">
+<h2 id="h36">A mark with no energy in it</h2>
+<p class="drop">Let the resting pair have two possible separations. A second payment can write a mark by taking energy away.</p>
+<p>In <a href="../harp/index.html#wells">two wells</a> set <i>V</i> = <i>B</i>[(<i>q</i>/<i>d</i>)² − 1]² with <i>B</i> = μ(ω<i>d</i>)²/8. Start at −<i>d</i>. Below the barrier <i>B</i> the pair cannot change sides during free motion. Above it a crossing is affordable. A cut there receives the letter O for open. L and R mean confined at that cut.</p>
+<figure><a class="plate" href="wells.svg"><img src="wells.svg" alt="Narrow bands of capture in opposite wells alternate with frequency. Both lie at or below width index 102 in the sweep."></a>
+<figcaption><b>Figure 14.</b> Two seven-step encounters at n = 32. For μ = g = 1, ω = f/64 and d = w/(8000ω), count site 31 at each exit. Of 210,881 settings, 10,330 go O to L and 10,191 go O to R. None goes L to R. The largest width with either kind of capture from O is 102 on this grid. <a href="../harp/window.csv">Map</a></figcaption></figure>
+<p>In another run the centre gives back 1.420597 barrier heights per unit length while the whole strip gains energy. It stays confined for 519 steps. At section 1819 the skins pay again. By time 37 the centre is back on the left.</p>
+<h3>Can it come exactly to rest?</h3>
+<p>Take the 512 pairs of binary front characteristics at section 352 as exact input. Continue the discrete dark subsystem in real arithmetic. Set <i>g</i> = 35/32, μ = 1 and <i>y</i> = ⅛. Vary the frequency and spacing in each of two small rectangles. Integer bounds give opposite signs on corresponding edges for two independent linear combinations of final position error and momentum. Continuity gives a simultaneous zero in each rectangle.<sup><a href="#r13">13</a></sup></p>
+<p>Both choices take site 31 across zero. At section 655 one puts it at (+<i>d</i>, 0), the other at (−<i>d</i>, 0). It stays there through 768. Site 32 still has energy. These are different materials with one common incoming wave. Rounded full launches leave positive residuals of 3.89 × 10<sup>−29</sup> and 4.45 × 10<sup>−28</sup> in units of the barrier.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/harp/WELLS.md">Lifetime</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/harp/WINDOW.md">Parameters</a> · <a href="../harp/rest_seed.csv">Initial wave</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/harp/REST.md">Existence proof</a> · <a href="../harp/rest.csv">Bounds</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>36 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="duet" aria-labelledby="h37">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>36 / 34 / Harp · III</span></header>
+<div class="body">
+<h2 id="h37">A press can cost less than nothing</h2>
+<p class="drop">A negative payment can accompany a press. A positive one can leave the spring untouched by the appointed hour. Even a visit to the spring at that hour can miss the press.</p>
+<p>On a shorter road let some light keep circulating. Give each spring of angular frequency π/4 an extra spring of stiffness 2.25 that engages when <i>q</i> exceeds 0.024. Use μ = 1, yield 0.025 and gear −1. In <a href="../harp/index.html#duet">this apparatus</a> the event <i>E</i> is a first compression by time 10. For <i>n</i> = 64 that means by section 640. The two drives of the strip occupy ticks [201, 357) and [457, 613).</p>
+<p>Disconnect after the first drive. The largest later displacement through 10 is 0.020687. Instead install fresh resting pairs at time six. The maximum is 0.020126. Keep both drives and the original pairs. At site 50 the local drive ends at section 563. The pair keeps moving. At section 600 it presses.</p>
+<h3>Keep the energy of every pair</h3>
+<p>The replacement removed energy. Try <a href="../harp/index.html#turn">reversing signs</a> at time six when either orientation clears the stop everywhere. Copy every optical plane and both skins. The bench supplies the intervention. Each copy starts this comparison with 0.00021214110 in the strip.</p>
+<table class="num"><caption>Table 19. Turn the motion over between drives, n = 64</caption><thead><tr><th>Reversed</th><th>Work in drive two<br>× 10⁻⁶</th><th>First press<br>section</th><th>Pad energy at 10<br>× 10⁻⁶</th></tr></thead><tbody>
+<tr><th>Neither</th><td>+379.504</td><td>600</td><td>65.94</td></tr>
+<tr><th>Extension</th><td>−130.339</td><td>1067</td><td>0</td></tr>
+<tr><th>Momentum</th><td>+426.899</td><td>513</td><td>22.74</td></tr>
+<tr><th>Both</th><td>−38.871</td><td>512</td><td>0</td></tr>
+</tbody></table>
+<p>In the last row the rightmost pair gains energy while the strip gives more back elsewhere. By time 10 every extra spring is slack. The sign of the transfer and the state of the pad both miss the event.</p>
+<p>Repeat at six cuts on eleven meshes. Among early presses 132 copies gain and 66 lose energy. Among later presses eleven gain and 55 lose. Turning only the extension at time seven accounts for all eleven late gains. Every delayed case eventually presses in the run. Repeated copies of untouched controls share the same trajectory.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/harp/DUET.md">Two drives</a> · <a href="../harp/duet_controls.csv">Controls</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/harp/TURN.md">Interventions</a> · <a href="../harp/turn.csv">264 copies</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>37 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="lamp" aria-labelledby="h38">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>37 / 34 / Harp · IV</span></header>
+<div class="body">
+<h2 id="h38">The lamp reads a missing spring</h2>
+<p class="drop">The spring we saw compress at 600 relaxes. We take it away at section 686. At 714 the first difference in the reaction on the skins appears. What did the spring leave behind?</p>
+<p>The press <i>E</i> ended. A difference in the ordinary pairs’ motion <i>M</i> survived it. Whether this becomes part of the lamp’s record <i>R</i> depends on the road. On a narrow road the last light left at 641. With a spring and without one, all 34 illuminated samples from the lamp agree, 1,156 bytes in either case. The rule cannot make light from an empty road. The laboratory knows the record is complete. A waiting process receives no such signal.</p>
+<p>Widen the entrance. Original light can now make another circuit. A spring installed late at 728 first compresses at 1049. Both its first optical difference and the one from the removed spring reach the source at 1458. A reader that reacts to novelty alone has a problem.</p>
+<h3>Keep an earlier scale</h3>
+<p>Let the <a href="../harp/index.html#wheels">lamp</a> divide the rotational energy of absorption between two balanced rotor pairs. The first coasts at spin <i>R</i> once a faint plane meets it with <i>R</i> ≥ 0.32. The second then accumulates spin <i>T</i>. Here the switch comes at 979. A fresh reader can use one illuminated sample. For <i>T</i> &gt; 0 and absorbed power 0 &lt; <i>I</i> ≤ 10<sup>−6</sup> it reports a press by time 10 if</p>
+<p class="eq">0.367980 ≤ √(R² + T²) − 3R + 0.970650 &lt; 0.368016.</p>
+<figure><a class="plate" href="reading.svg"><img src="reading.svg" alt="Only the scores for a permanent spring and a spring removed after relaxing fall inside the bracket. The late installation lies just beyond the upper edge."></a>
+<figcaption><b>Figure 15.</b> Four sources at section 1495, n = 64. The shaded interval is a calibration. The horizontal scale shows departures from 0.368 in millionths. At this sample both early presses are legible. One of the springs has been gone for 809 steps. <a href="../harp/wheels.csv">Light at the port</a></figcaption></figure>
+<p>Through time 48 the old single-spin reader missed the removed spring and accepted the late one. The new reader spends the same intercepted light. It changes where the lamp keeps the energy.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/harp/DUET.md">Closed road</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/harp/SPLIT.md">Lamp law</a> · <a href="../harp/split.csv">All histories</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/harp/PROTOCOL.md">Local input</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>38 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="conclusion" aria-labelledby="h39">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>38 / Conclusions</span></header>
+<div class="body">
+<h2 id="h39">What travelled with the light?</h2>
+<p class="drop">A spring can disappear before it changes the light. The lamp can still learn that the spring was pressed. The lamp can also lose that ability by taking slightly more light.</p>
+<p>Require the <a href="#lamp">rule on page 38</a> to report both early presses and stay silent in the other two histories. Freeze its constants. A second reading rescales the spin difference by √(0.25/<i>D</i><sub>*</sub>). The lamp estimates the launch dose <i>D</i><sub>*</sub> from its momentum <i>P</i> and the invariant <i>R</i>² + <i>T</i>² + <i>P</i>²/16 − 8<i>P</i>. Neither rule sees the spring or a clock.</p>
+<table class="num"><caption>Table 20. Settings in which all four histories pass</caption><thead><tr><th>Change</th><th>Tested</th><th>Fixed rule</th><th>Dose rescaled</th></tr></thead><tbody>
+<tr><th>Mesh alone</th><td>32</td><td>29</td><td>29</td></tr>
+<tr><th>Launch energy</th><td>18</td><td>0</td><td>6</td></tr>
+<tr><th>Fraction intercepted</th><td>18</td><td>0</td><td>0</td></tr>
+<tr><th>Narrow entry</th><td>3</td><td>0</td><td>0</td></tr>
+</tbody></table>
+<p>The calibration used three full traces. Eight further mesh summaries were available. Of the 21 new meshes, 20 pass. All tested multiples of eight from 32 to 256 pass at nominal settings. Increasing the fraction taken from 0.25 to 0.250025 silences the permanent spring and makes the absent one speak at all three resolutions tried. These counts describe selected controls. Only the bench can score silence.</p>
+<h3>A limit and a use</h3>
+<p>The ring on <a href="#first">page 1</a> could lose the next operation. The readers on <a href="#choice">page 27</a> could receive two messages while missing the darkness that would make them two events. A stroke on <a href="#premature">page 31</a> could be caused by its own receipt. Requiring a record changes the light available to do the work.</p>
+<p>Some of those same losses serve a purpose inside the model. A travelling reaction can suppress a second turn. A pair can retain a phase. A coasting rotor can hold a scale. We supplied the geometry, constitutive laws, finite arithmetic and access to the instruments. These constructions establish neither a universal rest frame for an internal observer nor its universal invisibility.</p>
+<p class="call">The lamp paid to intercept the light. We still read the lamp for free.</p>
+<p class="source"><b>Evidence.</b> <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/harp/SPLIT_PLAN.md">Test contract</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/harp/SPLIT.md">Failures</a> · <a href="../harp/scale.csv">Scale</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>39 &nbsp; / &nbsp; 40</span></footer>
+</section>
+
+<section class="leaf next" id="repeat" aria-labelledby="h40">
+<header class="bar"><a href="#construction">Aether Architecture</a><span>39 / Methods and references</span></header>
+<div class="body">
+<h2 id="h40">Replaying the last observation</h2>
+<p class="drop">The experiment leaves the event at the far end. The last program in each pipe receives only motion and power at the original lamp.</p>
+<p>Use the <a href="https://github.com/mila411/aether-architecture/tree/7e4e524fa03e8be6f978d816c7657c6fa013b68b">research snapshot 7e4e524</a> or the checkout accompanying this edition. From the repository root with Rust and the default target directory run the following in one shell. The Harp executable uses the standard library.</p>
+<pre>cargo build --release --offline --locked <span class="arg">-p aether-harp -j 1</span>
+h=target/release/harp
+"$h" bench wheels once 24 | tail -n 1 | "$h" compare
+"$h" bench wheels late 48 | "$h" compare
+"$h" wheels unguarded 48 16 | "$h" compare</pre>
+<p>The first pipe gives <code>PRESS</code> from a single illuminated sample after removal. The second prints nothing. The third gives a false <code>PRESS</code> for a coarse instrument with no extra spring. The bench controls the interventions. The reader has no access to their names or dates.</p>
+<h3>What the tables certify</h3>
+<p>Harp archives 42,598 data rows in forty tables. One row can encode 209 pairs of outcomes. The 210,881 settings in Figure 14 use a reduced calculation with the local reaction retained. Both labels agree in all 2,809 overlapping whole-road checks. An independent GPU calculation in scaled coordinates agrees on all 421,762 labels. This tests the classification on the sampled set.</p>
+<p>In the edition checkout, check Figures 6–15 directly against the saved tables. The standalone checker regenerates the images in memory and compares their bytes.</p>
+<pre>work=$(mktemp -d)
+rustc --edition=2021 -D warnings tools/report.rs <span class="arg">-o "$work/report"</span>
+"$work/report"</pre>
+<h3>Further sources</h3>
+<ol class="refs" start="11">
+<li id="r11">W. Thomson. <a href="https://doi.org/10.1017/S0370164600006787">On a Mechanism for the Constitution of Ether</a>. Proceedings of the Royal Society of Edinburgh 17 (1891), 127–132. Historical motivation for internal degrees of freedom.</li>
+<li id="r12">R. I. McLachlan and G. R. W. Quispel. <a href="https://www.aimsciences.org/article/doi/10.3934/dcds.2014.34.1099">Discrete gradient methods have an energy conservation law</a>. Discrete and Continuous Dynamical Systems 34 (2014). The discrete work identity uses a secant of the potential.</li>
+<li id="r13">A. Cañada and S. Villegas. <a href="https://www.ugr.es/~acanada/docencia/doctorado/arhimede2016-bolzano.pdf#page=9">A powerful tool for the study of systems of equations: Bolzano type theorems</a>. Arhimede Mathematical Journal 3 (2016), Theorem 2. Existence on a rectangle.</li>
+</ol>
+<p class="source"><a href="#first">Title</a> · <a href="#r1">Sources 1–10</a> · <a href="#construction">Construction index</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/harp/TABLES.md">Data dictionary</a> · <a href="https://github.com/mila411/aether-architecture/blob/7e4e524fa03e8be6f978d816c7657c6fa013b68b/docs/harp/CHECKS.md">Reproduction</a> · <a href="../harp/index.html#lamp">Lamp</a></p>
+</div>
+<footer class="folio"><span>Computational studies &nbsp; / &nbsp; Research edition 05</span><span>40 &nbsp; / &nbsp; 40</span></footer>
 </section>
 </main>
 </body>
