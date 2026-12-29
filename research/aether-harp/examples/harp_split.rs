@@ -20,6 +20,8 @@ fn set(t: &mut usize, k: usize, condition: bool) {
 #[derive(Default, Clone, Copy)]
 struct Test {
     trip: usize,
+    accepted: Wheels,
+    power: f64,
     best: usize,
     state: Wheels,
     intensity: f64,
@@ -36,14 +38,25 @@ impl Test {
                 self.distance = margin;
             }
         }
-        set(&mut self.trip, k, w.accepts(flux, level).unwrap());
+        if self.trip == 0 && w.accepts(flux, level).unwrap() {
+            self.trip = k;
+            self.accepted = w;
+            self.power = flux;
+        }
     }
     fn save(&self, table: &mut String) {
+        let e = self.accepted;
+        write!(
+            table,
+            ",{},{:.16e},{:.16e},{:.16e},{:.16e}",
+            self.trip, e.axial, e.reference, e.moving, self.power
+        )
+        .unwrap();
         let a = self.state;
         write!(
             table,
-            ",{},{},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e}",
-            self.trip, self.best, a.axial, a.reference, a.moving, self.intensity, self.distance
+            ",{},{:.16e},{:.16e},{:.16e},{:.16e},{:.16e}",
+            self.best, a.axial, a.reference, a.moving, self.intensity, self.distance
         )
         .unwrap()
     }
@@ -57,6 +70,7 @@ struct World {
     cost_error: f64,
     first: usize,
     release: usize,
+    again: usize,
     reaction: usize,
     changed: usize,
     split: usize,
@@ -75,6 +89,7 @@ impl World {
             cost_error: 0.,
             first: 0,
             release: 0,
+            again: 0,
             reaction: 0,
             changed: 0,
             split: 0,
@@ -91,6 +106,7 @@ impl World {
         let q = w.pairs().iter().any(|x| s.load.pad_density(x.q) > 0.);
         set(&mut self.first, k, q);
         set(&mut self.release, k, self.first > 0 && !q);
+        set(&mut self.again, k, self.release > 0 && q);
         let power = self.w.receive(&step, s.n).unwrap();
         self.most_error = self.most_error.max(self.w.check(w.lamp()));
         self.cost_error = self.cost_error.max((self.w.dose() - s.dose).abs());
@@ -121,10 +137,11 @@ impl World {
         let a = self.w;
         write!(
             table,
-            "{case},{},{key},{},{},{},{},{},{},{},{}",
+            "{case},{},{key},{},{},{},{},{},{},{},{},{}",
             s.n,
             self.first,
             self.release,
+            self.again,
             self.reaction,
             self.changed,
             self.split,
@@ -236,6 +253,7 @@ fn test(case: &str, s: Setup, bench: &mut String, rows: &mut String) {
         }
         if late.is_none()
             && lift > 0
+            && live.again == 0
             && live.lab.world().pairs().iter().all(|p| p.q <= gap)
             && bare.lab.world().pairs().iter().all(|p| p.q <= gap)
         {
@@ -295,7 +313,7 @@ fn main() {
     assert!(a.next().is_none());
     fs::create_dir(&dir).unwrap();
     let mut bench=String::from("case,n,dose,tap,opening,drives,start1,end1,start2,end2,w1,w2,h1,h2,disconnect,replace,lift,fit,both,compare,level\n");
-    let mut rows=String::from("case,n,branch,first,release,reaction,changed,split,primary,early,cut,compare,k1,p1,r1,t1,i1,margin1,level,k2,p2,r2,t2,i2,margin2,light,axial,reference,moving,energy_error,dose_error,balance,momentum,work_error,unresolved\n");
+    let mut rows=String::from("case,n,branch,first,release,again,reaction,changed,split,primary,early,cut,compare,ax1,ref1,mov1,flux1,k1,p1,r1,t1,i1,margin1,level,ax2,ref2,mov2,flux2,k2,p2,r2,t2,i2,margin2,light,axial,reference,moving,energy_error,dose_error,balance,momentum,work_error,unresolved\n");
     for n in (8..=256).step_by(8) {
         if small && n != 64 {
             continue;
