@@ -1,7 +1,7 @@
 use super::{close, single, table, Row, MARK, Q};
 
 /// Independent material table. Spring constants, two dry limits and masses.
-fn params(device: &str, site: &str) -> [f64; 7] {
+pub(super) fn params(device: &str, site: &str) -> [f64; 7] {
     match (device, site) {
         ("echo" | "hold", "A") => [16., 8., 16., 4e-5, 8e-5, 1., 0.25],
         ("echo" | "hold", "B") => [4., 2., 16., 6e-4, 1.5e-4, 1., 0.25],

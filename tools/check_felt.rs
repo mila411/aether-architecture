@@ -7,6 +7,8 @@ use std::{
     path::Path,
     rc::Rc,
 };
+#[path = "felt/envelope.rs"]
+mod envelope;
 #[path = "felt/limits.rs"]
 mod limits;
 #[path = "felt/material.rs"]
@@ -27,6 +29,8 @@ const TABLES: &[(&str, usize, u64)] = &[
     ("neighbours", 296, 0x398f0ed5f2906b5f),
     ("prefix", 552, 0xd187e2b17c59632d),
     ("pulse", 942, 0x826b0fa4da76bd09),
+    ("approach", 576, 0x78323c81d1e29ce2),
+    ("future", 1992, 0x280e620e0105a084),
     ("range", 1992, 0x02634181783cca48),
     ("release", 7, 0x3c8341aef00e1a2c),
     ("replay", 7, 0x00999d87485a217c),
@@ -113,7 +117,7 @@ fn single<'a>(rows: &'a [Row], d: &str, case: &str, q: usize, site: &str) -> &'a
 
 /// Compare a regenerated sample or both full runs, keeping all dates
 /// and all floating point columns byte-for-byte.
-fn compare(measure: &Path, limit: &Path, small: bool) {
+fn compare(measure: &Path, limit: &Path, future: &Path, small: bool) {
     let mut count = 0;
     for &(name, _, _) in TABLES {
         let ext = name.starts_with("fork") || name == "prefix";
@@ -125,7 +129,13 @@ fn compare(measure: &Path, limit: &Path, small: bool) {
         {
             continue;
         }
-        let p = if ext { limit } else { measure };
+        let p = if matches!(name, "future" | "approach") {
+            future
+        } else if ext {
+            limit
+        } else {
+            measure
+        };
         let other = fs::read_to_string(p.join(format!("{name}.csv"))).unwrap();
         let raw = fs::read_to_string(format!("{ROOT}/{name}.csv")).unwrap();
         if !small {
@@ -135,6 +145,8 @@ fn compare(measure: &Path, limit: &Path, small: bool) {
         assert_eq!(other.lines().next(), raw.lines().next());
         let mut saved = table(name);
         saved.retain(|r| match name {
+            "future" => r.base(),
+            "approach" => true,
             "range" | "roads" => r.base() && r.u("q") == 4,
             "retreat" | "traces" | "fork_trace" => true,
             "prefix" => r.u("q") == 4 && [750, 785, 786, 821, 822, 890, 891].contains(&r.u("k")),
@@ -150,7 +162,7 @@ fn compare(measure: &Path, limit: &Path, small: bool) {
     if small {
         println!("Regenerated {count} sample rows")
     } else {
-        println!("Both runs match the archive")
+        println!("All three runs match the archive")
     }
 }
 
@@ -161,13 +173,14 @@ fn main() {
     material::check();
     timing::check();
     limits::check();
+    envelope::check();
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     match args.as_slice() {
         [] => (),
-        [flag, d, e] if matches!(flag.as_str(), "--sample" | "--full") => {
-            compare(Path::new(d), Path::new(e), flag == "--sample")
+        [flag, d, e, f] if matches!(flag.as_str(), "--sample" | "--full") => {
+            compare(Path::new(d), Path::new(e), Path::new(f), flag == "--sample")
         }
-        _ => panic!("check_felt [--sample|--full MEASUREMENT_DIR LIMIT_DIR]"),
+        _ => panic!("check_felt [--sample|--full MEASUREMENT_DIR LIMIT_DIR FUTURE_DIR]"),
     }
     println!(
         "Felt · {} tables · {} rows",
