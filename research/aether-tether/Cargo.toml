@@ -1,0 +1,18 @@
+[package]
+name = "aether-tether"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "Finite elastic transport between a reporting pointer and a remote recipient"
+publish = false
+
+[dependencies]
+aether-harp = { path = "../aether-harp" }
+aether-witness = { path = "../aether-witness" }
+
+[[bin]]
+name = "tether"
+path = "src/main.rs"
+
+[lints]
+workspace = true

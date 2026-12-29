@@ -16,6 +16,29 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Can the path remember?
+
+**[Tether · Construction 37](docs/tether/README.md)** &nbsp;·&nbsp; [Watch the wave](https://mila411.github.io/aether-architecture/tether/#path) &nbsp;·&nbsp; [Separate the two memories](https://mila411.github.io/aether-architecture/tether/#mix) &nbsp;·&nbsp; [Exchange the recipients](https://mila411.github.io/aether-architecture/tether/#exchange)
+
+At section 1956 the pointer has stopped. So has the mass it moved. At 1965.75 the pointer gives the right answer again. The mass has already begun to answer. **Its reply cannot reach the pointer before 2029.25.**
+
+Make the string uniform and let only the motion of the mass emit a return. Again both ends come to rest. This time the pointer gives the wrong answer.
+
+~~~sh
+cargo build --release --offline --locked -p aether-tether -j 1
+t=target/release/tether
+"$t" run once echo
+"$t" run once pure
+"$t" run once cross
+"$t" run bare cross
+~~~
+
+The last two worlds use a third instrument. In one, an extra spring compressed early. In the other, that spring was never fitted. Both first strokes clear the positive mark. On the bare road, remove either end’s residual motion at the chosen cut and the positive reading disappears.
+
+[Take two copies at different ages](https://mila411.github.io/aether-architecture/tether/#ages). On this instrument neither original gives the early sign. Exchange the two recipients at matching dates and the bare pointer stays blank. Exchange them at different dates and it reports a spring neither road had when the early press would have happened. The side that gives this answer lost energy in the exchange.
+
+[Stage note](docs/notes/ETHER_TETHER.md) · [Why a shared delay fails](docs/tether/PATH.md#the-delay-that-cannot-fit) · [All 83 settings](https://mila411.github.io/aether-architecture/tether/#atlas) · [Check all thirteen tables](docs/tether/CHECKS.md)
+
 ## Whose past comes back?
 
 **[Reprise · Construction 36](docs/reprise/README.md)** &nbsp;·&nbsp; [Wait for the pointer](https://mila411.github.io/aether-architecture/reprise/#return) &nbsp;·&nbsp; [Exchange the recipients](https://mila411.github.io/aether-architecture/reprise/#swap) &nbsp;·&nbsp; [Reverse a memory](https://mila411.github.io/aether-architecture/reprise/#mark)
@@ -642,7 +665,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-five rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-six rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -691,6 +714,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Harp](docs/harp/README.md) | Give the work an elastic recipient | A strip can press a spring while returning energy. The same light can bring back news of a spring already gone. |
 | [Witness](docs/witness/README.md) | Let the lamp drive the observer | A reader can spend its evidence on a correct report. Two readers can agree on a spring that never existed. |
 | [Reprise](docs/reprise/README.md) | Give the report a material recipient | A pointer can regain a borrowed past. Returning a report can leave a static copy too small to read. |
+| [Tether](docs/tether/README.md) | Give the path inertia and elasticity | A string can outlast both moving ends. Together two motions can clear the mark for a past neither experienced. |
 
 ## Who decides when to shine?
 
@@ -773,6 +797,7 @@ cargo test --release --offline --locked -p aether-coil -j 1 --all-targets -- --t
 cargo test --release --offline --locked -p aether-harp -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-witness -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-reprise -j 1 --all-targets -- --test-threads=1
+cargo test --release --offline --locked -p aether-tether -j 1 --all-targets -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -826,6 +851,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-harp`](research/aether-harp/) | Finite recipients, two wells, a spring with clearance and an emitting body that keeps its own reference |
 | [`research/aether-witness`](research/aether-witness/) | Loaded rotors, a returning pointer, a moving stop and a contact-only reader |
 | [`research/aether-reprise`](research/aether-reprise/) | A reciprocal impact, a sprung recipient, a dark return and a static residue |
+| [`research/aether-tether`](research/aether-tether/) | Finite elastic transport, recall after joint rest and interference across different histories |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

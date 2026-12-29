@@ -126,6 +126,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **36 · [Reprise](ETHER_REPRISE.md)** lets each pointer strike a mass on a spring. The observers settle at the same local rest. Exchange the moving recipients and each observer recovers the other's past before any more light reaches it. [Observatory](../reprise/index.html#return) · [Limit on the residue](../reprise/RESIDUE.md#a-limit-between-the-samples) · [Reproduction](../reprise/CHECKS.md)
 
+**37 · [Tether](ETHER_TETHER.md)** lets a string carry motion after both ends have stopped. A first return can clear a mark before any answer from the recipient can reach the pointer. In another apparatus two subthreshold components make a pointer report an early press on an empty road. [Observatory](../tether/index.html#path) · [Exchange](../tether/INTERFERENCE.md) · [Two ages](../tether/index.html#ages) · [Reproduction](../tether/CHECKS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

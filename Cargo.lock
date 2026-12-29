@@ -177,6 +177,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-tether"
+version = "0.1.0"
+dependencies = [
+ "aether-harp",
+ "aether-witness",
+]
+
+[[package]]
 name = "aether-toll"
 version = "0.1.0"
 dependencies = [
