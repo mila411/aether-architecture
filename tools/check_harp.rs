@@ -13,6 +13,8 @@ mod rotor;
 mod spectrum;
 #[path = "harp/table.rs"]
 mod table;
+#[path = "harp/turn.rs"]
+mod turn;
 #[path = "harp/wells.rs"]
 mod wells;
 use std::{collections::BTreeSet, env, fs, path::Path};
@@ -53,6 +55,7 @@ const FILES:&[(&str,usize,u64,&str)]=&[
     ("seed", 112, 0xe69f28f26af4c442, "nnn"),
     ("spectrum", 513, 0xac0fb9f9dacf6fe8, "nsn-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"),
     ("strip", 1920, 0x6ba0a889c79b2c37, "snnnnnnnn"),
+    ("turn", 264, 0x24f1f9e3c23b09fa, "nnsnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"),
     ("weak", 144, 0x7e354c3fc5efe8a4, "ns-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"),
     ("well_changes", 387, 0xffb02fc7519db456, "nnnsnnnnnsnnnnnnnnnnnnnnnn"),
     ("well_map", 2809, 0xe5dd9a44122eb9cd, "nnnnnnnnnnnnnnnnnnnnnnnnnnn"),
@@ -124,13 +127,14 @@ fn verify(dir: &Path, claims: bool) {
         assert_eq!(n, rows, "{name} count");
         total += n;
     }
-    assert_eq!(total, 41979);
+    assert_eq!(total, 42243);
     spectrum::check(dir);
     wells::check(dir);
     rest::check(dir);
     lamp::check(dir);
     rotor::check(dir);
     duet::check(dir);
+    turn::check(dir);
     let mode = if claims {
         "claims only"
     } else {
