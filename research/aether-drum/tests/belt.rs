@@ -136,3 +136,23 @@ fn a_paid_retry_changes_the_second_mark_in_the_same_medium() {
     assert_eq!(quiet.charge.price, 0.);
     assert_eq!(copy.charge.price, wait.run.charge.price);
 }
+
+#[test]
+fn single_cell_marks_have_exact_position_and_zero_width() {
+    let g = Grid::new(64).unwrap();
+    let mut f = Recorder::default();
+    let mut w = vec![0.; g.len_x()];
+    let i = g.len_x() / 2 + g.rate() - 1;
+    for (t, q) in [1.8e-9, 8.67e-4, 1e-6, 0., 9.1e-9, 0.]
+        .into_iter()
+        .enumerate()
+    {
+        w[i] = q;
+        f.observe(g, t, &w);
+    }
+    assert_eq!(f.marks.len(), 2);
+    for mark in f.marks {
+        assert_eq!(mark.centre, g.x(i));
+        assert_eq!(mark.width, 0.);
+    }
+}

@@ -4,6 +4,7 @@
 #[macro_use]
 #[path = "../support/csv.rs"]
 mod csv;
+mod alias;
 mod fields;
 mod order;
 mod strip;
@@ -26,6 +27,7 @@ fn main() -> Check {
         order::core(dir)?;
         strip::core(dir)?;
         witnesses::run(dir)?;
+        alias::run(dir)?;
     }
     if mode != "core" {
         order::extend(dir)?;
