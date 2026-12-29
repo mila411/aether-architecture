@@ -18,9 +18,10 @@ harp mark NAME UNTIL [N]
 harp beam NAME UNTIL [N] | harp listen
 harp beam NAME UNTIL [N] | harp early  (fitted at N=64)
 NAME = eight, sixteen, free, catch, assist, return, pad, bare,
-       open, narrow, full, dim, bright, live, slack, leaky, faint, strong, duet or unguarded
+       open, narrow, full, dim, bright, live, slack, leaky, faint, strong,
+       duet, unguarded, slipped or slipped-bare
 UNTIL = 1..96 whole time units. N = 8..256 in steps of 8 (default 64).
-Branches at time 6 on duet/unguarded and 16 otherwise.
+Branches at time 6 on duet, unguarded and both slipped roads, 16 otherwise.
 Use pad/bare at N=64 for read, live/slack for trip, duet/unguarded for listen.";
 
 fn rig(fields: &[String]) -> Result<(Setup, usize)> {
@@ -32,7 +33,16 @@ fn rig(fields: &[String]) -> Result<(Setup, usize)> {
     if !(1..=96).contains(&t) || !(8..=256).contains(&n) || n % 8 != 0 {
         return Err(USAGE.into());
     }
-    Ok((prepare(&fields[0], n).ok_or(USAGE)?, t * n))
+    let (name, narrow) = match fields[0].as_str() {
+        "slipped" => ("duet", true),
+        "slipped-bare" => ("unguarded", true),
+        name => (name, false),
+    };
+    let mut s = prepare(name, n).ok_or(USAGE)?;
+    if narrow {
+        s.gap = Some((0.012, 0.002));
+    }
+    Ok((s, t * n))
 }
 
 fn lamp(s: Setup, until: usize, spin: bool, mut out: impl Write) -> Result<()> {
@@ -146,6 +156,15 @@ fn run(s: Setup, until: usize, control: &str, cut: usize) -> Result<()> {
     if mode != Intervention::Untouched && until <= cut * s.n {
         return Err(format!("the intervention needs a cut after {cut}").into());
     }
+    if matches!(
+        mode,
+        Intervention::ReverseQ | Intervention::ReverseP | Intervention::ReverseBoth
+    ) && !matches!(
+        s.load.spring,
+        Spring::Harmonic { .. } | Spring::Guarded { .. }
+    ) {
+        return Err("phase controls need a harmonic receiver".into());
+    }
     let mut l = Lab::new(s);
     let mut baseline = 0.;
     let mut onset = None;
@@ -255,7 +274,10 @@ fn main() -> Result<()> {
         ),
         [verb, tail @ ..] if verb == "run" && tail.len() == 4 => {
             let (s, end) = rig(&tail[..3])?;
-            let cut = if matches!(tail[0].as_str(), "duet" | "unguarded") {
+            let cut = if matches!(
+                tail[0].as_str(),
+                "duet" | "unguarded" | "slipped" | "slipped-bare"
+            ) {
                 6
             } else {
                 16

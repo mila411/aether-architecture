@@ -110,6 +110,21 @@ fn a_control_with_no_meaning_is_rejected() {
 }
 
 #[test]
+fn the_lamp_can_lose_every_witness_before_the_skin_reacts() {
+    let seen = output(&["beam", "slipped", "11"]);
+    assert!(!seen.is_empty());
+    for name in ["slipped", "slipped-bare"] {
+        assert_eq!(seen, output(&["beam", name, "48"]));
+    }
+    let hit = output(&["run", "slipped", "11"]);
+    let miss = output(&["run", "slipped-bare", "11"]);
+    assert!(hit.contains("first pad compression on section 600"));
+    assert!(!miss.contains("first pad compression"));
+    assert_eq!(detect("listen", &seen), "");
+    assert_eq!(detect("early", &seen), "");
+}
+
+#[test]
 fn joint_observation_requires_only_one_illuminated_plane() {
     let signal = output(&["beam", "duet", "48", "64"]);
     let empty = output(&["beam", "unguarded", "48", "64"]);
