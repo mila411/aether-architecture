@@ -20,6 +20,10 @@ fn main() {
         ("retry",124,"flight mark begin end centre cost"),
         ("alias",48,"case n gap short flight local_prefix work_prefix second_end same_two delta_state price_a price_b"),
         ("probe",216,"position start dose price free loaded difference equal_movie same_bin count same_pair second work"),
+        ("antipodes",414,"case bend dose k"),
+        ("precision",12,"bend dose loss k p"),
+        ("quartic",12,"profile quartic"),
+        ("shapes",36,"case bend dose k"),
     ] {
         let source=fs::read_to_string(format!("docs/drum/{name}.csv")).unwrap();
         let mut lines=source.lines();
@@ -34,6 +38,8 @@ fn main() {
             let v=|s:&str|cells[index(s)];
             let n=|s:&str|v(s).parse::<f64>().unwrap();
             let keep=match name {
+                "antipodes"=>n("n")==256. && n("gap")==8. && v("case")!="matched",
+                "precision"|"quartic"|"shapes"=>n("n")==256.,
                 "witness"=>n("n")==32.,
                 "survey"|"probe"|"matched"|"alias"=>n("n")==64.,
                 "order"=>n("bias")==0.,

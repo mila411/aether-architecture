@@ -72,11 +72,12 @@ p{color:var(--text)}
 .times output,.number,.digits{font:16px var(--mono);color:var(--ink)}
 .times output{text-align:right}
 .slot{font-size:.89rem;gap:8px;color:var(--text)}
-#field,#signal,#timeline,#echo,#profile{height:clamp(290px,24vw,342px)}
+#field,#signal,#timeline,#echo,#profile,#energyCurve{height:clamp(290px,24vw,342px)}
 #signal{height:275px}
 #timeline{height:212px}
 #echo{height:154px}
 #profile{height:167px}
+#energyCurve{height:clamp(265px,30vw,390px)}
 #mapBox{position:relative;margin-top:14px}
 #mapBox canvas{cursor:crosshair}
 .panel>.row+.key{margin-top:14px}
@@ -154,7 +155,7 @@ footer a{color:var(--text)}
   .data dd{font-size:13px}
   .data dt{font-size:10px}
   #field{height:254px}
-  @media(max-width:360px){nav{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}}
+  @media(max-width:425px){nav{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}}
   #signal{height:224px}
   #timeline{height:183px}
   .scale{gap:14px}
@@ -168,7 +169,7 @@ footer a{color:var(--text)}
 <body>
 <header>
 <a href="../index.html"><svg width="31" height="31" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="14" stroke="currentColor"/><path d="M3 22L25 5M7 27L29 10M3 10L25 27M7 5L29 22" stroke="currentColor"/><circle cx="16" cy="16" r="2.4" fill="#ffb170"/></svg>Aether</a>
-<nav aria-label="Observations"><a href="#dark">Motion</a><a href="#strip">Reading</a><a href="#order">Order</a><a href="#retry">Retry</a><a href="#alias">Return</a><a href="#probe">Probe</a><a href="#light">Light</a></nav>
+<nav aria-label="Observations"><a href="#dark">Motion</a><a href="#strip">Reading</a><a href="#order">Order</a><a href="#retry">Retry</a><a href="#alias">Return</a><a href="#probe">Probe</a><a href="#light">Light</a><a href="#antipodes">Recoil</a></nav>
 <a class="note" href="README.md">Lab book ↗</a>
 </header>
 <noscript>Use the <a href="README.md">lab book</a> and <a href="TABLES.md">data</a> for the measured records without JavaScript.</noscript>
@@ -340,11 +341,35 @@ footer a{color:var(--text)}
 </aside>
 </div>
 </section>
+<section id="antipodes" class="block">
+<div class="chapter">08 &nbsp; Opposite sides</div>
+<div class="intro"><h2>Can light take its <em>push</em> back?</h2><p>Remove the load. After eight units both elastic waves meet across the ring. Illuminate that spot from the other side. The second light leaves brighter than it arrived. How still is the ring?</p></div>
+<div class="frame instruments">
+<figure class="panel stack">
+<div class="controls">
+<label>Optical turn <select id="turn"><option value="cosine">Cosine</option><option value="linear">Linear</option></select></label>
+<label>First energy E <select id="initial"><option value="0.25">1 / 4</option><option value="0.0009765625">1 / 1,024</option><option value="0.00006103515625" selected>1 / 16,384</option></select></label>
+</div>
+<canvas id="energyCurve" role="img" aria-label="Logarithmic plot of energy remaining in the skin. With equal doses and opposite incidence it declines close to the fourth power of dose."></canvas>
+<div class="key"><span><i class="blue"></i>Same side</span><span><i class="mint"></i>Opposite side</span><span><i class="swatch amber"></i>Predicted fourth power</span></div>
+<figcaption>Equal incident energies. Each point comes from a separate run at 256 sites per unit. The dotted prediction comes from a pressure calculation with 256 panels. At weak doses it lies almost directly under the measured line.</figcaption>
+</figure>
+<aside class="tray">
+<div class="mini">Energy left in the ring</div>
+<dl class="data"><div><dt>Same side</dt><dd id="kSame" class="blue"></dd></div><div><dt>Opposite side</dt><dd id="kOpp" class="mint"></dd></div><div><dt>Prediction</dt><dd id="kTheory" class="amber"></dd></div></dl>
+<p class="answer" id="taken" aria-live="polite"></p>
+<p class="note">Now reduce the second energy to the first reflected total. These three new launches cost the same. Change only the distribution of light.</p>
+<dl class="data"><div><dt>Copy in order</dt><dd id="kCopy"></dd></div><div><dt>Scale original</dt><dd id="kScale"></dd></div><div><dt>Copy in reverse</dt><dd id="kReverse"></dd></div></dl>
+<p class="insight" id="fraction"></p>
+<div class="meta"><a href="ANTIPODES.md">Derivation</a><a href="antipodes.csv">Dose sweep</a><a href="precision.csv">Two words</a><a href="shapes.csv">Three launches</a></div>
+</aside>
+</div>
+</section>
 <section class="block">
 <div class="chapter">Scope</div>
 <div class="strips">
 <p>Drum is a constructed medium. The ring, wave speeds, optical turn, numerical step and resisting strip are supplied. A laboratory collects and orders the marks. The reader receives two positions. The experiment makes no claim about an aether in nature.</p>
-<p>This file replays selected rows from eleven measured tables, with no network requests or browser simulation. The <a href="TABLES.md">data guide</a> covers the full archive. See the <a href="CHECKS.md">independent calculations</a> and the <a href="README.md#reproduction">Rust commands</a> for a fresh run.</p>
+<p>This file replays selected rows from fifteen measured tables, with no network requests or browser simulation. The <a href="TABLES.md">data guide</a> covers the full archive. See the <a href="CHECKS.md">independent calculations</a> and the <a href="README.md#reproduction">Rust commands</a> for a fresh run.</p>
 </div>
 </section>
 </main>
@@ -9963,6 +9988,76 @@ position,start,dose,price,free,loaded,difference,equal_movie,same_bin,count,same
 1.5,14.5,0.0009765625,0.0009765634313225748,0.0009765029126297099,0.0009765029126297099,0,true,true,2,true,-0.5,0.0007474472099751414
 1.5,14.5,0.015625,0.015625238418579105,0.015609759337964787,0.015609759337964787,0,true,true,2,true,-0.5,0.0007474472099751414
 1.5,14.5,0.25,0.25006103515625006,0.24615345030559174,0.24615345030559174,0,true,true,3,false,-0.5,0.0009851733341172733
+@antipodes
+case,bend,dose,k
+same,cosine,0.5,0.05885959221046548
+opposed,cosine,0.5,0.000017596919737127115
+same,cosine,0.25,0.01515416779075672
+opposed,cosine,0.25,0.0000011338767277170206
+same,cosine,0.125,0.003846682091646555
+opposed,cosine,0.125,0.00000007196034594451005
+same,cosine,0.0625,0.0009691558475007933
+opposed,cosine,0.0625,0.000000004532135563004487
+same,cosine,0.015625,0.00006092932477136894
+opposed,cosine,0.015625,0.00000000001780585417043967
+same,cosine,0.00390625,0.00000381371537110796
+opposed,cosine,0.00390625,0.00000000000006965433966509218
+same,cosine,0.0009765625,0.00000023844542952988095
+opposed,cosine,0.0009765625,0.0000000000000002721852395274311
+same,cosine,0.000244140625,0.000000014904218587099846
+opposed,cosine,0.000244140625,0.0000000000000000010633192958390942
+same,cosine,0.00006103515625,0.0000000009315352155557938
+opposed,cosine,0.00006103515625,0.000000000000000000004153684466218314
+same,linear,0.5,0.0558921636193533
+opposed,linear,0.5,0.000015812673738030566
+same,linear,0.25,0.014364062631338869
+opposed,linear,0.25,0.0000010166002281393345
+same,linear,0.125,0.0036426124372027613
+opposed,linear,0.125,0.00000006444325147471981
+same,linear,0.0625,0.0009172852195771383
+opposed,linear,0.0625,0.00000000405634555857903
+same,linear,0.015625,0.00005764639759001234
+opposed,linear,0.015625,0.000000000015929598598871003
+same,linear,0.00390625,0.000003607882824837011
+opposed,linear,0.00390625,0.00000000000006230782143414884
+same,linear,0.0009765625,0.00000022557071066872085
+opposed,linear,0.0009765625,0.0000000000000002434708887434837
+same,linear,0.000244140625,0.000000014099389385765143
+opposed,linear,0.000244140625,0.0000000000000000009511372413723529
+same,linear,0.00006103515625,0.000000000881230901306564
+opposed,linear,0.00006103515625,0.00000000000000000000371545708233769
+@precision
+bend,dose,loss,k,p
+cosine,0.25,0.0038483255496690708,0.0000011338767277170155,-0.0009619396528263031
+cosine,0.0009765625,0.00000005961513760364416,0.00000000000000027218523952774705,-0.000000014903784366887884
+cosine,0.00006103515625,0.00000000023288472699950945,0.0000000000000000000041536844663351295,-0.00000000005822118174935815
+linear,0.25,0.0036442086197386197,0.0000010166002281393375,-0.0009109250799061375
+linear,0.0009765625,0.00000005639602986597872,0.00000000000000024347088874351554,-0.00000001409900743606082
+linear,0.00006103515625,0.00000000022030854390577257,0.000000000000000000003715457082333541,-0.000000000055077135975978714
+@quartic
+profile,quartic
+cosine,0.00029934223223674055
+linear,0.00026772352425645464
+@shapes
+case,bend,dose,k
+scaled,cosine,0.25,0.00000013437365146683907
+profile,cosine,0.25,0.00000004273249501660611
+backward,cosine,0.25,0.00000026019050879906425
+scaled,cosine,0.0009765625,0.00000000000000003274282467825415
+profile,cosine,0.0009765625,0.000000000000000010576964845404306
+backward,cosine,0.0009765625,0.00000000000000006344528246293182
+scaled,cosine,0.00006103515625,0.0000000000000000000004997001888858033
+profile,cosine,0.00006103515625,0.00000000000000000000016142815872748102
+backward,cosine,0.00006103515625,0.0000000000000000000009682641772006403
+scaled,linear,0.25,0.00000018315327061569501
+profile,linear,0.25,0.00000010060015818585326
+backward,linear,0.25,0.00000028352764476547927
+scaled,linear,0.0009765625,0.000000000000000044320035318650106
+profile,linear,0.0009765625,0.000000000000000024491097130431316
+backward,linear,0.0009765625,0.00000000000000006868843353935689
+scaled,linear,0.00006103515625,0.00000000000000000000067636672711884645
+profile,linear,0.00006103515625,0.00000000000000000000037376617125646205
+backward,linear,0.00006103515625,0.000000000000000000001048256650347323
 </script>
 <script>
 
@@ -10270,7 +10365,50 @@ function shape(){
   text("stored",`${r.cells} illuminated cells. ${(100*r.front/r.light).toFixed(3)}% of the incident energy stays in the strip.`);
 }
 $("shape").onchange=shape;
-function draw(){map();optics();retry();echo();shape()}
+function antipodes(){
+  const bend=$("turn").value,e=num("initial");
+  const find=r=>r.bend===bend&&r.dose===e;
+  const points=db.antipodes.filter(r=>r.bend===bend);
+  const same=points.find(r=>r.case==="same"&&find(r));
+  const opposed=db.precision.find(find);
+  const theory=db.quartic.find(r=>r.profile===bend).quartic;
+  const relaunch=k=>db.shapes.find(r=>find(r)&&r.case===k).k;
+  const profile=relaunch("profile"),backward=relaunch("backward");
+  for(const [id,v] of [["kSame",same.k],["kOpp",opposed.k],["kTheory",theory*e**4],["kCopy",profile],["kScale",relaunch("scaled")],["kReverse",backward]])text(id,sci(v));
+  text("taken",`The ring keeps ${sci(opposed.k/opposed.loss)} of the first loss. Its momentum is ${sci(opposed.p)}.`);
+  text("fraction",`Reversing the copy leaves ${(backward/profile).toFixed(2)} times as much energy. All three require a new source. None gives a still ring.`);
+  const {W,H,label,boxAt,stroke,dot}=sheet("energyCurve");
+  const left=43,right=W-16,top=28,bottom=H-45;
+  const x=t=>left+(right-left)*(Math.log2(t)+14)/13;
+  const y=k=>top-(bottom-top)*Math.log10(k)/22;
+  boxAt(left,top,right-left,bottom-top,deep);
+  label(1,12,"ENERGY LEFT",soft,"left",10);
+  for(let j=0;j<=20;j+=4){
+    stroke(left,y(10**-j),right,y(10**-j));
+    label(left-6,y(10**-j),j?"1e−"+j:"1",soft,"right",10);
+  }
+  for(const j of (W<400?[14,10,6,2]:[14,12,10,8,6,4,2])){
+    const pos=x(2**-j);
+    stroke(pos,bottom,pos,bottom+4);
+    label(pos,bottom+15,"−"+j);
+  }
+  label((left+right)/2,H-7,"LOG₂ FIRST ENERGY",soft,"center",10);
+  stroke(x(e),top,x(e),bottom,ink,1,[2,4]);
+  for(const [kind,color] of [["same",blue],["opposed",mint]]){
+    let prev;
+    for(const r of points.filter(r=>r.case===kind)){
+      if(prev)stroke(x(prev.dose),y(prev.k),x(r.dose),y(r.k),color,2);
+      prev=r;
+    }
+  }
+  stroke(x(2**-14),y(theory*2**-56),right,y(theory/16),amber,1.8,[3,5]);
+  for(const r of points){
+    if(r.dose===e)dot(x(e),y(r.k),6.5,ink);
+    dot(x(r.dose),y(r.k),r.dose===e?4.7:3.2,r.case==="same"?blue:mint);
+  }
+}
+for(const id of ["initial","turn"])$(id).onchange=antipodes;
+function draw(){map();optics();retry();echo();shape();antipodes()}
 pair(1,0);lateRead();probe();draw();
 window.addEventListener("resize",draw);
 </script>
