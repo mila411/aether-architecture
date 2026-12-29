@@ -1,0 +1,17 @@
+[package]
+name = "aether-witness"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "A spring-loaded observer that spends the lamp's own motion"
+publish = false
+
+[dependencies]
+aether-harp = { path = "../aether-harp" }
+
+[[bin]]
+name = "witness"
+path = "src/main.rs"
+
+[lints]
+workspace = true

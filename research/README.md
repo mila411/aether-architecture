@@ -6,7 +6,29 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-six research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-seven research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 35 · Can the lamp move the observer?
+
+[Witness](../docs/notes/ETHER_WITNESS.md) charges the differential between the rotors for moving a massive pointer. The instrument begins seated. An impact on the lower stop means the extra spring compressed early. A hit on the upper one is the competing reading. Timing and rotor speeds stay inside the apparatus.
+
+~~~sh
+cargo build --release --offline --locked -p aether-witness -j 1
+w=target/release/witness
+"$w" wire once 28 64 solo
+"$w" wire once 29 64 solo
+"$w" wire once 48 64 rub
+"$w" wire late 48 64 rub
+"$w" wire bare 48 64 return
+"$w" wire late 48 96 parked
+"$w" wire late 48 96 slide
+~~~
+
+Stop at 28 to miss the answer. Allow one more unit to see `LIP`. In the next two runs the throw opens two friction contacts. The two reports differ. From 1956 through 1973 both pointers, both pairs of rotors and both rubbing hands have exactly the same local state. Exchange the [next light](../docs/witness/RETURN.md#one-light-two-recoils) to find a difference in the translation of the lamp.
+
+With no extra spring and free return, count five contacts including a false lower strike. In the last pair a slide pays the same price on both roads. Link the roof to that slide and an erroneous `LIP` becomes a correct `ROOF`. Change the dose to find the limit of this correction.
+
+[Observe](../docs/witness/index.html#flight) · [Plan](../docs/witness/PROTOCOL.md) · [Pointer](aether-witness/src/pointer.rs) · [Return guide](aether-witness/src/flyback.rs) · [Moving stop](../docs/witness/CARRIAGE.md) · [Reproduction](../docs/witness/CHECKS.md)
 
 ## Construction 34 · What did the first stroke leave in the recipient?
 
