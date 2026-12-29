@@ -14,6 +14,25 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Can the lamp report a spring that is gone?
+
+**[Harp · Construction 34](docs/harp/README.md)** &nbsp;·&nbsp; [Watch the second stroke](https://mila411.github.io/aether-architecture/harp/#duet) &nbsp;·&nbsp; [Turn the motion over](https://mila411.github.io/aether-architecture/harp/#turn) &nbsp;·&nbsp; [Read the lamp](https://mila411.github.io/aether-architecture/harp/#wheels)
+
+The lamp fires once. A spring compresses at 600. We remove it when it relaxes at 686. The first difference reaches the lamp at 1458. At 1495 the lamp reports an operation on a spring that has been missing for 809 steps.
+
+~~~sh
+cargo build --release --offline --locked -p aether-harp -j 1
+h=target/release/harp
+"$h" run sixteen 24
+"$h" bench wheels once 24 | "$h" compare
+"$h" bench wheels late 48 | "$h" compare
+"$h" wheels unguarded 48 16 | "$h" compare
+~~~
+
+First try a spring that gives back 99.983% of the first stroke. Then try a different receiver with an extra spring. The [bench](docs/harp/SPLIT.md#one-road-at-a-time) removes it after the first engagement in `once` and fits it too late in `late`. The pipes say `PRESS`, nothing and `PRESS`. The last answer is wrong. On a narrow road the original `beam` port gives [the same 1,156 bytes](docs/harp/DUET.md#when-there-is-nothing-left-to-read) with or without the extra spring.
+
+[Read the field note](docs/notes/ETHER_HARP.md) · [Compare two ways of coming to rest](docs/harp/REST.md) · [Check all 40 tables](docs/harp/CHECKS.md)
+
 ## How many times can one light do the same job?
 
 **[Coil · Construction 33](docs/coil/README.md)** &nbsp;·&nbsp; [Follow one launch](https://mila411.github.io/aether-architecture/coil/#ring) &nbsp;·&nbsp; [Reflect the second stroke](https://mila411.github.io/aether-architecture/coil/#pair) &nbsp;·&nbsp; [Watch a client wait](https://mila411.github.io/aether-architecture/coil/#client)
@@ -575,7 +594,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-two rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-three rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -621,6 +640,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Bellows](docs/bellows/README.md) | Let the light turn inside a moving face | Opposite orders can look alike. One continuous contact can supply two intervals of power. |
 | [Drum](docs/drum/README.md) | Let the skin carry the pressure of a single field | Two dark marks can measure a delay. A retry can supply the second mark of another history. |
 | [Coil](docs/coil/README.md) | Let one light pay for its own return | Two equal strokes can follow the last report. The client gets that very report without a working load. |
+| [Harp](docs/harp/README.md) | Give the work an elastic recipient | A strip can press a spring while returning energy. The same light can bring back news of a spring already gone. |
 
 ## Who decides when to shine?
 
@@ -700,6 +720,7 @@ cargo test --release --offline --locked -p aether-keel -j 1 --all-targets -- --t
 cargo test --release --offline --locked -p aether-bellows -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-drum -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-coil -j 1 --all-targets -- --test-threads=1
+cargo test --release --offline --locked -p aether-harp -j 1 --all-targets -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -750,6 +771,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-bellows`](research/aether-bellows/) | Overlapping reflections, three bodies in contact and a press that works after both rays have left |
 | [`research/aether-drum`](research/aether-drum/) | Shared optical pressure, two travelling skins, a dark recorder and the motion left after a second push |
 | [`research/aether-coil`](research/aether-coil/) | One optical field, two inertial bends, a changing span, a dark load and two restricted readers |
+| [`research/aether-harp`](research/aether-harp/) | Finite recipients, two wells, a spring with clearance and an emitting body that keeps its own reference |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

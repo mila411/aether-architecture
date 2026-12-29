@@ -1,0 +1,14 @@
+# Can the same apparatus require both strokes and tell the lamp?
+
+[Harp](README.md) · Follow-up after the [rotor trials](BALANCE.md) and [well map](WINDOW.md)
+
+The single mark on the lamp reported a pad which already compressed on the first drive. The wells required two pushes in a different apparatus, in darkness. Try to obtain both properties on one and the same road.
+
+This proposal follows two pilot calculations on the road of rotor 132, at $n=32$. We varied the gear and yield. The second pulse can oppose the first. A free receiver sometimes goes further if we disconnect it after the first. An ordinary harmonic receiver with period eight can return in time to meet the second pulse. With gear $-1$ and yield $0.025$ the largest positive excursion by time 10 was about 0.0327. The largest free amplitude at 10 was about 0.0207 after disconnection at 6, or 0.0201 after replacement with resting pairs at 6.
+
+Fit the existing slack pad in parallel with that spring. Try clearance $0.024$, pad frequency 1.5 and the same tap and opening as 132. Check a neighbourhood. The sign of the gear chooses the side of the springs that faces a stop. Leave the light and road alone.
+
+1. Require two distinct intervals of nonzero gain by time 10, one on each side of time 6. Require positive net work on both. Establish whether positive pad energy first occurs during the second drive. Compare the harmonic apparatus without the pad.
+2. At 6 disconnect a copy. In another replace the pairs, accounting for their energy. In a third keep only the deformation by removing the momentum. In a fourth remove only the deformation. The latter two are laboratory operations while the pad is slack. Check that no pad energy is introduced. A positive pad energy by 10 in the original but absent in a given control establishes dependence at this cut. For the disconnected controls check the maximum harmonic amplitude anywhere on the strip. For a fresh strip report the same bound at 10 if left to itself from then on.
+3. Read only the original lamp. Establish when each of the original and the harmonic comparison have a different pair state, skin impulse, optical plane or rotor. Look for an opportunity to place a *single* mark on that rotor. It may be too late to associate it with a particular engagement. In a copy, if possible, lift the extra pad only while slack after the first complete release, with no change of state or energy. The remaining harmonic spring stays. Ask if that first compression alone can change the light.
+4. Keep the roles distinct. The clock and operations above belong to the bench. The medium receives no commands in the undisturbed case. The lamp can learn that the extra spring has compressed only among a declared set of alternatives. It cannot perform the intervention tests or identify the cause without assumptions.

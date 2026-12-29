@@ -6,7 +6,27 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-five research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-six research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 34 · What did the first stroke leave in the recipient?
+
+[Harp](../docs/notes/ETHER_HARP.md) replaces Coil's work outlet with masses and springs. Try a second stroke eight time units after the first. At period eight it reinforces the motion. At period sixteen it takes almost everything back.
+
+~~~sh
+cargo build --release --offline --locked -p aether-harp -j 1
+h=target/release/harp
+"$h" run eight 24
+"$h" run sixteen 24
+"$h" run sixteen 24 64 q
+"$h" mark catch 21
+"$h" mark catch 29
+"$h" run duet 10 64 both
+"$h" wheels duet 24 | "$h" compare
+~~~
+
+Turn over the displacement alone. The second payment changes sign at fixed energy. Switch to two wells to read `RIGHT` and then `UNBOUND`. In the two-spring control the strip gives energy back and a local pair still presses. The last run leaves the springs alone. The lamp uses some of the light it launched to keep an earlier reference and some to read a later difference.
+
+[Observe](../docs/harp/index.html#duet) · [Plan](../docs/harp/PROTOCOL.md) · [Contact](aether-harp/src/receiver.rs) · [Sign controls](../docs/harp/TURN.md) · [Lamp](../docs/harp/SPLIT.md) · [Reproduction](../docs/harp/CHECKS.md)
 
 ## Construction 33 · Who sent the second light?
 

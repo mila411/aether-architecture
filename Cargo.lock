@@ -72,6 +72,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-harp"
+version = "0.1.0"
+dependencies = [
+ "aether-coil",
+]
+
+[[package]]
 name = "aether-keel"
 version = "0.1.0"
 dependencies = [

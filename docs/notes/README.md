@@ -120,6 +120,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **33 · [Coil](ETHER_COIL.md)** lets the first light return on its own. The road takes a share of its energy at each turn. Two equal strokes can come after the last report. A saved state gives different answers about the last payment under two arithmetic rules. [Observatory](../coil/index.html#ring) · [Reproduction](../coil/CHECKS.md)
 
+**34 · [Harp](ETHER_HARP.md)** gives each stroke a recipient that can pay it back. A second spring can compress during a net withdrawal. A coasting rotor can keep a reference for light arriving after the spring has gone. [Observatory](../harp/index.html#duet) · [Reading](../harp/SPLIT.md) · [Reproduction](../harp/CHECKS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
