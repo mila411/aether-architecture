@@ -316,3 +316,38 @@ impl Bench {
         self.audit()
     }
 }
+
+impl Bench {
+    /// Test the *next* whole acoustic period on a private copy. A zero
+    /// impulse throughout and identical final characteristics imply
+    /// no later work. The two unloaded guides may continue to coast.
+    pub fn quiet_period(&self) -> Result<Option<f64>> {
+        if self.world.inventory().light() != 0. {
+            return Ok(None);
+        }
+        let n = self.setup.n;
+        let mut copy = self.world.clone();
+        let mut peak = 0_f64;
+        for _ in 0..16 * n {
+            let [front, back] = copy.skins();
+            for i in 7 * n..9 * n {
+                peak = peak.max((front.speed(i) - back.speed(i)).abs());
+            }
+            if copy.step()?.band.iter().any(|(j, _)| *j != 0.) {
+                return Ok(None);
+            }
+        }
+        for (a, b) in copy.skins().iter().zip(self.world.skins()) {
+            let (x, y) = a.waves();
+            let (z, w) = b.waves();
+            if x.iter()
+                .chain(y)
+                .zip(z.iter().chain(w))
+                .any(|(l, r)| l.to_bits() != r.to_bits())
+            {
+                return Err("elastic characteristics failed to close");
+            }
+        }
+        Ok(Some(peak))
+    }
+}

@@ -39,6 +39,15 @@ impl Opening {
     }
 }
 
+/// Spatial sampling of the one initial field. Paired samples the left
+/// half once. The two intensities then have factors 1-bias and 1+bias.
+/// No later turn or transport operation knows this choice.
+#[derive(Clone, Copy, Debug)]
+pub enum Footprint {
+    Sampled,
+    Paired { bias: f64 },
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Setup {
     pub n: usize,
@@ -46,6 +55,7 @@ pub struct Setup {
     pub geometry: Geometry,
     pub masses: [f64; 2],
     pub dose: f64,
+    pub footprint: Footprint,
     /// Fraction of the outgoing energy that escapes parallel to the ray.
     pub taps: [f64; 2],
     pub opening: Option<Opening>,
@@ -60,6 +70,7 @@ impl Default for Setup {
             geometry: Geometry::Free,
             masses: [16.; 2],
             dose: 0.25,
+            footprint: Footprint::Sampled,
             taps: [0.; 2],
             opening: None,
             drag: 4.,
@@ -91,6 +102,11 @@ impl Setup {
             if !(a.clearance.is_finite() && a.clearance >= 0. && a.edge.is_finite() && a.edge > 0.)
             {
                 return Err("invalid entrance");
+            }
+        }
+        if let Footprint::Paired { bias } = self.footprint {
+            if !(-0.5..=0.5).contains(&bias) {
+                return Err("invalid spatial imbalance");
             }
         }
         let cells = self.arms.map(|d| d * self.n as f64 / C);
@@ -190,8 +206,15 @@ impl Coil {
             Plane(
                 (0..n / 2)
                     .map(|i| {
-                        let u = setup.dose.sqrt() * amp(i) * amp(j) * h.sqrt();
-                        u * u * h
+                        let (k, factor) = match setup.footprint {
+                            Footprint::Sampled => (i, 1.),
+                            Footprint::Paired { bias } => (
+                                i.min(n / 2 - 1 - i),
+                                if i < n / 4 { 1. - bias } else { 1. + bias },
+                            ),
+                        };
+                        let u = setup.dose.sqrt() * amp(k) * amp(j) * h.sqrt();
+                        u * u * h * factor
                     })
                     .collect(),
             )
