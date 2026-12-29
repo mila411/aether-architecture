@@ -6,7 +6,25 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-four research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the thirty-five research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 33 · Who sent the second light?
+
+[Coil](../docs/notes/ETHER_COIL.md) places one sheet of light in the initial field. A pair of guides must accept the momentum of every turn. They move apart on the outward and return journeys. The travelling light can reach the far face just as both elastic waves arrive, or return home in time to push again.
+
+```sh
+cargo build --release --offline --locked -p aether-coil -j 1
+c=target/release/coil
+"$c" run first 11 64 bare
+"$c" run far 11 64 bare
+"$c" run loop 35
+"$c" strip loop 19 | "$c" dial
+"$c" strip pair 24 | "$c" dial
+```
+
+Compare the energy of the skins with that of the steering bodies. Then look at the six strokes of the closed road. The first two give a flight time from the two places where the strip did work. Let the entrance slip past the light. The new pair of strokes has equal costs, equal signs and no reading. A [second continuation](../docs/coil/TAIL.md) begins with the exact bits left when the light has gone.
+
+[Observe](../docs/coil/index.html#ring) · [Plan](../docs/coil/PROTOCOL.md) · [Local law](aether-coil/src/lib.rs) · [First return](../docs/coil/RETURN.md) · [Work](../docs/coil/DARK.md) · [Client processes](../docs/coil/READERS.md) · [Reproduction](../docs/coil/CHECKS.md)
 
 ## Construction 32 · Two marks in the dark
 

@@ -55,7 +55,7 @@ r(X,T)=\tfrac12\int f(Y) H(T-|X-Y|)\,dY,
 $$
 
 $$
-\mathcal U[q](z)=\tfrac12\iint f(X) f(T) k(a) q(X,T,a)\,dX\,da,\quad T=z+X-W-a.
+\mathcal U[q]\,(z)=\tfrac12\iint f(X) f(T) k(a) q(X,T,a)\,dX\,da,\quad T=z+X-W-a.
 $$
 
 Expanding the midpoint pressure law through second order in the field energy gives an ideal residual characteristic $E^2 G(z)$ with
@@ -94,7 +94,7 @@ $$
 | [Material](material.csv) | $1.16310834\,10^{-5}$ | $-1.37250456\,10^{-5}$ | $6.53635178\,10^{-5}$ |
 | [Free](moving.csv) | $1.16310834\,10^{-5}$ | $+5.95509265\,10^{-8}$ | $7.63822087\,10^{-5}$ |
 
-Time reflection about the middle of the profile makes $G$ odd. For $D_0=2W+\tau$, $V(z)+V(D_0-z)=2b(z)/c^2$. Only its odd part can reduce the ideal residual. The even part places a lower bound on the scaled energy of $2\int b(z)^2 dz/(c^4 M^2)\simeq 6.10515\,10^{-5}/M^2$. For moving ends, $d(W-T)-d(T)=(W-2T)/c^2$ adds $[((T-W/2)f)'*h](z)/c^2$ to the reflected sum. The even floor rises to about $7.62357\,10^{-5}/M^2$. The quadrature tests these identities as well as the signed momentum integrals.
+Time reflection about the middle of the profile makes $G$ odd. For $D_0=2W+\tau$, $V(z)+V(D_0-z)=2b(z)/c^2$. Only its odd part can reduce the ideal residual. The even part places a lower bound on the scaled energy of $2\int b(z)^2 dz/(c^4 M^2)\simeq 6.10515\,10^{-5}/M^2$. For moving ends, $d(W-T)-d(T)=(W-2T)/c^2$ adds $[((T-W/2)f)'*h]\,(z)/c^2$ to the reflected sum. The even floor rises to about $7.62357\,10^{-5}/M^2$. The quadrature tests these identities as well as the signed momentum integrals.
 
 With fixed material distance the minimum is at $M=-2C_2/C_1\simeq9.525$. The lowest sampled result in [the finite sweep](masses.csv) is at 9.5 for each of the three incident energies. At $E=1/4$ it leaves $4.01318\,10^{-8}$ on the skins while the bodies take $1.99153\,10^{-4}$. The moving road nearly removes the cross term. Its sign proved harder to resolve than the optimum.
 

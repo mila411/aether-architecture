@@ -14,6 +14,23 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## How many times can one light do the same job?
+
+**[Coil · Construction 33](docs/coil/README.md)** &nbsp;·&nbsp; [Follow one launch](https://mila411.github.io/aether-architecture/coil/#ring) &nbsp;·&nbsp; [Reflect the second stroke](https://mila411.github.io/aether-architecture/coil/#pair) &nbsp;·&nbsp; [Watch a client wait](https://mila411.github.io/aether-architecture/coil/#client)
+
+The last light leaves at 10.015625. At 12.25 a strip in the dark does work. At 20.25 it does the same amount again in the same direction. All 113 local transfers match if you turn the strip round. Remove the load and every byte of the escaping light stays the same.
+
+```sh
+cargo build --release --offline --locked -p aether-coil -j 1
+c=target/release/coil
+"$c" run pair 24
+"$c" run pair 24 64 bare
+"$c" light pair 24 | "$c" wait
+"$c" light pair 24 64 bare | "$c" wait
+```
+
+Two strokes and none. Both clients wake. The light has gone round a road that moves with every turn. On a longer road it can [take back 99.998863%](docs/coil/RETURN.md) of the energy it first gave the ring. The bends still move. [Read the field note](docs/notes/ETHER_COIL.md), [continue a saved state](docs/coil/TAIL.md) or [check the 30 tables](docs/coil/CHECKS.md).
+
 ## Can a place that never saw the light measure its arrival?
 
 **[Drum · Construction 32](docs/drum/README.md)** &nbsp;·&nbsp; [Watch the dark strip](https://mila411.github.io/aether-architecture/drum/#dark) &nbsp;·&nbsp; [Ask for a copy](https://mila411.github.io/aether-architecture/drum/#alias) &nbsp;·&nbsp; [Take back a push](https://mila411.github.io/aether-architecture/drum/#antipodes)
@@ -558,7 +575,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-one rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-two rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -603,6 +620,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Keel](docs/keel/README.md) | Give the seat, die and mirror finite mass | Recoil can bring back light in a dark guide. The first blow can shorten the road for the second. |
 | [Bellows](docs/bellows/README.md) | Let the light turn inside a moving face | Opposite orders can look alike. One continuous contact can supply two intervals of power. |
 | [Drum](docs/drum/README.md) | Let the skin carry the pressure of a single field | Two dark marks can measure a delay. A retry can supply the second mark of another history. |
+| [Coil](docs/coil/README.md) | Let one light pay for its own return | Two equal strokes can follow the last report. The client gets that very report without a working load. |
 
 ## Who decides when to shine?
 
@@ -681,6 +699,7 @@ cargo test --release --offline --locked -p aether-toll -j 1 --all-targets -- --t
 cargo test --release --offline --locked -p aether-keel -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-bellows -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-drum -j 1 --all-targets -- --test-threads=1
+cargo test --release --offline --locked -p aether-coil -j 1 --all-targets -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -730,6 +749,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-keel`](research/aether-keel/) | Moving endpoints, a dark interval, a fallible receipt and a balance that can reverse under inquiry |
 | [`research/aether-bellows`](research/aether-bellows/) | Overlapping reflections, three bodies in contact and a press that works after both rays have left |
 | [`research/aether-drum`](research/aether-drum/) | Shared optical pressure, two travelling skins, a dark recorder and the motion left after a second push |
+| [`research/aether-coil`](research/aether-coil/) | One optical field, two inertial bends, a changing span, a dark load and two restricted readers |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |
