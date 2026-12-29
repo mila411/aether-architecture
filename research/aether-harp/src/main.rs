@@ -1,11 +1,13 @@
 #![forbid(unsafe_code)]
 //! The cut belongs to the experimenter. The passive reader accepts only
 //! a local state of the original source. Silence never authorizes a claim.
+mod split;
 use aether_harp::{
     lab::Lab,
     rig::{duet_signal, early_signal, prepare, SPIN_MARK, TRIP},
     Harp, Intervention, Setup, Spring,
 };
+use split::Wheels;
 use std::{
     env,
     io::{self, BufRead, Write},
@@ -17,6 +19,8 @@ harp spin NAME UNTIL [N] | harp trip
 harp mark NAME UNTIL [N]
 harp beam NAME UNTIL [N] | harp listen
 harp beam NAME UNTIL [N] | harp early  (fitted at N=64)
+harp wheels NAME UNTIL [N] | harp compare  (two rotor pairs)
+harp wheels NAME UNTIL [N] | harp level    (correct for recoil)
 NAME = eight, sixteen, free, catch, assist, return, pad, bare,
        open, narrow, full, dim, bright, live, slack, leaky, faint, strong,
        duet, unguarded, slipped or slipped-bare
@@ -123,6 +127,51 @@ fn listen(input: impl BufRead, mut out: impl Write, accepts: fn(f64, f64) -> boo
     }
     Ok(())
 }
+fn wheels(s: Setup, until: usize, mut out: impl Write) -> Result<()> {
+    let mut w = Harp::new(s)?;
+    let mut source = Wheels::launch(w.lamp());
+    for _ in 0..until {
+        let flux = source.receive(&w.step()?, s.n)?;
+        source.check(w.lamp());
+        if flux > 0. {
+            writeln!(
+                out,
+                "{:016x} {:016x} {:016x} {:016x}",
+                source.axial.to_bits(),
+                source.reference.to_bits(),
+                source.moving.to_bits(),
+                flux.to_bits()
+            )?;
+            out.flush()?;
+        }
+    }
+    Ok(())
+}
+
+fn compare(input: impl BufRead, mut out: impl Write, level: bool) -> Result<()> {
+    let mut said = false;
+    for line in input.lines() {
+        let line = line?;
+        let mut words = line.split(' ');
+        let mut next = || decode(words.next().ok_or("short wheel reading")?);
+        let pair = Wheels {
+            axial: next()?,
+            reference: next()?,
+            moving: next()?,
+        };
+        let flux = next()?;
+        if words.next().is_some() {
+            return Err("long wheel reading".into());
+        }
+        if pair.accepts(flux, level)? && !said {
+            writeln!(out, "PRESS")?;
+            out.flush()?;
+            said = true
+        }
+    }
+    Ok(())
+}
+
 fn mark(s: Setup, until: usize) -> Result<()> {
     if !matches!(s.load.spring, Spring::Wells { .. }) {
         return Err("mark requires catch, assist or return".into());
@@ -272,6 +321,9 @@ fn main() -> Result<()> {
             io::stdout().lock(),
             if verb == "trip" { SPIN_MARK } else { TRIP },
         ),
+        [verb] if matches!(verb.as_str(), "compare" | "level") => {
+            compare(io::stdin().lock(), io::stdout().lock(), verb == "level")
+        }
         [verb, tail @ ..] if verb == "run" && tail.len() == 4 => {
             let (s, end) = rig(&tail[..3])?;
             let cut = if matches!(
@@ -284,11 +336,14 @@ fn main() -> Result<()> {
             };
             run(s, end, &tail[3], cut)
         }
-        [verb, rest @ ..] if ["run", "lamp", "spin", "mark", "beam"].contains(&verb.as_str()) => {
+        [verb, rest @ ..]
+            if ["run", "lamp", "spin", "mark", "beam", "wheels"].contains(&verb.as_str()) =>
+        {
             let (s, end) = rig(rest)?;
             match verb.as_str() {
                 "run" => run(s, end, "keep", 16),
                 "beam" => beam(s, end, io::stdout().lock()),
+                "wheels" => wheels(s, end, io::stdout().lock()),
                 "mark" => mark(s, end),
                 _ => lamp(s, end, verb == "spin", io::stdout().lock()),
             }
