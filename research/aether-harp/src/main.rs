@@ -3,7 +3,7 @@
 //! a local state of the original source. Silence never authorizes a claim.
 use aether_harp::{
     lab::Lab,
-    rig::{prepare, SPIN_MARK, TRIP},
+    rig::{duet_signal, prepare, SPIN_MARK, TRIP},
     Harp, Intervention, Setup, Spring,
 };
 use std::{
@@ -15,10 +15,11 @@ const USAGE: &str = "harp run NAME UNTIL [N] [keep|replace|loose|q|p|both]
 harp lamp NAME UNTIL [N] | harp read
 harp spin NAME UNTIL [N] | harp trip
 harp mark NAME UNTIL [N]
+harp beam NAME UNTIL [N] | harp listen
 NAME = eight, sixteen, free, catch, assist, return, pad, bare,
-       open, narrow, full, dim, bright, live, slack, leaky, faint or strong
+       open, narrow, full, dim, bright, live, slack, leaky, faint, strong, duet or unguarded
 UNTIL = 1..96 whole time units. N = 8..256 in steps of 8 (default 64).
-Use pad/bare at N=64 for read, live/slack for trip.";
+Use pad/bare at N=64 for read, live/slack for trip, duet/unguarded for listen.";
 
 fn rig(fields: &[String]) -> Result<(Setup, usize)> {
     if !(2..=3).contains(&fields.len()) {
@@ -51,11 +52,8 @@ fn read(input: impl BufRead, mut out: impl Write, mark: f64) -> Result<()> {
     let mut previous = f64::NEG_INFINITY;
     for word in input.lines() {
         let w = word?;
-        if w.len() != 16 || !w.bytes().all(|c| c.is_ascii_hexdigit()) {
-            return Err("bad lamp sample".into());
-        }
-        let p = f64::from_bits(u64::from_str_radix(&w, 16)?);
-        if !p.is_finite() || p <= previous {
+        let p = decode(&w)?;
+        if p <= previous {
             return Err("expected increasing lamp readings".into());
         }
         // The mark tests the current measurement. The previous word
@@ -69,6 +67,50 @@ fn read(input: impl BufRead, mut out: impl Write, mark: f64) -> Result<()> {
     Ok(())
 }
 
+fn decode(word: &str) -> Result<f64> {
+    if word.len() != 16 || !word.bytes().all(|c| c.is_ascii_hexdigit()) {
+        return Err("bad lamp sample".into());
+    }
+    let v = f64::from_bits(u64::from_str_radix(word, 16)?);
+    if !v.is_finite() {
+        return Err("nonfinite measurement".into());
+    }
+    Ok(v)
+}
+fn beam(s: Setup, until: usize, mut out: impl Write) -> Result<()> {
+    let mut w = Harp::new(s)?;
+    for _ in 0..until {
+        let power = w.step()?.absorbed_power(s.n);
+        if power > 0. {
+            writeln!(
+                out,
+                "{:016x} {:016x}",
+                w.lamp().spin.to_bits(),
+                power.to_bits()
+            )?;
+            out.flush()?;
+        }
+    }
+    Ok(())
+}
+fn listen(input: impl BufRead, mut out: impl Write) -> Result<()> {
+    // A single illuminated sample suffices. Suppress duplicate messages.
+    let mut said = false;
+    for line in input.lines() {
+        let line = line?;
+        let (a, b) = line.split_once(' ').ok_or("expected rotor and power")?;
+        let (spin, power) = (decode(a)?, decode(b)?);
+        if power <= 0. || spin <= 0. {
+            return Err("requires a positive measurement".into());
+        }
+        if !said && duet_signal(spin, power) {
+            writeln!(out, "TOUCH")?;
+            out.flush()?;
+            said = true;
+        }
+    }
+    Ok(())
+}
 fn mark(s: Setup, until: usize) -> Result<()> {
     if !matches!(s.load.spring, Spring::Wells { .. }) {
         return Err("mark requires catch, assist or return".into());
@@ -129,9 +171,12 @@ fn run(s: Setup, until: usize, control: &str) -> Result<()> {
             println!("control at 16 with {:.9e} set aside", l.carried.get());
         }
         l.step();
-        if matches!(s.load.spring, Spring::Pad { .. })
+        if matches!(s.load.spring, Spring::Pad { .. } | Spring::Guarded { .. })
             && onset.is_none()
-            && l.world().pairs().iter().any(|v| s.load.potential(v.q) > 0.)
+            && l.world()
+                .pairs()
+                .iter()
+                .any(|v| s.load.pad_density(v.q) > 0.)
         {
             onset = Some(l.tick)
         }
@@ -199,6 +244,7 @@ fn run(s: Setup, until: usize, control: &str) -> Result<()> {
 fn main() -> Result<()> {
     let a: Vec<_> = env::args().skip(1).collect();
     match a.as_slice() {
+        [verb] if verb == "listen" => listen(io::stdin().lock(), io::stdout().lock()),
         [verb] if verb == "read" || verb == "trip" => read(
             io::stdin().lock(),
             io::stdout().lock(),
@@ -208,10 +254,11 @@ fn main() -> Result<()> {
             let (s, end) = rig(&tail[..3])?;
             run(s, end, &tail[3])
         }
-        [verb, rest @ ..] if ["run", "lamp", "spin", "mark"].contains(&verb.as_str()) => {
+        [verb, rest @ ..] if ["run", "lamp", "spin", "mark", "beam"].contains(&verb.as_str()) => {
             let (s, end) = rig(rest)?;
             match verb.as_str() {
                 "run" => run(s, end, "keep"),
+                "beam" => beam(s, end, io::stdout().lock()),
                 "mark" => mark(s, end),
                 _ => lamp(s, end, verb == "spin", io::stdout().lock()),
             }

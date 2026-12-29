@@ -175,3 +175,58 @@ impl Lab {
         self.audit()
     }
 }
+
+/// The bench can lift a slack stop or set aside one component of the
+/// oscillator. Never part of a step. The ordinary branch keeps both.
+#[derive(Clone, Copy, Debug)]
+pub enum Control {
+    Lift,
+    RemoveQ,
+    RemoveP,
+}
+
+impl Lab {
+    /// Fit the same stop later on a harmonic copy, without making it
+    /// pay or refund elastic energy at the change of law.
+    pub fn fit_slack_stop(&self, gap: f64, pad: f64) -> crate::Result<Self> {
+        let crate::Spring::Harmonic { omega } = self.body.setup.load.spring else {
+            return Err("requires a harmonic receiver");
+        };
+        let mut b = self.clone();
+        b.body.setup.load.spring = crate::Spring::Guarded { omega, gap, pad };
+        b.body.setup.load.validate(1. / b.body.setup.n as f64)?;
+        if b.body.pairs.iter().any(|p| p.q > gap) {
+            return Err("installing stop under tension");
+        }
+        b.audit();
+        Ok(b)
+    }
+    pub fn control(&self, change: Control) -> crate::Result<Self> {
+        let load = self.body.setup.load;
+        let crate::Spring::Guarded { omega, gap, .. } = load.spring else {
+            return Err("requires a guarded spring");
+        };
+        if self.body.pairs().iter().any(|x| x.q > gap) {
+            return Err("stop still in compression");
+        }
+        let mut b = self.clone();
+        let h = 1. / self.body.setup.n as f64;
+        match change {
+            Control::Lift => b.body.setup.load.spring = crate::Spring::Harmonic { omega },
+            Control::RemoveQ => {
+                for x in &mut b.body.pairs {
+                    b.carried.add(h * load.potential(x.q));
+                    x.q = 0.;
+                }
+            }
+            Control::RemoveP => {
+                for x in &mut b.body.pairs {
+                    b.carried.add(h * x.p * x.p / (2. * load.mu));
+                    x.p = 0.;
+                }
+            }
+        }
+        b.audit();
+        Ok(b)
+    }
+}

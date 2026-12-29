@@ -13,6 +13,13 @@ pub enum Spring {
         gap: f64,
         omega: f64,
     },
+    /// Harmonic pair with the slack pad in parallel. The extra stiffness
+    /// is mu * pad^2, so the frequencies add in quadrature on contact.
+    Guarded {
+        omega: f64,
+        gap: f64,
+        pad: f64,
+    },
     /// Minima at ±d. Omega is the small-amplitude angular frequency
     /// at either minimum, not the frequency of a large excursion.
     Wells {
@@ -72,9 +79,14 @@ impl Instrument {
         {
             return Err("invalid receiver");
         }
-        if let Spring::Pad { gap, .. } = self.spring {
+        if let Spring::Pad { gap, .. } | Spring::Guarded { gap, .. } = self.spring {
             if !(0. ..=10.).contains(&gap) {
                 return Err("invalid pad clearance");
+            }
+        }
+        if let Spring::Guarded { omega, pad, .. } = self.spring {
+            if !(pad > 0. && h * omega.hypot(pad) <= 0.5) {
+                return Err("invalid extra spring or step");
             }
         }
         if let Spring::Wells { d, .. } = self.spring {
@@ -101,6 +113,7 @@ impl Instrument {
             Spring::Free => 0.,
             Spring::Harmonic { omega }
             | Spring::Pad { omega, .. }
+            | Spring::Guarded { omega, .. }
             | Spring::Wells { omega, .. } => omega,
         }
     }
@@ -110,11 +123,23 @@ impl Instrument {
             _ => None,
         }
     }
+    pub fn pad_density(self, q: f64) -> f64 {
+        match self.spring {
+            Spring::Pad { omega, gap }
+            | Spring::Guarded {
+                pad: omega, gap, ..
+            } => self.mu * (omega * (q - gap).max(0.)).powi(2) * 0.5,
+            _ => 0.,
+        }
+    }
     pub fn potential(self, q: f64) -> f64 {
         match self.spring {
             Spring::Free => 0.,
             Spring::Harmonic { omega } => self.mu * (omega * q).powi(2) * 0.5,
-            Spring::Pad { gap, omega } => self.mu * (omega * (q - gap).max(0.)).powi(2) * 0.5,
+            Spring::Pad { .. } => self.pad_density(q),
+            Spring::Guarded { omega, .. } => {
+                self.mu * (omega * q).powi(2) * 0.5 + self.pad_density(q)
+            }
             // Do not manufacture a well at the saddle by rounding d*d/d.
             Spring::Wells { d, omega } => {
                 let q = q.abs();
@@ -174,7 +199,18 @@ impl Instrument {
                 let k = self.mu * omega * omega;
                 (rhs - h * k * old.q) / (l + 0.5 * h * h * k)
             }
-            Spring::Pad { gap, omega } => {
+            Spring::Pad { gap, omega }
+            | Spring::Guarded {
+                gap, pad: omega, ..
+            } => {
+                // Include a parallel linear spring in the exact linear solve.
+                // While slack this is bit for bit the unguarded solution.
+                let (rhs, l) = if let Spring::Guarded { omega: base, .. } = self.spring {
+                    let k = self.mu * base * base;
+                    (rhs - h * k * old.q, l + 0.5 * h * h * k)
+                } else {
+                    (rhs, l)
+                };
                 // For V=k[x]_+^2/2 use the exact secant across the corner.
                 // In either direction that slope is nonnegative and its
                 // derivative in the new coordinate is bounded by k/2.

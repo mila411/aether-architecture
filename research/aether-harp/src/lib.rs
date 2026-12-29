@@ -168,6 +168,14 @@ pub struct Reading {
     pub cells: Vec<Exchange>,
 }
 
+impl Reading {
+    /// Local absorbed energy per unit time on this detector cell.
+    /// h=1/n, independent of the number of previous samples.
+    pub fn absorbed_power(&self, n: usize) -> f64 {
+        self.received.iter().copied().collect::<Sum>().get() * n as f64
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Harp {
     setup: Setup,
