@@ -2,6 +2,7 @@
 //! Check the scientific claims against the archive and, optionally, a fresh
 //! set of tables. Exact comparison includes the binary sections. The
 //! --claims mode is useful when diagnosing cross-platform differences.
+mod coil_dark;
 pub mod compare_tables;
 #[path = "../research/aether-coil/src/tail.rs"]
 mod tail;
@@ -447,6 +448,8 @@ fn witnesses(b: &Book) {
 
 fn continuation(b: &Book) {
     let mut index = 0;
+    let mut rings = BTreeMap::<(usize, usize), Vec<_>>::new();
+    let mut circuits = 0;
     for r in b.get("certificates") {
         let n = r.num("n");
         assert_eq!(r.x("light"), 0.);
@@ -476,6 +479,13 @@ fn continuation(b: &Book) {
         );
         assert_eq!(r.num("quiet") == 1, z.quiet());
         assert_eq!(r.num("infinite") == 1, r.num("drag") == 4 && z.infinite());
+        for (label, value) in [
+            ("upper", z.spare_upper),
+            ("lower", z.spare_lower),
+            ("excess", if z.lit == 0 { 0 } else { z.min_excess }),
+        ] {
+            assert_eq!(r.x(label), tail::Certificate::units(value));
+        }
         if z.infinite() {
             assert!(z.ticks > 0 && z.ticks < 16 * n);
             assert_eq!((z.lit, z.ticks), (4, 2));
@@ -485,8 +495,21 @@ fn continuation(b: &Book) {
             assert!(z.quiet() && r.x("upper") > 2e-5)
         }
         if n == 32 && r.num("time") == 512 {
-            assert!(z.infinite())
+            assert!(z.infinite());
+            // Delta <= 2^-18 gives (1/16 + delta/4) <= 65537/2^20.
+            // Sum its upper endpoints in units of 2^-96. The resulting
+            // strict bound of 6e-9 uses no decimal or floating work value.
+            let mut high = 0_i128;
+            for &(_, _, low, upper) in &z.active {
+                assert!(low > 0 && low <= upper && upper <= 1_i128 << 78);
+                high += upper;
+            }
+            assert!(high.checked_mul(65537 * 1_000_000_000).unwrap() < (6 * n as i128) << 116);
         }
+        rings
+            .entry((n, r.num("drag")))
+            .or_default()
+            .push((r.num("time"), cells));
     }
     assert_eq!(index, b.get("tail_inputs").len());
     for r in b.get("cycles") {
@@ -495,6 +518,8 @@ fn continuation(b: &Book) {
             .iter()
             .filter(|p| p.num("n") == r.num("n") && p.num("drag") == r.num("drag"))
             .collect::<Vec<_>>();
+        let sections = rings.remove(&(r.num("n"), r.num("drag"))).unwrap();
+        circuits += coil_dark::replay(&sections, r, &data);
         assert_eq!(data.len(), r.num("closed"));
         assert_eq!(r.num("repeat"), 1);
         near(data.iter().map(|p| p.x("work")).sum(), r.x("work"), 1e-15);
@@ -508,7 +533,8 @@ fn continuation(b: &Book) {
             assert_eq!(r.x("nominal_in_cycle") > 0., r.num("n") > 32);
         }
     }
-    println!("Saved binary states, integer enclosures and sub-resolution cycles passed");
+    assert!(rings.is_empty());
+    println!("Saved sections, integer bounds and {circuits} independent dark circuits passed");
 }
 
 fn audit(b: &Book) {

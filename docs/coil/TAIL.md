@@ -54,4 +54,8 @@ Continue the ordinary Rust run, including binary64 rounding of every kick. Compa
 
 A positive formula can fall below the resolution of the operation meant to pay for it. [The solver](../../research/aether-coil/src/lib.rs) marks a local debit as unresolved when all four stored characteristics keep the same bits. At $n=64$ the entire $1.27553\times10^{-20}$ reported on the repeated circuit is unresolved. The [finite cycles](cycles.csv) report both the nominal work and this diagnostic on one extra circuit. A tiny error in the global energy sum alone would not catch this failure.
 
+The [independent replay](../../tools/coil_dark.rs) keeps each characteristic in its starting slot. Instead of rotating the arrays in memory it calculates which two slots a site sees. Starting with the earliest dark section of each run it checks the later exported sections bit for bit, the start and size of every subsequent transfer episode, and the end of the search for a repeated circuit. It then checks **every kick** of one further circuit for any change in the four stored numbers. Across five preparations this covers 706 acoustic circuits including the five final replays.
+
+For the saved $n=32,t=512$ state the [archive check](../../tools/check_coil.rs) also bounds the cost without computing any floating-point work. Each excess is at most $2^{-18}$, so $1/16+\delta/4\le65537/2^{20}$. If $U$ sums the four upper endpoints in integer units of $2^{-96}$, the checked inequality $10^9\cdot65537 U <6n\cdot2^{116}$ gives $W_\infty<6\times10^{-9}$ for all four crossings together.
+
 The two calculations concern the same saved numbers and different rules for the next addition. They say nothing about a limit with infinitely many sites or the existence of such a medium in nature.
