@@ -9,7 +9,7 @@ use std::{
     io::{self, BufWriter, Write},
 };
 
-const HELP:&str="reprise run|trace live|once|late|bare [recall|hold|linear|stiff|open|absorber|heavy|light|soft|narrow] [mesh 8..384 by eights] [cut 1..48]";
+const HELP:&str="reprise run|trace live|once|late|bare [recall|hold|linear|stiff|open|absorber|heavy|light|soft|narrow|keep|flip|mixed] [mesh 8..384 by eights] [cut 1..48]";
 fn run(out: &mut impl Write) -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = env::args().skip(1).collect();
     if !(2..=5).contains(&args.len()) {
@@ -39,6 +39,11 @@ fn run(out: &mut impl Write) -> Result<(), Box<dyn std::error::Error>> {
         "heavy" => m.mass = 2.,
         "light" => m.mass = 0.5,
         "soft" => m.restitution = 0.5,
+        "mixed" => m.friction = 0.0003,
+        "keep" | "flip" => {
+            m.mass = if args[2] == "keep" { 0.999 } else { 1.001 };
+            m.friction = 0.000005;
+        }
         "narrow" => setup.gap = Some((0.012, 0.002)),
         _ => return Err(HELP.into()),
     }

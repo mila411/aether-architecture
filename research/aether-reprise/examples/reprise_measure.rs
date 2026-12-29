@@ -62,6 +62,7 @@ fn main() {
     let t = list.iter().find(|t| t.base()).unwrap();
     let crossed = cross::cross(t);
     let sweep = changes::sweep(t, small);
+    let residue = changes::residue(&list, small);
     fs::create_dir(out).unwrap();
     for (name, s) in [
         ("runs", tables.runs),
@@ -70,6 +71,7 @@ fn main() {
         ("trace", tables.trace),
         ("cross", crossed),
         ("changes", sweep),
+        ("residue", residue),
     ] {
         println!("{name} {} rows", s.lines().count() - 1);
         fs::write(out.join(format!("{name}.csv")), s).unwrap()

@@ -60,3 +60,56 @@ pub fn sweep(t: &Road, small: bool) -> String {
     }
     out
 }
+
+// Follow-up. Can a return leave a distinguishable static mark on the
+// same mass? Apply both a mathematical and a finite-resolution test.
+pub fn residue(list: &[Road], small: bool) -> String {
+    let mut out=String::from("n,mass,drag,steps,edge,past,speed,received,back,work,signs,misses,held,y,strain,margin,quiet,until,read,last,recall,retained,resolved,error\n");
+    let mut add = |t: &Road, mass: f64, units: u32, sub: usize, end: bool| {
+        let mut d = Trial::new("test");
+        d.m.mass = mass;
+        d.m.friction = f64::from(units) / 1_000_000.;
+        d.end = end;
+        d.sub = sub;
+        let cases = std::array::from_fn::<_, 4, _>(|i| run(t, d, i, None));
+        let score = Score::of(&cases);
+        let retained = score.valid
+            && cases.iter().all(|l| {
+                l.signs.len() == 1
+                    && l.missed == 0
+                    && l.held > 0
+                    && l.held as f64 > l.back
+                    && l.strain > 0.
+            });
+        let resolved = retained && cases.iter().all(|l| l.y.abs() >= super::run::DELTA);
+        for (i, l) in cases.iter().enumerate() {
+            let margin = d.m.friction - d.m.slope(l.y).abs();
+            writeln!(out,"{},{mass},{},{sub},{},{},{:.16e},{:.16e},{:.16e},{:.16e},{},{},{},{:.16e},{:.16e},{margin:.16e},{},{},{},{},{},{},{},{:.16e}",
+             t.n,d.m.friction,if end{"end"}else{"start"},HIST[i],l.speed,l.paid,l.back,l.returned,l.letters(),l.missed,l.held,l.y,l.strain,
+             score.q.start,score.q.last,score.v.start,score.v.last,score.valid as u8,retained as u8,resolved as u8,l.err).unwrap()
+        }
+    };
+    for t in list
+        .iter()
+        .filter(|t| t.name == "base" && matches!(t.n, 32 | 56 | 64 | 72 | 96 | 128 | 256))
+    {
+        if t.base() && !small {
+            for mass in [0.998, 0.999, 0.9995, 1., 1.0005, 1.001, 1.002] {
+                for units in (0..=10).chain([20]) {
+                    add(t, mass, units, 1, false)
+                }
+            }
+        }
+        for mass in [0.999, 1.001] {
+            for sub in [1, 2, 8] {
+                for end in [false, true] {
+                    if !small && t.base() && sub == 1 && !end {
+                        continue;
+                    }
+                    add(t, mass, 5, sub, end)
+                }
+            }
+        }
+    }
+    out
+}
