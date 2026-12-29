@@ -11,3 +11,7 @@ workspace = true
 
 [dev-dependencies]
 aether-drum = { path = "../aether-drum" }
+
+[[bin]]
+name = "coil"
+path = "src/main.rs"
