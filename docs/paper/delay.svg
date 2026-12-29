@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 234" role="img" aria-labelledby="title desc">
+<title id="title">Can a delay survive thirty-two handoffs?</title>
+<desc id="desc">Twenty-four gaps tested on one piece. Four gaps pass all words. Two pieces trained at six recover a delay of thirteen.</desc>
+<style>text{font:16px Arial,sans-serif;font-variant-numeric:tabular-nums}.b{font-weight:700}.s{font-size:14px}</style>
+<text x="8.00" y="18.00" text-anchor="start" fill="#17353b" class="b">One piece after 32 transfers</text>
+<text x="750.00" y="18.00" text-anchor="end" fill="#52696e" class="">Correct words out of 256</text>
+<path d="M57.00 164.00L525.00 164.00" stroke="#c6d6d2" stroke-width="1"/>
+<text x="46.00" y="169.00" text-anchor="end" fill="#52696e" class="s">0</text>
+<path d="M57.00 124.00L525.00 124.00" stroke="#c6d6d2" stroke-width="1"/>
+<text x="46.00" y="129.00" text-anchor="end" fill="#52696e" class="s">5</text>
+<path d="M57.00 84.00L525.00 84.00" stroke="#c6d6d2" stroke-width="1"/>
+<text x="46.00" y="89.00" text-anchor="end" fill="#52696e" class="s">10</text>
+<path d="M57.00 44.00L525.00 44.00" stroke="#c6d6d2" stroke-width="1"/>
+<text x="46.00" y="49.00" text-anchor="end" fill="#52696e" class="s">15</text>
+<text x="57.00" y="36.00" text-anchor="start" fill="#52696e" class="s">Peak contact</text>
+<path d="M74.00 164.00L74.00 156.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="74.00" cy="156.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<text x="74.00" y="184.00" text-anchor="middle" fill="#52696e" class="s">1</text>
+<path d="M93.00 164.00L93.00 148.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="93.00" cy="148.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<path d="M112.00 164.00L112.00 140.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="112.00" cy="140.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<path d="M131.00 164.00L131.00 132.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="131.00" cy="132.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<text x="131.00" y="184.00" text-anchor="middle" fill="#52696e" class="s">4</text>
+<path d="M150.00 164.00L150.00 124.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="150.00" cy="124.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<path d="M169.00 164.00L169.00 116.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="169.00" cy="116.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<path d="M188.00 164.00L188.00 108.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="188.00" cy="108.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<path d="M207.00 164.00L207.00 100.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="207.00" cy="100.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<text x="207.00" y="184.00" text-anchor="middle" fill="#52696e" class="s">8</text>
+<path d="M226.00 164.00L226.00 92.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="226.00" cy="92.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<path d="M245.00 164.00L245.00 84.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="245.00" cy="84.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<path d="M264.00 164.00L264.00 156.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="264.00" cy="156.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<path d="M283.00 164.00L283.00 68.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="283.00" cy="68.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<path d="M302.00 164.00L302.00 140.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="302.00" cy="140.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<text x="302.00" y="184.00" text-anchor="middle" fill="#52696e" class="s">13</text>
+<path d="M321.00 164.00L321.00 52.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="321.00" cy="52.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<path d="M340.00 164.00L340.00 156.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="340.00" cy="156.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<path d="M359.00 164.00L359.00 156.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="359.00" cy="156.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<text x="359.00" y="184.00" text-anchor="middle" fill="#52696e" class="s">16</text>
+<path d="M378.00 164.00L378.00 124.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="378.00" cy="124.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<path d="M397.00 164.00L397.00 148.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="397.00" cy="148.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<path d="M416.00 164.00L416.00 156.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="416.00" cy="156.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<path d="M435.00 164.00L435.00 132.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="435.00" cy="132.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<text x="435.00" y="184.00" text-anchor="middle" fill="#52696e" class="s">20</text>
+<path d="M454.00 164.00L454.00 140.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="454.00" cy="140.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<path d="M473.00 164.00L473.00 116.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="473.00" cy="116.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<path d="M492.00 164.00L492.00 156.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="492.00" cy="156.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<path d="M511.00 164.00L511.00 156.00" stroke="#c6d6d2" stroke-width="1.5"/>
+<circle cx="511.00" cy="156.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<text x="511.00" y="184.00" text-anchor="middle" fill="#52696e" class="s">24</text>
+<circle cx="68.00" cy="216.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<text x="81.00" y="221.00" text-anchor="start" fill="#17353b" class="">All words pass</text>
+<circle cx="238.00" cy="216.00" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<text x="251.00" y="221.00" text-anchor="start" fill="#17353b" class="">At least one miss</text>
+<text x="522.00" y="221.00" text-anchor="end" fill="#52696e" class="s">Taught gap</text>
+<path d="M545.00 37.00L545.00 225.00" stroke="#c6d6d2" stroke-width="1"/>
+<text x="565.00" y="55.00" text-anchor="start" fill="#17353b" class="b">Taught gap of 13</text>
+<text x="565.00" y="82.00" text-anchor="start" fill="#a33e1e" class="b">13</text>
+<rect x="565.00" y="92.00" width="174.00" height="10.00" fill="#e3ebe8"/>
+<rect x="565.00" y="92.00" width="0.68" height="10.00" fill="#a33e1e"/>
+<text x="565.00" y="124.00" text-anchor="start" fill="#17353b" class="">1 / 256</text>
+<text x="746.00" y="124.00" text-anchor="end" fill="#52696e" class="s">1,024 units</text>
+<text x="565.00" y="159.00" text-anchor="start" fill="#006859" class="b">6 + flight + 6</text>
+<rect x="565.00" y="169.00" width="174.00" height="10.00" fill="#e3ebe8"/>
+<rect x="565.00" y="169.00" width="174.00" height="10.00" fill="#006859"/>
+<text x="565.00" y="201.00" text-anchor="start" fill="#17353b" class="">256 / 256</text>
+<text x="746.00" y="201.00" text-anchor="end" fill="#52696e" class="s">2,048 units</text>
+</svg>

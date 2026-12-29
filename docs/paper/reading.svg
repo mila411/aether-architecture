@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-labelledby="title desc">
+<title id="title">One sample at section 1495</title>
+<desc id="desc">The scores of the permanent and removed stops lie inside the calibrated interval. A late installation and a bare road fall outside.</desc>
+<style>text{font:16px Arial,sans-serif;font-variant-numeric:tabular-nums}.b{font-weight:700}.s{font-size:14px}</style>
+<rect x="190.00" y="34.00" width="378.00" height="127.00" fill="#dcefe7"/>
+<path d="M190.00 34.00L190.00 161.00" stroke="#006859" stroke-width="1"/>
+<path d="M568.00 34.00L568.00 161.00" stroke="#006859" stroke-width="1"/>
+<text x="7.00" y="20.00" text-anchor="start" fill="#17353b" class="b">Extra spring</text>
+<text x="379.00" y="20.00" text-anchor="middle" fill="#006859" class="b">Report a press</text>
+<text x="743.00" y="20.00" text-anchor="end" fill="#17353b" class="b">Score</text>
+<text x="6.00" y="56.00" text-anchor="start" fill="#17353b" class="">Always fitted</text>
+<path d="M169.00 51.00L662.50 51.00" stroke="#c6d6d2" stroke-width="1"/>
+<circle cx="413.89" cy="51.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<text x="743.00" y="56.00" text-anchor="end" fill="#17353b" class="">+1.32</text>
+<text x="6.00" y="87.00" text-anchor="start" fill="#17353b" class="">Removed</text>
+<path d="M169.00 82.00L662.50 82.00" stroke="#c6d6d2" stroke-width="1"/>
+<circle cx="539.17" cy="82.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<text x="743.00" y="87.00" text-anchor="end" fill="#17353b" class="">+13.25</text>
+<text x="6.00" y="118.00" text-anchor="start" fill="#17353b" class="">Fitted late</text>
+<path d="M169.00 113.00L662.50 113.00" stroke="#c6d6d2" stroke-width="1"/>
+<circle cx="592.86" cy="113.00" r="4.6" fill="white" stroke="#a33e1e" stroke-width="2.2"/>
+<text x="743.00" y="118.00" text-anchor="end" fill="#17353b" class="">+18.37</text>
+<text x="6.00" y="149.00" text-anchor="start" fill="#17353b" class="">Never fitted</text>
+<path d="M169.00 144.00L662.50 144.00" stroke="#c6d6d2" stroke-width="1"/>
+<circle cx="649.78" cy="144.00" r="4.6" fill="white" stroke="#a33e1e" stroke-width="2.2"/>
+<text x="743.00" y="149.00" text-anchor="end" fill="#17353b" class="">+23.79</text>
+<text x="190.00" y="181.00" text-anchor="middle" fill="#52696e" class="s">-20</text>
+<text x="295.00" y="181.00" text-anchor="middle" fill="#52696e" class="s">-10</text>
+<text x="400.00" y="181.00" text-anchor="middle" fill="#52696e" class="s">0</text>
+<text x="505.00" y="181.00" text-anchor="middle" fill="#52696e" class="s">10</text>
+<text x="568.00" y="181.00" text-anchor="middle" fill="#52696e" class="s">16</text>
+<text x="652.00" y="181.00" text-anchor="middle" fill="#52696e" class="s">24</text>
+<text x="412.00" y="210.00" text-anchor="middle" fill="#52696e" class="s">Millionths above 0.368 at the original lamp</text>
+</svg>

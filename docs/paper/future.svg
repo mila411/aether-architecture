@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 216" role="img" aria-labelledby="title desc">
+<title id="title">How many more replies can a reader buy?</title>
+<desc id="desc">Difference in future replies with and without a paid reading of the same notched light. The histories are ordered by the difference.</desc>
+<style>text{font:16px Arial,sans-serif;font-variant-numeric:tabular-nums}.b{font-weight:700}.s{font-size:14px}</style>
+<text x="8.00" y="18.00" text-anchor="start" fill="#17353b" class="b">Fresh replies with reading minus fresh replies without it</text>
+<text x="750.00" y="18.00" text-anchor="end" fill="#52696e" class="">48 matched histories</text>
+<text x="46.00" y="168.00" text-anchor="end" fill="#52696e" class="s">-5</text>
+<path d="M55.00 163.00L747.00 163.00" stroke="#c6d6d2" stroke-width="1"/>
+<text x="46.00" y="146.97" text-anchor="end" fill="#52696e" class="s">0</text>
+<path d="M55.00 141.97L747.00 141.97" stroke="#52696e" stroke-width="1"/>
+<text x="46.00" y="46.00" text-anchor="end" fill="#52696e" class="s">24</text>
+<path d="M55.00 41.00L747.00 41.00" stroke="#c6d6d2" stroke-width="1"/>
+<rect x="60.00" y="141.97" width="10.00" height="21.03" fill="#a33e1e"/>
+<rect x="74.30" y="141.97" width="10.00" height="21.03" fill="#a33e1e"/>
+<rect x="88.60" y="141.97" width="10.00" height="21.03" fill="#a33e1e"/>
+<rect x="102.90" y="141.97" width="10.00" height="21.03" fill="#a33e1e"/>
+<rect x="117.20" y="141.97" width="10.00" height="16.83" fill="#a33e1e"/>
+<rect x="131.50" y="141.97" width="10.00" height="16.83" fill="#a33e1e"/>
+<rect x="145.80" y="141.97" width="10.00" height="16.83" fill="#a33e1e"/>
+<rect x="160.10" y="141.97" width="10.00" height="12.62" fill="#a33e1e"/>
+<rect x="174.40" y="141.97" width="10.00" height="12.62" fill="#a33e1e"/>
+<rect x="188.70" y="141.97" width="10.00" height="12.62" fill="#a33e1e"/>
+<rect x="203.00" y="141.97" width="10.00" height="12.62" fill="#a33e1e"/>
+<rect x="217.30" y="141.97" width="10.00" height="12.62" fill="#a33e1e"/>
+<rect x="231.60" y="141.97" width="10.00" height="8.41" fill="#a33e1e"/>
+<rect x="245.90" y="141.97" width="10.00" height="8.41" fill="#a33e1e"/>
+<rect x="260.20" y="141.97" width="10.00" height="8.41" fill="#a33e1e"/>
+<rect x="274.50" y="141.97" width="10.00" height="8.41" fill="#a33e1e"/>
+<rect x="288.80" y="141.97" width="10.00" height="8.41" fill="#a33e1e"/>
+<rect x="303.10" y="141.97" width="10.00" height="8.41" fill="#a33e1e"/>
+<rect x="317.40" y="141.97" width="10.00" height="4.21" fill="#a33e1e"/>
+<rect x="331.70" y="141.97" width="10.00" height="4.21" fill="#a33e1e"/>
+<rect x="346.00" y="141.97" width="10.00" height="4.21" fill="#a33e1e"/>
+<rect x="360.30" y="141.97" width="10.00" height="4.21" fill="#a33e1e"/>
+<rect x="374.60" y="141.97" width="10.00" height="4.21" fill="#a33e1e"/>
+<rect x="388.90" y="141.97" width="10.00" height="4.21" fill="#a33e1e"/>
+<circle cx="408.20" cy="141.97" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<circle cx="422.50" cy="141.97" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<circle cx="436.80" cy="141.97" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<circle cx="451.10" cy="141.97" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<circle cx="465.40" cy="141.97" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<circle cx="479.70" cy="141.97" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<circle cx="494.00" cy="141.97" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<circle cx="508.30" cy="141.97" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<circle cx="522.60" cy="141.97" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<circle cx="536.90" cy="141.97" r="4.6" fill="white" stroke="#52696e" stroke-width="2.2"/>
+<rect x="546.20" y="129.34" width="10.00" height="12.62" fill="#006859"/>
+<rect x="560.50" y="129.34" width="10.00" height="12.62" fill="#006859"/>
+<rect x="574.80" y="129.34" width="10.00" height="12.62" fill="#006859"/>
+<rect x="589.10" y="129.34" width="10.00" height="12.62" fill="#006859"/>
+<rect x="603.40" y="120.93" width="10.00" height="21.03" fill="#006859"/>
+<rect x="617.70" y="116.72" width="10.00" height="25.24" fill="#006859"/>
+<rect x="632.00" y="116.72" width="10.00" height="25.24" fill="#006859"/>
+<rect x="646.30" y="116.72" width="10.00" height="25.24" fill="#006859"/>
+<rect x="660.60" y="116.72" width="10.00" height="25.24" fill="#006859"/>
+<rect x="674.90" y="116.72" width="10.00" height="25.24" fill="#006859"/>
+<rect x="689.20" y="87.28" width="10.00" height="54.69" fill="#006859"/>
+<rect x="703.50" y="83.07" width="10.00" height="58.90" fill="#006859"/>
+<rect x="717.80" y="45.21" width="10.00" height="96.76" fill="#006859"/>
+<rect x="732.10" y="41.00" width="10.00" height="100.97" fill="#006859"/>
+<text x="228.00" y="199.00" text-anchor="middle" fill="#a33e1e" class="b">24 histories lose</text>
+<text x="473.00" y="199.00" text-anchor="middle" fill="#52696e" class="b">10 tie</text>
+<text x="645.00" y="199.00" text-anchor="middle" fill="#006859" class="b">14 gain</text>
+</svg>

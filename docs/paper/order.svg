@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 236" role="img" aria-labelledby="title desc">
+<title id="title">Two operators exchange order</title>
+<desc id="desc">In seven preparations the first left mark is fixed. The right mark crosses it even though both local words remain SRTW.</desc>
+<style>text{font:16px Arial,sans-serif;font-variant-numeric:tabular-nums}.b{font-weight:700}.s{font-size:14px}</style>
+<text x="5.00" y="20.00" text-anchor="start" fill="#17353b" class="b">Drift</text>
+<text x="113.00" y="20.00" text-anchor="start" fill="#006859" class="b">Right mark</text>
+<text x="423.42" y="20.00" text-anchor="middle" fill="#a33e1e" class="b">Left mark</text>
+<text x="604.00" y="20.00" text-anchor="start" fill="#17353b" class="b">Both local words</text>
+<text x="88.00" y="49.00" text-anchor="end" fill="#52696e" class="s">-0.25</text>
+<path d="M113.00 44.00L596.20 44.00" stroke="#c6d6d2" stroke-width="1"/>
+<path d="M423.42 44.00L115.27 44.00" stroke="#17353b" stroke-width="1.8"/>
+<rect x="421.62" y="35.00" width="3.60" height="18.00" fill="#a33e1e"/>
+<circle cx="115.27" cy="44.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<text x="671.00" y="49.00" text-anchor="middle" fill="#17353b" class="s">SRTW</text>
+<text x="88.00" y="71.00" text-anchor="end" fill="#52696e" class="s">-0.125</text>
+<path d="M113.00 66.00L596.20 66.00" stroke="#c6d6d2" stroke-width="1"/>
+<path d="M423.42 66.00L209.64 66.00" stroke="#17353b" stroke-width="1.8"/>
+<rect x="421.62" y="57.00" width="3.60" height="18.00" fill="#a33e1e"/>
+<circle cx="209.64" cy="66.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<text x="671.00" y="71.00" text-anchor="middle" fill="#17353b" class="s">SRTW</text>
+<text x="88.00" y="93.00" text-anchor="end" fill="#52696e" class="s">0</text>
+<path d="M113.00 88.00L596.20 88.00" stroke="#c6d6d2" stroke-width="1"/>
+<path d="M423.42 88.00L304.02 88.00" stroke="#17353b" stroke-width="1.8"/>
+<rect x="421.62" y="79.00" width="3.60" height="18.00" fill="#a33e1e"/>
+<circle cx="304.02" cy="88.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<text x="671.00" y="93.00" text-anchor="middle" fill="#17353b" class="s">SRTW</text>
+<text x="88.00" y="115.00" text-anchor="end" fill="#52696e" class="s">0.125</text>
+<path d="M113.00 110.00L596.20 110.00" stroke="#c6d6d2" stroke-width="1"/>
+<path d="M423.42 110.00L398.39 110.00" stroke="#17353b" stroke-width="1.8"/>
+<rect x="421.62" y="101.00" width="3.60" height="18.00" fill="#a33e1e"/>
+<circle cx="398.39" cy="110.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<text x="671.00" y="115.00" text-anchor="middle" fill="#17353b" class="s">SRTW</text>
+<text x="88.00" y="137.00" text-anchor="end" fill="#52696e" class="s">0.15625</text>
+<path d="M113.00 132.00L596.20 132.00" stroke="#c6d6d2" stroke-width="1"/>
+<path d="M423.42 132.00L421.99 132.00" stroke="#17353b" stroke-width="1.8"/>
+<rect x="421.62" y="123.00" width="3.60" height="18.00" fill="#a33e1e"/>
+<circle cx="421.99" cy="132.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<text x="671.00" y="137.00" text-anchor="middle" fill="#17353b" class="s">SRTW</text>
+<text x="88.00" y="159.00" text-anchor="end" fill="#52696e" class="s">0.25</text>
+<path d="M113.00 154.00L596.20 154.00" stroke="#c6d6d2" stroke-width="1"/>
+<path d="M423.42 154.00L492.77 154.00" stroke="#17353b" stroke-width="1.8"/>
+<rect x="421.62" y="145.00" width="3.60" height="18.00" fill="#a33e1e"/>
+<circle cx="492.77" cy="154.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<text x="671.00" y="159.00" text-anchor="middle" fill="#17353b" class="s">SRTW</text>
+<text x="88.00" y="181.00" text-anchor="end" fill="#52696e" class="s">0.375</text>
+<path d="M113.00 176.00L596.20 176.00" stroke="#c6d6d2" stroke-width="1"/>
+<path d="M423.42 176.00L587.14 176.00" stroke="#17353b" stroke-width="1.8"/>
+<rect x="421.62" y="167.00" width="3.60" height="18.00" fill="#a33e1e"/>
+<circle cx="587.14" cy="176.00" r="4.6" fill="#006859" stroke="#006859" stroke-width="2.2"/>
+<text x="671.00" y="181.00" text-anchor="middle" fill="#17353b" class="s">SRTW</text>
+<text x="113.00" y="206.00" text-anchor="middle" fill="#52696e" class="s">6.2</text>
+<text x="264.00" y="206.00" text-anchor="middle" fill="#52696e" class="s">6.4</text>
+<text x="415.00" y="206.00" text-anchor="middle" fill="#52696e" class="s">6.6</text>
+<text x="566.00" y="206.00" text-anchor="middle" fill="#52696e" class="s">6.8</text>
+<text x="348.00" y="230.00" text-anchor="middle" fill="#52696e" class="s">Laboratory time of the first completed turn</text>
+</svg>
