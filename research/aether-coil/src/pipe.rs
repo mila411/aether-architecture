@@ -41,6 +41,20 @@ impl Plane {
         }
         small
     }
+    // An exported observation must actually reduce the field. Fail if
+    // either share of a nontrivial split would round away at a lit site.
+    pub fn release(&mut self, f: f64) -> Result<Vec<f64>> {
+        if f != 0. && f != 1. {
+            let fraction = f.min(1. - f);
+            for &e in self.0.iter().filter(|&&x| x > 0.) {
+                let small = fraction * e;
+                if !(small > 0. && e - small < e) {
+                    return Err("unresolved escape");
+                }
+            }
+        }
+        Ok(self.take(f).0)
+    }
     fn append_slice(&mut self, other: Self) {
         if other.dark() {
             return;

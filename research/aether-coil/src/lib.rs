@@ -25,6 +25,19 @@ pub enum Geometry {
     Free,
 }
 
+/// Uniform, unresolved entrance footprint. The axial input misses an
+/// increasing fraction as the local bend slips past its entrance.
+#[derive(Clone, Copy, Debug)]
+pub struct Opening {
+    pub clearance: f64,
+    pub edge: f64,
+}
+impl Opening {
+    fn missed(self, x: f64) -> f64 {
+        ((x.abs() - self.clearance) / self.edge).clamp(0., 1.)
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Setup {
     pub n: usize,
@@ -34,6 +47,7 @@ pub struct Setup {
     pub dose: f64,
     /// Fraction of the outgoing energy that escapes parallel to the ray.
     pub taps: [f64; 2],
+    pub opening: Option<Opening>,
     pub drag: f64,
     pub threshold: f64,
 }
@@ -46,6 +60,7 @@ impl Default for Setup {
             masses: [16.; 2],
             dose: 0.25,
             taps: [0.; 2],
+            opening: None,
             drag: 4.,
             threshold: 0.125,
         }
@@ -70,6 +85,12 @@ impl Setup {
             || !self.taps.iter().all(|p| (0.0..=1.).contains(p))
         {
             return Err("invalid corner mass or tap");
+        }
+        if let Some(a) = self.opening {
+            if !(a.clearance.is_finite() && a.clearance >= 0. && a.edge.is_finite() && a.edge > 0.)
+            {
+                return Err("invalid entrance");
+            }
         }
         let cells = self.arms.map(|d| d * self.n as f64 / C);
         if !cells
@@ -96,6 +117,11 @@ pub struct Inventory {
     pub in_arms: f64,
     pub in_span: f64,
     pub optical_p: Vector,
+    /// Signed momentum of the light currently in each turn.
+    pub bend_p: [Vector; 2],
+    /// Horizontal light still in flight, by direction.
+    pub crossing: [f64; 2],
+    pub slip: [f64; 2],
     pub width: f64,
 }
 impl Inventory {
@@ -124,6 +150,8 @@ pub struct Reading {
     pub emitted: [f64; 2],
     pub transverse: [f64; 2],
     pub escaped: [Vec<f64>; 2],
+    /// Light that continues straight past an entrance, with no recoil.
+    pub missed: [Vec<f64>; 2],
     /// One transfer per site of the two-unit dark band, in signed impulse
     /// and nonnegative work, including the material cell width.
     pub band: Vec<(f64, f64)>,
@@ -133,6 +161,8 @@ pub struct Reading {
 pub struct Coil {
     n: usize,
     moving: bool,
+    slip: [Sum; 2],
+    opening: Option<Opening>,
     taps: [f64; 2],
     threshold: f64,
     lambda: f64,
@@ -183,6 +213,8 @@ impl Coil {
             n,
             moving: setup.geometry == Geometry::Free,
             taps: setup.taps,
+            slip: [Sum::default(); 2],
+            opening: setup.opening,
             threshold: setup.threshold,
             lambda: coupling / (1. + coupling),
             skins: [Skin::new(n), Skin::new(n)],
@@ -202,7 +234,10 @@ impl Coil {
     pub fn width(&self) -> f64 {
         self.spans[0].width() * C / self.n as f64
     }
-    pub fn span_endpoints(&self) -> [Vector; 2] {
+    pub fn displacement(&self) -> [f64; 2] {
+        self.slip.map(Sum::get)
+    }
+    pub fn steering_momenta(&self) -> [Vector; 2] {
         self.guides.each_ref().map(|g| g.momentum)
     }
     pub fn no_future_work_in_dark(&self) -> bool {
@@ -240,7 +275,8 @@ impl Coil {
             front: self.skins[0].energy(),
             back: self.skins[1].energy(),
             axial: self.skins.iter().map(Skin::momentum).sum(),
-            steering: self.span_endpoints(),
+            steering: self.steering_momenta(),
+            slip: self.displacement(),
             kinetic: self.guides.each_ref().map(Corner::energy),
             width: self.width(),
             ..Default::default()
@@ -257,7 +293,8 @@ impl Coil {
                 for (cell, &u) in lane.depth.iter().zip(&lane.directions) {
                     let e = cell.energy();
                     s.in_bends += e;
-                    s.optical_p += u * (e / C)
+                    s.optical_p += u * (e / C);
+                    s.bend_p[i] += u * (e / C)
                 }
             }
             let (o, b) = (self.out[i].energy(), self.back[i].energy());
@@ -265,12 +302,14 @@ impl Coil {
             s.optical_p.z += sign * (b - o) / C;
             let x = self.spans[i].energy();
             s.in_span += x;
+            s.crossing[i] = x;
             s.optical_p.x += sign * x / C;
         }
         s
     }
 
     /// No time, emitted history, light input or completed work enters this step.
+    /// If a numerical guard fails, discard this partially advanced world.
     pub fn step(&mut self) -> Result<Reading> {
         let [front, back] = &mut self.skins;
         let mut r = Reading {
@@ -307,12 +346,19 @@ impl Coil {
             let other = 1 - i;
             let sign = if i == 0 { 1. } else { -1. };
             r.emitted[i] = exits[i].energy();
-            r.escaped[i] = exits[i].take(self.taps[i]).0;
+            r.escaped[i] = exits[i].release(self.taps[i])?;
             let turn = std::mem::take(&mut departures[i][i]);
             r.transverse[i] = turn.energy();
             let from_span = self.spans[i].fly(turn, sign * vx[i], sign * vx[other])?;
             self.guides[other].passages[i].depth[0] = from_span;
-            self.guides[i].passages[i].depth[0] = self.out[i].fly(std::mem::take(&mut exits[i]));
+            // At the new entrance section, alignment is a local position.
+            // A miss escapes axially before the next turn can act.
+            self.slip[i].add(h * vx[i]);
+            let mut arrival = self.out[i].fly(std::mem::take(&mut exits[i]));
+            if let Some(a) = self.opening {
+                r.missed[i] = arrival.release(a.missed(self.slip[i].get()))?;
+            }
+            self.guides[i].passages[i].depth[0] = arrival;
             let toward_face = std::mem::take(&mut departures[i][other]);
             self.faces[i].depth[0] = self.back[i].fly(toward_face);
         }
