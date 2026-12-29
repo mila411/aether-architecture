@@ -117,12 +117,58 @@ fn back(n: usize, e: f64) -> Setup {
         ..Setup::default()
     }
 }
+// Follow-up after the n<=512 sign discrepancy. Hold the weak dose
+// fixed on the longest series. Repeat a subset at one quarter of it.
+fn refine(out: &Path) {
+    fs::create_dir(out).unwrap();
+    let mut rows = String::from(HEADER);
+    let mut fits = String::from("n,energy,ideal,m1,m2,cross,square\n");
+    for n in [256, 512, 768, 1024, 1536] {
+        for e in [1. / 16384., 1. / 65536.] {
+            if e < 1. / 16384. && (n == 768 || n == 1536) {
+                continue;
+            }
+            let base = back(n, e);
+            let ideal = one(
+                &mut rows,
+                Setup {
+                    geometry: Geometry::Fixed,
+                    ..base
+                },
+                false,
+            )
+            .k;
+            let [a, b] = [1., 2.].map(|m| {
+                one(
+                    &mut rows,
+                    Setup {
+                        masses: [m; 2],
+                        ..base
+                    },
+                    false,
+                )
+                .k
+            });
+            let cross = 4. * (b - ideal) - (a - ideal);
+            let square = a - ideal - cross;
+            writeln!(
+                fits,
+                "{n},{e:.16e},{ideal:.16e},{a:.16e},{b:.16e},{cross:.16e},{square:.16e}"
+            )
+            .unwrap();
+        }
+    }
+    save(out, "frontier", fits);
+    save(out, "refined", rows);
+}
+
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let (dir, fine) = match args.as_slice() {
         [d] => (d, false),
         [d, flag] if flag == "--fine" => (d, true),
-        _ => panic!("usage: coil_echo NEW_DIRECTORY [--fine]"),
+        [d, flag] if flag == "--refine" => return refine(Path::new(d)),
+        _ => panic!("usage: coil_echo NEW_DIRECTORY [--fine | --refine]"),
     };
     let out = Path::new(dir);
     fs::create_dir(out).unwrap();

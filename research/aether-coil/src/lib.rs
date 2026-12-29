@@ -72,8 +72,8 @@ impl Setup {
         1.5 + (self.arms[0] + self.arms[1]) / C
     }
     fn checked(self) -> Result<[usize; 2]> {
-        if !(8..=512).contains(&self.n) || self.n % 8 != 0 {
-            return Err("resolution must be 8..512 in multiples of eight");
+        if !(8..=1536).contains(&self.n) || self.n % 8 != 0 {
+            return Err("resolution must be 8..1536 in multiples of eight");
         }
         if !(self.dose >= 2_f64.powi(-24)
             && self.dose <= 1.
