@@ -116,3 +116,32 @@ fn exchanging_responses_takes_two_flights_and_preserves_the_pair() {
     assert_eq!(l[0].cost[4], -l[1].cost[4]);
     assert_ne!(l[0].cost[3], 0.);
 }
+
+#[test]
+fn two_identical_displays_can_cover_different_spring_histories() {
+    use aether_stylus::optical::Trial;
+    let trial = Trial {
+        road: Road::Level,
+        row: 3327,
+        q: 4,
+        speed: V,
+        duration: 192,
+    };
+    let a = trial.run("normal", |_, _, _| {}).unwrap();
+    let b = trial.run("cut", |_, _, _| {}).unwrap();
+    assert_eq!(a.before.end, b.before.end);
+    assert_eq!(a.ledger.c.x.again, 6877);
+    assert_eq!(b.ledger.c.x.again, 0);
+    for x in [&a, &b] {
+        assert_eq!((x.gap_speed, x.first_gap), (0., 0));
+        assert!(x.bound.unwrap().slack > 0.);
+        assert!(x.ledger.errors[0].abs() < 1e-17);
+    }
+    let longer = Trial {
+        duration: 256,
+        ..trial
+    }
+    .run("normal", |_, _, _| {})
+    .unwrap();
+    assert_eq!(longer.ledger.c.end.y, a.ledger.c.end.y);
+}

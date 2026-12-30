@@ -3,6 +3,7 @@
 //! forces and local incident waves enter the mechanical equations.
 pub mod bench;
 pub mod circuit;
+pub mod optical;
 pub mod relay;
 mod solve;
 pub mod twins;
