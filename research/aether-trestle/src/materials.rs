@@ -22,3 +22,15 @@ pub fn felt(name: &str, feet: [f64; 3], half: Span) -> Result<Layout> {
 pub fn initial() -> Layout {
     felt("shed", [1., 0.5, 0.125], Span::new(64, 4.)).unwrap()
 }
+
+/// Row 848 of the short survey. No later outcome enters the mechanics.
+pub fn selected() -> Layout {
+    let mut d = initial();
+    d.mounts[1].foot = 0.125;
+    d.mounts[1].pair.spring[0] = 16.;
+    d.mounts[1].pair.link = 2.;
+    d.mounts[2].foot = 0.03125;
+    d.mounts[2].pair.mass[0] = 1.;
+    d.mounts[2].pair.drag = [6. * 1e-5, 4e-5];
+    d
+}

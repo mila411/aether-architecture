@@ -54,6 +54,12 @@ impl Beam {
         }
         [e.get(), p.get()]
     }
+    pub fn extend_hull(&self, range: &mut [f64; 2]) {
+        for &v in self.cells.iter().flatten() {
+            range[0] = range[0].min(2. * v);
+            range[1] = range[1].max(2. * v);
+        }
+    }
     pub fn forward_peak(&self, u: f64) -> f64 {
         self.cells
             .iter()

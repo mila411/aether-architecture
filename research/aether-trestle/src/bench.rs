@@ -111,6 +111,7 @@ pub struct Trial {
     pub lift: usize,
     pub duration: usize,
     pub filter: Filter,
+    pub direct_filter: Filter,
 }
 impl Trial {
     pub fn closed(d: Layout, q: usize, speed: f64) -> Self {
@@ -131,6 +132,7 @@ impl Trial {
             },
             duration: 64,
             filter: Filter::Pass,
+            direct_filter: Filter::Pass,
         }
     }
     pub fn rate(self) -> usize {
@@ -151,7 +153,7 @@ impl Trial {
         if self.lift == i {
             w.lift()?
         }
-        w.intercept(self.filter.gain(i))
+        w.intercept_paths(self.filter.gain(i), self.direct_filter.gain(i))
     }
     pub fn record(self, mut see: impl FnMut(usize, &Trestle, &Step)) -> Result<(Trestle, Report)> {
         let mut w = self.world()?;
@@ -210,8 +212,10 @@ pub struct Report {
     pub initial: [f64; 2],
     pub final_totals: [f64; 2],
     pub bills: [f64; 5],
+    /// The first positive retreat. Use its dates on laboratory copies.
     pub win: Window,
     pub read: [Reading; 3],
+    /// First nonzero samples. These are arrival times only at zero drift.
     pub dates: [usize; 5],
     pub end: [Site; 3],
     pub force: f64,
@@ -231,4 +235,113 @@ impl Report {
         }
         Ok(())
     }
+}
+
+/// Presets for a single external preparation. Only the three laboratory
+/// copies named below require dates from a previously measured retreat.
+pub const CASES: &[&str] = &[
+    "initial",
+    "cut",
+    "omit",
+    "only",
+    "flip",
+    "reverse",
+    "balanced",
+    "absent",
+    "split",
+    "attached",
+    "direct",
+    "fed",
+    "silent",
+    "floating",
+    "joined",
+    "separated",
+    "detached",
+    "damped",
+    "blocked",
+    "zero",
+    "inverted",
+];
+
+/// Construct just the physical setting. The only timed operations in
+/// cut are two releases. Both occur during the first flight from B.
+pub fn preset(name: &str, q: usize, speed: f64) -> Result<Trial> {
+    if !CASES.contains(&name) || !matches!(q, 2 | 4 | 8 | 16 | 32 | 64 | 128) {
+        return Err("unknown case or mesh");
+    }
+    let mut d = if name == "initial" {
+        crate::materials::initial()
+    } else {
+        crate::materials::selected()
+    };
+    let passive = matches!(
+        name,
+        "floating"
+            | "joined"
+            | "separated"
+            | "detached"
+            | "damped"
+            | "blocked"
+            | "zero"
+            | "inverted"
+    );
+    if passive {
+        d.mounts[2].pair.drag[1] = 2e-5
+    }
+    if matches!(
+        name,
+        "absent" | "floating" | "detached" | "inverted" | "zero"
+    ) {
+        d.direct = None
+    }
+    if matches!(name, "split" | "direct" | "separated" | "detached") {
+        d.shared = false
+    }
+    let mut t = Trial::closed(d, q, speed);
+    if !matches!(name, "initial" | "fed") && !passive {
+        t.lift = d.approach(t.rate()) + 12 * q
+    }
+    if matches!(
+        name,
+        "attached" | "direct" | "silent" | "joined" | "separated" | "damped"
+    ) {
+        t.release = 0
+    }
+    if matches!(name, "reverse" | "inverted") {
+        t.launch.speed *= -1.
+    }
+    if name == "zero" {
+        t.launch.speed = 0.
+    }
+    if name == "balanced" {
+        t.launch.balance = true
+    }
+    if matches!(name, "silent" | "damped") {
+        t.direct_filter = Filter::Omit(Window {
+            peak: 0,
+            blank: 8 * t.rate(),
+        })
+    }
+    if matches!(name, "omit" | "only" | "flip") {
+        let mut source = t;
+        source.duration = 9;
+        if speed == 0. {
+            return Err("no first retreat");
+        }
+        source.launch.speed = speed.abs();
+        let (_, r) = source.record(|_, _, _| {})?;
+        if !(r.win.valid() && r.read[1].signed > 0. && r.win.blank < d.flight(t.rate())) {
+            return Err("no eligible positive retreat");
+        }
+        t.filter = match name {
+            "omit" => Filter::Omit(r.win),
+            "only" => Filter::Only(r.win),
+            _ => Filter::Invert(r.win),
+        }
+    }
+    Ok(t)
+}
+pub fn other(mut s: Site) -> Site {
+    s.y[0] = s.gap();
+    s
 }

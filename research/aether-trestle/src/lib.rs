@@ -241,7 +241,12 @@ impl Trestle {
     /// Laboratory copies may divert a component leaving B's foot
     /// while preserving the load seen by the emitter on this step.
     pub fn intercept(&mut self, gain: f64) -> Result<Step> {
-        if !(-1. ..=1.).contains(&gain) {
+        self.intercept_paths(gain, 1.)
+    }
+    /// Control for the load at C. Changing the direct *wave* alone
+    /// does not remove the resistance of its receiving clutch.
+    pub fn intercept_paths(&mut self, gain: f64, direct_gain: f64) -> Result<Step> {
+        if !(-1. ..=1.).contains(&gain) || !(-1. ..=1.).contains(&direct_gain) {
             return Err("active intervention");
         }
         let [j, k] = self.layout.primary;
@@ -268,13 +273,16 @@ impl Trestle {
         let [a, b, c] = flow.map(|f| f.out);
         let sent = gain * b[2];
         let mass = self.support[0].unit;
+        let direct = b[1] * direct_gain;
+        let direct_mass = self.direct.as_ref().map_or(0., |l| l.unit);
         let step = Step {
             flow,
             incoming,
             terminal,
             sent,
-            removed: mass * (b[2].powi(2) - sent.powi(2)),
-            diverted: mass * (b[2] - sent),
+            removed: mass * (b[2].powi(2) - sent.powi(2))
+                + direct_mass * (b[1].powi(2) - direct.powi(2)),
+            diverted: mass * (b[2] - sent) + direct_mass * (b[1] - direct),
         };
         if !flow.iter().all(|f| {
             f.error.abs() <= 1e-12 && f.force_error <= 1e-12 && f.dry >= 0. && f.slip >= 0.
@@ -286,7 +294,7 @@ impl Trestle {
         self.support[0].advance([sent, back]);
         self.support[1].advance([through, c[2]]);
         if let Some(s) = &mut self.direct {
-            s.advance([b[1], if self.attached { c[0] } else { terminal }])
+            s.advance([direct, if self.attached { c[0] } else { terminal }])
         }
         Ok(step)
     }

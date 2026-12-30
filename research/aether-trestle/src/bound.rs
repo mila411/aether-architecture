@@ -109,3 +109,78 @@ fn against(w: &Trestle, inset: f64) -> Result<Bound> {
         c_margin,
     })
 }
+
+/// Extra proof for an isolated record after the last admitted sample.
+/// Caller must keep intercepting *all* further emissions towards C.
+pub fn quiet_margin(w: &Trestle) -> Option<f64> {
+    let l = w.layout();
+    let s = w.sites()[2];
+    if w.attached() || !l.shared || w.toward_c(0.) != 0. || s.sliding() {
+        return None;
+    }
+    let m = l.mounts[2];
+    let f = m.pair.strain(s.y);
+    let z = l.half.z;
+    let accel = z * s.v[2].abs() / (2. * m.mass() + z / w.rate() as f64);
+    Some(
+        (0..2)
+            .map(|i| m.pair.drag[i] - f[i].abs() - m.pair.mass[i] * accel - 1e-14)
+            .fold(f64::INFINITY, f64::min),
+    )
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Hull {
+    /// Enclosing absolute velocities for both sites and twice every
+    /// characteristic on the direct and structural paths.
+    pub range: [f64; 2],
+    pub margin: [f64; 2],
+}
+impl Hull {
+    pub fn holds(self) -> bool {
+        self.margin.iter().all(|&m| m > 0.)
+    }
+}
+
+/// A no-slip invariant for both floating triples after disconnection
+/// from A. Requires unchanged topology and normal transmission from
+/// this instant on. The lines may continue moving indefinitely.
+pub fn hull(w: &Trestle) -> Option<Hull> {
+    if w.fed() || w.sites[1..].iter().any(|s| s.sliding()) {
+        return None;
+    }
+    let mut range = [
+        w.sites[1].v[2].min(w.sites[2].v[2]),
+        w.sites[1].v[2].max(w.sites[2].v[2]),
+    ];
+    for s in w.beams().skip(2) {
+        s.extend_hull(&mut range)
+    }
+    range[0] -= 1e-14;
+    range[1] += 1e-14;
+    let z = w.layout.direct.map_or(0., |d| d.z);
+    let beam = w.layout.half.z;
+    let ports = [[0., z, beam], [if w.attached { z } else { 0. }, 0., beam]];
+    let h = 1. / w.rate as f64;
+    let margin = [0, 1].map(|j| {
+        let m = w.layout.mounts[j + 1];
+        let f = m.pair.strain(w.sites[j + 1].y);
+        let z = ports[j];
+        let den = 2. * m.mass() + h * z.iter().sum::<f64>();
+        // The dry reactions are affine in the old speed and the
+        // three incoming velocities. Extremes occur at box vertices.
+        let mut slack = f64::INFINITY;
+        for bits in 0_usize..16 {
+            let before = range[bits & 1];
+            let a = [0, 1, 2].map(|i| range[(bits >> (i + 1)) & 1]);
+            let accel = (0..3).map(|i| z[i] * (a[i] - before)).sum::<f64>() / den;
+            let after = before + h * accel;
+            for i in 0..2 {
+                let need = z[i] * (a[i] - after) * 0.5 - m.pair.mass[i] * accel - f[i];
+                slack = slack.min(m.pair.drag[i] - need.abs())
+            }
+        }
+        slack - 1e-14
+    });
+    Some(Hull { range, margin })
+}
