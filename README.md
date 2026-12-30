@@ -16,6 +16,28 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Who moved when the mark went out?
+
+**[Trestle · Construction 39](docs/trestle/README.md)** &nbsp;·&nbsp; [Reveal the foot](https://mila411.github.io/aether-architecture/trestle/#zero) &nbsp;·&nbsp; [Compare the rulers](https://mila411.github.io/aether-architecture/trestle/#rulers) &nbsp;·&nbsp; [Follow the return](https://mila411.github.io/aether-architecture/trestle/#return)
+
+Three hands give exactly the same reading at every tick. One never carried a mark. Another carried one and lost it. The third keeps it. The scale moves with the hand.
+
+Free the supports under the instruments. Cut the direct path while the wave is still in flight. As one hand loses its mark, its spring drives the foot underneath it. The recoil travels along the support and writes at the other end. The first remote mark comes too early to report the loss.
+
+~~~sh
+cargo build --release --offline --locked -p aether-trestle -j 1
+t=target/release/trestle
+"$t" run level_omit 4 bare 896
+"$t" run level_cut 4 bare 2112
+"$t" run level_only
+"$t" run round
+"$t" run no_return
+~~~
+
+In the last pair the recipient sends a wave back through its own support. Let it return and the gap between hand and ruler reaches a mark on the third passage. Collect it on the way and the gap stays blank.
+
+[The work of the foot](docs/trestle/TRANSFER.md) · [Which spring forgot?](docs/trestle/SCALES.md) · [Three of 332 preparations](docs/trestle/SEARCH.md#earlier-light) · [Reproduce all 23 tables](docs/trestle/CHECKS.md)
+
 ## Can forgetting leave a mark?
 
 **[Felt · Construction 38](docs/felt/README.md)** &nbsp;·&nbsp; [Return a wave](https://mila411.github.io/aether-architecture/felt/#echo) &nbsp;·&nbsp; [Cut the retreat](https://mila411.github.io/aether-architecture/felt/#retreat) &nbsp;·&nbsp; [Two possible futures](https://mila411.github.io/aether-architecture/felt/#fork)
@@ -684,7 +706,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-seven rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-eight rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -735,6 +757,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Reprise](docs/reprise/README.md) | Give the report a material recipient | A pointer can regain a borrowed past. Returning a report can leave a static copy too small to read. |
 | [Tether](docs/tether/README.md) | Give the path inertia and elasticity | A string can outlast both moving ends. Together two motions can clear the mark for a past neither experienced. |
 | [Felt](docs/felt/README.md) | Give each catch a moving shoe and friction | A return too weak to move an unloaded shoe can save a record. The work of losing a mark can write one elsewhere. |
+| [Trestle](docs/trestle/README.md) | Allow the supports and both indicators to move | A foot can write through the support after the direct line releases. Three spring histories can have one identical display. |
 
 ## Who decides when to shine?
 
@@ -819,6 +842,7 @@ cargo test --release --offline --locked -p aether-witness -j 1 --all-targets -- 
 cargo test --release --offline --locked -p aether-reprise -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-tether -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-felt -j 1 --all-targets -- --test-threads=1
+cargo test --release --offline --locked -p aether-trestle -j 1 --all-targets -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -874,6 +898,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-reprise`](research/aether-reprise/) | A reciprocal impact, a sprung recipient, a dark return and a static residue |
 | [`research/aether-tether`](research/aether-tether/) | Finite elastic transport, recall after joint rest and interference across different histories |
 | [`research/aether-felt`](research/aether-felt/) | Material catches, self-return, transfer during forgetting and future displacement bounds |
+| [`research/aether-trestle`](research/aether-trestle/) | Recoil through elastic supports, moving references and a delayed response to the receiver's own wave |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

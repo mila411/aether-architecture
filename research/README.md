@@ -6,7 +6,23 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-one research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 39 · What can the support remember?
+
+[Trestle](../docs/notes/ETHER_TRESTLE.md) gives every spring and dry contact a moving support. Close the direct line before the wave reaches C. Try the whole support wave, remove the part emitted during B's retreat and pass only that part. Then make C's hand and ruler equal. Compare the hand entries with the gap entries.
+
+~~~sh
+cargo build --release --offline --locked -p aether-trestle -j 1
+t=target/release/trestle
+for case in cut split omit only level_cut level_omit level_only round no_return two_lines
+do
+  "$t" run "$case"
+done
+"$t" scale fall 4 1
+~~~
+
+In the last command read the two hand columns at tick 15 and the two gap columns at 175. Increase the final stiffness factor to 1.05 to break the symmetry. [Same zero](../docs/trestle/index.html#zero) · [Energy and impulse](../docs/trestle/MECHANISM.md) · [What a return can do](../docs/trestle/TRANSFER.md#the-receiver-writes-back) · [Which examples failed?](../docs/trestle/SEARCH.md) · [Independent tests](../docs/trestle/CHECKS.md)
 
 ## Construction 38 · Can forgetting leave a mark?
 
