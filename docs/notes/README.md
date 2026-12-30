@@ -132,6 +132,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **39 · [Trestle](ETHER_TRESTLE.md)** gives the feet mass and an elastic connection. A retreat can write through the support after the direct line releases. One identical gap history can hide a lost mark, a sustained mark and no mark at all. In another instrument the receiver must hear its own reaction before its gap clears a mark. [Observatory](../trestle/index.html#zero) · [The wave](../trestle/TRANSFER.md) · [The rulers](../trestle/SCALES.md) · [Reproduction](../trestle/CHECKS.md)
 
+**40 · [Stylus](ETHER_STYLUS.md)** gives the second reader a mass. Its later contact can restore a lost hand mark. Two stations can still have identical display histories while only one hand recovers. A different mounting leaves opposite signs on distant springs. [Observatory](../stylus/index.html#twins) · [The return](../stylus/RECOVERY.md) · [The blind spot](../stylus/RING.md) · [Reproduction](../stylus/CHECKS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
