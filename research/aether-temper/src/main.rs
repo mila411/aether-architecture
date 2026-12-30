@@ -122,6 +122,9 @@ fn one(args: &[String], dense: bool) -> Result<()> {
             );
         }
     }
+    if let Some(target) = w.limit() {
+        println!("  limiting hand positions {target:+.7?} (a boundary does not decide the band)");
+    }
     let end = w.total();
     println!(
         "  mechanical {:.7}  line share {:.7}  heat {:.7}  invariant {:+.5}  residuals {:?}",

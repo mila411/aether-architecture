@@ -10,10 +10,10 @@ use std::io::Write;
 fn main() -> Result<(), Error> {
     let out = Output::new()?;
     let kick = optical()?;
-    let mut csv=out.file("reserve.csv","id,q,load,la,lc,held,time,head,first,loss,back,opposite,entries,last_exit,now,last_sign,dwell,p_first,p_loss,p_back,p_opposite,p_entries,p_last_exit,p_now,p_last_sign,y,v,e,p,force_ratio,slide,flow,dry,drag,skin,body,loss_num,work,heat,lines,mechanical,invariant,proof,floor,y_centre,y_radius,p_centre,p_radius,d_mech,d_heat,d_line,d_strain")?;
+    let mut csv=out.file("reserve.csv","id,q,load,la,lc,held,time,head,first,loss,back,opposite,entries,last_exit,now,last_sign,dwell,p_first,p_loss,p_back,p_opposite,p_entries,p_last_exit,p_now,p_last_sign,y,v,e,p,force_ratio,slide,flow,dry,drag,skin,body,loss_num,work,heat,lines,mechanical,invariant,proof,floor,y_centre,y_radius,p_centre,p_radius,limit_y,d_mech,d_heat,d_line,d_strain")?;
     let mut id = 0;
     for (load, la, lc, last, finest) in [
-        (8., 192, 192, 1024, 128),
+        (8., 192, 192, 4096, 128),
         (8., 256, 256, 2048, 128),
         (8., 320, 320, 2048, 128),
         (8., 384, 384, 2048, 128),
@@ -56,6 +56,7 @@ fn main() -> Result<(), Error> {
                     } else {
                         ("line", w.budget().unwrap())
                     };
+                    let target = w.limit();
                     let [em, eh, el, ei] = l.residual(&w);
                     for (i, a) in l.sites.into_iter().enumerate() {
                         id += 1;
@@ -97,7 +98,7 @@ fn main() -> Result<(), Error> {
                         )?;
                         writeln!(
                             csv,
-                            "{},{},{},{},{proof},{},{},{},{},{},{em:e},{eh:e},{el:e},{ei:e}",
+                            "{},{},{},{},{proof},{},{},{},{},{},{},{em:e},{eh:e},{el:e},{ei:e}",
                             t.heat,
                             t.lines,
                             t.mechanical,
@@ -106,7 +107,8 @@ fn main() -> Result<(), Error> {
                             z.centre[i],
                             z.y_radius[i],
                             z.offset_centre[i],
-                            z.offset_radius[i]
+                            z.offset_radius[i],
+                            target.map(|y| y[i].to_string()).unwrap_or_default()
                         )?;
                     }
                 }

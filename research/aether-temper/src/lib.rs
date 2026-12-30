@@ -199,8 +199,11 @@ impl Chamber {
             + self.heads[B].mechanical(self.materials[B])
             + self.heads[C].mechanical(self.materials[C])
             + 1e-9 * (1. + t.mechanical);
-        let hot = self.heads[A].heat() + gap;
-        let weakest = m.limit / (1. + m.weaker * hot / (m.capacity + hot));
+        // Mixing is a convex average of the two temperatures. Bound their
+        // future maximum even if the whole free budget becomes local heat.
+        let a = self.heads[A];
+        let hot = (a.skin / m.capacity).max(a.body / m.backing) + gap / m.capacity.min(m.backing);
+        let weakest = m.limit / (1. + m.weaker * hot / (1. + hot));
         if force.abs() + (2. * m.shear * gap).sqrt() >= weakest {
             return None;
         }
@@ -230,6 +233,36 @@ impl Chamber {
             std::array::from_fn(|i| -WEIGHTS[i] * total.invariant / (d * self.materials[i].spring));
         let twice = 2. * ((total.mechanical - floor).max(0.) + 1e-9 * (1. + total.mechanical));
         Some(self.enclose(centre, twice, floor))
+    }
+    /// Static limit at this fixed mesh in real arithmetic. A frozen
+    /// end needs a separate certificate that its offset cannot change.
+    /// A limiting value on a band edge does not settle membership.
+    pub fn limit(&self) -> Option<[f64; 3]> {
+        if self
+            .materials
+            .iter()
+            .any(|m| m.drag == 0. || m.spring == 0.)
+            || self.materials[B].rate == 0.
+            || self.materials[C].rate == 0.
+        {
+            return None;
+        }
+        if self.materials[A].rate > 0. {
+            return self.budget().map(|z| z.centre);
+        }
+        let p = self.held_a()?.offset_centre[A];
+        let m = self.materials[A];
+        let mut k = self.materials.map(|a| a.spring);
+        k[A] += m.shear;
+        let shift = [m.shear * p / k[A], 0., 0.];
+        let mut d = self.delay().iter().sum::<usize>() as f64 * self.h / (2. * self.z);
+        for (w, s) in WEIGHTS.into_iter().zip(k) {
+            d += w * w / s;
+        }
+        let lambda = (self.total().invariant + 0.5 * shift[A]) / d;
+        Some(std::array::from_fn(|i| {
+            shift[i] - WEIGHTS[i] * lambda / k[i]
+        }))
     }
     fn enclose(&self, centre: [f64; 3], twice: f64, floor: f64) -> Budget {
         let y_radius = self.materials.map(|m| (twice / m.spring).sqrt());
