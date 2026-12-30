@@ -12,6 +12,7 @@ use std::{
 fn help() {
     println!(
         "temper demo
+temper case NAME [Q [DURATION]]
 temper run LOAD FLIGHT [Q [DURATION [MODE]]]
 temper trace LOAD FLIGHT [Q [DURATION [MODE]]]
   LOAD    initial extension at A with sign reversed, e.g. 8
@@ -19,7 +20,8 @@ temper trace LOAD FLIGHT [Q [DURATION [MODE]]]
   Q       mesh 2, 4, 8, 16 (default), 32, 64 or 128
   DURATION 1..8192, default twice FLIGHT
   MODE    live, held, dark, reversed, cold, elastic, faster, skew
-Traces include every update. All dates count updates, starting at 1."
+Cases are {}.\nTraces include every update. Step zero is the preparation.",
+        aether_temper::cases::NAMES.join(", ")
     );
 }
 fn value<T: std::str::FromStr>(args: &[String], i: usize, default: T) -> Result<T> {
@@ -136,6 +138,42 @@ fn one(args: &[String], dense: bool) -> Result<()> {
     );
     Ok(())
 }
+fn case(args: &[String]) -> Result<()> {
+    use aether_temper::{cases::get, pulse::compare};
+    let name = args.first().ok_or("missing case")?;
+    let c = get(name, optical()?)?;
+    let q = value(args, 1, 16)?;
+    let hz = aether_lamella::rate(q)?;
+    let t = value(args, 2, c.time)?;
+    if !(1..=8192).contains(&t) || args.len() > 3 {
+        return Err("invalid duration or extra argument");
+    }
+    let twins = compare(c.setup, q, q * c.cut, hz * t)?;
+    println!(
+        "{name}, q={q}, through update {}. Only the copy loses A flow after {}.",
+        hz * t,
+        twins.fork
+    );
+    println!(
+        "  first changed emission {:?}, arrival {:?}, B motion {:?}",
+        twins.first_out, twins.first_in, twins.first_change
+    );
+    for (i, l, label) in [(0, &twins.live, "free"), (1, &twins.held, "held")] {
+        let a = l.sites[A];
+        let b = l.sites[B];
+        println!("  {label}   A offset first {:?} loss {:?}   B hand first {:?} loss {:?} back {:?} opposite {:?}   B offset back {:?}",a.offset.first,a.offset.lost,b.hand.first,b.hand.lost,b.hand.back,b.hand.opposite,b.offset.back);
+        println!("         peak along original sign {:.8}   A flow heat since cut {:.8}   B work since earliest reply until return {:.8}",twins.peaks[i],twins.relaxed[i],twins.crossing_work[i]);
+    }
+    println!(
+        "  {}",
+        match twins.verdict() {
+            1 => "return only with A flow",
+            -1 => "return only without A flow",
+            _ => "no isolated return under the strict comparison",
+        }
+    );
+    Ok(())
+}
 fn execute() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
     match args.first().map(String::as_str) {
@@ -145,6 +183,7 @@ fn execute() -> Result<()> {
                 one(&["8", "3", "16", "6", mode].map(String::from), false)?
             }
         }
+        Some("case") => case(&args[1..])?,
         Some("run" | "trace") => one(&args[1..], args[0] == "trace")?,
         _ => return Err("unknown command, try --help"),
     }
