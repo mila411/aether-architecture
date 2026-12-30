@@ -43,6 +43,9 @@ impl Reserve {
             rate += length * path.rate * (1. + path.soft) / (2. * w.z);
         }
         for (x, k) in W.into_iter().zip(m) {
+            if k.spring <= 0. {
+                return Err("the retention bound needs three positive springs");
+            }
             reach += x * x / k.spring;
         }
         if !t.mechanical.is_finite()

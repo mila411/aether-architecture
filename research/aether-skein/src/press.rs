@@ -48,6 +48,23 @@ impl Response {
 }
 
 impl Press {
+    /// Set kinetic work, even when the pair still moves at the instant
+    /// of the probe. Velocity access and sign choice are bench
+    /// assumptions. This is a control for a fixed kick.
+    pub fn speed_for(w: &Chamber, energy: f64) -> Result<f64> {
+        let v = w.heads()[B].v;
+        let v2 = 2. * energy / w.materials()[B].mass;
+        if !(v2.is_finite() && v2 > 0.) {
+            return Err("invalid kinetic dose");
+        }
+        let target = v.hypot(v2.sqrt());
+        Ok(if v > 0. {
+            v2 / (target + v)
+        } else {
+            target - v
+        })
+    }
+
     pub fn write(
         self,
         q: usize,

@@ -45,6 +45,24 @@ impl Chamber {
             q,
         )
     }
+    /// Laboratory preparation with two donors. Take only the heat of
+    /// this chamber's paths and the other chamber's three contacts.
+    /// The rest of both donors must be accounted for by the bench.
+    pub fn thermal_pair(&self, contacts: &Self) -> Result<Self> {
+        if self.h() != contacts.h()
+            || self.materials() != contacts.materials()
+            || self.z != contacts.z
+            || self.fibre() != contacts.fibre()
+            || self.sections().map(|line| line.len()) != contacts.sections().map(|line| line.len())
+        {
+            return Err("incompatible thermal donors");
+        }
+        let (mut w, _) = self.probe(Keep::PathHeat, 0.)?;
+        let (heads, _) = contacts.probe(Keep::Pads, 0.)?;
+        w.ports = heads.ports;
+        Ok(w)
+    }
+
     /// Exact velocity increment to an equal and opposite pair at B.
     /// The work on a moving pair includes the cross term.
     pub fn probe(&self, mode: Keep, speed: f64) -> Result<(Self, Cost)> {
