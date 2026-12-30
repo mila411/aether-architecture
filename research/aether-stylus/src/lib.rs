@@ -3,6 +3,7 @@
 //! forces and local incident waves enter the mechanical equations.
 pub mod bench;
 mod solve;
+pub mod twins;
 use aether_harp::Result;
 use aether_trestle::{Mount, Site};
 use solve::{dot, Dry};
