@@ -26,7 +26,7 @@ Start instead with [three cold heads](../temper/DEPARTURE.md) and one velocity a
 
 At update 19,968, stop future creep at A in the copy. Keep the very same displacements, temperatures and waves, including the ones moving away from that contact. The free A falls below its mark at 22,566. No change reaches B before 24,065. The first hand returns at 25,498 and its offset follows at 25,707. In the other chamber neither crosses back. Change the preparation and the same kind of flow can [prevent both returns](../temper/index.html#returns).
 
-Rewind the arriving samples. The wave at the hand crossing left when A's offset was +1.695241. The wave at the offset crossing left at +1.571943. By the time a second copy could have acted on the evidence of loss, the comparison was over. No surface had sent word of its own disappearance.
+Rewind the arriving samples. The wave at the hand crossing left when A's offset was +1.695241. The wave at the offset crossing left at +1.571943. By the time a change made at that loss could reach B, both first re-entries had already occurred. No surface had sent word of its own disappearance.
 
 There is no reason to call this a faithful copy of a past. A's sign was positive. B's was negative. In [a thermal comparison](../temper/ORIGIN.md) the heat of a negative past could even help to produce a positive one.
 

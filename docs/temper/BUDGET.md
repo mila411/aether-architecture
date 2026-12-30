@@ -54,7 +54,7 @@ With this certificate and positive rates at B and C, replace $k_A$ by $\kappa_A=
 
 ## What length buys
 
-A single velocity at otherwise empty heads has $I=0$. Every purely mechanical return in the flowing, damped chamber must eventually yield to a blank band. A preload $y_A=-8$, $e_A=2$ gives $I=4$. With ordinary springs, $Z=2$ and equal one-way flights $L$, the B limit is $8/(L+3)$. Both histories can have a bright early return.
+A single velocity at otherwise empty heads has $I=0$. Every purely mechanical return in the flowing, damped chamber must eventually yield to a blank band. A preload $y_A=-8$, $e_A=2$ gives $I=4$. In the table below B starts with the optical kick $v_B=+7.212178426\ldots$. All other speeds, all waves and both thermal reservoirs of each head start at zero. With ordinary springs, $Z=2$ and equal one-way flights $L$, the B limit is $8/(L+3)$. Both histories can have a bright early return.
 
 | $L$ | Limiting B | Consequence |
 |---|---:|---|

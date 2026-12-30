@@ -8,7 +8,7 @@ The laboratory can keep two universes and compare every cell. The receiver B has
 
 Load A to $y=-5$, give B a positive or negative initial velocity, and make both flights 64. At the last update before A's first arrival, copy the entire apparatus four ways. Keep or clear the mechanical and thermal coordinates of **B alone**. The [control](../../research/aether-temper/src/controls.rs) exports exactly the removed energy and starts a new ledger. Clearing $y$ changes the line invariant. This is a destructive diagnostic performed by the laboratory.
 
-The [generator](../../research/aether-temper/examples/temper_warmth.rs) checks both incident strands against the intact run for **every** step until time 128. After that, changed departures could return. The following peaks are positive displacements for $q=16$ with a positive prior.
+The [generator](../../research/aether-temper/examples/temper_warmth.rs) checks both incident strands against the intact run for **every** step until time 128. The comparison ends there. The earliest changed departure from B itself can return only after another full round trip from the cut, at time $192+h$. The following peaks are positive displacements for $q=16$ with a positive prior.
 
 | What remains in B | Peak hand | Peak absolute offset | First hand / offset entry in this interval |
 |---|---:|---:|---|

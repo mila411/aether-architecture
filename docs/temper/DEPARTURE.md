@@ -35,7 +35,7 @@ One time unit is 1,024 updates at $q=16$. A mark is entry into $x\ge1$ or $x\le-
 | 27,095 | A enters the **negative** offset band. Its first loss did not clear every future mark. |
 | 28,672 | End of the short comparison, immediately before the earliest second A loop from the original preparation. |
 
-The free hand spends 1,437 steps back in its first sign, the offset 1,399. Peak hand displacement along the original negative sign after the earliest changed arrival is **1.050992** with A flowing and **0.880564** with its flow stopped. A and B reach at most 17.70% and 42.34% of their instantaneous caps through this window. The moving contact can lose its mark without gross sliding.
+The free hand spends 1,437 steps back in its first sign, the offset 1,399. Peak hand displacement along the original negative sign after the earliest changed arrival is **1.050992** with A flowing and **0.880564** with its flow stopped. In the free chamber A and B reach at most 17.70% and 42.34% of their instantaneous caps through this window. The moving contact can lose its mark without gross sliding.
 
 ### The sign of the first difference
 

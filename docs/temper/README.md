@@ -2,9 +2,9 @@
 
 Construction 42 · [Open the observatory](https://mila411.github.io/aether-architecture/temper/#unwind) · [Offline](index.html) · [Research note](../notes/ETHER_TEMPER.md) · [Rust](../../research/aether-temper/) · [Previous · Lamella](../lamella/README.md)
 
-**At step 25,498 a hand recovers a mark. The wave arriving then left a different surface at 21,402. That surface lost its own mark at 22,566.**
+**At step 25,498 a hand recovers a mark. The wave arriving then left a different surface at 21,402. That surface lost its own offset mark at 22,566.**
 
-By the time the mark came back, its source was blank. By the time the source went blank, the wave had already left.
+When the negative hand mark came back at B, the positive offset at A had already gone blank. The wave left while A still held that mark.
 
 ## Take away the permanent grip
 
