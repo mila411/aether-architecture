@@ -112,6 +112,7 @@ pub struct Score {
     pub alone: Option<usize>,
     pub alone_sign: i8,
     pub alone_count: usize,
+    pub load: [f64; 3],
     pub first_slide: [Option<usize>; 3],
     pub max_change: [f64; 2],
     pub first_bound: Option<usize>,
@@ -130,6 +131,7 @@ impl Score {
             alone: None,
             alone_sign: 0,
             alone_count: 0,
+            load: [0.; 3],
             first_slide: [None; 3],
             max_change: [0.; 2],
             first_bound: None,
@@ -163,6 +165,7 @@ impl Score {
     pub fn observe(&mut self, n: usize, w: &Chamber, u: &Update) {
         self.audit.see(u);
         for (i, p) in u.ports.paid.iter().enumerate() {
+            self.load[i] = self.load[i].max(p.force.abs() / p.limit);
             if p.slide != 0. {
                 self.first_slide[i].get_or_insert(n);
             }

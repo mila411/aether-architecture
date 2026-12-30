@@ -15,7 +15,19 @@ pub fn prepare(
     limit: f64,
     time: usize,
 ) -> Result<(Chamber, Score)> {
+    loaded(a, c, q, law, limit, 1., time)
+}
+pub fn loaded(
+    a: i8,
+    c: i8,
+    q: usize,
+    law: &str,
+    limit: f64,
+    mass: f64,
+    time: usize,
+) -> Result<(Chamber, Score)> {
     let mut start = pair(a, c, 0, 0., "near")?;
+    start.materials[B].mass = mass;
     start.materials[B].limit = limit;
     let mut w = Chamber::new(start, q, [fibre(law)?; 2])?;
     let mut book = Score::new(&w);
