@@ -121,3 +121,23 @@ fn it_matters_that_a_probe_happened_while_waiting() -> Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn equal_work_uses_the_existing_speed_with_either_sign() -> Result<()> {
+    let (w, _) = Response::Mild.press().write(2, "lag", [-1, 1], 64)?;
+    // Exercise the dose that exposed a platform-dependent audit residual.
+    let dose = work()? * 1.05;
+    let delta = Press::speed_for(&w, dose)?;
+    assert_eq!(delta.to_bits(), 4613067301296340166);
+    for sign in [-1., 1.] {
+        let (moving, _) = w.probe(Keep::Whole, sign * 2.75)?;
+        let dv = Press::speed_for(&moving, dose)?;
+        let (r, cost) = moving.probe(Keep::Whole, dv)?;
+        same(cost.impulse, dose);
+        assert!(r.heads()[B].v > 0.);
+        if sign > 0. {
+            assert!(Press::speed_for(&moving, 1e-100).is_err());
+        }
+    }
+    Ok(())
+}

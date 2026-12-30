@@ -57,12 +57,20 @@ impl Press {
         if !(v2.is_finite() && v2 > 0.) {
             return Err("invalid kinetic dose");
         }
-        let target = v.hypot(v2.sqrt());
-        Ok(if v > 0. {
+        // Fix the rounding sequence on every worker. The argument 2 W / m
+        // is already squared speed. A second square root and platform
+        // hypot changed a printed energy residual in the work sweep.
+        let target = v.mul_add(v, v2).sqrt();
+        // Rationalize when subtraction would lose a small positive kick.
+        let delta = if v > 0. {
             v2 / (target + v)
         } else {
             target - v
-        })
+        };
+        if !(delta.is_finite() && delta > 0. && v + delta > v && target.is_finite()) {
+            return Err("unrepresentable kinetic dose");
+        }
+        Ok(delta)
     }
 
     pub fn write(
