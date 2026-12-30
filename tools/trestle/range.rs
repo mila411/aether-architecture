@@ -165,6 +165,7 @@ fn limits() {
     let rows = table("roads");
     let mut lost = 0;
     let mut transferred = 0;
+    let mut cells = [[0_usize; 2]; 2];
     let mut delayed = BTreeSet::new();
     let mut zero = 0;
     let mut chosen = old
@@ -182,6 +183,7 @@ fn limits() {
             assert!(r.f("dE").abs() < 1e-16 && r.f("dP").abs() < 1e-14);
         }
         let [a, b, c, d] = [&v[0], &v[1], &v[2], &v[3]];
+        cells[usize::from(sign(a.f("C")) != 0)][usize::from(sign(a.f("g")) != 0)] += 1;
         if a.f("speed") == 0. {
             zero += 1;
             assert!(v
@@ -205,6 +207,8 @@ fn limits() {
     }
     assert!(chosen.next().is_none());
     assert_eq!((zero, lost, transferred), (12, 284, 85));
+    assert_eq!(cells, [[68, 179], [2, 83]]);
+    println!("Cut at time 64 · C hand by gap (blank, marked) {cells:?}");
     assert_eq!(delayed, BTreeSet::from(["base", "dose2", "dose3"]));
 }
 

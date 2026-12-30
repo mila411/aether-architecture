@@ -16308,6 +16308,7 @@ function choice(key,items,current,hint){
     b.onclick=()=>{
       if (options[key]===id) return
       options[key]=id
+      if(["charge","past","mode"].includes(key))delete options.cursor
       draw()
       const focus=[...byId('choices').querySelectorAll('button')].find(a=>a.dataset.kind===key && a.dataset.value==id)
       focus?.focus({preventScroll:true})
@@ -16558,7 +16559,7 @@ function returning(){
       mid?'The incident wave changes the motion of the foot at B. No timer asks it to answer.':'The support alone gives a hand spring reading of '+show(m(a.r[0].Cx))+' at C. Compare this with the gap above.']})
 }
 function limits(){
-  const mode=choice('mode',[['old','Felt'],['drag','Friction'],['all','332 inputs']],'old','Comparison')
+  const mode=choice('mode',[['old','Felt'],['drag','Friction'],['all','332 inputs'],['count','Two counts']],'old','Comparison')
   if(mode==='old'){
     start('When a fixed coincidence fails.',
       'Felt needed a strike and a weak second input together to mark C. Give all three feet the same finite mass and join the two lower feet. Which combinations still reach a mark?',
@@ -16592,6 +16593,28 @@ function limits(){
       ticks:q>16?[-1,-.5,0]:[-2,-1,0],jumps:[[1.875,'1.875'],[1.9375,'Selected'],[2,'Original']],
       axis:'Final C gap · marks',desc:'Setting index along the bottom. Tick duration 1/'+q*64+'. Magnitudes above one leave the blank band.',
       read:a=>[series(a,labels,a.first.map(v=>v===0?'No entry by time 64':v<a.third?'Early at '+v:'After return at '+v)),'Earliest wave affected by the return reaches C on tick '+a.third+'.']})
+  } else if(mode==='count'){
+    start('Two honest counts of the same experiment.',
+      'On the cut instrument, count marks at C at the same time on the same preparations. The only change is where the ruler is attached.',
+      'The hand against the foot is marked in 85 of 332 settings. The hand against the ruler is marked in 262. Both are marked in 83, the foot alone in 2, the ruler alone in 179 and neither in 68. A change of reference changes what counts as surviving evidence.',
+      'The laboratory samples at time 64. This is a census at a finite horizon. A blank in a bar chart can conceal earlier crossings. A sign is positive or negative at a displacement of magnitude at least one mark.',
+      [['roads.csv','All inputs'],['SEARCH.md','Contingency table']])
+    const past=choice('past',['bare','late','once','live'].map(n=>[n,n]),'bare','Optical history')
+    const tag=v=>v>=1e-5?1:v<=-1e-5?-1:0
+    const rows=ledger.roads.filter(a=>a.past===past && a.device==='cut').map((a,i)=>{
+      const x=tag(a.C),g=tag(a.g)
+      return {t:i+1,r:a,values:[x,g],type:x?g?'Both':'Foot only':g?'Ruler only':'Neither'}
+    })
+    const jumps=['Foot only','Ruler only','Both','Neither'].map(type=>[rows.find(a=>a.type===type)?.t,type]).filter(a=>a[0])
+    const labels=['Hand − foot','Hand − ruler']
+    const count=j=>rows.filter(a=>a.values[j]!==0).length
+    plot({rows,labels,short:['Foot','Ruler'],at:jumps[0][0],unit:'Setting',bar:true,range:[-1.25,1.25],noBand:true,axis:'Sign at time 64',
+      desc:'The chart gives signs at C. Read the actual two displacements beside it. Each jump selects the first example of its kind.',
+      jumps,read:a=>{
+        const values=[m(a.r.C),m(a.r.g)]
+        inset(['Foot','Ruler'],values,Math.max(1.1,...values.map(Math.abs)),'Displacement at time 64')
+        return [series({values},labels),a.r.case+' · n = '+a.r.n+' · '+past+' · '+a.type+'. Of these 83 settings, '+count(0)+' mark the hand against the foot and '+count(1)+' mark the gap.']
+      }})
   } else {
     start('The rare third flight.',
       'Each of four preparations has 83 settings inherited from Felt. Compare the same initial strike on three circuits. The highlighted cases need a return for their first gap mark and lose it with both paths attached.',
