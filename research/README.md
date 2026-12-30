@@ -6,7 +6,26 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-three research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-four research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 42 · What did the contact send before forgetting?
+
+[Temper](../docs/notes/ETHER_TEMPER.md) lets the loaded surface creep. Keep both local heat reservoirs and charge the response to the incoming waves. Follow the original negative mark into a second writing. Then try to retain a comparison after both ends have lost their marks.
+
+~~~sh
+cargo build --release --offline --locked -p aether-temper -j 1
+t=target/release/temper
+"$t" demo
+"$t" case unwind 16
+"$t" case unwind 16 96
+"$t" case stop 16
+"$t" case narrow 4
+"$t" case narrow 16
+"$t" balance -1 1 0 16 128 near
+"$t" balance -1 1 0 16 128 far
+~~~
+
+[The departure](../docs/temper/index.html#unwind) · [Reversing the effect](../docs/temper/SEARCH.md) · [The same evidence](../docs/temper/ORIGIN.md) · [Two ends](../docs/temper/BALANCE.md) · [26 tables and independent checks](../docs/temper/CHECKS.md)
 
 ## Construction 41 · Can the support speak before it slides?
 
