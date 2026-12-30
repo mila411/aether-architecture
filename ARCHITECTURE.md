@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The forty-two library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The forty-three library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -71,6 +71,7 @@ The forty-two library crates and their experiments form a family of models. The 
 | [Felt](research/aether-felt/src/lib.rs) | Six displacements and velocities, three paired catches and two loaded paths | First paid strike, fixed supports, matched slip, dry limits, a bath and a scale held by the lab | Can a catch forget while its own return writes elsewhere? |
 | [Trestle](research/aether-trestle/src/lib.rs) | Nine masses, three sets of springs, two indicator contacts per foot and a massive support between B and C | First paid strike, supplied material coordinate, thermal bath, matched slip, laboratory releases on selected circuits and a displacement threshold | What can a hand learn about its own strain from a ruler on the same support? |
 | [Stylus](research/aether-stylus/src/lib.rs) | A mass cut from the foot, dry spring mounting, compliant stops, paired line and three connected stations | Chosen tap, clearance, initial motion, aligned launches, wiring, ideal stick and external access to end records | Can paying for a comparison restore the mark under examination? |
+| [Lamella](research/aether-lamella/src/lib.rs) | Moving contact layers, elastic and plastic displacements, balanced arms and a differential receiver | Symmetric topology, assigned orientation, aligned launches, yield force and global integration step | Can a deformation write elsewhere before sliding, and what does the return change? |
 
 ## Build a system from a consequence
 
@@ -190,6 +191,8 @@ The [bench](research/aether-trestle/src/bench.rs) reads each hand relative to it
 
 A [pair of travelling strands](research/aether-stylus/src/wire.rs) carries energy and zero net momentum to two more masses. The receiving spring can hold the sign of a displacement after both strands empty. In a separate [three-station circuit](research/aether-stylus/src/circuit.rs) returning waves travel to neighbouring supports. The [observation test](research/aether-stylus/src/ring.rs) compares the two displacements and two rates available at each station. The [archive checker](tools/check_stylus.rs) reconstructs impulses, work, flight and static margins independently.
 
+[Lamella](docs/notes/ETHER_LAMELLA.md) keeps the three stations and splits the detector into core and surface. A [joint impulse calculation](research/aether-lamella/src/return_map.rs) accounts for hand and contact yield together. The [travelling arms](research/aether-lamella/src/world.rs) meet at a [pair of receiving masses](research/aether-lamella/src/bridge.rs). Both terminations see the same early motions. The movable one returns a changed wave before it slides. [Whole histories](research/aether-lamella/examples/lamella_mirror.rs) test attribution and a [shifted energy](docs/lamella/BOUND.md) restricts future travel. The [archive reader](tools/check_lamella.rs) uses the four absolute momenta to check the reduced solver.
+
 ## Follow one observation through the code
 
 In the [fusion laboratory](research/aether-sea/src/lab/fusion.rs) the writer displaces a distribution at two phase windows. The [field driver](research/aether-sea/src/lab/fusion/field.rs) advances the state. The shared strain and its rate are the only additional material state in the inertial law. The law has no count of observers, stimulus string, ancestry flag or scheduled reunion.
@@ -283,6 +286,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - [Felt](docs/felt/TRANSFER.md) gives a remote hand the same full motion through its first reading in two worlds. Only one upstream hand goes blank. Later displacements differ while every three-sign reading agrees.
 - [Trestle](docs/trestle/SCALES.md) gives the moving ruler exactly the same reading while a strain persists, disappears or never reaches clearance. Reading the foot as well distinguishes the three histories.
 - [Stylus](docs/stylus/RING.md) adds a reader that must move to register the second separation. Two stations agree on both displays and their rates even as only one hand recovers. A different mounting lets a remote spring [keep a signed result](docs/stylus/TRANSMISSION.md).
+- [Lamella](docs/lamella/MIRROR.md) gives the comparison itself a body. It can acquire a plastic offset without input slip. Equal drives can mean no strikes or two recoveries. An unequal path can create a record on equal launches.
 
 ## Transport
 

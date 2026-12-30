@@ -6,7 +6,25 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-two research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-three research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 41 · Can the support speak before it slides?
+
+[Lamella](../docs/notes/ETHER_LAMELLA.md) gives the holding surface a mass and an elastic displacement. Let two far masses move under a difference of returning waves. Compare a locked termination, a yielding pad and an instrument that moves without writing. Then change only the shear stiffness.
+
+~~~sh
+cargo build --release --offline --locked -p aether-lamella -j 1
+l=target/release/lamella
+"$l" demo
+"$l" run clear 4
+"$l" run firm 16 mixed elastic
+"$l" run k=61 16
+"$l" run k=0.1875 16
+"$l" run soft 16 reverse swap
+"$l" run soft 16 equal skew
+~~~
+
+[Replay the nineteen missing steps](../docs/lamella/index.html#return) · [Read the pad](../docs/lamella/index.html#skin) · [The mirror](../docs/lamella/MIRROR.md) · [20 tables and an independent check](../docs/lamella/CHECKS.md)
 
 ## Construction 40 · What happens when the reader moves?
 

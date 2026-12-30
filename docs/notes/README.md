@@ -134,6 +134,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **40 · [Stylus](ETHER_STYLUS.md)** gives the second reader a mass. Its later contact can restore a lost hand mark. Two stations can still have identical display histories while only one hand recovers. A different mounting leaves opposite signs on distant springs. [Observatory](../stylus/index.html#twins) · [The return](../stylus/RECOVERY.md) · [The blind spot](../stylus/RING.md) · [Reproduction](../stylus/CHECKS.md)
 
+**41 · [Lamella](ETHER_LAMELLA.md)** lets the support deform before it slides. A distant pair can acquire an impression, remove a recovery or produce one. In a mirror experiment the same receiver history belongs to different hands. [Observatory](../lamella/index.html#return) · [Two signs](../lamella/REACTION.md) · [Symmetry](../lamella/MIRROR.md) · [Reproduction](../lamella/CHECKS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
