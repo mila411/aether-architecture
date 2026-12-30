@@ -63,12 +63,14 @@ fn bound(a: &Row, m: &Row, level: bool) {
 fn ring() {
     let cases = table("ring");
     let seats = table("seats");
+    assert_eq!(seats.len(), 3 * cases.len());
     let mut n = 0;
     let mut selected = [0; 4];
     let mut count = 0;
     for (a, s) in cases.iter().zip(seats.chunks_exact(3)) {
         let q = a.u("q");
         let after = q * 1704 + 1;
+        let u = s.iter().map(|r| r.f("P0")).sum::<f64>() / (3. * 56.46875);
         assert_eq!(a.u("after"), after);
         for (i, z) in s.iter().enumerate() {
             assert_eq!(
@@ -79,6 +81,7 @@ fn ring() {
             balance(z);
             if a.u("test") == 1 {
                 bound(z, a, true);
+                close(z.f("u"), u, 1e-18);
                 assert_eq!(z.f("u"), s[0].f("u"));
                 assert_eq!(z.f("diff"), s[0].f("diff"))
             }
@@ -109,6 +112,7 @@ fn ring() {
                 }
             }
             if a.u("id") == 3327 {
+                assert_eq!(q, Q[count]);
                 count += 1;
                 n += a.u("until") + 1;
                 assert!(same && locked && end && split);
@@ -134,6 +138,13 @@ fn ring() {
     }
     assert_eq!((n, count), (5201927, 7));
     assert_eq!(selected, [224, 60, 11, 8]);
+    let nominal = one(&cases, |r| {
+        r.u("id") == 3327 && r.u("q") == 4 && r.is("mode", "mixed")
+    });
+    assert_eq!(
+        [nominal.u("x"), nominal.u("move0"), nominal.u("move1")],
+        [6852, 2808, 2808]
+    );
     let trace = table("pairing");
     for pair in trace.windows(2) {
         let a = &pair[0];

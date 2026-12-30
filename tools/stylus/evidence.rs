@@ -228,6 +228,14 @@ fn relay() {
                 assert_eq!(a.f(k), 0.)
             }
         }
+        if a.is("name", "stiff") {
+            assert!(a.u("first") > 0 && a.u("first") < a.u("d_first"));
+            let mesh = Q.iter().position(|q| *q == a.u("q")).unwrap();
+            assert_eq!(a.u("entries"), [22, 24, 13, 8, 5, 4, 4][mesh]);
+        }
+        if a.is("name", "no_jaw") {
+            assert_eq!(a.u("moved"), 0)
+        }
         if a.is("name", "long") {
             assert!(a.u("entries") > 1 && sign(a.f("far")) == 0 && a.u("fixed") == 1)
         }
