@@ -2,7 +2,7 @@
 //! only subsequent operation. Nothing in the chamber labels its past.
 use crate::{
     lab::{fibre, pair, Score},
-    Chamber, Result, B,
+    Chamber, Ports, Result, B,
 };
 
 #[derive(Clone, Copy, Debug)]
@@ -12,6 +12,41 @@ pub struct Press {
     pub weaker: f64,
     pub limit: f64,
 }
+/// Both readers have the same cold yield cap, weight and elastic law.
+/// These two sensitivities alone differ.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Response {
+    Mild,
+    Strong,
+}
+pub const RESPONSES: [Response; 2] = [Response::Mild, Response::Strong];
+impl Response {
+    pub fn press(self) -> Press {
+        let (faster, weaker) = match self {
+            Self::Mild => (0.25, 0.25),
+            Self::Strong => (15., 3.),
+        };
+        Press {
+            mass: 8.,
+            limit: 7.0625,
+            faster,
+            weaker,
+        }
+    }
+    /// A laboratory counterfactual. Reuse all mechanical and thermal
+    /// state and change the response of the centre to its own heat.
+    pub fn on(self, w: &Chamber) -> Result<Chamber> {
+        let mut r = w.clone();
+        let (mut s, q) = w.settings();
+        let b = &mut s.materials[B];
+        let new = self.press();
+        b.faster = new.faster;
+        b.weaker = new.weaker;
+        r.ports = Ports::new(s, q)?;
+        Ok(r)
+    }
+}
+
 impl Press {
     pub fn write(
         self,
