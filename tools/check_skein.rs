@@ -1,6 +1,10 @@
 #![forbid(unsafe_code)]
 //! Independent archive checks. This program imports no simulation crate.
 use std::{collections::BTreeMap, fs, ops::Index, path::Path, rc::Rc};
+#[path = "skein/budget.rs"]
+mod budget;
+#[path = "skein/reading.rs"]
+mod reading;
 #[path = "skein/replay.rs"]
 mod replay;
 const ROOT: &str = "docs/skein";
@@ -136,6 +140,8 @@ fn main() {
         table(name);
     }
     replay::check();
+    budget::check();
+    reading::check();
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     match args.as_slice() {
      []=>(),
