@@ -5,6 +5,7 @@ pub mod bench;
 pub mod bound;
 mod contact;
 pub mod materials;
+pub mod scale;
 mod span;
 use aether_felt::{junction, Packet, Span};
 use aether_harp::{Result, Sum};

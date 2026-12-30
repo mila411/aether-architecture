@@ -4,7 +4,7 @@
 //! screen ends before any response from C can reach B.
 use aether_trestle::{
     bench::{fresh, Filter, History, Trial, Window, MARK},
-    bound::compare,
+    bound::screen as compare,
     materials::initial,
     Contact, Mount, Site,
 };

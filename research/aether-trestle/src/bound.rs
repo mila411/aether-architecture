@@ -32,9 +32,9 @@ impl Bound {
 // Project the two spring loads into the dry box and invert K. Back
 // away from its edges and choose a dyadic point. Verify admissibility
 // independently of the heuristic for selecting the centre.
-fn supported(m: Mount, y: [f64; 2]) -> [f64; 2] {
+fn supported(m: Mount, y: [f64; 2], inset: f64) -> [f64; 2] {
     let d = m.pair;
-    let [f, g] = d.drag.map(|x| x * (1. - 1e-9));
+    let [f, g] = d.drag.map(|x| x * (1. - inset));
     let [a, b] = d.strain(y);
     let [u, v] = [a.clamp(-f, f), b.clamp(-g, g)];
     let [k, l] = d.spring;
@@ -50,13 +50,23 @@ fn supported(m: Mount, y: [f64; 2]) -> [f64; 2] {
         [0.; 2]
     }
 }
+/// Preserve the early survey's choice of static reference. Rounding
+/// could send a marginal point back to the origin and loosen its bound.
+pub fn screen(w: &Trestle) -> Result<Bound> {
+    against(w, 1e-9)
+}
+/// Allow more room for rounding the comparison state. This changes
+/// no trajectory and is still only a sufficient test.
 pub fn compare(w: &Trestle) -> Result<Bound> {
+    against(w, 1e-6)
+}
+fn against(w: &Trestle, inset: f64) -> Result<Bound> {
     let layout = w.layout();
     let mounts = layout.mounts;
     let y = w.sites();
     let [m, p, _] = w.component(0.);
     let u = p / m;
-    let z = std::array::from_fn(|i| supported(mounts[i], y[i].y));
+    let z = std::array::from_fn(|i| supported(mounts[i], y[i].y, inset));
     let field = w.component(u)[2];
     let first = usize::from(!w.fed());
     let difference = field
