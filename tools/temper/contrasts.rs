@@ -250,7 +250,8 @@ fn events() {
         assert_eq!(event.f("arriving_c"), x.f("cb"));
     }
     let mut dates = [0; 2];
-    for x in table("cuts") {
+    let cuts = table("cuts");
+    for x in &cuts {
         let c = x.i("verdict");
         if c != 0 {
             dates[usize::from(c < 0)] += 1;
@@ -259,6 +260,35 @@ fn events() {
         }
     }
     assert_eq!(dates, [216, 213]);
+    // Control for the different copy times in the named presets. Nothing has
+    // reached A through time 4, so the first 65 cuts act identically.
+    for q in [4, 16, 32] {
+        for n in 0..=128 {
+            let cut = 4 * n * q;
+            let run = |name: &str| {
+                one(&cuts, |x| {
+                    x.u("q") == q && x.u("cut") == cut && x.is("name", name)
+                })
+            };
+            let quiet = run("quiet");
+            let stop = run("stop");
+            let reversal = quiet.i("verdict") == 1 && stop.i("verdict") == -1;
+            assert_eq!(reversal, n <= 67);
+            if n <= 64 {
+                for x in [quiet, stop] {
+                    assert_eq!(x.u("first_change"), 512 * q + 1);
+                    assert_eq!(x.f("a_offset"), 0.);
+                }
+            }
+            if reversal {
+                assert!(quiet.i("b_p_back") > 0 && quiet.i("h_p_back") == -1);
+                assert!(stop.i("b_p_back") == -1 && stop.i("h_p_back") > 0);
+            }
+            if n == 70 {
+                assert_eq!([quiet.i("verdict"), stop.i("verdict")], [1, 0]);
+            }
+        }
+    }
     let old = table("lamella");
     for x in &old {
         for k in ["d_momentum", "d_arm", "d_pad", "d_energy", "thermal_error"] {

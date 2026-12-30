@@ -16,6 +16,7 @@ const DATA:&[(&str,usize,usize,&str)]=&[
     ("scale",567,567,"q level match_case cut a_loss b_first b_loss b_back p_first p_loss p_back"),
     ("horizon",21,21,"q prior shared unequal_b back p_back short_limit long_limit"),
     ("beyond",24,24,"a c prior time p entries p_entries p_radius"),
+    ("cuts",1161,150,"name q cut first_change b_back h_back b_p_back h_p_back b_peak h_peak verdict"),
 ];
 
 fn keep<'a>(stem: &str, get: impl Fn(&str) -> &'a str) -> bool {
@@ -39,6 +40,10 @@ fn keep<'a>(stem: &str, get: impl Fn(&str) -> &'a str) -> bool {
             case() && (t.is_multiple_of(128) || !t.is_multiple_of(32))
         }
         "focus" => case(),
+        "cuts" => {
+            get("name") != "veto"
+                && (256 * number("q")..=352 * number("q")).contains(&number("cut"))
+        }
         "reserve" => {
             number("head") == 1
                 && number("la") == number("lc")

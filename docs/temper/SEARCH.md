@@ -44,6 +44,12 @@ The [centre launch](centre.csv) and [end launch](source.csv) start with empty co
 * At $q=16$ in `quiet`, A acquires an offset at 4,453, the copy separates at 4,480 and A loses its mark at 7,507. B recovers at 9,081 and 9,571. But the first crossing's incident sample left A at 4,985 with a **positive** increment, still writing. This prompted the search for a departure during unloading.
 * In `stop`, flow suppresses a recovery. Only the stopped copy crosses at 18,204 and 18,361. In `veto` only its hand returns. All three hand contrasts survive seven mesh choices. The [1,161 alternative cuts](cuts.csv) include 216 induced and 213 prevented returns. A cut can precede the very first write at A.
 
+### Match the split
+
+The named presets change two things. Between `quiet` and `stop`, B's spring and cold flow rate change together, and the laboratory cut moves from time 4.375 to 4. Compare the two materials **at the same time** in [the recorded cuts](cuts.csv) or select **Same split** under [Returns](index.html#returns).
+
+At $q=16$ and a common cut of 4,096, only free `quiet` regains both records (9,081 and 9,571), while only stopped-flow `stop` regains them (18,204 and 18,361). For each of meshes 4, 16 and 32 the reversal holds at 68 of the 129 sampled cut times. The first 65, through time 4, act before the first wave can change A. The remaining three are 4.0625, 4.125 and 4.1875. At 4.25 the contrast in `stop` is already gone. At the later preset time 4.375 neither `stop` copy recovers. This leaves a material contrast under matched timing and a failure when the intervention is delayed. It does not isolate the spring from the flow rate.
+
 ## 3 · Follow the departure
 
 In [`unwind`](DEPARTURE.md), move the single kick to C and shorten the A arm. Count all 2,160 [neighbouring settings](neighbours.csv) at $q=4$, varying impedance, A and C masses, A spring and six comparison times.

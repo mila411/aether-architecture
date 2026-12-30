@@ -24,7 +24,7 @@ The [reader](../../tools/check_temper.rs) verifies the order, counts and FNV-1a 
 * [Independent reconstruction](../../tools/temper/passage.rs) takes only the measured head states and the stated preparations. Two queues initially contain zero waves. The observed velocities determine departures. Check both delays, the balance of each impulse, contact projection, signed travel, exchange of heat, port work and numerical losses on 19,456 updates in eight runs, or 58,368 pair balances. This uses residual equations and no solver call.
 * [Two ends and late tests](../../tools/temper/balance.rs) check every signed prediction, recompute future margins and closure counts, compare the two lengths and test the shift in the outside threshold.
 
-The [room builder](../../tools/temper_room.rs) checks 8,867 records selected from 11 tables. Open [index.html](index.html) directly offline. The explicit `--write` option replaces only the embedded numeric block, after source and size checks. Run the archive checker before refreshing.
+The [room builder](../../tools/temper_room.rs) checks 9,017 records selected from 12 tables. Open [index.html](index.html) directly offline. The explicit `--write` option replaces only the embedded numeric block, after source and size checks. Run the archive checker before refreshing.
 
 ## Bounded regeneration
 

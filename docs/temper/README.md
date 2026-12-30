@@ -16,7 +16,7 @@ Here a hand is a relative displacement. The contact offset subtracts the elastic
 |---|---|
 | Can the load consume its own record? | [An initially balanced contact](SEARCH.md) loses both marks without gross sliding. Arresting sub-yield flow keeps the offset. With no restoring load an impression can remain after stress has relaxed. |
 | Can another head recover without new light? | [Start with one velocity and empty arms](DEPARTURE.md). A's positive offset shrinks. Only the flowing history restores B's earlier **negative** hand and offset before time 28. |
-| Can the same effect prevent a return? | [Change the centre material](index.html#returns). In `stop` only the copy without further A flow restores both marks. |
+| Can the same effect prevent a return? | [Match the split at time 4](index.html#returns) and change the centre spring and rate. In `stop` only the copy without further A flow restores both marks. |
 | What does the heat remember? | [Keep only B's heat](index.html#heat). At flight 64 it makes a later write possible. Reversing the original sign gives precisely the same positive write. |
 | Can a device use this? | [Load both ends](index.html#balance). After the end marks fade, a signed central displacement records whether the two inputs were opposed. |
 | Does restoration imply permanence? | [Lengthen one empty path](BALANCE.md#identical-evidence-different-commitments). Through both returns every B state, incident sample and work increment agrees. One centre keeps the mark. The other must lose it. |
