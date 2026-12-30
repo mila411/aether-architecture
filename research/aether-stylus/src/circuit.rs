@@ -1,12 +1,28 @@
 //! Two continuous Trestle topologies. From the first strike onward
 //! there is no switch and no direct line between H at C and R at B.
 //! Preserve both directions of travel including the response from C.
+use crate::{bench::Material, Tap};
 use crate::{
     bench::{rate, Watch},
     Instrument, Joint, Payment, Reader, State,
 };
 use aether_harp::{Result, Sum};
+pub use aether_trestle::bench::fresh;
 use aether_trestle::{bench::preset, Contact, Exchange, Mount, Site};
+/// The selection grid has one-based row numbers on each road.
+pub fn grid(id: usize) -> Result<Material> {
+    if !(1..=3584).contains(&id) {
+        return Err("grid index");
+    }
+    let i = id - 1;
+    Ok(Material::new(
+        [1., 2., 4., 6.][i / 896] / 256.,
+        [0.015625, 0.125, 0.5, 2.][i / 224 % 4],
+        [0.0625, 0.125, 0.25, 0.5, 0.75, 1., 1.5, 2.][i / 28 % 8],
+        [0.5, 2., 8., 32.][i / 7 % 4],
+        [0.125, 0.25, 0.5, 0.875, 1.125, 1.375, 1.625][i % 7],
+    ))
+}
 
 #[derive(Clone, Debug)]
 struct Span {
@@ -46,6 +62,12 @@ pub enum Road {
     Round,
 }
 impl Road {
+    pub fn tap(self) -> Tap {
+        match self {
+            Self::Level => Tap::Centre,
+            Self::Round => Tap::Hand,
+        }
+    }
     pub fn name(self) -> &'static str {
         match self {
             Self::Level => "level",
@@ -189,6 +211,36 @@ impl Circuit {
             removed: collected * wave * (1. + gain),
             diverted: collected,
         })
+    }
+    /// Cross only the two C-to-B feeds. The outbound components have
+    /// just crossed the C contacts. Neither has travelled a cell yet.
+    /// Call on every step to make a permanent circuit from birth.
+    /// Removed energy and impulse are signed exports to the other line.
+    pub fn cross(w: &mut [Self; 2]) -> Result<[Flow; 2]> {
+        let [a, b] = w;
+        if a.apart
+            || b.apart
+            || a.rate != b.rate
+            || a.flight() != b.flight()
+            || a.impedance != b.impedance
+        {
+            return Err("unmatched lines");
+        }
+        let mut x = a.step()?;
+        let mut y = b.step()?;
+        let u = x.c.sent[1];
+        let v = y.c.sent[1];
+        let cell = a.support[1].cell;
+        x.removed = cell * (u - v) * (u + v);
+        x.diverted = cell * (u - v);
+        y.removed = -x.removed;
+        y.diverted = -x.diverted;
+        for (s, p) in [(a, v), (b, u)] {
+            let line = &mut s.support[1];
+            let k = (line.head + line.ring.len() - 1) % line.ring.len();
+            line.ring[k][1] = p;
+        }
+        Ok([x, y])
     }
     /// Sufficient no-slip margin for C under all later passive returns.
     /// Assume no new work, unchanged joints and unfiltered transmission.

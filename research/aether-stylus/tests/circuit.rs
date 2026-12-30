@@ -79,3 +79,40 @@ fn a_separate_foot_stays_empty_with_all_four_bodies_present() {
     assert_eq!((log.first, log.c.push), (0, 0.));
     assert!(log.errors[0].abs() < 1e-18)
 }
+
+#[test]
+fn exchanging_responses_takes_two_flights_and_preserves_the_pair() {
+    use aether_stylus::circuit::grid;
+    let m = grid(3327).unwrap();
+    assert_eq!(m, Material::new(6. / 256., 0.5, 1.5, 32., 0.25));
+    let mut w = [m, m.free()]
+        .map(|v| Circuit::new(Road::Level, v.reader(Tap::Centre, 0.), 4, V, false).unwrap());
+    let mut old = w.clone();
+    let mut l = w.each_ref().map(Log::begin);
+    let mut departure = 0;
+    let mut difference = 0;
+    for i in 1..=16384 {
+        let r = Circuit::cross(&mut w).unwrap();
+        for k in 0..2 {
+            let s = old[k].step().unwrap();
+            l[k].tick(i, &w[k], &r[k]);
+            assert_eq!(w[k].receiver().gap(), 0.);
+            if i < 6817 {
+                assert_eq!(s.incident, r[k].incident)
+            }
+        }
+        if departure == 0 && r[0].c.sent[1] != r[1].c.sent[1] {
+            departure = i
+        }
+        if difference == 0 && w[0].receiver() != old[0].receiver() {
+            difference = i
+        }
+    }
+    assert!(departure > 2721 && difference >= departure + 4096);
+    for (a, b) in l.iter_mut().zip(&w) {
+        a.finish(b).unwrap()
+    }
+    assert_eq!(l[0].cost[3], -l[1].cost[3]);
+    assert_eq!(l[0].cost[4], -l[1].cost[4]);
+    assert_ne!(l[0].cost[3], 0.);
+}
