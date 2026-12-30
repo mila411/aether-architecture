@@ -13,6 +13,9 @@ fn help() {
     println!(
         "temper demo
 temper case NAME [Q [DURATION]]
+temper balance A C PRIOR [Q [DURATION [DESIGN]]]
+  A C PRIOR    -1, 0 or 1, for the two end settings and the centre kick
+  DESIGN       near, skew, far, sealed (default near, duration 128)
 temper run LOAD FLIGHT [Q [DURATION [MODE]]]
 temper trace LOAD FLIGHT [Q [DURATION [MODE]]]
   LOAD    initial extension at A with sign reversed, e.g. 8
@@ -174,6 +177,45 @@ fn case(args: &[String]) -> Result<()> {
     );
     Ok(())
 }
+fn balance(args: &[String]) -> Result<()> {
+    if !(3..=6).contains(&args.len()) {
+        return Err("balance needs A, C and PRIOR");
+    }
+    let q = value(args, 3, 16)?;
+    let time = value(args, 4, 128)?;
+    if !(1..=8192).contains(&time) {
+        return Err("duration outside range");
+    }
+    let name = args.get(5).map(String::as_str).unwrap_or("near");
+    let s = aether_temper::balance::prepare(
+        value(args, 0, 0)?,
+        value(args, 1, 0)?,
+        value(args, 2, 0)?,
+        optical()?,
+        name,
+    )?;
+    let (w, log) = run(s, q, time * aether_lamella::rate(q)?)?;
+    let total = w.total();
+    println!(
+        "{name}  q={q}  through {time}   stored strain {:+.6}   limiting hands {:+.7?}",
+        total.invariant,
+        w.limit()
+    );
+    for (key, r) in ["A", "B", "C"].into_iter().zip(log.sites) {
+        println!("  {key}   hand {:+.7}   offset {:+.7}   hand entries {}   offset entries {}   absorbed work {:+.7}",r.last.y,r.last.offset(),r.hand.entries,r.offset.entries,r.work);
+    }
+    println!(
+        "  mechanical {:.7}   heat {:.7}   residuals {:?}",
+        total.mechanical,
+        total.heat,
+        log.residual(&w)
+    );
+    if name != "sealed" {
+        let b = w.budget().ok_or("missing line budget")?;
+        println!("  future offset radii {:.7?}", b.offset_radius);
+    }
+    Ok(())
+}
 fn execute() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
     match args.first().map(String::as_str) {
@@ -184,6 +226,7 @@ fn execute() -> Result<()> {
             }
         }
         Some("case") => case(&args[1..])?,
+        Some("balance") => balance(&args[1..])?,
         Some("run" | "trace") => one(&args[1..], args[0] == "trace")?,
         _ => return Err("unknown command, try --help"),
     }

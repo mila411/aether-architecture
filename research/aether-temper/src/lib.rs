@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 //! Temper. Two bidirectional arms and three equal-and-opposite pairs.
 //! There is no integration clock, threshold or event flag inside a head.
+pub mod balance;
 pub mod bench;
 pub mod cases;
 mod contact;
