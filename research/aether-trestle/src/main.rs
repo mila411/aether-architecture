@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 use aether_trestle::{
-    bench::{fresh, other, preset, History, Reading, CASES, MARK, RETURNS},
+    bench::{fresh, other, preset, History, Reading, CASES, COMMON, MARK, RETURNS},
     bound::{compare, hull, quiet_margin},
     scale::{Charge, Scales},
 };
@@ -12,10 +12,12 @@ trestle scale rise|fall [Q] [SCALE_STIFFNESS]
 Q = steps per section, one of 2,4,8,16,32,64,128. Defaults are 4, bare and 64 time units.
 Cases: {}
 Return experiments: {}
-The omit, only, flip and no_retreat controls use dates from a positive strike.
+Equal supports at C and mass controls: {}
+The omit, only, flip, no_retreat, level_only and level_omit controls use a positive strike.
 Motion is in simulation units in trace. Readout summaries use marks.",
         CASES.join(", "),
-        RETURNS.join(", ")
+        RETURNS.join(", "),
+        COMMON.join(", ")
     )
 }
 fn run() -> Result<(), &'static str> {
@@ -135,7 +137,7 @@ fn run() -> Result<(), &'static str> {
         r.balance()
     );
     let horizon = t.rate() * t.duration;
-    if case == "only" {
+    if matches!(case, "only" | "level_only") {
         if r.win.valid() && horizon >= r.win.blank + t.layout.flight(t.rate()) {
             println!(
                 "C quiet margin with continued interception={:?}",

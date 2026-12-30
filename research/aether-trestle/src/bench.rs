@@ -282,9 +282,37 @@ pub const RETURNS: &[&str] = &[
     "opposite",
     "no_retreat",
 ];
+/// The two suspended masses at C can follow the foot in common.
+pub const COMMON: &[&str] = &[
+    "level",
+    "level_cut",
+    "level_omit",
+    "level_only",
+    "level_split",
+    "tilt",
+    "tilt_cut",
+];
 /// Construct just the physical setting. The only timed operations in
 /// cut are two releases. Both occur during the first flight from B.
 pub fn preset(name: &str, q: usize, speed: f64) -> Result<Trial> {
+    if COMMON.contains(&name) {
+        let parent = match name {
+            "level_split" => "split",
+            "level_cut" | "tilt_cut" => "cut",
+            "level_only" => "only",
+            "level_omit" => "omit",
+            _ => "round",
+        };
+        let mut t = preset(parent, q, speed)?;
+        let c = &mut t.layout.mounts[2].pair;
+        c.mass = [0.03125; 2];
+        c.spring = [0.0625; 2];
+        c.drag = [0.75 * MARK; 2];
+        if matches!(name, "tilt" | "tilt_cut") {
+            c.mass[1] *= 1.05
+        }
+        return Ok(t);
+    }
     if RETURNS.contains(&name) {
         return rebound(name, q, speed);
     }
