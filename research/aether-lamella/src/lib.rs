@@ -7,6 +7,7 @@ pub mod bridge;
 pub mod cases;
 mod return_map;
 mod road;
+pub mod trace;
 pub mod world;
 use aether_harp::Result;
 pub use aether_stylus::bench::{rate, MARK, MESHES};
