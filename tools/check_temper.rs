@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 //! Independent archive reader. No Temper imports or network access.
 use std::{collections::BTreeMap, fs, ops::Index, path::Path, rc::Rc};
+#[path = "temper/balance.rs"]
+mod balance;
 #[path = "temper/contrasts.rs"]
 mod contrasts;
 #[path = "temper/outcomes.rs"]
@@ -36,6 +38,10 @@ const TABLES: &[(&str, usize, u64, usize, usize, u64)] = &[
     ("neighbours",2160,0x0089565beb170243,8,23,0xfbb617c690fead37),
     ("release",6317,0x3cf69efd35d7f41c,8,6317,0x3cf69efd35d7f41c),
     ("unwind",140,0xa8eee292ed5490ef,8,20,0xb07d2def57661014),
+    ("balance",2916,0x952927fb43266024,9,108,0x40feff12bc19669e),
+    ("scale",567,0x635d9a17a75c7711,9,81,0xe5afa73d5265fb12),
+    ("beyond",24,0x61106e838e0a48a2,10,4,0x48ee9c81f630a516),
+    ("horizon",21,0xc2a42961dc0d0120,10,6,0x360ca126b5b4bb7a),
 ];
 struct Row {
     names: Rc<BTreeMap<String, usize>>,
@@ -143,13 +149,14 @@ fn main() {
     outcomes::check();
     contrasts::check();
     passage::check();
+    balance::check();
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     match args.as_slice() {
         [] => (),
-        [flag, rest @ ..] if rest.len() == 9 && matches!(flag.as_str(), "--sample" | "--full") => {
+        [flag, rest @ ..] if rest.len() == 11 && matches!(flag.as_str(), "--sample" | "--full") => {
             regeneration(rest, flag == "--sample")
         }
-        _ => panic!("check_temper [--sample|--full SCREEN PULSE QUIET RESERVE WARMTH LAMELLA FOCUS RECORD UNWIND]"),
+        _ => panic!("check_temper [--sample|--full SCREEN PULSE QUIET RESERVE WARMTH LAMELLA FOCUS RECORD UNWIND BALANCE DISTANCE]"),
     }
     println!(
         "Temper · {} tables · {} records",
