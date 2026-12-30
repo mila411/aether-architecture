@@ -9,6 +9,8 @@ pub enum Keep {
     PathHeat,   // remove all mechanics and head heat
     Pads,       // remove all mechanics and path heat
     None,
+    Level,       // export heat proportionally to a common amount on each arm
+    Flat,        // same amount of heat, made uniform
     Mixed,       // homogenize each road at fixed thermal energy
     Reversed,    // reverse each temperature profile
     FixedRate,   // path heat present, disable its effect on mobility
@@ -22,6 +24,8 @@ pub struct Cost {
     pub impulse: f64,
     pub after: f64,
 }
+
+pub const PER_ARM: f64 = 1.375;
 
 impl Chamber {
     pub(crate) fn settings(&self) -> (Setup, usize) {
@@ -56,6 +60,7 @@ impl Chamber {
                 };
             }
         }
+        let h = w.h();
         for r in &mut w.roads {
             if matches!(mode, Keep::FixedRate | Keep::Inert) {
                 r.fibre.soft = 0.;
@@ -65,10 +70,16 @@ impl Chamber {
                 r.fibre.swell = 0.;
             }
             let mean = r.sections.iter().map(|x| x.heat).sum::<f64>() / r.sections.len() as f64;
+            let length = 2. * h * r.sections.len() as f64;
+            if matches!(mode, Keep::Level | Keep::Flat) && mean * length < PER_ARM {
+                return Err("insufficient heat to level the arms");
+            }
             for x in &mut r.sections {
                 let heat = match mode {
                     Keep::None | Keep::Pads | Keep::NoPathHeat => 0.,
                     Keep::Mixed => mean,
+                    Keep::Level => x.heat * (PER_ARM / (mean * length)),
+                    Keep::Flat => PER_ARM / length,
                     _ => x.heat,
                 };
                 if !preserve {
@@ -85,6 +96,7 @@ impl Chamber {
         let old = self.total();
         let exported = match mode {
             Keep::Whole => 0.,
+            Keep::Level | Keep::Flat => before - 2. * PER_ARM,
             Keep::NoPathHeat => old.path_heat.iter().sum(),
             Keep::Pads => old.mechanical + old.path_heat.iter().sum::<f64>(),
             Keep::None => before,
