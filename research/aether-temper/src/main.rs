@@ -33,6 +33,12 @@ fn value<T: std::str::FromStr>(args: &[String], i: usize, default: T) -> Result<
         Some(x) => x.parse().map_err(|_| "bad number"),
     }
 }
+fn date(t: Option<usize>) -> String {
+    t.map_or_else(|| "-".to_owned(), |n| n.to_string())
+}
+fn paid(v: Option<f64>) -> String {
+    v.map_or_else(|| "no crossing".to_owned(), |x| format!("{x:+.8}"))
+}
 fn one(args: &[String], dense: bool) -> Result<()> {
     if !(2..=5).contains(&args.len()) {
         return Err("expected load and flight");
@@ -107,17 +113,17 @@ fn one(args: &[String], dense: bool) -> Result<()> {
         2 * left.min(right) + 1
     );
     for (label, r) in ["A", "B", "C"].into_iter().zip(l.sites) {
-        let t = |u: Option<usize>| u.map(|n| n.to_string()).unwrap_or_else(|| "-".into());
         for (name, m, end) in [
             ("hand", r.hand, r.last.y),
             ("offset", r.offset, r.last.offset()),
         ] {
-            println!("  {label} {name:6}    first {}    loss {}    return {}    opposite {}    end {end:+.7}",t(m.first),t(m.lost),t(m.back),t(m.opposite));
+            println!("  {label} {name:6}    first {}    loss {}    return {}    opposite {}    end {end:+.7}",date(m.first),date(m.lost),date(m.back),date(m.opposite));
         }
     }
     println!(
-        "  B positive peak between first arrival and round trip {:.9}   work at return {:?}",
-        l.b.high, l.b.at_back
+        "  B positive peak between first arrival and round trip {:.9}   work at return {}",
+        l.b.high,
+        paid(l.b.at_back)
     );
     if let Some(b) = w.held_a().or_else(|| w.budget()) {
         for (i, name) in ["A", "B", "C"].into_iter().enumerate() {
@@ -158,20 +164,39 @@ fn case(args: &[String]) -> Result<()> {
         twins.fork
     );
     println!(
-        "  first changed emission {:?}, arrival {:?}, B motion {:?}",
-        twins.first_out, twins.first_in, twins.first_change
+        "  first changed emission {}   arrival {}   B motion {}",
+        date(twins.first_out),
+        date(twins.first_in),
+        date(twins.first_change)
+    );
+    println!(
+        "  A at split   offset {:+.7}   elastic {:+.7}   B hand {:+.7}",
+        twins.at_cut[A].offset(),
+        twins.at_cut[A].e,
+        twins.at_cut[B].y
     );
     for (i, l, label) in [(0, &twins.live, "free"), (1, &twins.held, "held")] {
         let a = l.sites[A];
         let b = l.sites[B];
-        println!("  {label}   A offset first {:?} loss {:?}   B hand first {:?} loss {:?} back {:?} opposite {:?}   B offset back {:?}",a.offset.first,a.offset.lost,b.hand.first,b.hand.lost,b.hand.back,b.hand.opposite,b.offset.back);
-        println!("         peak along original sign {:.8}   A flow heat since cut {:.8}   B work since earliest reply until return {:.8}",twins.peaks[i],twins.relaxed[i],twins.crossing_work[i]);
+        println!("  {label}   A offset sign {:+}   first {}   loss {}   peak load {:.4}   flow heat since split {:.8}",
+            a.offset.sign, date(a.offset.first),date(a.offset.lost),a.peak_load,twins.relaxed[i]);
+        for (kind, m) in [("hand", b.hand), ("offset", b.offset)] {
+            println!("         B {kind:6} sign {:+}   first {}   loss {}   back {}   opposite {}   A port departure for return {}",
+               m.sign, date(m.first), date(m.lost), date(m.back), date(m.opposite),
+               date(m.back.filter(|&n|n>l.flight[0]).map(|n|n-l.flight[0])));
+        }
+        let work = b
+            .hand
+            .back
+            .filter(|&n| n >= twins.arrival)
+            .map(|_| twins.crossing_work[i]);
+        println!("         peak along original sign {:.8}   net B work from earliest reply to hand return {}",twins.peaks[i],paid(work));
     }
     println!(
         "  {}",
         match twins.verdict() {
-            1 => "return only with A flow",
-            -1 => "return only without A flow",
+            1 => "return only with A flow in this window",
+            -1 => "return only without A flow in this window",
             _ => "no isolated return under the strict comparison",
         }
     );
@@ -197,12 +222,16 @@ fn balance(args: &[String]) -> Result<()> {
     let (w, log) = run(s, q, time * aether_lamella::rate(q)?)?;
     let total = w.total();
     println!(
-        "{name}  q={q}  through {time}   stored strain {:+.6}   limiting hands {:+.7?}",
-        total.invariant,
-        w.limit()
+        "{name}  q={q}  through {time}   stored strain {:+.6}",
+        total.invariant
     );
+    if let Some(v) = w.limit() {
+        println!("  limiting hands {v:+.7?}");
+    } else {
+        println!("  no limiting prediction for this control");
+    }
     for (key, r) in ["A", "B", "C"].into_iter().zip(log.sites) {
-        println!("  {key}   hand {:+.7}   offset {:+.7}   hand entries {}   offset entries {}   absorbed work {:+.7}",r.last.y,r.last.offset(),r.hand.entries,r.offset.entries,r.work);
+        println!("  {key}   hand {:+.7}   offset {:+.7}   hand entries {}   offset entries {}   net port work {:+.7}",r.last.y,r.last.offset(),r.hand.entries,r.offset.entries,r.work);
     }
     println!(
         "  mechanical {:.7}   heat {:.7}   residuals {:?}",
@@ -213,6 +242,12 @@ fn balance(args: &[String]) -> Result<()> {
     if name != "sealed" {
         let b = w.budget().ok_or("missing line budget")?;
         println!("  future offset radii {:.7?}", b.offset_radius);
+        let within = b
+            .centre
+            .iter()
+            .zip(b.offset_radius)
+            .all(|(centre, radius)| (centre.abs() - 1.).abs() > radius);
+        println!("  all future hand and offset bands settled by the budget   {within}");
     }
     Ok(())
 }
