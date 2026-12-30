@@ -18,6 +18,7 @@ const DATA:&[(&str,usize,usize,&str)]=&[
     ("hold",57,22,"id arms soft denom time grant broken hand_exit offset_exit bound centre ends y32"),
     ("shape",63,10,"id q law roughness peak_hand stretch"),
     ("ripple",14848,14848,"id n ab"),
+    ("margin",288,144,"id q c reader permille probe pre_peak threshold"),
 ];
 
 fn keep<'a>(stem: &str, get: impl Fn(&str) -> &'a str) -> bool {
@@ -41,6 +42,7 @@ fn keep<'a>(stem: &str, get: impl Fn(&str) -> &'a str) -> bool {
         }
         "shape" => matches!(get("law"), "flex" | "lag") && get("c") == "1",
         "hold" => get("q") == "2",
+        "margin" => (980..=1020).contains(&number("permille")),
         _ => true,
     }
 }
