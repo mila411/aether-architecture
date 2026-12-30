@@ -3,6 +3,7 @@
 //! There is no integration clock, threshold or event flag inside a head.
 pub mod bench;
 mod contact;
+pub mod pulse;
 pub use aether_lamella::{Launch, MARK};
 pub use contact::{Exchange, Head, Material};
 
