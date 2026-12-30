@@ -58,6 +58,8 @@ The last comparison uses a quiet A control. The distant A speed is causally irre
 
 For all combinations of $q=2,4,8,16$, $\beta=-3/8,0,3/8$, $V=5.4375,-5.4375,0.5$ and windows of 1, 2 and 3 units, both hand and velocity differences stay below $2\times10^{-14}$ on the prefix. All 108 pairs separate above $10^{-9}$ in position at the very next update. In all 72 nonzero-travel pairs, keeping the packet but fixing the travel changes hand motion by more than 0.0005. The 36 zero-travel controls give zero effect. Tiny numerical differences are reported as such. The finite linear preparation argument supplies the idealized match. The printed decimals alone would not prove exact equality.
 
+The size of the initial push determines whether a disagreement inside the contact crosses a mark. For $|V|=5.4375$ all 72 pairs have a skin-world peak above 1.20 and a length-world peak below 0.77. For $V=0.5$ both peaks stay below 0.10 in all 36 pairs. These 72 strong preparations include the zero-travel controls. They are a different subset from the 72 with nonzero travel change. Removing the prepared wave exposes a hand difference above 0.02 in **every** pair.
+
 ## A second local instrument
 
 Give B its own elastic coordinate at successive steps as well. In a step known to be below yield and with $e'\ne0$ it can infer

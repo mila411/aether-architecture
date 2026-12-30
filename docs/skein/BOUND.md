@@ -53,7 +53,7 @@ This follows by Cauchy–Schwarz on the two springs. Whenever the right side is 
 
 ### A check against the single launch
 
-[Temper's `unwind`](../temper/DEPARTURE.md) starts C moving with no other preload. At $q=4$ both marks return at B on ideal paths, steps 6,378 and 6,431. At fixed rate neither returns. With thermal paths they never form. Peak hand and offset are 0.264034 and 0.241174. The loose spring at C keeps the final radius at 1.2081. This test alone cannot conclude permanent erasure. See rows 1096–1098.
+[Temper's `unwind`](../temper/DEPARTURE.md) starts C moving with no other preload. At $q=4$ both marks return at B on ideal paths, steps 6,378 and 6,431. At fixed rate neither returns. With thermal paths they never form. Peak hand and offset are 0.264034 and 0.241173. The loose spring at C keeps the final radius at 1.2081. This test alone cannot conclude permanent erasure. See rows 1096–1098.
 
 A different result survives in `cross`, where A is loaded and B has an initial velocity. In row 1093, thermal paths, the ends are blank from step 957. The hand comes back at 1,214 and the offset at 1,317. The marks leave at 1,594 and 1,667. By step 2,816 every future mark is excluded. There is room between a restoration and a durable record.
 
