@@ -20,6 +20,8 @@ pub struct Envelope {
     pub centre: f64,
     /// Upper bound on absolute displacement at either end.
     pub ends: f64,
+    /// Lower bound on mechanical energy PLUS minimum rearrangement cost.
+    /// At positive rate the mechanical contribution can fall below it.
     pub floor: f64,
 }
 impl Envelope {

@@ -236,3 +236,61 @@ impl Road {
         ledger
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // A step at the port and a normalized delay state share a norm.
+    // The signed first moment, not the peak or wavefront, gives DC delay.
+    #[test]
+    fn the_impulse_has_the_declared_frozen_delay() {
+        for b in [-0.4, -0.375, 0., 0.25, 0.4] {
+            let mut inside = [0.; 2];
+            let (mut dc, mut moment, mut norm) = (0., 0., 0.);
+            for n in 0..256 {
+                let input = if n == 0 { 1. } else { 0. };
+                let (out, next) = transit(b, [input, -input], inside);
+                inside = next;
+                assert_eq!(out[0], -out[1]);
+                dc += out[0];
+                norm += out[0].powi(2);
+                moment += f64::from(n + 1) * out[0];
+            }
+            assert!((dc - 1.).abs() < 1e-12);
+            assert!((norm - 1.).abs() < 1e-12);
+            assert!((moment - 2. * (1. + b)).abs() < 1e-12);
+        }
+    }
+    #[test]
+    fn compression_thermal_state_and_response_are_local() -> Result<()> {
+        let h = 1. / 128.;
+        let m = Fibre {
+            lag: 0.25,
+            swell: 0.25,
+            compliance: 0.125,
+            ..Fibre::default()
+        };
+        let mut w = Road::new(12, m, h)?;
+        for n in 1..=6 {
+            let ends = if n == 1 { [1., 0.] } else { [0.; 2] };
+            let u = w.advance(ends, h, 2.);
+            if n == 1 {
+                assert!(u.extension < 0. && u.heat > 0.);
+                let expected = h / (m.lag + h);
+                assert_eq!(w.sections[0].response, expected);
+                assert_eq!(u.extension, 2. * h * m.stretch(0., expected));
+            }
+            assert!(w.sections[n..].iter().all(|x| *x == Section::default()));
+        }
+        Ok(())
+    }
+    #[test]
+    fn symmetric_motion_has_no_compressive_loss() -> Result<()> {
+        let mut line = Road::new(2, Fibre::default(), 1. / 128.)?;
+        let u = line.advance([3., 3.], 1. / 128., 2.);
+        assert_eq!((u.heat, u.flow), (0., 0.));
+        assert_eq!(line.sections[0].inside, [3., 3.]);
+        Ok(())
+    }
+}
