@@ -208,12 +208,22 @@ fn geometry() {
         assert!(r.f("hand").abs() <= p.f("peak_hand") + 1e-8);
     }
     let mut stretched = 0;
+    let mut marked = 0;
     for r in table("sight") {
         assert!(r.f("dy") < 2e-14 && r.f("dv") < 2e-14);
         assert!(r.f("force_error") < 2e-12 && r.f("rate_error") < 3e-13);
         assert!(r.f("de") > 0.05 && r.f("clean_gap") > 0.02);
         close(r.f("drive_gap"), 4. * r.f("de"), 2e-10);
         assert_eq!(r.u("prefix") + 1, r.u("first_split"));
+        assert!(r.f("offset_road") < 0.77);
+        let strong = r.f("speed").abs() == 5.4375;
+        assert_eq!(r.f("offset_skin") >= 1., strong);
+        if strong {
+            assert!(r.f("offset_skin") > 1.20);
+            marked += 1;
+        } else {
+            assert!(r.f("offset_skin") < 0.1);
+        }
         if r.f("swell") == 0. {
             assert_eq!(r.f("travel_effect"), 0.)
         } else {
@@ -222,6 +232,7 @@ fn geometry() {
         }
     }
     assert_eq!(stretched, 72);
+    assert_eq!(marked, 72);
 }
 
 pub fn check() {

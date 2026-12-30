@@ -3,6 +3,8 @@
 use std::{collections::BTreeMap, fs, ops::Index, path::Path, rc::Rc};
 #[path = "skein/budget.rs"]
 mod budget;
+#[path = "skein/margin.rs"]
+mod margin;
 #[path = "skein/reading.rs"]
 mod reading;
 #[path = "skein/replay.rs"]
@@ -32,7 +34,8 @@ const TABLES: &[(&str, usize, u64, usize, usize, u64)] = &[
     ("carpet",21024,6439017562441436324,9,10512,670580062197711804),
     ("release",16384,11585068138245071697,9,752,6859938150956103840),
     ("hold",57,2535881284308177771,10,7,2829691379269595309),
-    ("again",168,10438596644791440361,11,28,11565365560699552864),
+    ("again",168,17154359874238659292,11,28,11565365560699552864),
+    ("margin",288,9852895624047889799,12,20,810233430263195111),
 ];
 struct Row {
     names: Rc<BTreeMap<String, usize>>,
@@ -142,11 +145,12 @@ fn main() {
     replay::check();
     budget::check();
     reading::check();
+    margin::check();
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     match args.as_slice() {
      []=>(),
-     [flag,rest @ ..]if rest.len()==12&&matches!(flag.as_str(),"--sample"|"--full")=>regeneration(rest,flag=="--sample"),
-     _=>panic!("check_skein [--sample|--full FALL TOUCH REACH JOINT SHAPE TUNE SIGHT STOCK PRESS WAVES HOLD AGAIN]")
+     [flag,rest @ ..]if rest.len()==13&&matches!(flag.as_str(),"--sample"|"--full")=>regeneration(rest,flag=="--sample"),
+     _=>panic!("check_skein [--sample|--full FALL TOUCH REACH JOINT SHAPE TUNE SIGHT STOCK PRESS WAVES HOLD AGAIN MARGIN]")
   }
     println!(
         "Skein · {} tables · {} records",

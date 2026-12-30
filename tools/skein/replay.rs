@@ -426,6 +426,97 @@ fn packet() {
     }
 }
 
+// A direct test of the critical-load prediction. Work is assigned to the
+// final speed, with no velocity, force, or slip time taken from the CSV.
+fn push(w: &World, work: f64) -> World {
+    let mut c = w.clone();
+    c.x[1].v = (c.x[1].v.powi(2) + 2. * work / c.pad.mass).sqrt();
+    close(c.energy() - w.energy(), work, 1e-10);
+    c
+}
+fn observe(w: &mut World, duration: usize) -> (i64, f64, f64) {
+    let mut first = -1;
+    let mut dry = 0.;
+    let mut peak = 0_f64;
+    let energy = w.energy();
+    for n in 1..=duration * 128 {
+        let t = w.step();
+        peak = peak.max(4. * w.x[1].e.abs() * w.pad.cap / t.b.limit);
+        if t.b.slide != 0. {
+            if first < 0 {
+                first = n as i64;
+            }
+            dry += t.b.slide.abs() * t.b.limit;
+        }
+    }
+    close(w.energy(), energy, 1e-9);
+    (first, dry, peak)
+}
+fn trial(w: &World, r: &Row) -> World {
+    let mut c = push(w, 0.5 * KICK * KICK);
+    close(c.x[1].v - w.x[1].v, r.f("speed"), 1e-10);
+    let (date, dry, peak) = observe(&mut c, 64);
+    assert_eq!(date, r.i("slip"));
+    close(dry, r.f("dry"), 1e-10);
+    close(peak / c.pad.cap, r.f("peak"), 1e-10);
+    close(c.energy() - c.lost, r.f("after"), 1e-9);
+    c
+}
+fn caps() {
+    let again = table("again");
+    let margins = table("margin");
+    let mut checked = 0;
+    for sign in [-1, 1] {
+        for (reader, pad) in [("Mild", MILD), ("Strong", STRONG)] {
+            let mut fresh = World::prepared(sign as f64);
+            fresh.pad = pad;
+            let (date, _, pre) = observe(&mut fresh, 64);
+            assert_eq!(date, -1);
+            let mut wait = fresh.clone();
+            assert_eq!(observe(&mut wait, 64).0, -1);
+            let row = |scene: &str| {
+                one(&again, |r| {
+                    r.u("q") == 2
+                        && r.i("a") == -1
+                        && r.i("c") == sign
+                        && r.is("reader", reader)
+                        && r.is("scene", scene)
+                })
+            };
+            let used = trial(&fresh, row("first"));
+            trial(&wait, row("wait"));
+            trial(&used, row("twice"));
+            for pm in [950, 990, 995, 1000, 1005, 1015, 1050] {
+                let r = one(&margins, |r| {
+                    r.u("q") == 2
+                        && r.i("c") == sign
+                        && r.is("reader", reader)
+                        && r.u("permille") == pm
+                });
+                close(pre, r.f("pre_peak"), 1e-10);
+                let p = push(&fresh, 0.5 * KICK * KICK * (pm as f64 / 1000.));
+                let mut free = p.clone();
+                free.pad.cap = 64.;
+                let (date, _, critical) = observe(&mut free, r.u("time"));
+                assert_eq!(date, -1);
+                close(critical, r.f("threshold"), 1e-10);
+                // Both bracketing caps would also leave the writing unchanged.
+                for cap in [critical - 1e-5, critical + 1e-5, pad.cap] {
+                    assert!(cap > pre);
+                    let mut test = p.clone();
+                    test.pad.cap = cap;
+                    let (date, dry, _) = observe(&mut test, r.u("time"));
+                    assert_eq!(date > 0, cap < critical);
+                    assert_eq!(dry > 0., cap < critical);
+                }
+                checked += 1;
+            }
+        }
+    }
+    assert_eq!(checked, 28);
+    println!("Independent press · 12 reads, 28 first-slip thresholds and 84 cap tests");
+}
+
 pub fn check() {
     let first = table("release");
     let second = table("answer");
@@ -439,5 +530,6 @@ pub fn check() {
         }
     }
     packet();
+    caps();
     println!("Independent replay · 32,768 steps, 21,024 spatial groups and 1,152 five-way optical comparisons");
 }
