@@ -14,7 +14,7 @@ fn help() {
         "lamella demo
 lamella run CASE [Q [PAST [MODE [DURATION]]]]
 lamella trace live|fixed CASE [Q [PAST [MODE [DURATION]]]]
-  CASE      {}
+  CASE      {} or k=NUMBER (firm with a new shear stiffness)
   Q         2 4 8 16 32 64 128 (default 16, steps per unit = 64 Q)
   PAST      {}
   MODE      {}

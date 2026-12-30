@@ -11,6 +11,17 @@ pub const MODES: [&str; 9] = [
 
 pub fn trial(case: &str, q: usize) -> Result<Trial> {
     rate(q)?;
+    // A single change to the firm reference, with all three stations
+    // using the same shear stiffness and the original force limit.
+    if let Some(value) = case.strip_prefix("k=") {
+        let k = value.parse::<f64>().map_err(|_| "bad shear stiffness")?;
+        if !(0.015625..=65536.).contains(&k) {
+            return Err("shear stiffness outside range");
+        }
+        let mut t = trial("firm", q)?;
+        t.setup.surface.shear = k;
+        return Ok(t);
+    }
     let mut t = Trial {
         q,
         ..Trial::default()

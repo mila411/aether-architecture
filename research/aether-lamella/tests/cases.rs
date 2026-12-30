@@ -96,4 +96,17 @@ fn no_strike_or_no_port() {
     assert!(prepare("firm", 8, "guess", "normal").is_err());
     assert!(prepare("soft", 8, "mixed", "guess").is_err());
     assert!(trial("guess", 4).is_err());
+    assert!(trial("k=NaN", 4).is_err());
+    assert!(trial("k=-1", 4).is_err());
+}
+
+#[test]
+fn one_parameter_is_sufficient_on_this_mesh() {
+    let a = trial("k=0.1875", 16).unwrap();
+    let mut b = trial("k=61", 16).unwrap();
+    b.setup.surface.shear = a.setup.surface.shear;
+    assert_eq!(a.setup, b.setup);
+    let p = pair("k=0.1875", 16, "normal");
+    assert!(p.induced() && p.free.observed.untouched());
+    assert!(pair("k=61", 16, "normal").prevented());
 }
