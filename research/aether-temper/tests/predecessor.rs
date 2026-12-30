@@ -33,3 +33,21 @@ fn dry_limit_matches_lamella_including_all_later_replies() -> Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn a_ledger_can_begin_with_charged_arms_and_a_moving_pad() -> Result<()> {
+    let t = trial("soft", 4)?;
+    let mut w = World::new(t.setup, 4, t.past.speeds(Launch::prepare()?))?;
+    for _ in 0..7000 {
+        w.advance()?;
+    }
+    let start = w.total();
+    assert!(start.receiver > 0. && start.arms > 0.);
+    let mut book = Book::default();
+    for _ in 0..256 {
+        book.add(w.advance()?);
+    }
+    let ledger = book.finish(start, w.total())?;
+    assert!(ledger.line_error.abs() < 1e-19 && ledger.load_error.abs() < 1e-19);
+    Ok(())
+}

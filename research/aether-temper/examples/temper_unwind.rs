@@ -15,7 +15,7 @@ fn main() -> Result<(), Error> {
     let out = Output::new()?;
     let kick = optical()?;
     let test = get("unwind", kick)?;
-    let mut grid=out.file("neighbours.csv","id,q,z,ma,mc,ka,fork,a_p,a_e,a_loss,a_slide,a_peak,held_p,b_loss,b_p_loss,change,b_back,b_p_back,b_opposite,h_back,h_p_back,h_opposite,b_peak,h_peak,work,verdict,strict")?;
+    let mut grid=out.file("neighbours.csv","id,q,z,ma,mc,ka,fork,a_p,a_e,a_loss,a_slide,a_peak,held_p,b_loss,b_p_loss,change,b_back,b_p_back,b_opposite,h_back,h_p_back,h_opposite,b_peak,h_peak,work,verdict,strict,b_sign,p_sign,p_opposite,h_p_entries,h_slide,declining,before_loss,late_input,late_y,late_p,clean")?;
     let mut id = 0;
     for z in [2., 3., 4., 5.] {
         for ma in [0.5, 1., 1.5] {
@@ -55,6 +55,45 @@ fn main() -> Result<(), Error> {
                             && t.first_change.is_some()
                             && h.offset.back.is_none()
                             && t.crossing_work[0] > 0.;
+                        // Additional, deliberately stronger audit. Run the second
+                        // intervention only on qualifying candidates, after
+                        // the contact has already gone blank.
+                        let mut declining = false;
+                        let mut before_loss = false;
+                        let mut late_dates = [-1; 3];
+                        if strict {
+                            let loss = a.offset.lost.unwrap();
+                            before_loss = [b.hand.back, b.offset.back].into_iter().all(|step| {
+                                step.is_some_and(|u| {
+                                    u > t.fork + t.live.flight[0] && u < loss + t.live.flight[0]
+                                })
+                            });
+                            let mut w = Chamber::new(s, q)?;
+                            declining = true;
+                            for tick in 1..=loss {
+                                let step = w.advance()?;
+                                if tick > fork {
+                                    declining &= step.paid[A].creep < 0.;
+                                }
+                            }
+                            let late = compare(s, q, loss, 28 * 64 * q)?;
+                            let r = late.held.sites[B];
+                            late_dates =
+                                [at(late.first_change), at(r.hand.back), at(r.offset.back)];
+                            if before_loss {
+                                assert_eq!(r.hand.back, b.hand.back);
+                                assert_eq!(r.offset.back, b.offset.back);
+                            }
+                        }
+                        let clean = strict
+                            && declining
+                            && before_loss
+                            && b.hand.sign == -1
+                            && b.offset.sign == -1
+                            && b.offset.opposite.is_none()
+                            && h.offset.entries == 1
+                            && ax.first_slide.is_none()
+                            && b.hand.opposite.is_none();
                         write!(
                             grid,
                             "{id},{q},{z},{ma},{mc},{ka},{fork},{},{},{},{},{},{},",
@@ -80,12 +119,23 @@ fn main() -> Result<(), Error> {
                         )?;
                         writeln!(
                             grid,
-                            "{},{},{},{},{}",
+                            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
                             t.peaks[0],
                             t.peaks[1],
                             t.crossing_work[0],
                             t.verdict(),
-                            u8::from(strict)
+                            u8::from(strict),
+                            b.hand.sign,
+                            b.offset.sign,
+                            at(b.offset.opposite),
+                            h.offset.entries,
+                            at(ax.first_slide),
+                            u8::from(declining),
+                            u8::from(before_loss),
+                            late_dates[0],
+                            late_dates[1],
+                            late_dates[2],
+                            u8::from(clean)
                         )?;
                     }
                 }

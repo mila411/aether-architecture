@@ -275,8 +275,9 @@ impl Book {
             amounts;
         let energy_error = end.energy - start.energy + amounts[..9].iter().sum::<f64>();
         let momentum_error = end.momentum - start.momentum;
-        let load_error = paid - (end.receiver + receiver_heat + receiver_viscous + receiver_loss);
-        let line_error = sent - (paid + end.arms);
+        let load_error = paid
+            - ((end.receiver - start.receiver) + receiver_heat + receiver_viscous + receiver_loss);
+        let line_error = sent - (paid + (end.arms - start.arms));
         if !(energy_error.abs() < 1e-14
             && momentum_error.abs() < 1e-12
             && load_error.abs() < 1e-16

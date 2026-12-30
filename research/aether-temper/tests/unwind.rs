@@ -55,7 +55,14 @@ fn a_later_opposite_entry_is_no_return() -> Result<()> {
         let b = early.live.sites[B];
         assert!(a.first_slide.is_none() && a.offset.lost.unwrap() < b.hand.back.unwrap());
         assert_eq!(b.hand.sign, -1);
-        assert!(b.offset.back.is_some());
+        assert_eq!(b.offset.sign, -1);
+        assert!(b.offset.opposite.is_none());
+        assert_eq!(early.held.sites[B].offset.entries, 1);
+        assert!(early.held.sites[A].first_slide.is_none());
+        let after = compare(c.setup, q, a.offset.lost.unwrap(), 64 * q * c.time)?;
+        assert!(after.first_change.unwrap() > b.hand.back.unwrap().max(b.offset.back.unwrap()));
+        assert_eq!(after.held.sites[B].hand.back, b.hand.back);
+        assert_eq!(after.held.sites[B].offset.back, b.offset.back);
         assert!(
             early.held.sites[A].offset.lost.is_none() && early.held.sites[B].offset.back.is_none()
         );
