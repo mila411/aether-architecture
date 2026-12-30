@@ -7,6 +7,7 @@ pub mod joint;
 pub mod lab;
 mod path;
 pub mod probe;
+pub mod sight;
 pub use aether_temper::{
     balance,
     bench::{band, optical, Mark},
