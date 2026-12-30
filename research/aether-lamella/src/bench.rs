@@ -118,6 +118,8 @@ impl SiteLog {
 pub struct Observation {
     pub until: usize,
     pub split: usize,
+    /// Matched flight of the two measuring arms. Zero excludes a skewed pair.
+    pub flight: usize,
     pub log: [SiteLog; 3],
     /// First differences at C including the completely elastic part.
     pub wave: usize,
@@ -148,8 +150,12 @@ pub struct Observation {
 }
 impl Observation {
     pub fn preslip(&self) -> bool {
-        self.wave >= self.split
-            && self.receipt >= self.wave
+        self.flight > 0
+            && self.wave >= self.split
+            && self.out >= self.wave
+            && self.front >= self.out + self.flight
+            && self.paid >= self.front
+            && self.receipt >= self.paid
             && self.reserve > 0.
             && (self.first_yield == 0 || self.first_yield > self.receipt)
     }
@@ -397,7 +403,11 @@ impl Trial {
             return Err("duration");
         }
         let w = World::new(self.setup, self.q, self.past.speeds(l))?;
-        let m = Meter::new(&w, self.duration * rate(self.q)?);
+        let mut m = Meter::new(&w, self.duration * rate(self.q)?);
+        let [a, b, _] = self.setup.bridge.length;
+        if a == b {
+            m.seen.flight = self.q * a;
+        }
         Ok((w, m))
     }
     pub fn run(self, l: Launch, mut see: impl FnMut(Sample)) -> Result<ResultRun> {
@@ -431,7 +441,7 @@ impl Trial {
             }
             see(p, q)
         }
-        let flight = self.setup.bridge.length.into_iter().min().unwrap() * self.q;
+        let flight = self.setup.bridge.length[0].min(self.setup.bridge.length[1]) * self.q;
         if (reaction != 0 && (x.seen.reply == 0 || reaction < x.seen.reply + flight))
             || (changed != 0 && (reaction == 0 || changed < reaction))
         {
@@ -457,19 +467,21 @@ pub struct Pair {
     pub peak: f64,
 }
 impl Pair {
-    pub fn prevented(&self) -> bool {
+    fn common_loss(&self) -> bool {
         let a = &self.free.observed;
         let b = &self.locked.observed;
-        b.split_return()
-            && a.both_blank()
-            && self.reaction >= b.split
+        a.flight > 0
+            && self.reaction >= b.split + 2 * a.flight
             && self.changed >= self.reaction
             && a.log[..2]
                 .iter()
                 .zip(&b.log[..2])
                 .all(|(z, w)| (z.hand.first, z.hand.loss) == (w.hand.first, w.hand.loss))
     }
+    pub fn prevented(&self) -> bool {
+        self.common_loss() && self.locked.observed.split_return() && self.free.observed.both_blank()
+    }
     pub fn induced(&self) -> bool {
-        self.free.observed.split_return() && self.locked.observed.both_blank()
+        self.common_loss() && self.free.observed.split_return() && self.locked.observed.both_blank()
     }
 }
