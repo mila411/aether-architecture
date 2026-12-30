@@ -103,6 +103,15 @@ name = "aether-knock"
 version = "0.1.0"
 
 [[package]]
+name = "aether-lamella"
+version = "0.1.0"
+dependencies = [
+ "aether-harp",
+ "aether-stylus",
+ "aether-trestle",
+]
+
+[[package]]
 name = "aether-landfall"
 version = "0.1.0"
 

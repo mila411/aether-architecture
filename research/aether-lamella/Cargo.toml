@@ -1,0 +1,19 @@
+[package]
+name = "aether-lamella"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "A yielding sensor surface, two balanced lines and a mechanical difference receiver"
+publish = false
+
+[dependencies]
+aether-harp = { path = "../aether-harp" }
+aether-trestle = { path = "../aether-trestle" }
+aether-stylus = { path = "../aether-stylus" }
+
+[[bin]]
+name = "lamella"
+path = "src/main.rs"
+
+[lints]
+workspace = true
