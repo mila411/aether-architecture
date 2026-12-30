@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The forty-one library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The forty-two library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -70,6 +70,7 @@ The forty-one library crates and their experiments form a family of models. The 
 | [Tether](research/aether-tether/src/lib.rs) | Two velocity characteristics per cell, a local striker, the sprung recipient and the original pointer | Fixed mounts, integral transit times, slipping contact, seats, a heat outlet and an ideal local fork | Can the path give a reading after both ends stop? |
 | [Felt](research/aether-felt/src/lib.rs) | Six displacements and velocities, three paired catches and two loaded paths | First paid strike, fixed supports, matched slip, dry limits, a bath and a scale held by the lab | Can a catch forget while its own return writes elsewhere? |
 | [Trestle](research/aether-trestle/src/lib.rs) | Nine masses, three sets of springs, two indicator contacts per foot and a massive support between B and C | First paid strike, supplied material coordinate, thermal bath, matched slip, laboratory releases on selected circuits and a displacement threshold | What can a hand learn about its own strain from a ruler on the same support? |
+| [Stylus](research/aether-stylus/src/lib.rs) | A mass cut from the foot, dry spring mounting, compliant stops, paired line and three connected stations | Chosen tap, clearance, initial motion, aligned launches, wiring, ideal stick and external access to end records | Can paying for a comparison restore the mark under examination? |
 
 ## Build a system from a consequence
 
@@ -185,6 +186,10 @@ The [bench](research/aether-felt/src/bench.rs) observes the three pairs. It can 
 
 The [bench](research/aether-trestle/src/bench.rs) reads each hand relative to its foot and its ruler separately. Only the bench can divert an emission, observe a threshold crossing or apply [bounds on future motion](research/aether-trestle/src/bound.rs). The [independent reader](tools/check_trestle.rs) solves each three-body contact by a second method. The [paired gauges](research/aether-trestle/src/scale.rs) start at equal total momentum and give one gap trace while different springs relax.
 
+[Stylus](docs/notes/ETHER_STYLUS.md) makes the second comparison a [four-body interaction](research/aether-stylus/src/lib.rs). The [step](research/aether-stylus/src/solve.rs) finds compatible stick and slip velocities together. A stop pays for its change in elastic energy, even on a step across clearance. The [bench](research/aether-stylus/src/bench.rs) assigns bands only after the motion. It can remove an unloaded stop on a comparison copy.
+
+A [pair of travelling strands](research/aether-stylus/src/wire.rs) carries energy and zero net momentum to two more masses. The receiving spring can hold the sign of a displacement after both strands empty. In a separate [three-station circuit](research/aether-stylus/src/circuit.rs) returning waves travel to neighbouring supports. The [observation test](research/aether-stylus/src/ring.rs) compares the two displacements and two rates available at each station. The [archive checker](tools/check_stylus.rs) reconstructs impulses, work, flight and static margins independently.
+
 ## Follow one observation through the code
 
 In the [fusion laboratory](research/aether-sea/src/lab/fusion.rs) the writer displaces a distribution at two phase windows. The [field driver](research/aether-sea/src/lab/fusion/field.rs) advances the state. The shared strain and its rate are the only additional material state in the inertial law. The law has no count of observers, stimulus string, ancestry flag or scheduled reunion.
@@ -277,6 +282,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - [Tether](docs/tether/PATH.md) lets the path carry the only remaining motion in the reporting apparatus. The first mark may already be legible before any influence of the far load can reach the observer. [Exchange two recipients](docs/tether/INTERFERENCE.md) and the first change in the pointer must wait one transit.
 - [Felt](docs/felt/TRANSFER.md) gives a remote hand the same full motion through its first reading in two worlds. Only one upstream hand goes blank. Later displacements differ while every three-sign reading agrees.
 - [Trestle](docs/trestle/SCALES.md) gives the moving ruler exactly the same reading while a strain persists, disappears or never reaches clearance. Reading the foot as well distinguishes the three histories.
+- [Stylus](docs/stylus/RING.md) adds a reader that must move to register the second separation. Two stations agree on both displays and their rates even as only one hand recovers. A different mounting lets a remote spring [keep a signed result](docs/stylus/TRANSMISSION.md).
 
 ## Transport
 

@@ -16,6 +16,20 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## Can reading a spring restore its mark?
+
+**[Stylus · Construction 40](docs/stylus/README.md)** &nbsp;·&nbsp; [Watch the two springs](https://mila411.github.io/aether-architecture/stylus/#twins) &nbsp;·&nbsp; [Reveal the hands](https://mila411.github.io/aether-architecture/stylus/#ring) &nbsp;·&nbsp; [Follow the work](https://mila411.github.io/aether-architecture/stylus/#work)
+
+Two hands lose their marks together. Only one gets its mark back. On seven meshes the two instruments agree on every displacement and speed they can read, **5,201,927 observations in all**. The first difference at the instruments is in the force holding the readers still.
+
+Give the second reader a mass, a spring and just enough room to lose contact. In another trial the hand, gap and reader all go blank for 104 steps. The reader is still moving. Let it touch the hand again and the mark returns. Leave the stop open and the hand stays blank.
+
+~~~sh
+cargo run --release --offline --locked -p aether-stylus -j 1 -- demo
+~~~
+
+[One comparison writes opposite signs on two distant springs](docs/stylus/TRANSMISSION.md) · [Why the hands can still disagree](docs/stylus/RING.md) · [Reproduce the 21 tables](docs/stylus/CHECKS.md)
+
 ## Who moved when the mark went out?
 
 **[Trestle · Construction 39](docs/trestle/README.md)** &nbsp;·&nbsp; [Reveal the foot](https://mila411.github.io/aether-architecture/trestle/#zero) &nbsp;·&nbsp; [Compare the rulers](https://mila411.github.io/aether-architecture/trestle/#rulers) &nbsp;·&nbsp; [Follow the return](https://mila411.github.io/aether-architecture/trestle/#return)
@@ -706,7 +720,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-eight rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The forty-nine rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -758,6 +772,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Tether](docs/tether/README.md) | Give the path inertia and elasticity | A string can outlast both moving ends. Together two motions can clear the mark for a past neither experienced. |
 | [Felt](docs/felt/README.md) | Give each catch a moving shoe and friction | A return too weak to move an unloaded shoe can save a record. The work of losing a mark can write one elsewhere. |
 | [Trestle](docs/trestle/README.md) | Allow the supports and both indicators to move | A foot can write through the support after the direct line releases. Three spring histories can have one identical display. |
+| [Stylus](docs/stylus/README.md) | Make a second instrument pay for its reading | A reader can restore a lost mark. Two complete display histories can still hide a difference in recovery. |
 
 ## Who decides when to shine?
 
@@ -843,6 +858,7 @@ cargo test --release --offline --locked -p aether-reprise -j 1 --all-targets -- 
 cargo test --release --offline --locked -p aether-tether -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-felt -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-trestle -j 1 --all-targets -- --test-threads=1
+cargo test --release --offline --locked -p aether-stylus -j 1 --all-targets -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -899,6 +915,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-tether`](research/aether-tether/) | Finite elastic transport, recall after joint rest and interference across different histories |
 | [`research/aether-felt`](research/aether-felt/) | Material catches, self-return, transfer during forgetting and future displacement bounds |
 | [`research/aether-trestle`](research/aether-trestle/) | Recoil through elastic supports, moving references and a delayed response to the receiver's own wave |
+| [`research/aether-stylus`](research/aether-stylus/) | A fourth mass, delayed contact, paid transmission and two observers on one closed circuit |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

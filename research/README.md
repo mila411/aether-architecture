@@ -6,7 +6,26 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-one research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-two research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 40 · What happens when the reader moves?
+
+[Stylus](../docs/notes/ETHER_STYLUS.md) takes the instrument that measured the hand against the foot and gives it part of the mass of the foot. Compare both sides of a loaded pair, disable only a later contact and try two different flight times. The last two runs put both observers in one world.
+
+~~~sh
+cargo build --release --offline --locked -p aether-stylus -j 1
+s=target/release/stylus
+"$s" twins listen
+"$s" twins give
+"$s" twins give open
+"$s" wire short
+"$s" wire long
+"$s" light round 99
+"$s" ring 3327
+"$s" ring 3327 opposite
+~~~
+
+The weaker third strike leaves the readers in agreement through time 320. Inspect the two hands at tick 6,877. [Blind spot](../docs/stylus/index.html#ring) · [The cost of retouch](../docs/stylus/RECOVERY.md) · [Both ends of the line](../docs/stylus/TRANSMISSION.md) · [21 tables](../docs/stylus/TABLES.md) · [Independent checks](../docs/stylus/CHECKS.md)
 
 ## Construction 39 · What can the support remember?
 

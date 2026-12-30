@@ -1,0 +1,18 @@
+[package]
+name = "aether-stylus"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "A mechanical reader paid for by the spring that it observes"
+publish = false
+
+[[bin]]
+name = "stylus"
+path = "src/main.rs"
+
+[dependencies]
+aether-harp = { path = "../aether-harp" }
+aether-trestle = { path = "../aether-trestle" }
+
+[lints]
+workspace = true
