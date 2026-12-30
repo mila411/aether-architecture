@@ -88,6 +88,22 @@ The `attached` gap crosses at 2,819 and returns to blank on 2,965. Leaving out a
 
 At nominal resolution [the 50 prefixes](prefix.csv) include the empty one. Send from tick 727 through 756 and then admit nothing more. C settles at −0.97100. Include tick 757 and it settles at −1.00198. The hand at B still has **1.59363** marks at that earlier cutoff. Local dry-force margins cover every subsequent zero-input step. The first sufficient prefix is specific to this mesh, this threshold and an isolated train.
 
+### Refining the retreat
+
+Use the peak and blank measured on each mesh. The time interval between the latest possible cause of C's first hand mark and B's first loss is $(t_{B,0}+L/h-t_{C,1})h$. Here $L=8$ is the travel time at unit speed. Compare the [emitting foot](release.csv) with the [full receiver histories](runs.csv). Time is in simulation units. The energy ratio is dimensionless. Displacements are in marks.
+
+| $q$ | Time still missing | Foot energy at hand peak / minimum | Largest coasting excursion | C, whole train at 64 | C, isolated at 64 | C, omitted at 64 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 0.10938 | 0.47418 | 0.22390 | −1.56086 | −1.36765 | −0.36773 |
+| 4 | 0.10938 | 0.49883 | 0.24932 | −1.60889 | −1.40708 | −0.37934 |
+| 8 | 0.10938 | 0.51180 | 0.26285 | −1.63378 | −1.42757 | −0.38258 |
+| 16 | 0.11133 | 0.51845 | 0.26981 | −1.64666 | −1.44268 | −0.38355 |
+| 32 | 0.11182 | 0.51988 | 0.27223 | −1.65307 | −1.45423 | −0.38033 |
+| 64 | 0.11230 | 0.52157 | 0.27401 | −1.65649 | −1.45925 | −0.38018 |
+| 128 | 0.11230 | 0.52242 | 0.27490 | −1.65821 | −1.46058 | −0.38032 |
+
+One numerical detail fails immediately under refinement. The starting kinetic energy is less than **half** the required minimum at $q=4$ and slightly more than half at $q=8$. It remains insufficient in all seven trials. In all seven, C's first mark comes too early to report B's first loss, and the isolated and omitted waves leave C on opposite sides of clearance. This comparison does not extrapolate to a continuous limit.
+
 ## The receiver writes back
 
 Rebuild the apparatus. `round` has **no direct line**, both primary joints remain attached, and the dry limit on C's ruler is $1.9375\theta$ in force units. Everything starts empty except for the paid stroke. No interval, selector, timer or comparator drives the ordinary run.
