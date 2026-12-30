@@ -16,6 +16,8 @@ pub struct Fibre {
     pub swell: f64,
     /// Positive compression shortens travel.
     pub compliance: f64,
+    /// Response time of the travel coefficient to compression.
+    pub lag: f64,
 }
 
 impl Default for Fibre {
@@ -26,6 +28,7 @@ impl Default for Fibre {
             capacity: 1.,
             swell: 0.,
             compliance: 0.,
+            lag: 0.,
         }
     }
 }
@@ -47,6 +50,7 @@ impl Fibre {
         if !(1e-9..=1e9).contains(&self.capacity)
             || !(0.0..=1e6).contains(&self.soft)
             || !(0.0..=1e6).contains(&self.rate)
+            || !(0.0..=1e6).contains(&self.lag)
             || !(0.0..=0.4).contains(&(self.swell.abs() + self.compliance.abs()))
             || !(1e-12..=1.).contains(&h)
             || h * self.rate * (1. + self.soft) > 1.
@@ -108,6 +112,9 @@ pub struct Section {
     pub out: [f64; 2],
     /// Each normalized delay state has the same energy weight as an output.
     pub inside: [f64; 2],
+    /// Optional decaying estimate of compression. It sets geometry
+    /// and carries no mechanical work or static load.
+    pub response: f64,
     pub heat: f64,
 }
 
@@ -200,7 +207,13 @@ impl Road {
             let w = [f - 0.5 * d, g + 0.5 * d];
             f = x.out[0];
             if EXTEND {
-                let b = m.stretch(x.heat, s);
+                let compression = if m.lag > 0. && m.compliance != 0. {
+                    x.response += h / (m.lag + h) * (s - x.response);
+                    x.response
+                } else {
+                    s
+                };
+                let b = m.stretch(x.heat, compression);
                 let (out, inside) = transit(b, w, x.inside);
                 ledger.geometry += (out[0] - out[1]) + (inside[0] - inside[1])
                     - (x.inside[0] - x.inside[1])

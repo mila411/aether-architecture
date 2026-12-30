@@ -16,6 +16,16 @@ pub fn fibre(name: &str) -> Result<Fibre> {
             compliance: 0.125,
             ..Fibre::default()
         }),
+        "shrink" => Ok(Fibre {
+            swell: -0.375,
+            ..Fibre::default()
+        }),
+        "lag" => Ok(Fibre {
+            swell: 0.25,
+            compliance: 0.125,
+            lag: 0.25,
+            ..Fibre::default()
+        }),
         _ => Err("unknown road"),
     }
 }
