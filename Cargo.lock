@@ -178,6 +178,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-stylus"
+version = "0.1.0"
+dependencies = [
+ "aether-harp",
+ "aether-trestle",
+]
+
+[[package]]
 name = "aether-swell"
 version = "0.1.0"
 dependencies = [
