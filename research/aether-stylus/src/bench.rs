@@ -135,8 +135,14 @@ impl Track {
             self.low = x;
             self.high = x
         }
-        self.low = self.low.min(x);
-        self.high = self.high.max(x);
+        // Keep the first representation on ties. In particular,
+        // f64::max can choose either signed zero on different targets.
+        if x < self.low {
+            self.low = x
+        }
+        if x > self.high {
+            self.high = x
+        }
         if k != self.now {
             if k != 0 {
                 self.entries += 1;
@@ -204,8 +210,8 @@ impl Watch {
         self.x.see(i, s.y[0]);
         self.d.see(i, s.y[2]);
         self.g.see(i, s.gap());
-        if self.x.again == 0 {
-            self.low_before = self.low_before.min(s.y[0])
+        if self.x.again == 0 && s.y[0] < self.low_before {
+            self.low_before = s.y[0]
         }
         if bill.touch != 0. && !self.touching {
             self.contacts += 1;

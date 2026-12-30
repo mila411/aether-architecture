@@ -95,3 +95,13 @@ fn three_blank_signs_can_hide_the_next_operation() {
     );
     assert!(a.low_before < 0. && a.held < 256 * DURATION && a.d.now == 0)
 }
+
+#[test]
+fn the_first_extremum_keeps_its_sign_on_a_tie() {
+    for initial in [-0.0_f64, 0.0_f64] {
+        let mut t = aether_stylus::bench::Track::default();
+        t.see(0, initial);
+        t.see(1, -initial);
+        assert_eq!([t.high.to_bits(), t.low.to_bits()], [initial.to_bits(); 2]);
+    }
+}
