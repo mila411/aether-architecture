@@ -58,10 +58,7 @@ impl Arm {
 }
 #[derive(Clone, Debug)]
 pub struct Chamber {
-    h: f64,
-    z: f64,
-    materials: [Material; 3],
-    heads: [Head; 3],
+    ports: Ports,
     arms: [Arm; 2],
 }
 #[derive(Clone, Copy, Debug)]
@@ -86,7 +83,17 @@ pub struct Budget {
     pub offset_radius: [f64; 3],
     pub floor: f64,
 }
-impl Chamber {
+/// Three contacts with the original port impedances, independent of
+/// the medium between them. The caller returns four incident waves
+/// in the order used by Step and accounts for the line energy.
+#[derive(Clone, Copy, Debug)]
+pub struct Ports {
+    h: f64,
+    z: f64,
+    materials: [Material; 3],
+    heads: [Head; 3],
+}
+impl Ports {
     pub fn new(setup: Setup, q: usize) -> Result<Self> {
         let h = 1. / aether_lamella::rate(q)? as f64;
         if !(1e-6..=1024.).contains(&setup.z)
@@ -109,7 +116,6 @@ impl Chamber {
             z: setup.z,
             materials: setup.materials,
             heads: setup.heads,
-            arms: setup.lengths.map(|l| Arm::new(q * l)),
         })
     }
     pub fn heads(&self) -> [Head; 3] {
@@ -121,20 +127,11 @@ impl Chamber {
     pub fn h(&self) -> f64 {
         self.h
     }
-    pub fn delay(&self) -> [usize; 2] {
-        self.arms.each_ref().map(|a| a.cells.len())
+    /// Same arrest as the original full chamber control.
+    pub fn arrest_a(&mut self) {
+        self.materials[A].rate = 0.;
     }
-
-    /// Laboratory counterfactual. The clone preserves even in-flight waves.
-    /// This changes no position, energy, force cap, or present temperature.
-    pub fn arrest_a(&self) -> Self {
-        let mut twin = self.clone();
-        twin.materials[A].rate = 0.;
-        twin
-    }
-    pub fn advance(&mut self) -> Result<Step> {
-        let [ab, ba] = self.arms[0].here();
-        let [cb, bc] = self.arms[1].here();
+    pub fn meet(&mut self, [ba, ab, cb, bc]: [f64; 4]) -> Result<Step> {
         let x = self.heads;
         let z = self.z;
         let (a, pa) = self.materials[A].solve(x[A], self.h, 2. * z * ba, z * 0.5)?;
@@ -146,14 +143,50 @@ impl Chamber {
             ab - b.v * 0.5,
             c.v * 0.5 - bc,
         ];
-        self.arms[0].push([out[0], out[1]]);
-        self.arms[1].push([out[3], out[2]]);
         self.heads = [a, b, c];
         Ok(Step {
             incoming: [ba, ab, cb, bc],
             outgoing: out,
             paid: [pa, pb, pc],
         })
+    }
+}
+
+impl Chamber {
+    pub fn new(setup: Setup, q: usize) -> Result<Self> {
+        Ok(Self {
+            ports: Ports::new(setup, q)?,
+            arms: setup.lengths.map(|l| Arm::new(q * l)),
+        })
+    }
+    pub fn heads(&self) -> [Head; 3] {
+        self.ports.heads
+    }
+    pub fn materials(&self) -> [Material; 3] {
+        self.ports.materials
+    }
+    pub fn h(&self) -> f64 {
+        self.ports.h
+    }
+    pub fn delay(&self) -> [usize; 2] {
+        self.arms.each_ref().map(|a| a.cells.len())
+    }
+
+    /// Laboratory counterfactual. The clone preserves even in-flight waves.
+    /// This changes no position, energy, force cap, or present temperature.
+    pub fn arrest_a(&self) -> Self {
+        let mut twin = self.clone();
+        twin.ports.arrest_a();
+        twin
+    }
+    pub fn advance(&mut self) -> Result<Step> {
+        let [ab, ba] = self.arms[0].here();
+        let [cb, bc] = self.arms[1].here();
+        let step = self.ports.meet([ba, ab, cb, bc])?;
+        let out = step.outgoing;
+        self.arms[0].push([out[0], out[1]]);
+        self.arms[1].push([out[3], out[2]]);
+        Ok(step)
     }
     pub fn total(&self) -> Totals {
         let mut square = 0.;
@@ -164,11 +197,17 @@ impl Chamber {
                 sum += sign * (a - b);
             }
         }
-        let lines = 2. * self.h * self.z * square;
-        let mut invariant = self.h * sum;
+        let lines = 2. * self.ports.h * self.ports.z * square;
+        let mut invariant = self.ports.h * sum;
         let mut mechanical = lines;
         let mut heat = 0.;
-        for ((x, m), w) in self.heads.into_iter().zip(self.materials).zip(WEIGHTS) {
+        for ((x, m), w) in self
+            .ports
+            .heads
+            .into_iter()
+            .zip(self.ports.materials)
+            .zip(WEIGHTS)
+        {
             mechanical += x.mechanical(m);
             heat += x.heat();
             invariant -= w * x.y;
@@ -185,25 +224,25 @@ impl Chamber {
     /// A free elastic step contracts the relative budget. If even that
     /// step cannot reach the lowest affordable cap, it is the actual step.
     pub fn held_a(&self) -> Option<Budget> {
-        let m = self.materials[A];
-        if m.rate != 0. || self.materials.iter().any(|z| z.spring == 0.) {
+        let m = self.ports.materials[A];
+        if m.rate != 0. || self.ports.materials.iter().any(|z| z.spring == 0.) {
             return None;
         }
-        let force = -self.heads[A].offset() / (m.spring.recip() + m.shear.recip());
+        let force = -self.ports.heads[A].offset() / (m.spring.recip() + m.shear.recip());
         let mut centre = [0.; 3];
         centre[A] = -force / m.spring;
-        let mut shifted = self.heads[A];
+        let mut shifted = self.ports.heads[A];
         shifted.y -= centre[A];
         shifted.e -= force / m.shear;
         let t = self.total();
         let gap = shifted.mechanical(m)
             + t.lines
-            + self.heads[B].mechanical(self.materials[B])
-            + self.heads[C].mechanical(self.materials[C])
+            + self.ports.heads[B].mechanical(self.ports.materials[B])
+            + self.ports.heads[C].mechanical(self.ports.materials[C])
             + 1e-9 * (1. + t.mechanical);
         // Mixing is a convex average of the two temperatures. Bound their
         // future maximum even if the whole free budget becomes local heat.
-        let a = self.heads[A];
+        let a = self.ports.heads[A];
         let hot = (a.skin / m.capacity).max(a.body / m.backing) + gap / m.capacity.min(m.backing);
         let weakest = m.limit / (1. + m.weaker * hot / (1. + hot));
         if force.abs() + (2. * m.shear * gap).sqrt() >= weakest {
@@ -214,7 +253,7 @@ impl Chamber {
             2. * gap,
             0.5 * force * force * (m.spring.recip() + m.shear.recip()),
         );
-        bound.offset_centre[A] = self.heads[A].offset();
+        bound.offset_centre[A] = self.ports.heads[A].offset();
         bound.offset_radius[A] = 0.;
         Some(bound)
     }
@@ -223,16 +262,17 @@ impl Chamber {
     /// is charged to sub-yield travel. See docs/temper/BUDGET.md.
     pub fn budget(&self) -> Option<Budget> {
         let total = self.total();
-        let mut d = self.delay().iter().sum::<usize>() as f64 * self.h / (2. * self.z);
-        for (w, m) in WEIGHTS.into_iter().zip(self.materials) {
+        let mut d = self.delay().iter().sum::<usize>() as f64 * self.ports.h / (2. * self.ports.z);
+        for (w, m) in WEIGHTS.into_iter().zip(self.ports.materials) {
             if m.spring == 0. {
                 return None;
             }
             d += w * w / m.spring;
         }
         let floor = 0.5 * total.invariant.powi(2) / d;
-        let centre =
-            std::array::from_fn(|i| -WEIGHTS[i] * total.invariant / (d * self.materials[i].spring));
+        let centre = std::array::from_fn(|i| {
+            -WEIGHTS[i] * total.invariant / (d * self.ports.materials[i].spring)
+        });
         let twice = 2. * ((total.mechanical - floor).max(0.) + 1e-9 * (1. + total.mechanical));
         Some(self.enclose(centre, twice, floor))
     }
@@ -241,23 +281,24 @@ impl Chamber {
     /// A limiting value on a band edge does not settle membership.
     pub fn limit(&self) -> Option<[f64; 3]> {
         if self
+            .ports
             .materials
             .iter()
             .any(|m| m.drag == 0. || m.spring == 0.)
-            || self.materials[B].rate == 0.
-            || self.materials[C].rate == 0.
+            || self.ports.materials[B].rate == 0.
+            || self.ports.materials[C].rate == 0.
         {
             return None;
         }
-        if self.materials[A].rate > 0. {
+        if self.ports.materials[A].rate > 0. {
             return self.budget().map(|z| z.centre);
         }
         let p = self.held_a()?.offset_centre[A];
-        let m = self.materials[A];
-        let mut k = self.materials.map(|a| a.spring);
+        let m = self.ports.materials[A];
+        let mut k = self.ports.materials.map(|a| a.spring);
         k[A] += m.shear;
         let shift = [m.shear * p / k[A], 0., 0.];
-        let mut d = self.delay().iter().sum::<usize>() as f64 * self.h / (2. * self.z);
+        let mut d = self.delay().iter().sum::<usize>() as f64 * self.ports.h / (2. * self.ports.z);
         for (w, s) in WEIGHTS.into_iter().zip(k) {
             d += w * w / s;
         }
@@ -267,8 +308,9 @@ impl Chamber {
         }))
     }
     fn enclose(&self, centre: [f64; 3], twice: f64, floor: f64) -> Budget {
-        let y_radius = self.materials.map(|m| (twice / m.spring).sqrt());
+        let y_radius = self.ports.materials.map(|m| (twice / m.spring).sqrt());
         let offset_radius = self
+            .ports
             .materials
             .map(|m| (twice * (m.spring.recip() + m.shear.recip())).sqrt());
         Budget {

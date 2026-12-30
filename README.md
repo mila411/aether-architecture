@@ -16,6 +16,21 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## What can a road remember after both ends forget?
+
+**[Skein · Construction 43](docs/skein/README.md)** &nbsp;·&nbsp; [Change the reader](https://mila411.github.io/aether-architecture/skein/#press) &nbsp;·&nbsp; [Ask twice](https://mila411.github.io/aether-architecture/skein/#twice) &nbsp;·&nbsp; [Watch two hands agree](https://mila411.github.io/aether-architecture/skein/#sight)
+
+A single relaxing arm is enough to spend the signed strain that held the last comparison. Put the same amount of heat into each road and keep its spatial pattern. Now a paid push can still tell whether the ends once faced the same way. Spread that heat evenly and the two answers coincide.
+
+Give the reader a mass and a surface that can slide. One material slides only for opposed inputs. Another slides only for aligned inputs. **Ask twice and the second slide ceases to distinguish them.** A twin that waited until the second appointment can still answer.
+
+~~~sh
+cargo run --release --offline --locked -p aether-skein -j 1 -- press
+cargo run --release --offline --locked -p aether-skein -j 1 -- sight 4
+~~~
+
+[One relaxing arm](docs/skein/BOUND.md) · [Two thermal donors](docs/skein/PRESS.md) · [The grid failure](docs/skein/MECHANISM.md#a-failure-under-refinement) · [Verify the 21 tables](docs/skein/CHECKS.md)
+
 ## What can a contact spend by holding still?
 
 **[Temper · Construction 42](docs/temper/README.md)** &nbsp;·&nbsp; [Follow the departing wave](https://mila411.github.io/aether-architecture/temper/#unwind) &nbsp;·&nbsp; [Keep only the heat](https://mila411.github.io/aether-architecture/temper/#heat) &nbsp;·&nbsp; [Compare two ends](https://mila411.github.io/aether-architecture/temper/#balance)
@@ -749,7 +764,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The fifty-one rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The fifty-two rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -804,6 +819,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Stylus](docs/stylus/README.md) | Make a second instrument pay for its reading | A reader can restore a lost mark. Two complete display histories can still hide a difference in recovery. |
 | [Lamella](docs/lamella/README.md) | Let the contact itself strain before sliding | A distant comparison can prevent or induce a recovery. Mirrored histories write the same motion. |
 | [Temper](docs/temper/README.md) | Let the loaded surface creep and keep its heat | A departing wave restores a mark elsewhere. The length of an empty arm can decide whether it stays. |
+| [Skein](docs/skein/README.md) | Let both arms relax and warm | One read separates two histories. The next can lose the distinction. |
 
 ## Who decides when to shine?
 
@@ -892,6 +908,7 @@ cargo test --release --offline --locked -p aether-trestle -j 1 --all-targets -- 
 cargo test --release --offline --locked -p aether-stylus -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-lamella -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-temper -j 1 --all-targets -- --test-threads=1
+cargo test --release --offline --locked -p aether-skein -j 1 --all-targets -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -951,6 +968,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-stylus`](research/aether-stylus/) | A fourth mass, delayed contact, paid transmission and two observers on one closed circuit |
 | [`research/aether-lamella`](research/aether-lamella/) | A yielding surface, paid differential pair and a test of what can still move |
 | [`research/aether-temper`](research/aether-temper/) | Sub-yield flow, finite thermal reservoirs and a comparison stored in the medium |
+| [`research/aether-skein`](research/aether-skein/) | Local creep, variable transit, thermal memory and a paid slide |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

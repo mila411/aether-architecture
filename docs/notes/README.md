@@ -138,6 +138,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **42 · [Temper](ETHER_TEMPER.md)** lets a contact spend its own holding force. A wave leaves a fading surface in time to restore a different mark. Two loaded ends can keep a comparison in their connecting lines. [Observatory](../temper/index.html#unwind) · [The load](../temper/DEPARTURE.md) · [The surviving relation](../temper/BALANCE.md) · [Reproduction](../temper/CHECKS.md)
 
+**43 · [Skein](ETHER_SKEIN.md)** lets every piece of the path creep. Even after the end marks go, the distribution of heat can control a later slip. A second read can spend that answer. [Observatory](../skein/index.html#press) · [Life of a relation](../skein/BOUND.md) · [Finite ambiguity](../skein/OBSERVER.md) · [Reproduction](../skein/CHECKS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

@@ -175,6 +175,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-skein"
+version = "0.1.0"
+dependencies = [
+ "aether-temper",
+]
+
+[[package]]
 name = "aether-span"
 version = "0.1.0"
 

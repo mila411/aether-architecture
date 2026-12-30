@@ -6,7 +6,23 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-four research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-five research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 43 · What survives a relaxing path?
+
+[Skein](../docs/notes/ETHER_SKEIN.md) exchanges the permanent strain of Temper’s lines for local heat. Compare an intact reader with a second reader that had to ask before. Then try to distinguish a change in contact mobility from a longer path by hand motion alone.
+
+~~~sh
+cargo build --release --offline --locked -j 1 -p aether-skein
+s="${CARGO_TARGET_DIR:-target}/release/skein"
+"$s" fall
+"$s" hold 4096
+"$s" heat
+"$s" press
+"$s" sight 4
+~~~
+
+[The local law](../docs/skein/MECHANISM.md) · [Lifetime](../docs/skein/BOUND.md) · [A physical slide](../docs/skein/PRESS.md) · [The matched hand](../docs/skein/OBSERVER.md) · [21 tables and independent checks](../docs/skein/CHECKS.md)
 
 ## Construction 42 · What did the contact send before forgetting?
 

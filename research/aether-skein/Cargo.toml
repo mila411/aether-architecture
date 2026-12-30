@@ -1,0 +1,17 @@
+[package]
+name = "aether-skein"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "What a heated and relaxing path can still tell a receiver"
+publish = false
+
+[dependencies]
+aether-temper = { path = "../aether-temper" }
+
+[[bin]]
+name = "skein"
+path = "src/main.rs"
+
+[lints]
+workspace = true

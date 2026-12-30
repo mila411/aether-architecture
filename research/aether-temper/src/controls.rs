@@ -6,10 +6,10 @@ use crate::{bench::Log, Chamber, Head, Result, Setup, A, B};
 /// get back. The removed energy is exported by the experimenter.
 pub fn retain_b(w: &Chamber, motion: bool, heat: bool) -> (Chamber, [f64; 2]) {
     let mut copy = w.clone();
-    let b = &mut copy.heads[B];
+    let b = &mut copy.ports.heads[B];
     let mut removed = [0.; 2];
     if !motion {
-        removed[0] = b.mechanical(w.materials[B]);
+        removed[0] = b.mechanical(w.ports.materials[B]);
         (b.y, b.v, b.e) = (0., 0., 0.);
     }
     if !heat {
@@ -60,10 +60,10 @@ pub fn origins(q: usize, feedback: bool) -> Result<[(Chamber, Log); 2]> {
         log.check(&w)?;
         // B has received nothing. Its preparation adds spring energy
         // to both worlds and pad energy to the local one only.
-        if w.heads[B] != Head::default() {
+        if w.ports.heads[B] != Head::default() {
             return Err("premature arrival");
         }
-        w.heads[B] = Head {
+        w.ports.heads[B] = Head {
             y: -2.,
             e: if external { 0. } else { 0.5 },
             ..Head::default()
