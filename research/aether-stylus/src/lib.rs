@@ -3,8 +3,10 @@
 //! forces and local incident waves enter the mechanical equations.
 pub mod bench;
 pub mod circuit;
+pub mod relay;
 mod solve;
 pub mod twins;
+pub mod wire;
 use aether_harp::Result;
 use aether_trestle::{Mount, Site};
 use solve::{dot, Dry};
@@ -202,11 +204,17 @@ pub struct Joint {
     free: Dry,
     touching: Dry,
     n: [f64; 3],
+    pair_z: f64,
 }
 impl Joint {
     /// Hand and foot resistances equal the impedances at those ports.
     /// A zero resistance means there is no line at that contact.
     pub fn new(hardware: Instrument, rate: usize, ports: [f64; 2]) -> Result<Self> {
+        Self::build(hardware, rate, ports, 0.)
+    }
+    // Only Wire constructs the differential port and supplies both
+    // travelling components. A disconnected Joint keeps pair_z zero.
+    fn build(hardware: Instrument, rate: usize, ports: [f64; 2], pair_z: f64) -> Result<Self> {
         let g = hardware.reader;
         let b = hardware.mount.pair;
         let masses = hardware.masses();
@@ -221,6 +229,7 @@ impl Joint {
             || !(0. ..=1.).contains(&g.play)
             || g.offset.abs() > 1.
             || !g.offset.is_finite()
+            || !(0. ..=256.).contains(&pair_z)
             || ports.iter().any(|z| !(0. ..=256.).contains(z))
         {
             return Err("invalid joint material");
@@ -242,7 +251,12 @@ impl Joint {
                         } else {
                             -d[i] * d[j] / total
                         };
-                        a + 0.5 * h * h * (diag + b.link * link[i] * link[j] + k * n[i] * n[j])
+                        let base = if i == 2 && j == 2 {
+                            a + 0.5 * h * pair_z
+                        } else {
+                            a
+                        };
+                        base + 0.5 * h * h * (diag + b.link * link[i] * link[j] + k * n[i] * n[j])
                     })
                 }),
                 cap,
@@ -257,6 +271,7 @@ impl Joint {
             free: system(0.),
             touching: system(g.stiffness),
             n,
+            pair_z,
         })
     }
     pub fn instrument(&self) -> Instrument {
@@ -317,6 +332,9 @@ impl Joint {
 
 impl Joint {
     pub fn advance(&self, s: &mut State, incoming: [f64; 2]) -> Result<Payment> {
+        self.paid(s, incoming, 0.).map(|x| x.0)
+    }
+    fn paid(&self, s: &mut State, incoming: [f64; 2], a_pair: f64) -> Result<(Payment, f64)> {
         let m = self.hardware;
         let old = *s;
         let mass = m.masses();
@@ -327,7 +345,8 @@ impl Joint {
             std::array::from_fn(|i| mass[i] * (old.v[i] - u) + h * self.z[i] * (a[i] - 0.5 * u));
         let sum = p.iter().sum::<f64>();
         let load = m.load(old.y);
-        let rhs = std::array::from_fn(|i| p[i] - self.d[i] * (sum / self.total) - h * load[i]);
+        let mut rhs = std::array::from_fn(|i| p[i] - self.d[i] * (sum / self.total) - h * load[i]);
+        rhs[2] += 2. * h * self.pair_z * a_pair;
         let (w, j) = self.impulse(rhs, m.reader.reach(old.y));
         let v = u + (sum - dot([self.d[0], self.d[1], self.d[2]], w)) / self.total;
         let next = State {
@@ -341,6 +360,11 @@ impl Joint {
             touch: j,
             ..Payment::default()
         };
+        // A pair of opposite line components. Its impulses on D and P
+        // cancel. The difference of the two velocities pays its power.
+        let out_pair = 0.5 * w[2] - a_pair;
+        let read = h * self.pair_z * (a_pair - out_pair);
+        bill.flux += 2. * h * self.pair_z * (a_pair * a_pair - out_pair * out_pair);
         let mut support = 0.;
         let cap = m.drag();
         for i in 0..4 {
@@ -364,7 +388,10 @@ impl Joint {
                 bill.core_loss += 0.5 * mass[i] * (dv - dc).powi(2)
             }
             let residual = if i < 3 {
-                let need = push - mass[i] * dv - j * self.n[i] - h * spring[i];
+                let mut need = push - mass[i] * dv - j * self.n[i] - h * spring[i];
+                if i == 2 {
+                    need += read
+                }
                 let bound = h * cap[i];
                 let dry = if w[i] == 0. {
                     need.clamp(-bound, bound)
@@ -375,7 +402,8 @@ impl Joint {
                 support += reaction;
                 bill.dry[i] = dry * w[i];
                 if i == 2 {
-                    bill.heel = reaction * (v - centre)
+                    support -= read;
+                    bill.heel = (reaction - read) * (v - centre)
                 } else {
                     bill.tip -= j * self.n[i] * (speed - centre);
                     bill.core_loss += bill.dry[i]
@@ -397,6 +425,6 @@ impl Joint {
             return Err("unbalanced sensing contact");
         }
         *s = next;
-        Ok(bill)
+        Ok((bill, out_pair))
     }
 }
