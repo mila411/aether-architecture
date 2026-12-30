@@ -246,7 +246,15 @@ impl Trestle {
     /// Control for the load at C. Changing the direct *wave* alone
     /// does not remove the resistance of its receiving clutch.
     pub fn intercept_paths(&mut self, gain: f64, direct_gain: f64) -> Result<Step> {
-        if !(-1. ..=1.).contains(&gain) || !(-1. ..=1.).contains(&direct_gain) {
+        self.intercept_return(gain, direct_gain, 1.)
+    }
+    /// Keep C's contact active, optionally collecting the return to B
+    /// on a matched laboratory load. No change to the outgoing B wave.
+    pub fn intercept_return(&mut self, gain: f64, direct_gain: f64, feedback: f64) -> Result<Step> {
+        if ![gain, direct_gain, feedback]
+            .into_iter()
+            .all(|g| (-1. ..=1.).contains(&g))
+        {
             return Err("active intervention");
         }
         let [j, k] = self.layout.primary;
@@ -275,14 +283,16 @@ impl Trestle {
         let mass = self.support[0].unit;
         let direct = b[1] * direct_gain;
         let direct_mass = self.direct.as_ref().map_or(0., |l| l.unit);
+        let reply = c[2] * feedback;
         let step = Step {
             flow,
             incoming,
             terminal,
             sent,
             removed: mass * (b[2].powi(2) - sent.powi(2))
-                + direct_mass * (b[1].powi(2) - direct.powi(2)),
-            diverted: mass * (b[2] - sent) + direct_mass * (b[1] - direct),
+                + direct_mass * (b[1].powi(2) - direct.powi(2))
+                + mass * (c[2].powi(2) - reply.powi(2)),
+            diverted: mass * (b[2] - sent) + direct_mass * (b[1] - direct) + mass * (c[2] - reply),
         };
         if !flow.iter().all(|f| {
             f.error.abs() <= 1e-12 && f.force_error <= 1e-12 && f.dry >= 0. && f.slip >= 0.
@@ -292,7 +302,7 @@ impl Trestle {
         self.primary[0].advance([a[0], jl]);
         self.primary[1].advance([kr, if self.fed { b[0] } else { at_b }]);
         self.support[0].advance([sent, back]);
-        self.support[1].advance([through, c[2]]);
+        self.support[1].advance([through, reply]);
         if let Some(s) = &mut self.direct {
             s.advance([direct, if self.attached { c[0] } else { terminal }])
         }

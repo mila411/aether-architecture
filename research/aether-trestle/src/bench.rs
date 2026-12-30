@@ -112,6 +112,7 @@ pub struct Trial {
     pub duration: usize,
     pub filter: Filter,
     pub direct_filter: Filter,
+    pub feedback: Filter,
 }
 impl Trial {
     pub fn closed(d: Layout, q: usize, speed: f64) -> Self {
@@ -133,6 +134,7 @@ impl Trial {
             duration: 64,
             filter: Filter::Pass,
             direct_filter: Filter::Pass,
+            feedback: Filter::Pass,
         }
     }
     pub fn rate(self) -> usize {
@@ -153,7 +155,11 @@ impl Trial {
         if self.lift == i {
             w.lift()?
         }
-        w.intercept_paths(self.filter.gain(i), self.direct_filter.gain(i))
+        w.intercept_return(
+            self.filter.gain(i),
+            self.direct_filter.gain(i),
+            self.feedback.gain(i),
+        )
     }
     pub fn record(self, mut see: impl FnMut(usize, &Trestle, &Step)) -> Result<(Trestle, Report)> {
         let mut w = self.world()?;
@@ -237,8 +243,7 @@ impl Report {
     }
 }
 
-/// Presets for a single external preparation. Only the three laboratory
-/// copies named below require dates from a previously measured retreat.
+/// Presets for a single external preparation. Filters belong to laboratory copies.
 pub const CASES: &[&str] = &[
     "initial",
     "cut",
@@ -263,9 +268,26 @@ pub const CASES: &[&str] = &[
     "inverted",
 ];
 
+/// A second pass changes the ruler friction by 1/16 of a mark in
+/// force units. Some presets deliberately interrupt one traversal.
+pub const RETURNS: &[&str] = &[
+    "round",
+    "no_return",
+    "negative_return",
+    "bridge",
+    "two_lines",
+    "drop",
+    "quiet_line",
+    "line_alone",
+    "opposite",
+    "no_retreat",
+];
 /// Construct just the physical setting. The only timed operations in
 /// cut are two releases. Both occur during the first flight from B.
 pub fn preset(name: &str, q: usize, speed: f64) -> Result<Trial> {
+    if RETURNS.contains(&name) {
+        return rebound(name, q, speed);
+    }
     if !CASES.contains(&name) || !matches!(q, 2 | 4 | 8 | 16 | 32 | 64 | 128) {
         return Err("unknown case or mesh");
     }
@@ -344,4 +366,45 @@ pub fn preset(name: &str, q: usize, speed: f64) -> Result<Trial> {
 pub fn other(mut s: Site) -> Site {
     s.y[0] = s.gap();
     s
+}
+
+fn rebound(name: &str, q: usize, speed: f64) -> Result<Trial> {
+    let parent = match name {
+        "two_lines" => "joined",
+        "drop" => "blocked",
+        "quiet_line" => "damped",
+        "line_alone" => "separated",
+        "opposite" => "inverted",
+        _ => "floating",
+    };
+    let mut t = preset(parent, q, speed)?;
+    t.layout.mounts[2].pair.drag[1] = 1.9375e-5;
+    let first = Window {
+        peak: 0,
+        blank: t.rate() * 16,
+    };
+    if name == "no_return" {
+        t.feedback = Filter::Omit(first)
+    }
+    if name == "negative_return" {
+        t.feedback = Filter::Invert(first)
+    }
+    if name == "bridge" {
+        // Excise the first secondary pulse, not the first arrival.
+        t.filter = Filter::Omit(Window {
+            peak: 18 * t.rate() + 40 * q,
+            blank: 21 * t.rate(),
+        });
+    }
+    if name == "no_retreat" {
+        let mut s = t;
+        s.duration = 9;
+        s.launch.speed = speed.abs();
+        let (_, r) = s.record(|_, _, _| {})?;
+        if !(r.win.valid() && r.read[1].signed > 0. && r.win.blank < t.layout.flight(t.rate())) {
+            return Err("no eligible positive retreat");
+        }
+        t.filter = Filter::Omit(r.win)
+    }
+    Ok(t)
 }

@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 use aether_trestle::{
-    bench::{fresh, other, preset, History, Reading, CASES, MARK},
+    bench::{fresh, other, preset, History, Reading, CASES, MARK, RETURNS},
     bound::{compare, hull, quiet_margin},
     scale::{Charge, Scales},
 };
@@ -11,9 +11,11 @@ fn help() {
 trestle scale rise|fall [Q] [SCALE_STIFFNESS]
 Q = steps per section, one of 2,4,8,16,32,64,128. Defaults are 4, bare and 64 time units.
 Cases: {}
-Only omit, only and flip use dates from the corresponding positive strike.
+Return experiments: {}
+The omit, only, flip and no_retreat controls use dates from a positive strike.
 Motion is in simulation units in trace. Readout summaries use marks.",
-        CASES.join(", ")
+        CASES.join(", "),
+        RETURNS.join(", ")
     )
 }
 fn run() -> Result<(), &'static str> {
@@ -78,7 +80,7 @@ fn run() -> Result<(), &'static str> {
     }
     if trace {
         println!(
-            "tick,B_hand,B_scale,B_foot,C_hand,C_scale,C_foot,inlet,direct,beam,sent,foot_push"
+            "tick,B_hand_rel,B_scale_rel,B_foot,C_hand_rel,C_scale_rel,C_foot,inlet,direct,beam,sent,foot_push"
         )
     }
     let mut gap = [Reading::default(); 3];
@@ -140,7 +142,11 @@ fn run() -> Result<(), &'static str> {
                 quiet_margin(&w)
             );
         }
-    } else if horizon >= t.release.max(t.lift).max(8 * t.rate()) {
+    } else if horizon
+        >= t.release
+            .max(t.lift)
+            .max(if RETURNS.contains(&case) { 21 } else { 8 } * t.rate())
+    {
         let b = compare(&w)?;
         println!(
             "With no further input, B and C bands={:?}, {:?}, C stick margin={:?}, joint stick={}",
