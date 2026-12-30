@@ -4,6 +4,7 @@
 //! of whether either old hand carries a mark.
 pub mod bench;
 pub mod bridge;
+pub mod cases;
 mod return_map;
 mod road;
 pub mod world;
