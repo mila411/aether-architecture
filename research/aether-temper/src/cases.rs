@@ -24,6 +24,21 @@ pub fn get(name: &str, kick: f64) -> Result<Case> {
         s
     };
     let (setup, cut, time) = match name {
+        "unwind" => {
+            // C supplies the sole initial velocity. B is closer to A.
+            // The comparison ends just before a second A round trip.
+            let mut s = poised(0., 0.);
+            s.lengths = [256, 768];
+            s.z = 4.;
+            s.heads[2].v = kick;
+            s.materials[2].mass = 4.;
+            s.materials[2].spring = 0.25;
+            s.materials[A].rate = 2.;
+            s.materials[A].spring = 2.;
+            s.materials[B].spring = 2.;
+            s.materials[B].rate = 1.;
+            (s, 19 * 64 + 32, 28)
+        }
         "cross" => (loaded(8., 3), 0, 6),
         "edge" => (loaded(8., 5), 0, 10),
         "far" => (loaded(8., 6), 0, 12),

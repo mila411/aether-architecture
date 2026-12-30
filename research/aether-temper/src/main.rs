@@ -20,7 +20,7 @@ temper trace LOAD FLIGHT [Q [DURATION [MODE]]]
   Q       mesh 2, 4, 8, 16 (default), 32, 64 or 128
   DURATION 1..8192, default twice FLIGHT
   MODE    live, held, dark, reversed, cold, elastic, faster, skew
-Cases are {}.\nTraces include every update. Step zero is the preparation.",
+Cases are unwind, {}.\nTraces include every update. Step zero is the preparation.",
         aether_temper::cases::NAMES.join(", ")
     );
 }
