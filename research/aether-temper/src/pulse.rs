@@ -3,7 +3,7 @@
 //! changes, with exactly the same temperature and line contents.
 use crate::{
     bench::{poised, Log},
-    Chamber, Result, Setup, A, B,
+    Chamber, Head, Material, Result, Setup, A, B, C,
 };
 
 #[derive(Clone, Copy, Debug)]
@@ -49,6 +49,9 @@ impl Pulse {
 
 pub struct Twins {
     pub fork: usize,
+    pub at_cut: [Head; 3],
+    pub charged: [f64; 2],
+    pub relaxed: [f64; 2],
     pub arrival: usize,
     pub first_out: Option<usize>,
     pub first_in: Option<usize>,
@@ -99,6 +102,10 @@ pub fn compare(s: Setup, q: usize, fork: usize, until: usize) -> Result<Twins> {
         let step = free.advance()?;
         live.observe(&free, &step);
     }
+    let at_cut = free.heads();
+    let state = free.total();
+    let charged = [state.mechanical, state.heat];
+    let mut relaxed = [0.; 2];
     let mut stop = free.arrest_a();
     let mut held = live.clone();
     let arrival = fork + live.flight[0] + 1;
@@ -111,6 +118,8 @@ pub fn compare(s: Setup, q: usize, fork: usize, until: usize) -> Result<Twins> {
         let b = stop.advance()?;
         live.observe(&free, &a);
         held.observe(&stop, &b);
+        relaxed[0] += a.paid[A].flow_heat;
+        relaxed[1] += b.paid[A].flow_heat;
         if a.outgoing[0] != b.outgoing[0] {
             first_out.get_or_insert(t);
         }
@@ -147,6 +156,9 @@ pub fn compare(s: Setup, q: usize, fork: usize, until: usize) -> Result<Twins> {
     let b = held.residual(&stop);
     let residual = std::array::from_fn(|i| a[i].abs().max(b[i].abs()));
     Ok(Twins {
+        at_cut,
+        charged,
+        relaxed,
         fork,
         arrival,
         first_out,
@@ -158,4 +170,42 @@ pub fn compare(s: Setup, q: usize, fork: usize, until: usize) -> Result<Twins> {
         crossing_work,
         residual,
     })
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Ends {
+    pub mass: f64,
+    pub rate: f64,
+    pub z: f64,
+    pub spring_b: f64,
+    pub rate_b: f64,
+}
+impl Default for Ends {
+    fn default() -> Self {
+        Self {
+            mass: 0.5,
+            rate: 4.,
+            z: 3.,
+            spring_b: 1.,
+            rate_b: 0.5,
+        }
+    }
+}
+impl Ends {
+    pub fn setup(self, speed: f64) -> Setup {
+        let mut s = poised(speed, 0.);
+        s.z = self.z;
+        for i in [A, C] {
+            s.materials[i] = Material {
+                mass: self.mass,
+                spring: 0.125,
+                drag: 0.0625,
+                rate: self.rate,
+                ..Material::default()
+            };
+        }
+        s.materials[B].spring = self.spring_b;
+        s.materials[B].rate = self.rate_b;
+        s
+    }
 }
