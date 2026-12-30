@@ -1,0 +1,19 @@
+[package]
+name = "aether-trestle"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "Recoil through elastic supports and readings on moving scales"
+publish = false
+
+[[bin]]
+name = "trestle"
+path = "src/main.rs"
+
+[dependencies]
+aether-felt = { path = "../aether-felt" }
+aether-harp = { path = "../aether-harp" }
+aether-witness = { path = "../aether-witness" }
+
+[lints]
+workspace = true

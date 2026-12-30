@@ -201,6 +201,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-trestle"
+version = "0.1.0"
+dependencies = [
+ "aether-felt",
+ "aether-harp",
+ "aether-witness",
+]
+
+[[package]]
 name = "aether-undertone"
 version = "0.1.0"
 dependencies = [

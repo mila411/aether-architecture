@@ -130,6 +130,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **38 · [Felt](ETHER_FELT.md)** gives each catch a moving brake shoe. A weak echo can keep a hand from losing its mark. On another material the retreat itself leaves a mark elsewhere. Two histories agree in every remote sign and differ on whether a local mark disappeared. [Observatory](../felt/index.html#echo) · [Evidence](../felt/TRANSFER.md) · [Intervals](../felt/index.html#future) · [Reproduction](../felt/CHECKS.md)
 
+**39 · [Trestle](ETHER_TRESTLE.md)** gives the feet mass and an elastic connection. A retreat can write through the support after the direct line releases. One identical gap history can hide a lost mark, a sustained mark and no mark at all. In another instrument the receiver must hear its own reaction before its gap clears a mark. [Observatory](../trestle/index.html#zero) · [The wave](../trestle/TRANSFER.md) · [The rulers](../trestle/SCALES.md) · [Reproduction](../trestle/CHECKS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
