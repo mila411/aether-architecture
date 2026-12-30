@@ -192,8 +192,18 @@ impl World {
             .sum()
     }
     pub fn advance(&mut self) -> Result<Passage> {
+        self.advance_with(Bridge::step)
+    }
+    /// Instrument port for a separate passive termination experiment.
+    /// The ordinary Lamella route still calls Bridge::step. A replacement
+    /// owns its contact law and must account for both departures and work.
+    /// The dry-slip bound below only applies to future standard steps.
+    pub fn advance_with(
+        &mut self,
+        terminal: impl FnOnce(&Bridge, f64, &mut Receiver, [f64; 3]) -> Result<Echo>,
+    ) -> Result<Passage> {
         let input = self.roads.each_ref().map(|r| r.arm.here()[0]);
-        let echo = self.setup.bridge.step(self.h, &mut self.receiver, input)?;
+        let echo = terminal(&self.setup.bridge, self.h, &mut self.receiver, input)?;
         let mut stations = [Flow::default(); 3];
         for (r, out) in self.roads.iter_mut().zip(&mut stations) {
             let [ab, ba] = r.feed.here();

@@ -4,6 +4,7 @@
 pub mod bench;
 mod contact;
 pub mod controls;
+pub mod predecessor;
 pub mod pulse;
 pub use aether_lamella::{Launch, MARK};
 pub use contact::{Exchange, Head, Material};

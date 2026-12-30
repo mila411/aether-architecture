@@ -82,15 +82,12 @@ pub struct Exchange {
 
 impl Material {
     pub fn validate(self) -> Result<()> {
-        if [
-            self.mass,
-            self.shear,
-            self.limit,
-            self.capacity,
-            self.backing,
-        ]
-        .into_iter()
-        .all(|x| (1e-9..=1e9).contains(&x))
+        if [self.mass, self.shear, self.limit]
+            .into_iter()
+            .all(|x| (1e-9..=1e9).contains(&x))
+            && [self.capacity, self.backing]
+                .into_iter()
+                .all(|x| (1e-18..=1e9).contains(&x))
             && [
                 self.spring,
                 self.drag,

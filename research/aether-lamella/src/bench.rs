@@ -250,9 +250,9 @@ pub struct Ledger {
     pub load_error: f64,
 }
 #[derive(Debug, Clone, Default)]
-struct Book([Sum; 11]);
+pub struct Book([Sum; 11]);
 impl Book {
-    fn add(&mut self, p: Passage) {
+    pub fn add(&mut self, p: Passage) {
         let b = &mut self.0;
         for r in p.stations {
             let c = r.c;
@@ -269,7 +269,7 @@ impl Book {
         b[8].add(p.echo.loss);
         b[10].add(p.echo.work);
     }
-    fn finish(self, start: Balance, end: Balance) -> Result<Ledger> {
+    pub fn finish(self, start: Balance, end: Balance) -> Result<Ledger> {
         let amounts = self.0.map(Sum::get);
         let [road_heat, skin_heat, viscous, port, numerical, plastic_loss, receiver_heat, receiver_viscous, receiver_loss, sent, paid] =
             amounts;
