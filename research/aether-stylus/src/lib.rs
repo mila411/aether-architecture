@@ -2,6 +2,7 @@
 //! A stylus cut from a moving foot. Only differential motion, contact
 //! forces and local incident waves enter the mechanical equations.
 pub mod bench;
+pub mod circuit;
 mod solve;
 pub mod twins;
 use aether_harp::Result;
