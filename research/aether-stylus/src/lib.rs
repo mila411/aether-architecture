@@ -5,6 +5,7 @@ pub mod bench;
 pub mod circuit;
 pub mod optical;
 pub mod relay;
+pub mod ring;
 mod solve;
 pub mod twins;
 pub mod wire;

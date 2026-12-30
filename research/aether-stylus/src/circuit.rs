@@ -226,21 +226,35 @@ impl Circuit {
         {
             return Err("unmatched lines");
         }
-        let mut x = a.step()?;
-        let mut y = b.step()?;
-        let u = x.c.sent[1];
-        let v = y.c.sent[1];
-        let cell = a.support[1].cell;
-        x.removed = cell * (u - v) * (u + v);
-        x.diverted = cell * (u - v);
-        y.removed = -x.removed;
-        y.diverted = -x.diverted;
-        for (s, p) in [(a, v), (b, u)] {
-            let line = &mut s.support[1];
-            let k = (line.head + line.ring.len() - 1) % line.ring.len();
-            line.ring[k][1] = p;
+        let mut out = [a.step()?, b.step()?];
+        Self::connect(w, &mut out);
+        Ok(out)
+    }
+    /// Three otherwise identical roads in one closed circuit.
+    /// C_i drives B_(i+1) while B_i still drives C_i.
+    pub fn cycle(w: &mut [Self; 3]) -> Result<[Flow; 3]> {
+        if w.iter().any(|v| {
+            v.apart
+                || v.rate != w[0].rate
+                || v.flight() != w[0].flight()
+                || v.impedance != w[0].impedance
+        }) {
+            return Err("unmatched lines");
         }
-        Ok([x, y])
+        let mut out = [w[0].step()?, w[1].step()?, w[2].step()?];
+        Self::connect(w, &mut out);
+        Ok(out)
+    }
+    fn connect<const N: usize>(w: &mut [Self; N], out: &mut [Flow; N]) {
+        for i in 0..N {
+            let line = &mut w[i].support[1];
+            let k = (line.head + line.ring.len() - 1) % line.ring.len();
+            let u = out[i].c.sent[1];
+            let v = out[(i + N - 1) % N].c.sent[1];
+            line.ring[k][1] = v;
+            out[i].removed = line.cell * (u - v) * (u + v);
+            out[i].diverted = line.cell * (u - v);
+        }
     }
     /// Sufficient no-slip margin for C under all later passive returns.
     /// Assume no new work, unchanged joints and unfiltered transmission.
@@ -252,13 +266,36 @@ impl Circuit {
         if self.apart || !c.holds(&self.c) {
             return None;
         }
-        let mass = self.mounts.iter().map(|m| m.mass()).sum::<f64>()
-            + c.mount.mass()
+        let u = self.totals()[1] / self.mass();
+        Some(self.lock(u, self.about(u)))
+    }
+    /// Difference energy belongs to the entire connected component.
+    /// The no-slip argument for the three C feet is simultaneous.
+    pub fn cycle_bound(w: &[Self; 3]) -> Option<[Lock; 3]> {
+        if w.iter().any(|s| {
+            s.apart
+                || !s.instrument().holds(&s.c)
+                || s.rate != w[0].rate
+                || s.flight() != w[0].flight()
+                || s.impedance != w[0].impedance
+        }) {
+            return None;
+        }
+        let u =
+            w.iter().map(|s| s.totals()[1]).sum::<f64>() / w.iter().map(Self::mass).sum::<f64>();
+        let diff = w.iter().map(|s| s.about(u)).sum();
+        Some(w.each_ref().map(|s| s.lock(u, diff)))
+    }
+    fn mass(&self) -> f64 {
+        self.mounts.iter().map(|m| m.mass()).sum::<f64>()
+            + self.instrument().mount.mass()
             + [&self.input, &self.support[0], &self.support[1]]
                 .iter()
                 .map(|l| l.cell * l.ring.len() as f64)
-                .sum::<f64>();
-        let u = self.totals()[1] / mass;
+                .sum::<f64>()
+    }
+    fn about(&self, u: f64) -> f64 {
+        let c = self.instrument();
         let mut diff = 0.5 * c.mount.mass() * (self.c.v[3] - u).powi(2);
         for (m, s) in self.mounts.iter().zip(self.sites) {
             let z = if m.admissible(s.y) { s.y } else { [0.; 2] };
@@ -267,6 +304,10 @@ impl Circuit {
         for span in [&self.input, &self.support[0], &self.support[1]] {
             diff += span.bill(u)[0]
         }
+        diff
+    }
+    fn lock(&self, u: f64, diff: f64) -> Lock {
+        let c = self.instrument();
         let d = diff * (1. + 1e-8) + 1e-30;
         let peak = self
             .support
@@ -284,14 +325,14 @@ impl Circuit {
         let slack = (0..3)
             .map(|i| c.drag()[i] - load[i].abs() - c.masses()[i] * acc - 1e-14)
             .fold(f64::INFINITY, f64::min);
-        Some(Lock {
+        Lock {
             u,
             diff,
             peak,
             acc,
             load,
             slack,
-        })
+        }
     }
 }
 #[derive(Clone, Copy, Debug)]

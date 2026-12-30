@@ -3,7 +3,7 @@ use aether_stylus::{
     bench::{rate, History, Watch, MARK},
     circuit::{fresh, Road},
     optical::{self, Trial},
-    relay, twins,
+    relay, ring, twins,
 };
 use std::{env, process::ExitCode};
 fn help() {
@@ -11,12 +11,14 @@ fn help() {
         "stylus [trace] twins NAME [MODE] [Q]
 stylus [trace] wire LOAD [Q]
 stylus [trace] light level|round ROW [MODE] [Q] [bare|live|once|late]
-Use 'stylus demo' for the three main comparisons.
+stylus [trace] ring ROW [mixed|equal|dark|reverse|opposite|free] [Q]
+Use 'stylus demo' for the four main comparisons.
 Names   {}
 Mounts  {}
 Loads   {}
 Paths   {}
-Rows 1..3584 in level.csv or round.csv. The default mode is normal.
+Rows 1..3584 in level.csv or round.csv. Rings use level.csv.
+The default is mixed for a ring and normal for twins and light.
 Q = 2, 4, 8, 16, 32, 64 or 128. Default 4. Each time unit has 64 Q steps.
 Summaries use marks and marks squared. Raw CSV uses simulation units.
 Zero event dates can mean initially present or never observed.",
@@ -108,6 +110,46 @@ fn command(args: &[&str], trace: bool) -> Result<()> {
                 }
             }
         }
+        ["ring", id, ..] if args.len() <= 4 => {
+            let row = id.parse().map_err(|_| "bad hardware row")?;
+            let q = mesh(3)?;
+            let mode = get(2, "mixed");
+            if trace {
+                println!("tick,x0,x1,g0,g1,d0,d1,dry0,dry1")
+            }
+            let z = ring::run(ring::Launch::prepare()?, row, q, mode, 320, |i, s| {
+                if trace {
+                    let [a, b, _] = s.near;
+                    println!(
+                        "{i},{:e},{:e},{:e},{:e},{:e},{:e},{:e},{:e}",
+                        a.y[0],
+                        b.y[0],
+                        a.gap(),
+                        b.gap(),
+                        a.y[2],
+                        b.y[2],
+                        s.dry[0],
+                        s.dry[1]
+                    );
+                }
+            })?;
+            if !trace {
+                println!(
+                    "ring {row} / {mode} / q={q}    {} samples including launch",
+                    z.until + 1
+                );
+                for (name, l) in ["C0", "C1", "C2"].into_iter().zip(&z.logs) {
+                    watch(name, l.c)
+                }
+                let d = &z.difference;
+                println!(
+                    "  equal gaps, detectors and rates at C0 and C1 {}. All three fixed {}.",
+                    z.equal_displays(),
+                    z.fixed()
+                );
+                println!("  x first differs at {}. Peak difference of detector friction {:.8} marks of force.",d.first[2],d.peak[7]/MARK)
+            }
+        }
         ["light", path, id, ..] if args.len() <= 6 => {
             let road = Road::parse(path)?;
             let row = id.parse().map_err(|_| "bad hardware row")?;
@@ -175,6 +217,7 @@ fn run() -> Result<()> {
                 "twins give open",
                 "light level 3327",
                 "light level 3327 cut",
+                "ring 3327",
             ] {
                 command(&line.split_whitespace().collect::<Vec<_>>(), false)?
             }
