@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The forty-three library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The forty-four library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -72,6 +72,7 @@ The forty-three library crates and their experiments form a family of models. Th
 | [Trestle](research/aether-trestle/src/lib.rs) | Nine masses, three sets of springs, two indicator contacts per foot and a massive support between B and C | First paid strike, supplied material coordinate, thermal bath, matched slip, laboratory releases on selected circuits and a displacement threshold | What can a hand learn about its own strain from a ruler on the same support? |
 | [Stylus](research/aether-stylus/src/lib.rs) | A mass cut from the foot, dry spring mounting, compliant stops, paired line and three connected stations | Chosen tap, clearance, initial motion, aligned launches, wiring, ideal stick and external access to end records | Can paying for a comparison restore the mark under examination? |
 | [Lamella](research/aether-lamella/src/lib.rs) | Moving contact layers, elastic and plastic displacements, balanced arms and a differential receiver | Symmetric topology, assigned orientation, aligned launches, yield force and global integration step | Can a deformation write elsewhere before sliding, and what does the return change? |
+| [Temper](research/aether-temper/src/lib.rs) | Three moving pairs, two finite lines, creep, shear strain and retained skin and body heat | Charged preparation, fixed lengths, orientation, common time step and laboratory bands | Can a loss restore another mark and can its owner tell whether the mark will last? |
 
 ## Build a system from a consequence
 
@@ -193,6 +194,10 @@ A [pair of travelling strands](research/aether-stylus/src/wire.rs) carries energ
 
 [Lamella](docs/notes/ETHER_LAMELLA.md) keeps the three stations and splits the detector into core and surface. A [joint impulse calculation](research/aether-lamella/src/return_map.rs) accounts for hand and contact yield together. The [travelling arms](research/aether-lamella/src/world.rs) meet at a [pair of receiving masses](research/aether-lamella/src/bridge.rs). Both terminations see the same early motions. The movable one returns a changed wave before it slides. [Whole histories](research/aether-lamella/examples/lamella_mirror.rs) test attribution and a [shifted energy](docs/lamella/BOUND.md) restricts future travel. The [archive reader](tools/check_lamella.rs) uses the four absolute momenta to check the reduced solver.
 
+[Temper](docs/notes/ETHER_TEMPER.md) replaces [the old receiving pad](research/aether-temper/src/predecessor.rs) and builds a new chamber from three [relaxing contacts](research/aether-temper/src/contact.rs). Local thermal energy changes the sub-yield rate and the sliding limit independently. [The two histories](research/aether-temper/src/pulse.rs) keep all in-flight waves and change only A's flow rate in a copy. [The budget](docs/temper/BUDGET.md) uses the current line contents and three displacements to bound future readings. No threshold or event log is an input to the update.
+
+[Two loaded ends](research/aether-temper/src/balance.rs) prepare a comparison whose sign can outlast both original marks. [A second empty path](research/aether-temper/examples/temper_distance.rs) changes a future limit without changing the local record through recovery. A [standalone check](tools/check_temper.rs) reconstructs both directions of the arms from stored velocities and evaluates the momentum and heat equations on those states.
+
 ## Follow one observation through the code
 
 In the [fusion laboratory](research/aether-sea/src/lab/fusion.rs) the writer displaces a distribution at two phase windows. The [field driver](research/aether-sea/src/lab/fusion/field.rs) advances the state. The shared strain and its rate are the only additional material state in the inertial law. The law has no count of observers, stimulus string, ancestry flag or scheduled reunion.
@@ -287,6 +292,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - [Trestle](docs/trestle/SCALES.md) gives the moving ruler exactly the same reading while a strain persists, disappears or never reaches clearance. Reading the foot as well distinguishes the three histories.
 - [Stylus](docs/stylus/RING.md) adds a reader that must move to register the second separation. Two stations agree on both displays and their rates even as only one hand recovers. A different mounting lets a remote spring [keep a signed result](docs/stylus/TRANSMISSION.md).
 - [Lamella](docs/lamella/MIRROR.md) gives the comparison itself a body. It can acquire a plastic offset without input slip. Equal drives can mean no strikes or two recoveries. An unequal path can create a record on equal launches.
+- [Temper](docs/temper/BALANCE.md) spends two marks to retain one relation. An empty arm can decide its permanence. The same heat can also make opposite pasts write a common sign.
 
 ## Transport
 

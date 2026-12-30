@@ -16,6 +16,21 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## What can a contact spend by holding still?
+
+**[Temper · Construction 42](docs/temper/README.md)** &nbsp;·&nbsp; [Follow the departing wave](https://mila411.github.io/aether-architecture/temper/#unwind) &nbsp;·&nbsp; [Keep only the heat](https://mila411.github.io/aether-architecture/temper/#heat) &nbsp;·&nbsp; [Compare two ends](https://mila411.github.io/aether-architecture/temper/#balance)
+
+A hand writes the same negative mark twice. The second time, the wave reaching it left a distant contact **1,164 steps before that contact lost its offset mark**. Stop creep at that contact and the hand stays blank through the comparison. Extend the run and it writes the opposite sign. Each world starts with the same single kick.
+
+Load two ends of the line. As the end marks fade, a comparison of their signs can survive at the centre. In another pair of worlds both the hand and the contact offset recover. [Every local reading agrees](docs/temper/BALANCE.md#identical-evidence-different-commitments) through both events. One of those worlds will keep the mark. The other must forget it.
+
+~~~sh
+cargo run --release --offline --locked -p aether-temper -j 1 -- case unwind 16
+cargo run --release --offline --locked -p aether-temper -j 1 -- balance -1 1 0 16 128 near
+~~~
+
+[The contact law](docs/temper/MECHANISM.md) · [Failure and recovery](docs/temper/SEARCH.md) · [The surviving length](docs/temper/BUDGET.md) · [Check all 26 tables](docs/temper/CHECKS.md)
+
 ## What moves before a slip?
 
 **[Lamella · Construction 41](docs/lamella/README.md)** &nbsp;·&nbsp; [Watch the nineteen steps](https://mila411.github.io/aether-architecture/lamella/#return) &nbsp;·&nbsp; [Read a surface](https://mila411.github.io/aether-architecture/lamella/#skin) &nbsp;·&nbsp; [Exchange the two histories](https://mila411.github.io/aether-architecture/lamella/#mirror)
@@ -734,7 +749,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The fifty rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The fifty-one rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -788,6 +803,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Trestle](docs/trestle/README.md) | Allow the supports and both indicators to move | A foot can write through the support after the direct line releases. Three spring histories can have one identical display. |
 | [Stylus](docs/stylus/README.md) | Make a second instrument pay for its reading | A reader can restore a lost mark. Two complete display histories can still hide a difference in recovery. |
 | [Lamella](docs/lamella/README.md) | Let the contact itself strain before sliding | A distant comparison can prevent or induce a recovery. Mirrored histories write the same motion. |
+| [Temper](docs/temper/README.md) | Let the loaded surface creep and keep its heat | A departing wave restores a mark elsewhere. The length of an empty arm can decide whether it stays. |
 
 ## Who decides when to shine?
 
@@ -875,6 +891,7 @@ cargo test --release --offline --locked -p aether-felt -j 1 --all-targets -- --t
 cargo test --release --offline --locked -p aether-trestle -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-stylus -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-lamella -j 1 --all-targets -- --test-threads=1
+cargo test --release --offline --locked -p aether-temper -j 1 --all-targets -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -933,6 +950,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-trestle`](research/aether-trestle/) | Recoil through elastic supports, moving references and a delayed response to the receiver's own wave |
 | [`research/aether-stylus`](research/aether-stylus/) | A fourth mass, delayed contact, paid transmission and two observers on one closed circuit |
 | [`research/aether-lamella`](research/aether-lamella/) | A yielding surface, paid differential pair and a test of what can still move |
+| [`research/aether-temper`](research/aether-temper/) | Sub-yield flow, finite thermal reservoirs and a comparison stored in the medium |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

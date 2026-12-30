@@ -136,6 +136,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **41 · [Lamella](ETHER_LAMELLA.md)** lets the support deform before it slides. A distant pair can acquire an impression, remove a recovery or produce one. In a mirror experiment the same receiver history belongs to different hands. [Observatory](../lamella/index.html#return) · [Two signs](../lamella/REACTION.md) · [Symmetry](../lamella/MIRROR.md) · [Reproduction](../lamella/CHECKS.md)
 
+**42 · [Temper](ETHER_TEMPER.md)** lets a contact spend its own holding force. A wave leaves a fading surface in time to restore a different mark. Two loaded ends can keep a comparison in their connecting lines. [Observatory](../temper/index.html#unwind) · [The load](../temper/DEPARTURE.md) · [The surviving relation](../temper/BALANCE.md) · [Reproduction](../temper/CHECKS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.
