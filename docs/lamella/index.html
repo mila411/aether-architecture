@@ -139,7 +139,7 @@ aside{display:block}
 <main>
 <section class="hero">
 <div><div class="eyebrow">Construction 41 &nbsp; / &nbsp; Lamella</div><h1>What moves before a slip?</h1></div>
-<p>A distant instrument takes work from two contacts. Let it move and a hand forgets. Soften the contacts and a hand remembers.</p>
+<p>Two hands lose their marks. Let the instrument move and it prevents one return. Soften the contacts and it brings a mark back.</p>
 </section>
 <nav aria-label="Experiments">
 <a href="#return"><span>01</span>Return</a>
@@ -10705,11 +10705,11 @@ function returnPlot(c){
   frame('Hand 1 against its foot',`${names[c]} · q = ${q}`,both,
     full?'From time 10 to 32, every 1/32 unit. The short firm return can fall between these samples. Switch to Detail to decide a crossing.':'Each vertex is one recorded step. The negative band begins at −1 mark. Select the chart or move the slider to compare both copies.',method)
   say('01 / The old mark',key,summary,
-    [['First mark',date(t.live1_first)],['First loss',date(t.live1_loss)],['Locked return',date(t.fixed1_back)],['Movable return',date(t.live1_back)],['Later peaks',`${fixed(t.fixed1_later,6)} / ${fixed(t.live1_later,6)}`]],
+    [['First mark',date(t.live1_first)],['First loss',date(t.live1_loss)],['Locked return',date(t.fixed1_back)],['Movable return',date(t.live1_back)],['Later |x| peaks',`${fixed(t.fixed1_later,6)} / ${fixed(t.live1_later,6)}`]],
     caution,[['REACTION.md','Both copies'],['trials.csv','Trial rows']])
   const targets=full?[[t.live1_first,'First mark'],[t.live1_loss,'Loss'],[t.wave,'Return wave'],[center||t.receipt,'Comparison']]:
-    choice==='wave'?[[t.wave,'Inputs differ'],[t.reaction,'Reaction'],[t.receipt,'Pad writes'],[rows[near].tick,'Peak']]:
-    [[data[0].tick,'Start'],...(center?[[center,'Enter band']]:[]),[rows[near].tick,'Peak'],[data.at(-1).tick,'End']]
+    choice==='wave'?[[t.wave,'Inputs differ'],[t.reaction,'Reaction'],[t.receipt,'Pad writes'],[rows[near].tick,'Lowest']]:
+    [[data[0].tick,'Start'],...(center?[[center,'Enter band']]:[]),[rows[near].tick,'Lowest'],[data.at(-1).tick,'End']]
   scrub(data.length,pin(rows[origin].tick),'Recorded hand sample',i=>{
     const r=data[i];fill('out',`t ${num(r.tick)}`)
     chart({rows:data,series:[[a=>a.l,green],[a=>a.f,gold,true]],threshold:-1,highlight:true,label:a=>num(a.tick),decimals:full?2:c==='edge'&&choice==='detail'?4:3,desc:'Hand positions in marks by update. '+summary,tag:'Displacement (marks)'})
@@ -10777,10 +10777,10 @@ function mirror(){
     exchange:['Equal work, opposite signs.','Exchange the ring connections alone. The receiver moves the other way. Work and all three losses agree at every step.','Mixed','Swap alone'],
     unequal:['A report born in the arms.','Keep the three strikes equal. Lengthen arm 0 by 1/64 time unit in one copy. The pair moves before the first possible return of a different history.','Equal arms','Arm 0 longer']
   }[choice]
-  frame('Two worlds, one receiver','Soft · q = 16',[],'Each bar counts steps with unequal values in the two worlds, out of 32,768. Each hand below shows the sign of a recovered mark, or a dot for no recovery.','Only the difference of the incoming waves drives the pair. The two individual strands are recorded by the laboratory. Inspecting them separately would require another instrument.')
+  frame('Two worlds, one receiver','Soft · q = 16',[],'Each bar counts steps with unequal values in the two worlds, out of 32,768. Each hand symbol shows the sign of a recovered mark, or a dot for no recovery.','Only the difference of the incoming waves drives the pair. The two individual strands are recorded by the laboratory. Inspecting them separately would require another instrument.')
   const sign=(s,k)=>m[s+k+'_back']?m[s+k+'_sign']>0?'+' :'−':'·'
   const trace=(s)=>[0,1].map(k=>date(m[s+k+'_back'])).join(' / ')
-  say('05 / Who owns the trace?',heading,why,[[x+' · 0 / 1',trace('a')],[y+' · 0 / 1',trace('b')],['First state mismatch',date(m.first)],['Peak offset A',fixed(m.a_peak,6)],['Peak offset B',fixed(m.b_peak,6)]],
+  say('05 / Who owns the trace?',heading,why,[[x+' · 0 / 1',trace('a')],[y+' · 0 / 1',trace('b')],['First state mismatch',date(m.first)],['Peak |offset| A',fixed(m.a_peak,6)],['Peak |offset| B',fixed(m.b_peak,6)]],
     'The instrument sees its own relative position, velocity and elastic strain. A known orientation or a separate view of either arm can add information.',[['MIRROR.md','Symmetry'],['mirror.csv','All comparisons']])
   scrub(1,0,'Comparison',()=>{
     const L=16,R=width-16,D=R-L
@@ -10818,7 +10818,7 @@ function after(c){
     'The amber point is the final offset. The green span shows the future allowance, which can shrink below the point width. A span clear of zero protects the current sign.',
     'The bound includes all lines and receiving masses. It is sufficient for the discrete law with no new input. Evaluation uses binary64 arithmetic, without a proof of long-run rounding error.')
   say('06 / After the wave',kept?'A sign survives.':'The sign is still open.',note,
-    [['First offset',signed(row.first_set,7)],['Sign reversals',num(row.flips)],['Last pad motion',num(row.last_write)],['Hand bands fixed',held?'Both copies':'Inconclusive'],['Offset sign fixed',kept?'Yes':'Inconclusive']],
+    [['First offset',signed(row.first_set,7)],['Sign reversals',num(row.flips)],['Last pad slip',num(row.last_write)],['Hand bands fixed',held?'Both copies':'Inconclusive'],['Offset sign fixed',kept?'Yes':'Inconclusive']],
     'The final sign can differ from the first sign. Even a protected offset does not identify the hand that once crossed a mark.',
     [['BOUND.md','Proof'],['bounds.csv','Budgets']])
   scrub(1,0,'Later motion',()=>{
@@ -10887,7 +10887,11 @@ $('position').oninput=e=>update(+e.target.value)
 const pick=e=>{if(count>1)update((e.clientX-$('plot').getBoundingClientRect().left-px)/span*(count-1))}
 $('plot').addEventListener('pointerdown',e=>{if(count>1){$('plot').setPointerCapture(e.pointerId);pick(e)}})
 $('plot').addEventListener('pointermove',e=>{if(e.buttons===1&&$('plot').hasPointerCapture(e.pointerId))pick(e)})
-window.addEventListener('hashchange',route)
+window.addEventListener('hashchange',()=>{
+  route()
+  const nav=document.querySelector('nav')
+  if(nav.getBoundingClientRect().bottom<0)nav.scrollIntoView({block:'start'})
+})
 window.addEventListener('resize',()=>update(idx))
 route()
 </script>

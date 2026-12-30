@@ -29,7 +29,7 @@ All supporting shoes here are elastic up to yield. One time unit has 1,024 updat
 | Locked later peak, magnitude in marks | 1.00175342 | 0.97162401 |
 | Live later peak | 0.99859285 | 1.04789033 |
 
-See rows 255 and 331 in [trials](trials.csv), the same IDs in [events](events.csv) and the unrounded intervals in [live](live.csv) and [fixed](fixed.csv). The two observed input surfaces in `soft` never slide through this run. In `firm` the read precedes **renewed** sliding. On the live copy surface 1 slides again nine updates before the counterfactual recovery. The experiment does not place the whole suppression before that slip.
+For the standard pair, see rows 255 and 331 in [trials](trials.csv), the same IDs in [events](events.csv) and the unrounded intervals in [live](live.csv) and [fixed](fixed.csv). The two observed input surfaces in `soft` never slide through this run. In `firm` the read precedes **renewed** sliding. On the live copy surface 1 slides again nine updates before the counterfactual recovery. The experiment does not place the whole suppression before that slip.
 
 There is a separate example without that complication. In [firm.csv](firm.csv) row 85, $q=8$ and shear stiffness 11, both contacts had slipped on preparation. Neither observed contact yields again on either copy through time 32. The receiver writes at 13,697, the locked hand returns at 13,785 and the two peaks are 1.002579 and 0.997143. This is a mesh-specific example.
 
@@ -39,8 +39,10 @@ There is a separate example without that complication. In [firm.csv](firm.csv) r
 |---|---:|---:|---|
 | Locked | 1.001753 | 0.971624 | No |
 | Standard | 0.998593 | 1.047890 | Yes |
-| Same elasticity, high yield limit | 0.998602 | 1.047576 | No |
+| Same elasticity, high yield limit | 0.998602 | 1.047581 | No |
 | Reduced mass raised from 1/1024 to 1 | 1.001812 | 0.976839 | Yes |
+
+The [independent checker](../../tools/lamella/contrasts.rs) also reads the four rows above against trial IDs 255, 276, 277, 331, 352 and 353.
 
 Across 686 [detailed comparisons](trials.csv), 72 meet the prevention test and 102 meet the induction test. In 23 and 21 of these respectively the pad never slides. In three more inductions the first pad slip comes **after** recovery. For example in row 629, hand 1 returns at 27,549 and the pad first slides at 27,585. In all 174 comparisons, the first changed wave and the first changed hand position precede the crossing. The hand that returned has lost its mark again by the end in every case. The settings overlap and are deliberately selected. These counts estimate no population frequency.
 
@@ -48,7 +50,7 @@ The heavy termination on `firm` has taken $0.00143777\,\theta^2$ net work by tim
 
 ## Does a return merely come later?
 
-[Continue both copies](changes.csv) with no further input. At time 192 on both `firm` and `soft`, on all seven meshes, the [remaining budget](bounds.csv) suffices to fix all four current hand bands. All four are blank. The historical distinction survives only in the paths to this common reading. At $q=16$ the largest future displacement of live hand 1 allowed by the test is 0.03219 marks on `firm` and 0.03615 on `soft`, well short of a mark from their current positions.
+[Continue both copies](changes.csv) with no further input. At time 192 on both `firm` and `soft`, on all seven meshes, the [remaining budget](bounds.csv) suffices to fix all four current hand bands. All four are blank. The historical distinction survives only in the paths to this common reading. At $q=16$ live hand 1 is at −0.890001 marks on `firm` and −0.626948 on `soft`. Its future displacement is bounded by 0.03219 and 0.03615 marks respectively. Both are smaller than the distance to the nearest threshold.
 
 Across all five named settings, the [bound](BOUND.md) fixes the four hand bands in 26 of 29 comparisons at time 192 and 24 of 25 at time 800. The second group has fewer meshes. On `edge` at $q=32$ even 800 units leave the locked hand too close to threshold to decide its future with this test.
 

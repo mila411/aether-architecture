@@ -53,6 +53,37 @@ pub(super) fn check() {
     assert_eq!(equal, [15, 30]);
     assert_eq!(switches, [[72, 23, 0], [102, 21, 3]]);
 
+    // The report rounds peaks to six places. Check the displayed values
+    // too, as equality of the underlying tables cannot catch a transcription.
+    let report = std::fs::read_to_string(format!("{}/REACTION.md", super::ROOT)).unwrap();
+    for (label, mode, field) in [
+        ("Locked", "normal", "fixed1_later"),
+        ("Standard", "normal", "live1_later"),
+        (
+            "Same elasticity, high yield limit",
+            "elastic",
+            "live1_later",
+        ),
+        (
+            "Reduced mass raised from 1/1024 to 1",
+            "heavy",
+            "live1_later",
+        ),
+    ] {
+        let peak = |c| get(c, 16, mode).f(field);
+        let write = if mode == "elastic" || field.starts_with("fixed") {
+            "No"
+        } else {
+            "Yes"
+        };
+        let row = format!(
+            "| {label} | {:.6} | {:.6} | {write} |",
+            peak("firm"),
+            peak("soft")
+        );
+        assert_eq!(report.lines().filter(|l| *l == row).count(), 1, "{row}");
+    }
+
     for case in ["firm", "soft"] {
         let a = get(case, 16, "normal");
         for mode in ["elastic", "heavy", "swap"] {
@@ -74,8 +105,10 @@ pub(super) fn check() {
         }
     }
     let s = table("shear");
+    let search = std::fs::read_to_string(format!("{}/SEARCH.md", super::ROOT)).unwrap();
     for q in Q {
         let mut controls = [false; 2];
+        let mut printed = [String::new(), String::new()];
         for (i, k) in [0.1875, 61.].into_iter().enumerate() {
             let t = one(&s, |r| {
                 r.u("q") == q && r.u("until") == 192 * 64 * q && r.f("shear") == k
@@ -100,8 +133,15 @@ pub(super) fn check() {
             ] {
                 assert_eq!(t.s(key), r.s(key))
             }
+            printed[i] = format!("{:.6} → {:.6}", t.f("fixed1_later"), t.f("live1_later"));
             controls[i] = t.u(if i == 0 { "induce" } else { "prevent" }) > 0;
         }
+        let row = search
+            .lines()
+            .find(|l| l.starts_with(&format!("| {q} |")))
+            .unwrap();
+        let columns = row.split('|').map(str::trim).collect::<Vec<_>>();
+        assert_eq!([columns[2], columns[4]], printed);
         assert_eq!(controls, [q >= 4, q >= 16]);
         assert_eq!(get("edge", q, "normal").u("prevent"), usize::from(q == 4));
     }
