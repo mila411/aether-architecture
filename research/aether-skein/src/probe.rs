@@ -9,6 +9,11 @@ pub enum Keep {
     PathHeat,   // remove all mechanics and head heat
     Pads,       // remove all mechanics and path heat
     None,
+    Motion,      // all mechanical components, all heat removed
+    Both,        // all heat, all mechanical components removed
+    Local,       // B heat alone
+    Together,    // B and both paths, no mechanical components
+    NoEnds,      // all motion, B and paths, no end heat
     Level,       // export heat proportionally to a common amount on each arm
     Flat,        // same amount of heat, made uniform
     Mixed,       // homogenize each road at fixed thermal energy
@@ -46,18 +51,26 @@ impl Chamber {
         let (mut s, q) = self.settings();
         let mut w = self.clone();
         let before = self.total().energy();
-        let preserve = matches!(mode, Keep::Whole | Keep::NoPathHeat);
-        if !preserve {
-            for x in &mut s.heads {
-                *x = if mode == Keep::Pads {
-                    Head {
-                        skin: x.skin,
-                        body: x.body,
-                        ..Head::default()
-                    }
-                } else {
-                    Head::default()
-                };
+        let preserve = matches!(
+            mode,
+            Keep::Whole | Keep::NoPathHeat | Keep::Motion | Keep::NoEnds
+        );
+        for (i, x) in s.heads.iter_mut().enumerate() {
+            let retain = matches!(
+                mode,
+                Keep::Whole | Keep::NoPathHeat | Keep::Pads | Keep::Both
+            ) || (i == B
+                && matches!(mode, Keep::Local | Keep::Together | Keep::NoEnds));
+            if !retain {
+                x.skin = 0.;
+                x.body = 0.;
+            }
+            if !preserve {
+                *x = Head {
+                    skin: x.skin,
+                    body: x.body,
+                    ..Head::default()
+                }
             }
         }
         let h = w.h();
@@ -76,7 +89,7 @@ impl Chamber {
             }
             for x in &mut r.sections {
                 let heat = match mode {
-                    Keep::None | Keep::Pads | Keep::NoPathHeat => 0.,
+                    Keep::None | Keep::Pads | Keep::Local | Keep::Motion | Keep::NoPathHeat => 0.,
                     Keep::Mixed => mean,
                     Keep::Level => x.heat * (PER_ARM / (mean * length)),
                     Keep::Flat => PER_ARM / length,
@@ -96,6 +109,11 @@ impl Chamber {
         let old = self.total();
         let exported = match mode {
             Keep::Whole => 0.,
+            Keep::Motion => old.contact_heat + old.path_heat.iter().sum::<f64>(),
+            Keep::Both => old.mechanical,
+            Keep::Local => before - b.heat(),
+            Keep::Together => old.mechanical + old.contact_heat - b.heat(),
+            Keep::NoEnds => old.contact_heat - b.heat(),
             Keep::Level | Keep::Flat => before - 2. * PER_ARM,
             Keep::NoPathHeat => old.path_heat.iter().sum(),
             Keep::Pads => old.mechanical + old.path_heat.iter().sum::<f64>(),

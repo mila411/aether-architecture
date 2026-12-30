@@ -3,6 +3,7 @@
 //! counter-propagating components also interact inside each road.
 //! Positions, thermal energy and travelling motions are local.
 //! No initial signs, duration or reading are stored in the chamber.
+pub mod joint;
 pub mod lab;
 mod path;
 pub mod probe;
