@@ -44,6 +44,7 @@ members = [
     "research/aether-stylus",
     "research/aether-lamella",
     "research/aether-temper",
+    "research/aether-skein",
 ]
 exclude = ["prototype"]
 resolver = "2"
