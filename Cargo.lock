@@ -203,6 +203,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-temper"
+version = "0.1.0"
+dependencies = [
+ "aether-lamella",
+]
+
+[[package]]
 name = "aether-tether"
 version = "0.1.0"
 dependencies = [

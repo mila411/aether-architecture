@@ -1,0 +1,17 @@
+[package]
+name = "aether-temper"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "Three relaxing contacts, two finite lines and the cost of holding a mark"
+publish = false
+
+[dependencies]
+aether-lamella = { path = "../aether-lamella" }
+
+[[bin]]
+name = "temper"
+path = "src/main.rs"
+
+[lints]
+workspace = true
