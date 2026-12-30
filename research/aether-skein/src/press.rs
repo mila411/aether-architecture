@@ -1,0 +1,41 @@
+//! Choose the material before the first release. The read is the
+//! only subsequent operation. Nothing in the chamber labels its past.
+use crate::{
+    lab::{fibre, pair, Score},
+    Chamber, Result, B,
+};
+
+#[derive(Clone, Copy, Debug)]
+pub struct Press {
+    pub mass: f64,
+    pub faster: f64,
+    pub weaker: f64,
+    pub limit: f64,
+}
+impl Press {
+    pub fn write(
+        self,
+        q: usize,
+        law: &str,
+        ends: [i8; 2],
+        time: usize,
+    ) -> Result<(Chamber, Score)> {
+        let mut s = pair(ends[0], ends[1], 0, 0., "near")?;
+        let m = &mut s.materials[B];
+        m.mass = self.mass;
+        m.faster = self.faster;
+        m.weaker = self.weaker;
+        m.limit = self.limit;
+        let mut w = Chamber::new(s, q, [fibre(law)?; 2])?;
+        let mut score = Score::new(&w);
+        let rate = 64 * q;
+        for n in 1..=time.checked_mul(rate).ok_or("duration overflow")? {
+            let step = w.advance()?;
+            score.observe(n, &w, &step);
+            if n % rate == 0 {
+                score.checkpoint(n, &w)?
+            }
+        }
+        Ok((w, score))
+    }
+}

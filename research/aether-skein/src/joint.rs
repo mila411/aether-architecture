@@ -2,7 +2,8 @@
 //! A loaded receiver also spends work when it slides. Neither test
 //! modifies the state. A slide is part of the original contact law.
 use crate::{
-    lab::{fibre, pair, Score},
+    lab::Score,
+    press::Press,
     probe::{Cost, Keep},
     Chamber, Result, B,
 };
@@ -26,20 +27,13 @@ pub fn loaded(
     mass: f64,
     time: usize,
 ) -> Result<(Chamber, Score)> {
-    let mut start = pair(a, c, 0, 0., "near")?;
-    start.materials[B].mass = mass;
-    start.materials[B].limit = limit;
-    let mut w = Chamber::new(start, q, [fibre(law)?; 2])?;
-    let mut book = Score::new(&w);
-    let rate = 64 * q;
-    for n in 1..=time.checked_mul(rate).ok_or("duration overflow")? {
-        let step = w.advance()?;
-        book.observe(n, &w, &step);
-        if n % rate == 0 {
-            book.checkpoint(n, &w)?
-        }
+    Press {
+        mass,
+        limit,
+        faster: 15.,
+        weaker: 3.,
     }
-    Ok((w, book))
+    .write(q, law, [a, c], time)
 }
 pub struct Read {
     pub cost: Cost,
