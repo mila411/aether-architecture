@@ -331,11 +331,146 @@ fn compare(w: &Setup, x: &World, r: super::Row<'_>) {
     near(0.5 * inner(&s, &s), r.f("energy"));
     near(w.heat(x), r.f("bath"));
 }
+/// Replay the loaded pair from the 232 published initial pairs without
+/// sharing the projection algorithm. Then follow every conditional twin.
+fn double(w: &Setup, past: &World, energy: f64) {
+    let mut a = Vec::new();
+    let mut b = Vec::new();
+    visit("initial", |r| {
+        assert_eq!(r.u("site") * 2, a.len());
+        a.extend([r.f("s_written"), r.f("p_written")]);
+        b.extend([r.f("s_constructed"), r.f("p_constructed")]);
+    });
+    for z in [&a, &b] {
+        assert_eq!(z.len(), 2 * M);
+        assert!(z[..20].iter().all(|&x| x == 0.));
+        close(0.5 * inner(z, z), energy, 1e-10);
+    }
+    close(inner(&a, &b), 0., 1e-10);
+    for (u, v) in a.iter().zip(w.normalized(past)) {
+        close(*u, v, 1e-10);
+    }
+    let mut q = [w.world(&a), w.world(&b)];
+    for z in &mut q {
+        z.fit();
+    }
+    let mut first = [0; 4];
+    let mut word = Vec::new();
+    let sign = |u: f64| i32::from(u >= 1.) - i32::from(u <= -1.);
+    let mut count = 0;
+    visit("double", |r| {
+        let tick = r.u("tick");
+        count += 1;
+        for x in &mut q {
+            w.advance(x, tick);
+        }
+        let read = |x: &World| {
+            let [l, p] = x.stops.unwrap();
+            [
+                x.z[B][0],
+                8f64.sqrt() * x.z[B][1],
+                x.z[L][0],
+                x.z[L][1],
+                l[1].powi(2) * 0.5,
+                p[1].powi(2) * 0.5,
+            ]
+        };
+        let [old, new] = q.each_ref().map(read);
+        for (a, k) in old
+            .into_iter()
+            .zip(["hand", "p_b", "tip", "p_tip", "k_minus", "k_plus"])
+        {
+            close(r.f(k), a, 1e-10);
+        }
+        for (a, k) in new.into_iter().zip([
+            "other_hand",
+            "other_b",
+            "other_tip",
+            "other_p",
+            "other_minus",
+            "other_plus",
+        ]) {
+            close(r.f(k), a, 1e-10);
+        }
+        let gap = |i: usize| (old[i] - new[i]).abs();
+        let d = (0..4).map(gap).fold(0., f64::max);
+        let k = gap(4).max(gap(5));
+        close(r.f("difference"), d, 1e-10);
+        close(r.f("work"), k, 1e-10);
+        if tick <= 18 * 32 {
+            assert!(d < 1e-10 && k < 1e-10);
+        }
+        for (i, h) in [1e-9, 1e-6, 0.01].into_iter().enumerate() {
+            if first[i] == 0 && d > h {
+                first[i] = tick;
+            }
+        }
+        let marks = |a: [f64; 6]| [sign(a[0]), sign(a[2])];
+        if first[3] == 0 && marks(old) != marks(new) {
+            first[3] = tick;
+        }
+        if tick <= 320 && tick % 8 == 0 {
+            word.push(marks(old));
+        }
+    });
+    assert_eq!(count, 1409);
+    assert_eq!(word.len(), 41);
+    for x in q {
+        assert_eq!(x.first, [419, 500]);
+    }
+    assert_eq!(first, [715, 750, 816, 905]);
+    visit("precision", |r| {
+        assert!(r.f("error") < 1e-9 && r.yes("clear"));
+        if r.s("test") == "rebuilt" || r.s("test") == "fixed" && r.u("rate") == 32 {
+            assert!(r.f("err_18") < 1e-10 && r.f("work_18") < 1e-10);
+            assert!(r.u("fine") > 18 * r.u("rate"));
+        } else if matches!(r.s("test"), "fixed" | "swapped") {
+            assert!((0.0007..0.0011).contains(&r.f("err_18")));
+        }
+        if r.s("test") != "wide" {
+            assert_eq!(r.u("minus"), r.u("other_minus"));
+            assert_eq!(r.u("plus"), r.u("other_plus"));
+        }
+        if r.s("test") == "fixed" && r.u("rate") == 32 {
+            assert_eq!(["fine", "mid", "coarse", "sign"].map(|k| r.u(k)), first);
+        }
+    });
+    let mut seeds = std::collections::BTreeSet::new();
+    visit("matches", |r| {
+        if r.u("history_end") == 41 {
+            assert!(seeds.insert((r.s("ensemble").to_owned(), r.u("seed"))));
+        }
+    });
+    let n = seeds.len();
+    let mut hits = [0; 3];
+    visit("sequence", |r| {
+        let (key, seed) = (r.s("ensemble"), r.u("seed"));
+        assert!(seeds.remove(&(key.to_owned(), seed)));
+        let mut x = conditioned(w, key, seed as u64, energy);
+        x.fit();
+        for (i, &marks) in word.iter().enumerate() {
+            w.advance(&mut x, 8 * i);
+            assert_eq!(marks, [sign(x.z[B][0]), sign(x.z[L][0])]);
+        }
+        assert_eq!((r.u("prefix"), r.u("loaded_prefix")), (41, 41));
+        w.advance(&mut x, 4096);
+        assert_eq!(x.first, [r.i("hit_minus"), r.i("hit_plus")]);
+        for (b, key) in x.stops.unwrap().iter().zip(["k_minus", "k_plus"]) {
+            close(b[1].powi(2) / 2., r.f(key), 1e-10);
+        }
+        hits[x.first.iter().filter(|&&v| v >= 0).count()] += 1;
+    });
+    assert!(seeds.is_empty());
+    assert_eq!(hits, [142, 2, 0]);
+    println!("Double · {count} paired frames, first disagreements {first:?}, {n} conditional continuations {hits:?}");
+}
+
 pub fn check() {
     let w = Setup::new();
     let past = w.light(1., true);
     let e = w.heat(&past);
     near(e, 19.688329466566);
+    double(&w, &past, e);
     let mut matched = [
         ("written", past.clone()),
         ("Whole_longest", conditioned(&w, "Whole", 42, e)),
