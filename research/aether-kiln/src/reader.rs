@@ -11,4 +11,7 @@ pub const READER: Press = Press {
     weaker: 15.,
     limit: CAP,
 };
-pub const HIGH: Press = Press { limit: 100., ..READER };
+pub const HIGH: Press = Press {
+    limit: 100.,
+    ..READER
+};
