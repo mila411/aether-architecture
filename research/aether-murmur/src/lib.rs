@@ -6,6 +6,8 @@
 //! transverse speed times sqrt(mass)). The spring of a child belongs to
 //! that child. B is the only vertex with a spring to the fixed bench.
 pub mod lab;
+pub mod output;
+pub mod shell;
 
 use std::ops::Range;
 
@@ -81,6 +83,7 @@ struct Turn {
     axes: Vec<(usize, f64)>,
     sin: f64,
     minus_one: f64,
+    root_k: f64,
 }
 impl Turn {
     fn new(i: usize, vertices: &[Vertex], child: &[usize], dt: f64) -> Self {
@@ -98,6 +101,7 @@ impl Turn {
         Self {
             p: 2 * i + 1,
             axes,
+            root_k: norm,
             sin: angle.sin(),
             minus_one: -2. * (0.5 * angle).sin().powi(2),
         }

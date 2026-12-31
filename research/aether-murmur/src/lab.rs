@@ -84,6 +84,76 @@ impl Chamber {
     }
 }
 
+/// A sum of exchanges computed during the local turns. A positive
+/// entry is work done by the branch on the visible apparatus.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Flow {
+    pub out: [f64; N],
+    pub to_load: f64,
+    pub gross_out: f64,
+    pub gross_in: f64,
+}
+
+impl Chamber {
+    /// Observe only the bonds actually shared with the visible masses.
+    pub fn metered_step(&self, x: &mut State, flow: &mut Flow) {
+        assert_eq!(x.0.len(), self.size);
+        let z = &mut x.0;
+        for pass in [&self.half, &self.whole, &self.half] {
+            for turn in pass {
+                let vertex = turn.p / 2;
+                if vertex >= N {
+                    turn.apply(z, 1.);
+                    continue;
+                }
+                let link = self.bank(vertex);
+                let before = z.get(link.start).copied().unwrap_or(0.);
+                let loaded = vertex == B && self.material.load.is_some();
+                let old = if loaded { z[TIP] } else { 0. };
+                turn.apply(z, 1.);
+                if !link.is_empty() {
+                    let after = z[link.start];
+                    let work = 0.5 * (before - after) * (before + after);
+                    flow.out[vertex] += work;
+                    flow.gross_out += work.max(0.);
+                    flow.gross_in += (-work).max(0.);
+                }
+                if loaded {
+                    flow.to_load += 0.5 * (z[TIP] - old) * (z[TIP] + old);
+                }
+            }
+        }
+    }
+
+    /// Reverse the sign of whole thermal columns. This preserves every
+    /// local modal energy and every internal product of force and speed.
+    pub fn flip(&self, x: &mut State, mask: usize) {
+        for i in 0..N {
+            if mask & (1 << i) != 0 {
+                for v in &mut x.0[self.bank(i)] {
+                    *v = -*v;
+                }
+            }
+        }
+    }
+
+    /// Instantaneous power delivered farther into the branch, summed over
+    /// its interior cuts. Zero on single-mass branches.
+    pub fn current(&self, x: &State, i: usize) -> f64 {
+        let m = self.material;
+        let ratio = (m.branch_stiffness / m.branch_mass).sqrt();
+        let z = &x.0[self.bank(i)];
+        z.windows(3).step_by(2).map(|a| -ratio * a[1] * a[2]).sum()
+    }
+
+    pub fn single(&self, at: usize, e: f64) -> State {
+        assert!(at == A || at == C);
+        let mut x = self.unit(2 * at + 1);
+        scale(&mut x.0, e);
+        x
+    }
+}
+
 /// Energy paid on each side of a cut. Each branch meets the visible
 /// apparatus in exactly one place.
 #[derive(Clone, Copy, Debug)]
