@@ -127,6 +127,22 @@ impl Ports {
     pub fn h(&self) -> f64 {
         self.h
     }
+    /// Boundary for a medium that conducts heat between ports. Each
+    /// pair contains skin and backing energy. The caller pays the change.
+    /// As after local heating, the next solve uses the new force limit.
+    pub fn set_thermal_energy(&mut self, heat: [[f64; 2]; 3]) -> Result<()> {
+        if !heat
+            .iter()
+            .all(|&[skin, body]| skin >= 0. && body >= 0. && (skin + body).is_finite())
+        {
+            return Err("invalid head heat");
+        }
+        for (x, [skin, body]) in self.heads.iter_mut().zip(heat) {
+            x.skin = skin;
+            x.body = body;
+        }
+        Ok(())
+    }
     /// Same arrest as the original full chamber control.
     pub fn arrest_a(&mut self) {
         self.materials[A].rate = 0.;
