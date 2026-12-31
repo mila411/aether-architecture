@@ -212,3 +212,52 @@ fn an_equalised_pair_cannot_be_revived_by_a_common_input() {
         }
     }
 }
+
+#[test]
+fn velocity_blind_inputs_do_not_sneak_in_matched_work() {
+    let mut w = empty();
+    let snapshot = w.clone();
+    assert!(w.kick(f64::INFINITY).is_err());
+    assert!(w.impact(f64::NAN).is_err());
+    assert!(w.same_state(&snapshot));
+    let start = w.kick(-2.).unwrap();
+    close(start.impulse, 16.);
+    let mut push = w.clone();
+    let p = push.kick(1.).unwrap();
+    close(p.impulse, -12.);
+    close(p.after, 4.);
+    let r = w.impact(1.).unwrap();
+    close(r.impulse, 4.);
+    close(r.exported, 16.);
+    close(r.after, 4.);
+    close(w.chamber().heads()[B].v, 1.);
+    close(push.chamber().heads()[B].v, -1.);
+    assert!(!push.same_state(&w));
+}
+#[test]
+fn relation_requires_the_primer_but_does_not_require_velocity_feedback() {
+    use aether_kiln::reader::{DOSE, READER};
+    let u = (DOSE / 4.).sqrt();
+    for c in [-1, 1] {
+        let mut source = Kiln::new(2, [-1, c], READER, Transport::default()).unwrap();
+        source.wait(64).unwrap();
+        for mode in 0..3 {
+            let prompt = |k: &mut Kiln| match mode {
+                0 => k.push(DOSE, 1),
+                1 => k.kick(u),
+                _ => k.impact(u),
+            };
+            let mut fresh = source.clone();
+            let mut twice = source.clone();
+            fresh.wait(64).unwrap();
+            prompt(&mut fresh).unwrap();
+            assert!(!fresh.wait(8).unwrap().slid());
+            prompt(&mut twice).unwrap();
+            let first = twice.wait(64).unwrap();
+            assert!(!first.slid() && first.end.radius < 1.);
+            prompt(&mut twice).unwrap();
+            let repeat = twice.wait(8).unwrap();
+            assert_eq!(repeat.slid(), c == 1);
+        }
+    }
+}

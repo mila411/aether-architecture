@@ -136,6 +136,44 @@ impl Kiln {
             && a.heads() == b.heads()
             && a.sections() == b.sections()
     }
+    /// A prescribed velocity increment. Its value can be chosen without
+    /// knowing the old speed. Work may be negative on a moving contact.
+    pub fn kick(&mut self, increment: f64) -> Result<Cost> {
+        if !increment.is_finite() {
+            return Err("invalid velocity increment");
+        }
+        let (next, cost) = self.inner.probe(Keep::Whole, increment)?;
+        self.inner = next;
+        Ok(cost)
+    }
+
+    /// Ideal boundary collision of two pairs with equal reduced masses.
+    /// The incoming pair supplies its speed and departs with the old B
+    /// speed. Charge the two kinetic energies on opposite sides of the cut.
+    pub fn impact(&mut self, incoming: f64) -> Result<Cost> {
+        if !incoming.is_finite() {
+            return Err("invalid incident speed");
+        }
+        let m = self.inner.materials()[B].mass;
+        let v = self.inner.heads()[B].v;
+        let impulse = 0.5 * m * incoming * incoming;
+        let exported = 0.5 * m * v * v;
+        let (next, net) = self.inner.probe(Keep::Whole, incoming - v)?;
+        let residual = net.after + exported - impulse - net.before;
+        if !residual.is_finite()
+            || residual.abs() > 1e-10 * (1. + impulse + net.before)
+            || (next.heads()[B].v - incoming).abs() > 1e-12 * (1. + incoming.abs())
+        {
+            return Err("unrepresentable impact");
+        }
+        self.inner = next;
+        Ok(Cost {
+            exported,
+            impulse,
+            ..net
+        })
+    }
+
     /// Matched kinetic dose at B. The sign sets the final direction.
     pub fn push(&mut self, work: f64, sign: i8) -> Result<Cost> {
         let b = self.inner.heads()[B];
