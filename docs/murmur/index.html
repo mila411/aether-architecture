@@ -29095,6 +29095,7 @@ function twins(){
     const film=n=>row('episodes',n).filter(r=>r.time<=end);
     const a=film('written'), b=film(kind+'_longest');
     const n=prefix(a,b), hits=D.matches.filter(r=>r.ensemble===kind&&r.history_end===41).length;
+    const finer={Whole:[7.8125,3,3,2],Seated:[7.875,24,6,3],Bath:[7.96875,23,5,3]}[kind];
     const chance=D.chances.find(r=>r.ensemble===kind);
     const points=a.map((x,i)=>({...x,otherH:b[i].hand,otherT:b[i].tip}));
     const plot=chart(points,[['hand',teal],['tip',teal,'5 4'],['otherH',rust],['otherT',rust,'5 4']],end===10?1.6:2.4,[-1,1],undefined,'Four spring traces');
@@ -29136,6 +29137,7 @@ function twins(){
     side(big((n<0?a.length:n)+' / '+a.length,'consecutive pairs of identical marks from the start, at unit resolution.')+
       more(fine?'The amplitudes differ':'A spring has no label',fine?'The actual displacements distinguish these two preparations. The coarse signs discarded that information.':'A single mark puts a spring in a range. Even a sequence can belong to more than one past.')+
       (shown?more('How rare?',start[kind]+' The chance of two positive marks at 10 is about '+sci(chance.both)+'. Among 512 draws conditioned on that event, '+hits+' matched the entire first 41 pairs.'):more('An arranged comparison','These examples were chosen for a shared ending. Use <a href="#odds">Odds</a> for a count that includes uneventful chambers.'))+
+      (shown?more('Between the samples','Read this pair on every tick and the signs first differ at '+finer[0]+'. Across the same selected population, '+[hits,...finer.slice(1)].join(' → ')+' agree through 10 when reading every 8, 4, 2 and 1 ticks. The clock of the apparatus stays fixed. See EQUILIBRIUM.md.'):'')+
       '<a href="#return">Follow the energy →</a>');
   }
   el('show').onclick=()=>{shown=!shown;el('show').textContent=shown?'Conceal origins':'Reveal origins';el('show').setAttribute('aria-pressed',shown);draw();};

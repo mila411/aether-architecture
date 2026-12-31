@@ -58,7 +58,7 @@ Peaks cover the next 128 units. The A reversal preserves **every** internal pair
 
 Each entry counts trials over 513 samples through 128. A return requires the original sign. Among the 915 initially quiet equilibrium loads, 18 later made a mark. Some of the 700 were already marked at release.
 
-The 41-reading example is a **different experiment**. Select equilibrium states with both springs above the positive threshold at time 10, a joint event with probability about $6.59\times10^{-8}$. Of 512 such states, 11 also match the previous forty pairs of signs. More precise values already distinguish the first example. Its next pair of signs differs at 10.25. [What the selection costs](EQUILIBRIUM.md) · [Change the test](index.html#odds)
+The 41-reading example is a **different experiment**. Select equilibrium states with both springs above the positive threshold at time 10, a joint event with probability about $6.59\times10^{-8}$. Of 512 such states, 11 also match the previous forty pairs of signs. More precise values already distinguish the first example. Its next pair of signs differs at 10.25. When we [read every tick](EQUILIBRIUM.md#read-between-the-marks), this example fails earlier but two others agree for all 321 pairs through time 10. [What the selection costs](EQUILIBRIUM.md) · [Change the test](index.html#odds)
 
 ## Can the memory do something?
 

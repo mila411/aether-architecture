@@ -43,6 +43,24 @@ The second column is numerical quadrature of the two-cap event below. The third 
 
 The closest approach to either threshold in these four 41-pair films is greater than 0.006. Since each free response row has norm one, perturbations of norm below 0.006 preserve every sign in these examples. Their neighbourhoods on the respective spheres have positive measure. This is a finite-resolution ambiguity. At 10 the first Whole match has extensions 1.015772 and 1.050394, while the writing has 1.096481 and 1.017394. A more precise measurement can reject this example. A later mark can too.
 
+## Read between the marks
+
+Can a faster observer reject **these same** matches? Keep every initial state and all the updates. Change only the interval at which the laboratory looks. The [short Rust example](../../research/aether-murmur/examples/murmur_twins.rs) makes the conditional draws again, screens them at eight-tick intervals and follows the survivors forward. Through time 10 we obtain
+
+| Population, 512 conditioned draws each | Every 8 ticks, 41 pairs | Every 4, 81 pairs | Every 2, 161 pairs | Every tick, 321 pairs |
+|---|---:|---:|---:|---:|
+| Whole | 11 | 3 | 3 | 2 |
+| Seated | 64 | 24 | 6 | 3 |
+| Bath | 69 | 23 | 5 | 3 |
+
+The illustrated Whole seed 42 disagrees as early as 7.8125 when read on every tick. **Two other Whole draws survive every tick.** For seed 179 the first different pair comes at tick 333, time 10.40625. For seed 279 it comes at tick 331, time 10.34375. Through 10 the smaller distance to either threshold across both films is at least 0.0000679. Thus the agreement tolerates a nonzero change of the initial conditions even at this finer sampling. It is still an agreement of three-valued marks.
+
+The surviving Seated seeds and first unequal ticks are 79 at 326, 331 at 325 and 503 at 327. For Bath they are 13 at 324, 69 at 333 and 382 at 333. All eight retained their agreement when the [independent implementation](../../tools/murmur/replay.rs) fitted moving receivers from release and checked every tick. None of the eight touched a receiver through 128. These observations concern the **same** 144 [matching trajectories](sequence.csv). They add no independent draws to the sample.
+
+~~~sh
+cargo run --release --offline --locked -p aether-murmur -j 1 --example murmur_twins
+~~~
+
 ## How often could a blank write that whole word?
 
 In the free Whole ensemble, let $W$ be that particular sequence of 41 sign pairs starting at a specified sample. Let $J$ be its last pair, $++$. Since every $W$ ends in $J$,

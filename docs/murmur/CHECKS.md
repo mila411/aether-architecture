@@ -22,7 +22,7 @@ rustc --edition=2021 -O -D warnings tools/murmur_room.rs -o "$out/room"
 - [The checker](../../tools/check_murmur.rs) verifies exact lengths and FNV-1a fingerprints of all 25 archived tables including order and line endings. These detect drift. They give no independent argument for the observations.
 - [The accounts](../../tools/murmur/audit.rs) recompute the two directions of transfer, the full energy budget, the sign classes and the frequency sums. They compare the two transfers with [Kiln's original rows](../kiln/prior.csv), follow every reset and sum individual contributions to a reading.
 - [The probability check](../../tools/murmur/probability.rs) integrates a marginal density and independently sums angular sectors. It checks all 41 sign pairs, both selected populations and the ordinary counts.
-- [The second apparatus](../../tools/murmur/replay.rs) uses physical elongations and speeds, reverses the order within a colour and iterates on the force instead of bisecting the displacement. It reconstructs 1,220 readings from the written and selected preparations, checks 2,692 frames of loaded motion and runs all three ordinary contact candidates. It also checks all 144 matching continuations and replays the 1,409 frames of the [constructed pair](DOUBLE.md) from [published initial values](initial.csv). Its first disagreements must land at ticks 715, 750, 816 and 905. No Murmur crate is linked.
+- [The second apparatus](../../tools/murmur/replay.rs) uses physical elongations and speeds, reverses the order within a colour and iterates on the force instead of bisecting the displacement. It reconstructs 1,220 readings from the written and selected preparations, checks 2,692 frames of loaded motion and runs all three ordinary contact candidates. It also checks all 144 matching continuations at four sampling intervals and replays the 1,409 frames of the [constructed pair](DOUBLE.md) from [published initial values](initial.csv). Its first disagreements must land at ticks 715, 750, 816 and 905. No Murmur crate is linked.
 - [The integer calculation](../../tools/murmur/forever.rs) reads no CSV or simulation code. With overflow checks enabled it gives upper bounds of 1.461832 and 0.665467 on the silent classes and finite lower bounds of 1.572757 and 1.863290 on the other two. [Scope and error budget](BOUND.md)
 - [The room builder](../../tools/murmur_room.rs) checks 28,810 displayed records from 21 tables. With `--write` it replaces just the data between the two script markers. Its ordinary invocation is read-only.
 
@@ -41,7 +41,10 @@ m="${CARGO_TARGET_DIR:-target}/release/murmur"
 "$m" blank whole 6699
 "$m" blank bath 12748
 "$m" odds
+cargo run --release --offline --locked -p aether-murmur -j 1 --example murmur_twins
 ~~~
+
+[The twins example](EQUILIBRIUM.md#read-between-the-marks) regenerates the conditional matches without reading the tables. It changes the observation interval while keeping the calculation step fixed. It writes only to the terminal.
 
 The CLI's `blank` accepts **ordinary** seeds. A `_longest` or `_selected` seed belongs to a different conditional law. Use the `shell` or `catches` generator below for those. The `double` generator builds the arranged counterpart independently of either set of seeds.
 

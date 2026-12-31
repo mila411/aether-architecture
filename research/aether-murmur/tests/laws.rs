@@ -190,3 +190,43 @@ fn no_contact_means_no_backaction() {
     .unwrap();
     assert!(Machine::new(&bare, bare.blank(), Hardware::default()).is_err());
 }
+
+#[test]
+fn the_hand_and_load_restart_with_only_the_interior_moving() {
+    let w = apparatus();
+    let mut old = w.pair(1, 1);
+    w.run(&mut old, 32 * w.rate());
+    let cost = w.rest(&mut old);
+    assert!((cost - 0.311670533434).abs() < 1e-10);
+    assert_eq!(w.ledger(&old).visible(), 0.);
+    let mut changed = old.clone();
+    w.flip(&mut changed, 1 << A);
+    assert_eq!(w.ledger(&old).banks, w.ledger(&changed).banks);
+    let [hand, load] = w.watch(&mut old, 10 * w.rate());
+    assert_eq!(hand.first, Some((256, 1)));
+    assert_eq!(load.first, Some((320, 1)));
+    assert!((w.ledger(&old).visible() - 3.266948).abs() < 1e-6);
+    let after_flip = w.watch(&mut changed, 10 * w.rate());
+    assert!(after_flip.iter().all(|m| m.first.is_none()));
+}
+
+#[test]
+fn an_unwritten_branch_can_send_a_receiver_beyond_reach() {
+    let w = apparatus();
+    let start = w.sample(Blank::Bath, 12748, 19.688329466566);
+    let e = start.energy();
+    assert_eq!(w.ledger(&start).visible(), 0.);
+    let mut copy = Machine::new(&w, start, Hardware::default()).unwrap();
+    for tick in 1..=128 * w.rate() {
+        let [minus, plus] = copy.step();
+        assert_eq!(plus, 0.);
+        if tick < 906 {
+            assert_eq!(minus, 0.);
+        } else if tick == 906 {
+            assert!(minus > 0.);
+        }
+    }
+    assert_eq!(copy.clear(), [true, false]);
+    assert!((copy.travel()[0] - 0.004580069435).abs() < 1e-11);
+    assert!((copy.energy() - e).abs() < 1e-10);
+}

@@ -60,7 +60,9 @@ In the cleared chamber at the standard setting we could go further. Reverse any 
 
 ## Before it can tell
 
-A longer record helps. A [specially sampled equilibrium state](../murmur/EQUILIBRIUM.md) gave the same 41 pairs of signs as a writing. A forty-second pair separated them. We followed 144 matching preparations from three populations. Under load, none of them moved both receivers. The two-body test had rejected every one of these imitations.
+A longer record helps. A [specially sampled equilibrium state](../murmur/EQUILIBRIUM.md) gave the same 41 pairs of signs as a writing. A forty-second pair separated them. A faster observer could separate the same two worlds sooner. Two other draws withstood [all 321 observations](../murmur/EQUILIBRIUM.md#read-between-the-marks) through time 10.
+
+We followed 144 matching preparations from three populations. Under load, none of them moved both receivers. The two-body test had rejected every one of these imitations.
 
 Then we [built one more](../murmur/DOUBLE.md). Its internal motion is orthogonal to the writing within numerical precision. We had to know the writing to do this. The two motions put almost the same energy into both receivers, at the same contact ticks. The largest difference across four local coordinates stays below a billionth until after both payments. At 28.28125 even a coarse hand distinguishes the two trajectories.
 

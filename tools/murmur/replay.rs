@@ -409,12 +409,13 @@ fn double(w: &Setup, past: &World, energy: f64) {
         if first[3] == 0 && marks(old) != marks(new) {
             first[3] = tick;
         }
-        if tick <= 320 && tick % 8 == 0 {
+        if tick <= 384 {
+            assert_eq!(tick, word.len());
             word.push(marks(old));
         }
     });
     assert_eq!(count, 1409);
-    assert_eq!(word.len(), 41);
+    assert_eq!(word.len(), 385);
     for x in q {
         assert_eq!(x.first, [419, 500]);
     }
@@ -443,14 +444,36 @@ fn double(w: &Setup, past: &World, energy: f64) {
     });
     let n = seeds.len();
     let mut hits = [0; 3];
+    let mut counts = [[0_usize; 4]; 3];
+    let mut dense = Vec::new();
     visit("sequence", |r| {
         let (key, seed) = (r.s("ensemble"), r.u("seed"));
         assert!(seeds.remove(&(key.to_owned(), seed)));
         let mut x = conditioned(w, key, seed as u64, energy);
         x.fit();
-        for (i, &marks) in word.iter().enumerate() {
-            w.advance(&mut x, 8 * i);
-            assert_eq!(marks, [sign(x.z[B][0]), sign(x.z[L][0])]);
+        // Check the same 144 samples on four nested grids with both
+        // receivers installed. The original grid observes every eighth tick.
+        let population = ["Whole", "Seated", "Bath"]
+            .iter()
+            .position(|&p| p == key)
+            .unwrap();
+        let mut first = [usize::MAX; 4];
+        for (tick, &marks) in word.iter().enumerate() {
+            w.advance(&mut x, tick);
+            if marks != [sign(x.z[B][0]), sign(x.z[L][0])] {
+                for (slot, stride) in first.iter_mut().zip([8, 4, 2, 1]) {
+                    if tick % stride == 0 {
+                        *slot = (*slot).min(tick);
+                    }
+                }
+            }
+        }
+        assert!(first[0] > 320);
+        for (n, date) in counts[population].iter_mut().zip(first) {
+            *n += usize::from(date > 320);
+        }
+        if first[3] > 320 {
+            dense.push((population, seed, first[3]));
         }
         assert_eq!((r.u("prefix"), r.u("loaded_prefix")), (41, 41));
         w.advance(&mut x, 4096);
@@ -462,6 +485,22 @@ fn double(w: &Setup, past: &World, energy: f64) {
     });
     assert!(seeds.is_empty());
     assert_eq!(hits, [142, 2, 0]);
+    assert_eq!(counts, [[11, 3, 3, 2], [64, 24, 6, 3], [69, 23, 5, 3]]);
+    dense.sort_unstable();
+    assert_eq!(
+        dense,
+        [
+            (0, 179, 333),
+            (0, 279, 331),
+            (1, 79, 326),
+            (1, 331, 325),
+            (1, 503, 327),
+            (2, 13, 324),
+            (2, 69, 333),
+            (2, 382, 333)
+        ]
+    );
+    println!("Same time step · matched through 10 at 41, 81, 161 and 321 readings {counts:?}");
     println!("Double · {count} paired frames, first disagreements {first:?}, {n} conditional continuations {hits:?}");
 }
 
