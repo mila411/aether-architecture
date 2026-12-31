@@ -43,6 +43,18 @@ The second column is numerical quadrature of the two-cap event below. The third 
 
 The closest approach to either threshold in these four 41-pair films is greater than 0.006. Since each free response row has norm one, perturbations of norm below 0.006 preserve every sign in these examples. Their neighbourhoods on the respective spheres have positive measure. This is a finite-resolution ambiguity. At 10 the first Whole match has extensions 1.015772 and 1.050394, while the writing has 1.096481 and 1.017394. A more precise measurement can reject this example. A later mark can too.
 
+## How often could a blank write that whole word?
+
+In the free Whole ensemble, let $W$ be that particular sequence of 41 sign pairs starting at a specified sample. Let $J$ be its last pair, $++$. Since every $W$ ends in $J$,
+
+$$
+\Pr(W)=\Pr(J)\Pr(W\mid J).
+$$
+
+The integral gives $\Pr(J)=6.59265\times 10^{-8}$. Multiplying by the conditional fraction $11/512$ estimates $\Pr(W)$ at **$1.42\times10^{-9}$ per specified start**. The nominal sampling error of that estimate is about $4.22\times10^{-10}$ (one standard error using $p_J\sqrt{f(1-f)/512}$ for $f=11/512$ under independent draws). There were only eleven matches. This is a conditional Monte Carlo estimate, with no direct observation of that frequency in the ordinary trials. The chance that a particular past occurred given a record would also require a law for how histories are prepared.
+
+Now remove the appointment. Over 513 samples there are 473 possible starts. Stationarity gives the same word probability at each. Even without the conditional experiment, the chance of **any** match in this window is at most $473\Pr(J)$, about $3.12\times10^{-5}$ by numerical integration. This conservative bound counts every qualifying last pair, regardless of what came before. There is no assumption that the windows are independent. Seated and Bath do not remain in their initial distributions, so this multiplication is specific to Whole. Searching the records is an operation of the bench.
+
 ## An ordinary wait
 
 In a separate run take seeds 0 through 16,383 with **no selection**. Each trial has 513 dates over $[0,128]$. Count preparations with at least one mark of either sign. For a second mark require quiet energy at most 0.005 on that pair in between and a return of its first sign.

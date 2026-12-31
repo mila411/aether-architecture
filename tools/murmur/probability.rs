@@ -84,16 +84,23 @@ fn words() {
             let frames = rows.entry(r.s("case").to_string()).or_insert_with(Vec::new);
             assert_eq!(r.f("time") * 4., frames.len() as f64);
             frames.push(signs);
-            if let Some(name) = r.s("case").strip_suffix("_longest") {
-                assert!(values.iter().all(|v| (v.abs() - 1.).abs() > 0.001));
+            let label = r.s("case");
+            if label == "written" || label.ends_with("_longest") {
+                assert!(values.iter().all(|v| (v.abs() - 1.).abs() > 0.006));
+            }
+            if let Some(name) = label.strip_suffix("_longest") {
                 best.insert(name.to_string(), r.u("seed"));
             }
         }
     });
     let mut matches = BTreeMap::new();
+    let mut counts = BTreeMap::new();
     visit("matches", |r| {
         assert!(r.f("h_now") >= 1. && r.f("l_now") >= 1.);
         assert_eq!(r.s("kind"), "conditioned");
+        let count = counts.entry(r.s("ensemble").to_string()).or_insert(0);
+        assert_eq!(r.u("seed"), *count);
+        *count += 1;
         if r.i("history_end") == 41 {
             let rec = matches
                 .entry(r.s("ensemble").to_string())
@@ -103,10 +110,35 @@ fn words() {
         }
     });
     for (label, n) in [("Whole", 11), ("Seated", 64), ("Bath", 69)] {
+        assert_eq!(counts[label], 512);
         assert_eq!(matches[label], (best[label], n));
         assert_eq!(rows[&format!("{label}_longest")], rows["written"]);
     }
-    assert_eq!(rows["written"].len(), 41);
+    let word = &rows["written"];
+    assert_eq!(word.len(), 41);
+    for (j, pair) in word.iter().enumerate() {
+        assert_eq!(*pair, [i8::from(j >= 32), i8::from(j == 40)]);
+    }
+
+    // A whole-chamber word can only end in ++. Its last pair alone
+    // bounds every candidate start, even for overlapping windows.
+    let mut last = None;
+    visit("chances", |r| {
+        if r.s("ensemble") == "Whole" && r.f("time") == 10. {
+            assert!(last.replace(r.f("both")).is_none());
+        }
+    });
+    let joint = last.unwrap();
+    let n = counts["Whole"] as f64;
+    let fraction = matches["Whole"].1 as f64 / n;
+    let starts = 513 - word.len() + 1;
+    close(joint * fraction, 1.41639e-9, 1e-14);
+    close(
+        joint * (fraction * (1. - fraction) / n).sqrt(),
+        4.22445e-10,
+        1e-15,
+    );
+    close(joint * starts as f64, 3.11832e-5, 1e-10);
 }
 fn strokes() {
     let mut results = BTreeMap::new();
