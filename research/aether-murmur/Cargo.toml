@@ -1,0 +1,17 @@
+[package]
+name = "aether-murmur"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "A closed elastic chamber, a hand driven by heat and a doubtful memory"
+publish = false
+
+[[bin]]
+name = "murmur"
+path = "src/main.rs"
+
+[dev-dependencies]
+aether-kiln = { path = "../aether-kiln" }
+
+[lints]
+workspace = true
