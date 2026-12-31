@@ -6,7 +6,24 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-six research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-seven research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 45 · What woke the hand?
+
+[Murmur](../docs/notes/ETHER_MURMUR.md) replaces 222 units of thermal capacity with 222 internal springs and masses. Wait with no new light. Then clear every visible motion at age 32, reverse the first interior column, or try an unwritten chamber that moved an output on its own.
+
+~~~sh
+cargo build --release --offline --locked -j 1 -p aether-murmur
+m="${CARGO_TARGET_DIR:-target}/release/murmur"
+"$m" write like 0
+"$m" write like 32
+"$m" write like 32 1
+"$m" blank bath 12748
+"$m" odds
+cargo run --release --offline --locked -j 1 -p aether-murmur --example murmur_twins
+~~~
+
+[Exchange](../docs/murmur/MODEL.md) · [Equilibrium](../docs/murmur/EQUILIBRIUM.md) · [Departure](../docs/murmur/OPERATION.md) · [Contact or eternal silence](../docs/murmur/BOUND.md) · [One state, both tests](../docs/murmur/DOUBLE.md) · [Reproduce](../docs/murmur/CHECKS.md)
 
 ## Construction 44 · What can a question write?
 

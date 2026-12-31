@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The forty-six library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The forty-seven library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -75,6 +75,7 @@ The forty-six library crates and their experiments form a family of models. The 
 | [Temper](research/aether-temper/src/lib.rs) | Three moving pairs, two finite lines, creep, shear strain and retained skin and body heat | Charged preparation, fixed lengths, orientation, common time step and laboratory bands | Can a loss restore another mark and can its owner tell whether the mark will last? |
 | [Skein](research/aether-skein/src/lib.rs) | Shared contacts, two-way relaxation, local temperatures and normalized delay states | Fixed material sections, thermal isolation, external preparation and time of probing |
 | [Kiln](research/aether-kiln/src/lib.rs) | Two heat populations per section, three finite skins and backings, Skein motion | External probe times and a thermal boundary | Can reading revive a distinction at equilibrium? |
+| [Murmur](research/aether-murmur/src/lib.rs) | Motion on 232 elastic pairs and two free output masses | Geometry, a bench, a time grid, initial phases and cold receivers | Can a hand distinguish a return from an equilibrium fluctuation? |
 
 ## Build a system from a consequence
 
@@ -208,6 +209,10 @@ The [press](research/aether-skein/src/press.rs) uses an actual slide. [Thermal c
 
 The [comparison](docs/kiln/READER.md) uses a contact that pays for sliding. [A second implementation](tools/kiln/replay.rs) evolves directional temperatures directly and solves mechanical force balance by bisection. It also propagates the small difference between two thermal fields by itself. This separates the first possible arrival from a difference that can be resolved after rounding.
 
+[Murmur](docs/notes/ETHER_MURMUR.md) keeps the two arms and the thermal capacity count. [The handover](research/aether-murmur/examples/murmur_lift.rs) demonstrates why the last Kiln readings leave some choices open. A new [elastic tree](research/aether-murmur/src/lib.rs) stores a stretch and a speed per mass. The hidden and visible parts exchange energy on the same bonds. A [meter](research/aether-murmur/src/lab.rs) measures each boundary transfer in both directions. The free step is orthogonal. A uniform fixed-energy [distribution](research/aether-murmur/src/shell.rs) on the whole tree is stationary.
+
+[Two unilateral contacts](research/aether-murmur/src/output.rs) let the load accelerate a pair of initially cold masses. The [integer bound](tools/murmur/forever.rs) concerns which sign changes can ever engage them. The [second implementation](tools/murmur/replay.rs) works in physical coordinates. It follows the same [prepared pair](docs/murmur/DOUBLE.md) from the local record through both departures. None of these tests puts a clock, a projection or a provenance tag into the chamber.
+
 ## Follow one observation through the code
 
 In the [fusion laboratory](research/aether-sea/src/lab/fusion.rs) the writer displaces a distribution at two phase windows. The [field driver](research/aether-sea/src/lab/fusion/field.rs) advances the state. The shared strain and its rate are the only additional material state in the inertial law. The law has no count of observers, stimulus string, ancestry flag or scheduled reunion.
@@ -305,6 +310,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - [Temper](docs/temper/BALANCE.md) spends two marks to retain one relation. An empty arm can decide its permanence. The same heat can also make opposite pasts write a common sign.
 - [Skein](docs/skein/PRESS.md) consumes a distinction on the second read. The [same hand](docs/skein/OBSERVER.md) can hide two different contact offsets until the next sample.
 - [Kiln](docs/kiln/MEMORY.md) can restore a slide distinction. An equally warm blank can also slide. At [matched equilibrium](docs/kiln/LIMIT.md) all three preparations have the same future.
+- [Murmur](docs/murmur/EQUILIBRIUM.md) gives the same 41 pairs of local signs to a writing and a selected equilibrium blank. [Listening for both departures](docs/murmur/DOUBLE.md) separates every such blank in the sample. A deliberately prepared state passes both tests.
 
 ## Transport
 

@@ -142,6 +142,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **44 · [Kiln](ETHER_KILN.md)** conducts heat through the entire chamber. A paid question changes which past can act on a second question. Equal temperatures can hide moving heat. A fully equilibrated blank can also produce the same slide. [Replay](https://mila411.github.io/aether-architecture/kiln/#ask) · [Limit](../kiln/LIMIT.md) · [Check](../kiln/CHECKS.md)
 
+**45 · [Murmur](ETHER_MURMUR.md)** lets heat push a still hand. A chamber without writers can supply 41 pairs of familiar marks. In a second comparison both receivers take their energy before the first different sign. [Replay](https://mila411.github.io/aether-architecture/murmur/#twins) · [Bound](../murmur/BOUND.md) · [Check](../murmur/CHECKS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

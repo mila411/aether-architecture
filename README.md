@@ -16,6 +16,21 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## What woke the hand?
+
+**[Murmur · Construction 45](docs/murmur/README.md)** &nbsp;·&nbsp; [Read two chambers](https://mila411.github.io/aether-architecture/murmur/#twins) &nbsp;·&nbsp; [Reverse one branch](https://mila411.github.io/aether-architecture/murmur/#phase) &nbsp;·&nbsp; [Wait for a difference](https://mila411.github.io/aether-architecture/murmur/#double)
+
+One chamber saw two lights. Another was drawn from thermal equilibrium, selected for two positive readings at time 10. **For 41 observations their two springs give identical signs.** A forty-second pair separates them. [Read every tick](docs/murmur/EQUILIBRIUM.md#read-between-the-marks) and two other preparations agree for 321 pairs.
+
+Heat can now move a resting hand. Give the returning motion two masses to push. Both can leave without a second light. In a separate experiment we arranged a different interior that paid for both strokes at the same ticks. The first unequal sign came after the work.
+
+~~~sh
+cargo run --release --offline --locked -p aether-murmur -j 1 -- write like 32
+cargo run --release --offline --locked -p aether-murmur -j 1 -- blank bath 12748
+~~~
+
+[Field note](docs/notes/ETHER_MURMUR.md) · [How often can it happen?](docs/murmur/EQUILIBRIUM.md) · [A bound for every future tick](docs/murmur/BOUND.md) · [What we had to arrange](docs/murmur/DOUBLE.md) · [Reproduce](docs/murmur/CHECKS.md)
+
 ## Can a question bring back a memory?
 
 **[Kiln · Construction 44](docs/kiln/README.md)** &nbsp;·&nbsp; [Ask twice](https://mila411.github.io/aether-architecture/kiln/#ask) &nbsp;·&nbsp; [Level every temperature](https://mila411.github.io/aether-architecture/kiln/#flux) &nbsp;·&nbsp; [Watch a distant current arrive](https://mila411.github.io/aether-architecture/kiln/#front)
@@ -779,7 +794,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The fifty-three rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The fifty-four rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -836,6 +851,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Temper](docs/temper/README.md) | Let the loaded surface creep and keep its heat | A departing wave restores a mark elsewhere. The length of an empty arm can decide whether it stays. |
 | [Skein](docs/skein/README.md) | Let both arms relax and warm | One read separates two histories. The next can lose the distinction. |
 | [Kiln](docs/kiln/README.md) | Let heat cross the roads and their contacts | One paid read can enable a later distinction. Full equilibrium takes it away. |
+| [Murmur](docs/murmur/README.md) | Let thermal motion push the hand | A waiting load can mark again in the dark. An unwritten chamber can make the same marks. |
 
 ## Who decides when to shine?
 
@@ -926,6 +942,7 @@ cargo test --release --offline --locked -p aether-lamella -j 1 --all-targets -- 
 cargo test --release --offline --locked -p aether-temper -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-skein -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-kiln -j 1 --all-targets -- --test-threads=1
+cargo test --release --offline --locked -p aether-murmur -j 1 --all-targets -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -987,6 +1004,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-temper`](research/aether-temper/) | Sub-yield flow, finite thermal reservoirs and a comparison stored in the medium |
 | [`research/aether-skein`](research/aether-skein/) | Local creep, variable transit, thermal memory and a paid slide |
 | [`research/aether-kiln`](research/aether-kiln/) | Heat transport, equilibrium, an active read and its thermal cost |
+| [`research/aether-murmur`](research/aether-murmur/) | Thermal fluctuations, a return from rest and two moving receivers |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |
