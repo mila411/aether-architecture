@@ -3,6 +3,7 @@
 //! already used by the elastic waves. A skin exchanges heat with all
 //! adjoining roads at once. The experimenter lives in the lab module.
 pub mod lab;
+pub mod reader;
 mod thermal;
 pub use aether_skein::{
     lab::{fibre, pair},
