@@ -123,6 +123,13 @@ name = "aether-landfall"
 version = "0.1.0"
 
 [[package]]
+name = "aether-murmur"
+version = "0.1.0"
+dependencies = [
+ "aether-kiln",
+]
+
+[[package]]
 name = "aether-optics"
 version = "0.1.0"
 
