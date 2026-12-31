@@ -45,7 +45,7 @@ fn integrate(d: usize, a: f64, r: f64) -> f64 {
     value * h / 3.
 }
 
-/// Probability of |row.z| >= level on an isotropic d-sphere of
+/// Probability of |row.z| >= level on the sphere of
 /// radius sqrt(2e) in d even coordinates, after projection.
 pub fn tail(d: usize, e: f64, gain: f64, level: f64) -> f64 {
     assert!(d >= 4 && d % 2 == 0 && e >= 0. && gain >= 0. && level > 0.);
@@ -72,7 +72,7 @@ pub fn entries(d: usize, e: f64, level: f64, theta: f64) -> f64 {
 }
 
 impl Chamber {
-    /// Dot products of consecutive unit rows for the load extension.
+    /// Angles between successive unit rows for the load extension.
     /// Track all substeps that can touch a free output before it moves.
     pub fn tip_angles(&self) -> [f64; 3] {
         assert!(self.material.load.is_some());

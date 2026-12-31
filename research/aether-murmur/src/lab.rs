@@ -239,6 +239,10 @@ impl Draw {
         x ^= x >> 31;
         ((x >> 12) as f64 + 0.5) * (1. / (1_u64 << 51) as f64) - 1.
     }
+    /// A uniform from the open interval (0, 1) for conditional draws.
+    pub fn fraction(&mut self) -> f64 {
+        0.5 * (1. + self.uniform())
+    }
     pub fn normals(&mut self, z: &mut [f64]) {
         for part in z.chunks_mut(2) {
             loop {
