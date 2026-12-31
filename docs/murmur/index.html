@@ -26838,6 +26838,7 @@ intact_twice,twice,256,72,72,5700,-1,0.01061091,0,1.60945203
 cut_twice,twice,128,72,72,-1,-1,0,0,1.43543123
 intact_dark,dark,256,72,72,-1,-1,0,0,0
 cut_dark,dark,128,72,72,-1,-1,0,0,0
+depth0,like,256,0,0,261,172,0.83937911,0.17484042,2.83154289
 all,alone,256,0,0,471,383,0.01373969,0.01285542,1.76624553
 all,unlike,256,0,0,-1,-1,0,0,0
 right,like,256,72,0,269,186,0.1848388,0.00203512,2.10177307
@@ -29367,7 +29368,7 @@ function depth(){
   let depth=64;
   bind('mode source',()=>{
     const mode=el('mode').value,src=el('source').value;
-    const rows=D.output.filter(x=>(x.case===mode||mode==='all'&&x.case==='depth2304')&&x.source===src).sort((a,b)=>a.depth_c-b.depth_c);
+    const rows=D.output.filter(x=>(x.case===mode||mode==='all'&&['depth0','depth2304'].includes(x.case))&&x.source===src).sort((a,b)=>a.depth_c-b.depth_c);
     const max=256,W=small()?350:730,H=48+rows.length*25,L=53,R=W-14,X=t=>L+t/max*(R-L);
     const display=()=>{
       const r=rows[+el('idx').value];depth=r.depth_c;

@@ -55,7 +55,7 @@ fn embed() -> String {
                 "survey"=>num("energy")<20. && s("sensor")=="load",
                 "bounds"=>s("rate")=="32" && s("swapped")=="false" && num("energy")<20. && s("sensor")=="load" && num("dt")==0.25,
                 "flight"=>s("case").starts_with("intact_"),
-                "output"=>matches!(s("case"),"all"|"right"|"depth2304") || s("case").starts_with("intact_") || s("case").starts_with("cut_"),
+                "output"=>matches!(s("case"),"all"|"right"|"depth0"|"depth2304") || s("case").starts_with("intact_") || s("case").starts_with("cut_"),
                 _=>true,
             };
             if !keep {continue;}
