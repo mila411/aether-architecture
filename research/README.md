@@ -6,7 +6,22 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-five research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-six research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 44 · What can a question write?
+
+[Kiln](../docs/notes/ETHER_KILN.md) lets heat move through the roads and contacts. Try the old press, the new two-push reader and a world with identical temperatures but surviving currents.
+
+~~~sh
+cargo build --release --offline --locked -j 1 -p aether-kiln
+k="${CARGO_TARGET_DIR:-target}/release/kiln"
+"$k" skein
+"$k" ask 2 64
+"$k" ask 2 8 impact
+"$k" level 2
+~~~
+
+[Heat and motion](../docs/kiln/MODEL.md) · [Limit](../docs/kiln/LIMIT.md) · [Read twice](../docs/kiln/READER.md) · [Remote currents](../docs/kiln/FRONT.md) · [Reproduce](../docs/kiln/CHECKS.md)
 
 ## Construction 43 · What survives a relaxing path?
 

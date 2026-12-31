@@ -82,6 +82,25 @@ impl Chamber {
     pub fn sections(&self) -> [&[Section]; 2] {
         self.roads.each_ref().map(|a| a.sections.as_slice())
     }
+    /// Conductive boundary. Ports take energies, sections take energy
+    /// per reference length. Replace the entire thermal field together.
+    /// No mechanical state is reset. Accounting belongs to the caller.
+    pub fn set_thermal_energy(&mut self, heads: [[f64; 2]; 3], density: [&[f64]; 2]) -> Result<()> {
+        for (road, values) in self.roads.iter().zip(density) {
+            if values.len() != road.sections.len()
+                || !values.iter().all(|&t| t >= 0. && t.is_finite())
+            {
+                return Err("invalid road heat");
+            }
+        }
+        self.ports.set_thermal_energy(heads)?;
+        for (road, values) in self.roads.iter_mut().zip(density) {
+            for (section, &t) in road.sections.iter_mut().zip(values) {
+                section.heat = t;
+            }
+        }
+        Ok(())
+    }
     pub fn arrest_a(&self) -> Self {
         let mut copy = self.clone();
         copy.ports.arrest_a();

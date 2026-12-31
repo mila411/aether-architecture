@@ -1,0 +1,17 @@
+[package]
+name = "aether-kiln"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "Heat in motion, an equilibrium control and the work of reading a past"
+publish = false
+
+[dependencies]
+aether-skein = { path = "../aether-skein" }
+
+[[bin]]
+name = "kiln"
+path = "src/main.rs"
+
+[lints]
+workspace = true

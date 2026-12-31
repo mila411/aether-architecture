@@ -95,6 +95,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-kiln"
+version = "0.1.0"
+dependencies = [
+ "aether-skein",
+]
+
+[[package]]
 name = "aether-kindling"
 version = "0.1.0"
 
