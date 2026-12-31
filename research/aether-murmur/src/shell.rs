@@ -72,6 +72,21 @@ pub fn entries(d: usize, e: f64, level: f64, theta: f64) -> f64 {
 }
 
 impl Chamber {
+    /// The three free substep rows, pulled back to the start of a tick.
+    /// They bound the first possible interaction with an output mass.
+    pub fn tip_rows(&self) -> [State; 3] {
+        assert!(self.material.load.is_some());
+        let passes = [&self.half, &self.whole, &self.half];
+        std::array::from_fn(|i| {
+            let mut z = self.unit(TIP);
+            for pass in passes[..=i].iter().rev() {
+                for turn in pass.iter() {
+                    turn.apply(&mut z.0, -1.);
+                }
+            }
+            z
+        })
+    }
     /// Angles between successive unit rows for the load extension.
     /// Track all substeps that can touch a free output before it moves.
     pub fn tip_angles(&self) -> [f64; 3] {
