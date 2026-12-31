@@ -1,0 +1,56 @@
+# Kiln table guide
+
+[Stage](README.md) · [Build](CHECKS.md) · [One step](MODEL.md) · [View the runs](index.html#ask)
+
+The tables use decimal round-tripping values from Rust. Keys such as `a` and `c` are laboratory settings. There is no label in the field. All signs refer to relative coordinates. A measurement row can be a sample, a spatial bin or a complete interval. Rows across the archive overlap extensively.
+
+## Conventions
+
+* `q` is refinement. Each unit contains `64q` mechanical and thermal updates. Each section is `2/(64q)` wide. Each arm starts at A or C and ends at B. `a,c` set displacements to four times the sign and contact shear to its negative. Aligned means identical nonzero signs. Opposed means opposite nonzero signs.
+* A head stores skin and backing **energies** (capacities 8 and 64). Thermometer columns divide by these capacities. `motion` includes kinetic, elastic, travelling and internal delay energy. `heat` includes every head and section. `span` is maximum minus minimum of scalar temperatures, `bias` is maximum absolute directional bias, `rms` the weighted RMS deviation of the full thermal state from its own mean. `radius` bounds both hand and offset magnitudes at all three contacts without another push. `future` bounds the cold force cap that could still be reached at B. See [Limit](LIMIT.md).
+* `dry` is work due to a dry slide at B summed by the bench. `first` and step fields count from 1 within the measurement interval. Zero means no event in that interval. `peak` is the maximum absolute contact force multiplied by the cold cap divided by the instantaneous cap. At a slide that quantity is clipped to the cold cap. For a threshold experiment use the high-cap copy until first slip. `hand` and `offset` report peak absolute B readings after each update in an interval. `error` records the largest indicated absolute budget discrepancy, in energy units.
+* `closed` connects the heat network and returns the numerical defect. `export` sends the defect out of the chamber. `vent` returns the defect but loses heat through backings with conductance 1/2. `pinned` reproduces Skein with no section-to-section or section-to-head heat exchange and exports the defect. Section energy capacity per length is one. The normal stream fraction is 1/2 with scattering rate one.
+* `press` in the baseline is Mild or Strong. The later studies use the [chosen reader](READER.md). A probe sign sets the final velocity direction. `W` is the earlier kinetic dose, `D = W/8` the selected dose. The full experimenter can measure energy and provide a push. The raw rows never drive a later update.
+
+## Baseline and ageing · `kiln_bench`
+
+[Reads](reads.csv) and [Books](books.csv) join one to one on `boundary,q,press,a,c,sign,phase`. The first two rows per group (`write` then `wait`) run freely from 0 to 64 and 64 to 128. `first` and `repeat` form a separate branch at 64, probing at 64 and 128. `late` probes the waited copy at 128. Every interval spans 64. Initial state fields **include** the push, when present. `work` is its net cost. `m0,h0,m1,h1` give initial and terminal motion and heat. Other 0/1 suffixes denote the same boundaries. `t` is B skin temperature. Generated physical heat, integration defect, amount returned and amount vented are all increments over that interval.
+
+Books uses suffixes `a,b,c` for the three contacts. `s0,s1` and `b0,b1` are skin and backing energies, `p0,p1` path totals keyed by the outer end. Without a number, `s,d,p` are the heat generated on skin, in backing drag and on paths. `g` is signed transfer from skin to backing. `aa,ab,cc,cb` are signed transfers **into** the named second contact from the first letter's arm. `r,v` are backing returns of the defect and energy vented.
+
+[Age](age.csv) follows the two unforced Strong histories from launch. `time` is absolute. Skin and body fields are temperatures. Path fields are energies. Heat generation and the last three transfers are cumulative since launch. The error applies to the interval since the previous row of that trajectory. Horizons depend on mesh and boundary.
+
+## Reading · `kiln_gate` and `kiln_input`
+
+[Gate](gate.csv) is keyed by `mode,q,a,c,sign,scale`. `test` is the actual contact, `high` its cap-100 replica. See [the settings](READER.md) for `export,vent,still,slow,fast,straight,turn,creep`. `scale` multiplies the input kinetic work D. `write` and `wait` report the first two unforced windows. For the starting state columns `r,t,span,rms`, suffixes `0,l,1` mean just before the first push, the delayed single push, and the second push in the repeated copy. `r` gives the radius, `t` the B skin temperature. For the response columns `w,peak,dry,n,p,e`, suffixes `1,l,2` mean the corresponding responses over the next 64 units. They report work put in, equivalent peak force, dry work, first slide step, peak absolute offset and total final energy. `future` is the largest terminal force bound of these three responses. `error` covers the entire comparison.
+
+[Input](input.csv) compares the same settings with matched dose, fixed velocity increment and equal-mass exchange. `primer` specifies the first push. `gap` separates the two appointments. `v1,v2` give pre-input speeds and `speed` the final launch speed. `in1,in2` are work supplied or incoming kinetic energies. `out1,out2` give the exported kinetic energies. `first1,dry1` cover the gap, `first2,dry2,peak2,hand,offset` the next 32 units. `radius,skin` are measured before the final push. `future` applies after the final window.
+
+[Swap](swap.csv) starts from the matched thermal copy at 128. `skin_change,far_change,local_change` are signed increments in B skin, both end backings together and B backing. `total,temperature` give heat and B skin temperature before the last push. The next 32 units are followed. `visible` is the first differing step in the entire B head against the unedited copy for `skin,ends` and against `skin` for `both,local`. It is zero for no observed difference. [Controls and reference pairs](INPUT.md#who-paid-for-the-skin).
+
+### Sensitivity to repayment · `kiln_balance`
+
+[Balance](balance.csv) repeats the stationary preparation on up to five meshes, always with A negative. Read the [prediction](REFINEMENT.md) separately. The four fields `write_dry,primer_dry,intact_step,intact_dry` report the unaltered history at that mesh and sign. They recur on each intervention row. The reference receives the final push as usual. Each intervention instead removes all residual motion (`removed`) before this push and replaces the energy (`added`) uniformly. `base` keeps this thermal field. `swap` takes the opposite history's B skin. `share` is the fraction paid at the B backing. `delta,local,far` are signed changes of heat in the skin, B backing and two other backings combined. `skin,backing` are B temperatures before the final push.
+
+In the replica with cap 100, `at` is the step of the largest unrestricted equivalent load `free`. `temperature` is B's skin temperature just **before** that solve and `force` the magnitude of the newly solved force. `cross` is the first strict excess above the nominal cold cap in this replica. `first,dry,peak,total` come from the actual material. `future` bounds the three continuations after 32 units. A conditional repeat of a reference value in a row is one measurement of the reference.
+
+## Counterfactuals · `kiln_memory`
+
+[Edits](edits.csv) describes the interventions at 128. `before` is energy in the source twin. Subtract `removed_motion` and `removed_heat`, add `added_heat` to reach `motion + heat` before the final push. Heat transfers sum separately over positive and negative changes, including the two directions in every section. `skin,body` are the B temperatures. `work` gives the last pulse, `total` the final chamber energy. The response spans 64 units.
+
+[Prior](prior.csv) changes the state at 64. The source energy is 20. `m0,h0` are the post-intervention, pre-probe budgets. `span1,bias1,rms1,m1,t1` give the end of the first response. `rest2` and `extra2` are further removal of motion and net addition of heat before the second push. `span2,t2` are immediately before that push. Both `t` fields are B skin temperatures. `first`, `future` and `total` refer to the second response. All control names and limits appear in [Memory](MEMORY.md).
+
+## Transport and timing · `kiln_trace` and `kiln_front`
+
+* [Delay](delay.csv) uses `primer=true` to denote a push at 64. The other copy skips it. `delay` is measured from 64. The starting thermal and mechanical fields are measured just before asking at that date. The last response spans 32 units.
+* [Flux](flux.csv) starts with an imposed common scalar temperature at 64. `retain` multiplies the old bias. No more mechanical work is supplied. `n,time` measure steps and elapsed time since levelling. `left,right` are the initial signed biases next to B. `ta,tb,tc` are skin temperatures.
+* [Packet](packet.csv) starts from a stationary apparatus and one unit of heat in the middle section of the left arm. `mean` and `variance` are first and second spatial moments about the launch site. The centroid is zero up to rounding. `minimum` is the minimum directional temperature in this arm. `stream` and `scatter` vary the two transport parameters.
+* [Front](front.csv) levels all thermometers, keeping direction with multiplier `sign` except over `cells` sections of total width `width` at each side of B. Suffixes `a,o` indicate aligned and opposed copies. `export` and `added` account for removal of mechanical energy and replacement as heat. `aa,ac,oa,oc` are the nearest retained biases on the A and C arms. `cone,predicted,edge,first,sensitive,gap2,gap8` test [the arrival law](FRONT.md) through 8 units in darkness. `early` gives dry work from the first probe over 8 units. `late` and `dry` cover 32 units after a single delayed or a repeated probe. `tick` is the first repeated slip. `future` is the maximum final bound over delayed and repeated copies.
+
+## Microscopic replay · `kiln_paths`
+
+[Trace](trace.csv) and [Profiles](profiles.csv) share `a,c,branch,n` at common snapshots. Mesh 2, A negative. `n` is the step since 64. The branches are untouched until the last pulse (`wait`), intact with both pulses (`read`), level and current-free (`flat`), and level with currents (`current`). Appointments are at 0 and 8,192 steps. The terminal sample is at 16,384.
+
+The recorded velocity includes any pulse at that date. Temperatures, force, limit, slip and cumulative dry work are measured after the mechanical step that **precedes** that pulse. At step zero the force and limit come directly from the prepared state. `y,v,e` are B hand, velocity and shear. `loss` is cumulative numerical defect, returned locally. `heat_a,heat_c` accumulate the signed contributions of each road to the B skin. These sums start at the first appointment. Every step through 320 after each appointment is retained in the read branch.
+
+Profiles groups the 192 sections on each arm into 24 bins of eight, starting at the outside. `arm=0` is A, `arm=1` is C. `temperature` and `bias` are simple bin averages. The latter is signed towards B. The [room](index.html#field) reverses the display of the C arm.
