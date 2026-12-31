@@ -45,4 +45,4 @@ There are 52,729 data rows. Many are intermediate observations of the **same** t
 
 Never join tables on a seed alone. `Whole 42` in a selected word, in a future pair and in an ordinary draw describes three different preparations. The same initial energy and the same law do not make these samples interchangeable. The [equilibrium calculation](EQUILIBRIUM.md) gives the events and the [joint replay](DOUBLE.md) specifies which seeds carry across.
 
-The [room builder](../../tools/murmur_room.rs) selects 28,808 rows from 21 tables. Ordinary decimals in the display are shortened to eight places. The embedded data are a projection for inspection. Recompute differences, equality tests and energy budgets from the original tables or the generators.
+The [room builder](../../tools/murmur_room.rs) selects 28,810 rows from 21 tables. Ordinary decimals in the display are shortened to eight places. The embedded data are a projection for inspection. Recompute differences, equality tests and energy budgets from the original tables or the generators.

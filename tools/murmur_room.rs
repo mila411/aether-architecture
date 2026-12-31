@@ -27,7 +27,7 @@ fn embed() -> String {
         ("copies","case seed time hand tip free q_minus q_plus k_minus k_plus contact remaining internal"),
         ("flight","case tick hand tip q_minus q_plus k_minus k_plus contact internal"),
         ("output","case source units depth_a depth_c hit_minus hit_plus k_minus k_plus peak"),
-        ("strokes","case seed hit_minus hit_plus clear_minus clear_plus"),
+        ("strokes","case seed hit_minus hit_plus clear_minus clear_plus k_minus k_plus"),
         ("cost","source rate period policy start paid replaced denied idle"),
         ("reset","source rate period age action price escaped k_minus k_plus"),
         ("lift","origin control phase old_hand old_repeat hand tip"),
@@ -51,11 +51,11 @@ fn embed() -> String {
                 "chances"=>num("time")==10.,
                 "course"=>tick()<=2048 || tick()%32==0,
                 "history"=>s("rate")=="32" && s("swapped")=="false",
-                "focus"=>[0,128,256,320,432,528,616,904,1024].contains(&tick()),
+                "focus"=>[0,128,256,320,432,528,616,904,1024].contains(&tick()) || (tick()==908 && s("case")=="blank" && s("spring")=="load"),
                 "survey"=>num("energy")<20. && s("sensor")=="load",
                 "bounds"=>s("rate")=="32" && s("swapped")=="false" && num("energy")<20. && s("sensor")=="load" && num("dt")==0.25,
                 "flight"=>s("case").starts_with("intact_"),
-                "output"=>matches!(s("case"),"all"|"right"|"depth0"|"depth2304") || s("case").starts_with("intact_") || s("case").starts_with("cut_"),
+                "output"=>matches!(s("case"),"all"|"right"|"bare"|"depth0"|"depth2304") || s("case").starts_with("intact_") || s("case").starts_with("cut_"),
                 _=>true,
             };
             if !keep {continue;}

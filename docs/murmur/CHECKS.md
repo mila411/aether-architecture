@@ -24,7 +24,7 @@ rustc --edition=2021 -O -D warnings tools/murmur_room.rs -o "$out/room"
 - [The probability check](../../tools/murmur/probability.rs) integrates a marginal density and independently sums angular sectors. It checks all 41 sign pairs, both selected populations and the ordinary counts.
 - [The second apparatus](../../tools/murmur/replay.rs) uses physical elongations and speeds, reverses the order within a colour and iterates on the force instead of bisecting the displacement. It reconstructs 1,220 readings from the written and selected preparations, checks 2,692 frames of loaded motion and runs all three ordinary contact candidates. It also checks all 144 matching continuations and replays the 1,409 frames of the [constructed pair](DOUBLE.md) from [published initial values](initial.csv). Its first disagreements must land at ticks 715, 750, 816 and 905. No Murmur crate is linked.
 - [The integer calculation](../../tools/murmur/forever.rs) reads no CSV or simulation code. With overflow checks enabled it gives upper bounds of 1.461832 and 0.665467 on the silent classes and finite lower bounds of 1.572757 and 1.863290 on the other two. [Scope and error budget](BOUND.md)
-- [The room builder](../../tools/murmur_room.rs) checks 28,808 displayed records from 21 tables. With `--write` it replaces just the data between the two script markers. Its ordinary invocation is read-only.
+- [The room builder](../../tools/murmur_room.rs) checks 28,810 displayed records from 21 tables. With `--write` it replaces just the data between the two script markers. Its ordinary invocation is read-only.
 
 ## Test and run individual preparations
 
