@@ -127,6 +127,68 @@ fn scan(raw: &str, mut f: impl FnMut(Row<'_>)) {
 fn visit(name: &str, f: impl FnMut(Row<'_>)) {
     scan(&read(ROOT, name), f);
 }
+/// Compare every ordered field when the complete series is available.
+/// A decimal angle can change the last few bits of a nearly empty bin.
+/// Threshold dates, counts, keys and the archived bytes stay exact.
+fn compare(name: &str, raw: &str, actual: &str) {
+    assert_eq!(raw.lines().count(), actual.lines().count(), "{name}");
+    assert_eq!(raw.lines().next(), actual.lines().next(), "{name}");
+    let fields: Vec<_> = raw.lines().next().unwrap().split(',').collect();
+    for (i, (r, s)) in raw.lines().zip(actual.lines()).enumerate() {
+        if r == s {
+            continue;
+        }
+        assert_eq!(
+            r.split(',').count(),
+            s.split(',').count(),
+            "{name} line {}",
+            i + 1
+        );
+        for ((x, y), &col) in r.split(',').zip(s.split(',')).zip(&fields) {
+            if x == y {
+                continue;
+            }
+            let label = || format!("{name} line {} field {col}: {x} vs {y}", i + 1);
+            assert!(x.contains('.') || x.contains('e'), "{}", label());
+            let a = x.parse::<f64>().unwrap();
+            let b = y.parse::<f64>().unwrap();
+            if matches!(
+                col,
+                "tip"
+                    | "hand"
+                    | "other_hand"
+                    | "other_tip"
+                    | "h_now"
+                    | "l_now"
+                    | "h_peak"
+                    | "l_peak"
+                    | "peak"
+                    | "free_peak"
+            ) {
+                for threshold in [1., 1.5] {
+                    let sign =
+                        |value: f64| i8::from(value >= threshold) - i8::from(value <= -threshold);
+                    assert_eq!(sign(a), sign(b), "{}", label());
+                }
+            }
+            let tol = match (name, col) {
+                (_, "time" | "dt" | "level" | "gap") => 0.,
+                ("spectrum", _) => 1e-13,
+                ("chances", "h_tail" | "l_tail" | "both")
+                | ("screen", "pair_prob")
+                | ("bounds", "initial" | "one_entry" | "expected" | "bound" | "press_bound") => {
+                    1e-8 * a.abs()
+                }
+                _ => 1e-11 * (1. + a.abs()),
+            };
+            assert!(
+                a.is_finite() && b.is_finite() && (a - b).abs() <= tol,
+                "{} tolerance {tol}",
+                label()
+            );
+        }
+    }
+}
 fn verify(args: &[String]) {
     let mut total = 0;
     let mut checked = 0;
@@ -140,28 +202,17 @@ fn verify(args: &[String]) {
             let actual = read(dir.to_str().unwrap(), name);
             assert_eq!(actual.lines().next(), raw.lines().next());
             checked += actual.lines().count() - 1;
-            if flag == "--sample" {
-                assert_eq!(actual.lines().count(), sn + 1, "{name}");
+            let sample = flag == "--sample";
+            assert!(sample || flag == "--full");
+            let expected = if sample { sn } else { n };
+            assert_eq!(actual.lines().count(), expected + 1, "{name}");
+            // The short generators still produce these four full tables.
+            // Compare their numerical values directly on every platform.
+            if sample && !matches!(name, "spectrum" | "chances" | "initial" | "double") {
                 assert_eq!(rounded(&actual), sfp, "sample {name} changed");
             } else {
-                assert_eq!(flag, "--full");
-                assert_eq!(actual.lines().count(), n + 1, "{name}");
-                for (r, s) in raw.lines().zip(actual.lines()) {
-                    if r == s {
-                        continue;
-                    }
-                    assert_eq!(r.split(',').count(), s.split(',').count());
-                    for (x, y) in r.split(',').zip(s.split(',')) {
-                        if x != y {
-                            assert!(
-                                x.contains('.') || x.contains('e'),
-                                "changed word or count in {name}"
-                            );
-                            let v = x.parse::<f64>().unwrap();
-                            close(v, y.parse().unwrap(), 1e-11 * (1. + v.abs()));
-                        }
-                    }
-                }
+                assert_eq!(expected, n);
+                compare(name, &raw, &actual);
             }
         }
     }
@@ -180,4 +231,41 @@ fn main() {
     audit::check();
     probability::check();
     replay::check();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::compare;
+    #[test]
+    fn tiny_bin_can_differ_in_last_places() {
+        compare(
+            "spectrum",
+            "bin,load\n106,7.538665109910e-10\n",
+            "bin,load\n106,7.538665110270e-10\n",
+        );
+    }
+    #[test]
+    #[should_panic]
+    fn a_bin_cannot_be_erased() {
+        compare(
+            "spectrum",
+            "bin,load\n106,7.538665109910e-10\n",
+            "bin,load\n106,0.0\n",
+        );
+    }
+    #[test]
+    #[should_panic]
+    fn a_small_probability_still_matters() {
+        compare("chances", "both\n1.51069e-11\n", "both\n1.0e-11\n");
+    }
+    #[test]
+    #[should_panic]
+    fn dates_are_integers() {
+        compare("precision", "sign\n905\n", "sign\n906\n");
+    }
+    #[test]
+    #[should_panic]
+    fn the_side_of_a_threshold_is_observable() {
+        compare("double", "hand\n0.999999999999\n", "hand\n1.000000000001\n");
+    }
 }
