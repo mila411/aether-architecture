@@ -144,6 +144,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **45 · [Murmur](ETHER_MURMUR.md)** lets heat push a still hand. A chamber without writers can supply 41 pairs of familiar marks. In a second comparison both receivers take their energy before the first different sign. [Replay](https://mila411.github.io/aether-architecture/murmur/#twins) · [Bound](../murmur/BOUND.md) · [Check](../murmur/CHECKS.md)
 
+**46 · [Cradle](ETHER_CRADLE.md)** warms both receivers. Five matching sets of local readings can hide opposite payments. A spring suspended between the receivers can reject their relative motion. [Replay](https://mila411.github.io/aether-architecture/cradle/#five) · [Missing mark](../cradle/MIXING.md) · [Check](../cradle/CHECKS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

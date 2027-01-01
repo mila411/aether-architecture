@@ -6,7 +6,25 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-seven research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-eight research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 46 · Who moved whom?
+
+[Cradle](../docs/notes/ETHER_CRADLE.md) confines both receivers and puts them in thermal equilibrium with the line before writing. Compare the signed work on two bodies, give the hand a rounded record or let a third mass ride their midpoint. Try the disappearance at 159, then repeat it on the coarse grid that loses the distinction.
+
+~~~sh
+cargo build --release --offline --locked -j 1 -p aether-cradle
+c="${CARGO_TARGET_DIR:-target}/release/cradle"
+"$c" run like 0
+"$c" run buried 0
+"$c" exchange 0
+"$c" gauge 0 512 0.01
+"$c" bridge like 0
+"$c" edge 159
+"$c" edge 159 16 probe
+~~~
+
+[Warm law](../docs/cradle/EQUILIBRIUM.md) · [Local work](../docs/cradle/SIGHT.md) · [Five dates](../docs/cradle/BLIND.md) · [Midpoint](../docs/cradle/CRADLE.md) · [Missing mark](../docs/cradle/MIXING.md) · [Reproduce](../docs/cradle/CHECKS.md)
 
 ## Construction 45 · What woke the hand?
 
