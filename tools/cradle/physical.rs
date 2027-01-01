@@ -60,8 +60,8 @@ pub struct Rig {
 }
 #[derive(Clone)]
 pub struct Body {
-    q: Vec<f64>,
-    v: Vec<f64>,
+    pub(super) q: Vec<f64>,
+    pub(super) v: Vec<f64>,
     pub sent: f64,
     pub back: f64,
     pub rise: f64,
@@ -231,6 +231,12 @@ impl Rig {
     }
     pub fn road_step(&self, x: &mut Body, joints: Option<bool>) {
         self.ends(x);
+        self.between(x, joints);
+        self.ends(x);
+    }
+    /// One road pass between local receiver half steps. This lets a
+    /// separate validation rig supply its own moving attachments.
+    pub(super) fn between(&self, x: &mut Body, joints: Option<bool>) {
         for phase in [0, 1, 0] {
             for site in &self.road[phase] {
                 let i = site.i;
@@ -268,7 +274,6 @@ impl Rig {
                 }
             }
         }
-        self.ends(x);
     }
     pub fn verify(&self, x: &Body, total: f64) {
         let mut e = 0.5 * sq(x.q[B]);
