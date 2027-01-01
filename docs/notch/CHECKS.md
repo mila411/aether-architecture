@@ -42,7 +42,7 @@ The [instrument tests](../../research/aether-notch/tests/) include reversal, ful
 
 The [archive checker](../../tools/check_notch.rs) fingerprints every committed byte in all 18 tables and [compares](../../tools/notch/audit.rs) their accounting, counts, masks, fits and exclusions. It also [replays](../../tools/notch/replay.rs) 30 load histories, the two compatible endpoints and three pairs of output paths in physical positions and velocities. It imports no runtime crate. This checks a second implementation of the same splitting. It cannot establish the law as a physical property of nature.
 
-The [room tool](../../tools/notch_room.rs) reads 24,070 rows from 14 tables and compares the embedded extract. Only `"$d/room" --write` replaces the extract during an intentional update. Reopen [the room](index.html) directly from disk. All charts work offline. Separately hosted source links require a connection.
+The [room tool](../../tools/notch_room.rs) reads 27,142 rows from 15 tables and compares the embedded extract. Only `"$d/room" --write` replaces the extract during an intentional update. Reopen [the room](index.html) directly from disk. All charts work offline. Separately hosted source links require a connection.
 
 ## A short regeneration
 

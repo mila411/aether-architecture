@@ -30,7 +30,7 @@
 |---|---:|---|
 | [bath](bath.csv) | 2,048 | Seeds 0–2047. Whole-system Gibbs draw, no clearing. `initial` is the first side, `q,p` the initial pair. The 649 ready starts satisfy `initial == 0` and `e0 < 0.28125`. |
 | [balance](balance.csv) | 17 | Same cohort every eight units. Up and down compare side now with release. Entered and returned compare middle/outside at two endpoints. Mark is current, hit cumulative. Means include every seed and `se` is the sample standard error. `new_false` counts initially ready, currently stored, clean negatives to date. |
-| [paired](paired.csv) | 3,072 | 512 deliberately ready preparations with six controls each. Same line at each seed before intervention. `price` is the energy increment. Bare and plain use no pulse. |
+| [paired](paired.csv) | 3,072 | 512 deliberately ready preparations with [six treatments](EQUILIBRIUM.md#what-changes-with-light) each. Same line at each seed before intervention. `price` is the energy increment. Bare and plain use no pulse. |
 | [aging](aging.csv) | 736 | Continue all 92 ready starts from the unrestricted cohort stored at 128. Eight dates each. `same` means confined on the same side as at 128. `continuous` means no ridge crossing since 128. `confined` also requires uninterrupted endpoint confinement. Exit, loss and next arrival (`after`) are absolute ticks since release. |
 | [ceiling](ceiling.csv) | 1,426 | 649 rescaled ready starts each at two spacings. 64 two-speed preparations attached and detached. Here `seed` in the last two groups is a phase index out of 64. `ceiling` is √(2H). |
 
@@ -53,4 +53,4 @@
 | [after](after.csv) | 1,081 | Like and blank pairs from all 512 reserved seeds, plus 19 extra clock settings for each of three selected cases. At purchase, `after` measures output gain since the first ridge endpoint and `extra` the excess over the simultaneous centre-only control. `quiet` measures time since the last swept visit up to purchase, or since release if none. Purchase-only quantities are zero when absent. `later` compares the first ridge against the final swept visit in the whole window. `clear` is the [stronger comparison](CARRY.md#after-the-last-visit). |
 | [relay](relay.csv) | 1,550 | The three selected paths with and without outer wells. `z` is the position of the extra mass, `s` its spring extension, `v` its scaled speed, `gain` its energy change including that spring. Every eighth endpoint plus selected dates. |
 
-The [offline room](index.html) extracts selected columns and dates from 14 tables. It does not run the solver. Raw data retain more digits than the screen.
+The [offline room](index.html) extracts selected columns and dates from 15 tables. It does not run the solver. Raw data retain more digits than the screen.

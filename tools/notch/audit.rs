@@ -188,11 +188,44 @@ fn visits() {
     let mut plain = 0;
     let mut gains = [0; 2];
     let mut prices = [0.; 6];
+    // Keep the six experiments together. Equal totals can hide changes
+    // of identity on nearly half the paired seeds.
+    let mut row = 0;
+    let mut outcomes = [[0usize; 6]; 6];
+    let mut like = false;
+    let mut replaced = [[0usize; 2]; 2];
+    let mut start_ink = 0.;
     visit("paired", |r| {
         let j = ["bare", "plain", "blank", "like", "opposite", "heat"]
             .iter()
             .position(|&v| v == r.s("case"))
             .unwrap();
+        assert_eq!((r.u("seed"), j), (row / 6, row % 6));
+        row += 1;
+        if j == 0 {
+            start_ink = r.f("start_ink");
+        }
+        near(r.f("start_ink"), start_ink);
+        let visit = r.i("first") >= 0;
+        let stored = r.yes("stored");
+        let ordered = stored && r.i("first") > 0 && r.i("first") < r.i("ridge_tick");
+        let measures = [
+            visit,
+            r.f("swept") >= 1.,
+            stored,
+            stored && visit,
+            ordered,
+            stored && dry(r),
+        ];
+        for (count, yes) in outcomes[j].iter_mut().zip(measures) {
+            *count += usize::from(yes);
+        }
+        if j == 3 {
+            like = stored;
+        }
+        if j == 5 {
+            replaced[usize::from(like)][usize::from(stored)] += 1;
+        }
         prices[j] = r.f("energy");
         near(r.f("price"), if j < 3 { 0. } else { 20. });
         near(r.f("tip"), r.f("work") + r.f("ink") - r.f("start_ink"));
@@ -211,7 +244,20 @@ fn visits() {
             }
         }
     });
+    assert_eq!(row, 512 * 6);
     assert_eq!(gains, [7, 9]);
+    assert_eq!(
+        outcomes,
+        [
+            [18, 18, 0, 0, 0, 0],
+            [20, 20, 0, 0, 0, 0],
+            [22, 22, 71, 6, 0, 64],
+            [481, 482, 180, 165, 6, 14],
+            [22, 22, 73, 7, 1, 66],
+            [169, 173, 173, 67, 22, 100],
+        ]
+    );
+    assert_eq!(replaced, [[227, 105], [112, 68]]);
     let mut matches = 0;
     visit("twins", |r| {
         let clean = r.yes("ready") && dry(r) && r.yes("stored") && r.f("delta") < 1e-8;

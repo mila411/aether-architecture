@@ -26,6 +26,7 @@ fn embed() -> String {
         ),
         ("aging", "seed time side stored same continuous confined"),
         ("ceiling", "case seed ready stored energy"),
+        ("paired", "case seed first ridge_tick stored"),
         (
             "witness",
             "tick f_a f_b x_a x_b work_a work_b p_a p_b local_gap",

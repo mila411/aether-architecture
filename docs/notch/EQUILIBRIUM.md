@@ -37,6 +37,8 @@ Now inspect just the 649 chambers found ready at release. Leave every one of the
 
 All 78 also pass the stricter negative test. No visit occurs inside any split move and the maximum gain on F remains below half a unit. Of the 649, 619 satisfy both negative conditions. The 78 can be reported as 78/649 among ready starts or 78/619 among these negative histories. Of the 92 records at time 128, only 14 accompany a visit. Only two of those have a first arrival tick greater than zero and strictly before the first ridge tick. Conversely, half of the 28 visiting chambers have no record at that date. These proportions depend on the event, the preparation and the inspection time.
 
+Finding a record raises the observed fraction of visits from 14/557 among empty instruments to 14/92 among stored ones. That is useful evidence in this population. A rule that accepted every record as a receipt would still be wrong about 78 of the 92.
+
 In seed 1978 the mass crosses once, at 183. F never gets beyond 0.707514 in magnitude. Its largest net gain is 0.046614 and it ends down 0.086442. The recorder takes 1.990769 and gives back 1.967187. These were real transfers. The absent event is the particular visit or half-unit payment we asked the shape to certify.
 
 ## Leaving the instrument alone
@@ -61,3 +63,22 @@ Change the temperature to T/64 and b to b/8. Keep the old mark at one. Scaling a
 The [649 ready chambers](ceiling.csv) have at most 0.379711 units of total energy each. Even giving every last bit to the spring leaves |f| ≤ √(2H) < 1. At 128, **92** have a record. Restore the old spacing at the same low energy and identical initial local coordinates. **None** reaches a ridge. The rescaled recorder is more sensitive. The difference matters.
 
 There is also a fixed-spacing test. Concentrate 0.48 units in the two signed speeds of the tip and recorder in 64 equally spaced directions. Everything else starts at rest. Of 34 initially confined middles, four give an outside record with the usual spacing and none does when disconnected. At angle 24/64 of a turn each mass starts with 0.24, moving in opposite directions. The chamber cannot afford an arrival. It can afford a change of shape. This last test demonstrates reachability under a prepared concentration, with no estimate of its thermal frequency.
+
+## What changes with light?
+
+Now deliberately prepare the recorder in a confined middle. Use the default geometry and no output. Each of [512 matched sets](paired.csv) uses the same old thermal draw and initial recorder strain and speed. Seeds 0 through 511 reuse the earlier line draws. Do not pool the two experiments. The last three treatments put an additional 20 units into the old chamber. Like and opposite light differ in the relative signs of the two launched signals. The radial control lengthens the existing vector of strains and speeds on the whole old line.
+
+| Treatment | Endpoint visit | Swept visit | Record at 128 | Both | In order | Record with neither event |
+|---|---:|---:|---:|---:|---:|---:|
+| Detached | 18 | 18 | 0 | 0 | 0 | 0 |
+| Middle only | 20 | 20 | 0 | 0 | 0 | 0 |
+| Blank | 22 | 22 | 71 | 6 | 0 | 64 |
+| Like light | 481 | 482 | 180 | 165 | 6 | 14 |
+| Opposite light | 22 | 22 | 73 | 7 | 1 | 66 |
+| Radial control | 169 | 173 | 173 | 67 | 22 | 100 |
+
+*Both* requires an endpoint visit and a record at 128. *In order* also requires a first arrival tick greater than zero and strictly before the first ridge tick. The last column excludes every swept visit and every net gain on F of at least 0.5. A detached recorder with the chosen initial energy cannot change wells. A middle-only load has no outside well.
+
+Like light and the radial control produce almost the same record count. Under like light, 159 of the 165 records accompanied by an endpoint visit first crossed a ridge **before** the first such arrival. Only six had the proposed order. The two treatments leave a record together in 68 sets. Another 112 have one only under like light and 105 only under the radial control. The difference of seven in the totals hides 217 changed outcomes.
+
+Try ordinary seed 0. With no pulse the first ridge comes at 518 and there is a record at inspection without a visit. With like light the recorder crosses at 3073, F arrives at 3518 and no record is held at 128. The [second instrument](CARRY.md) asks what the displacement can drive even when the order is unreliable.
