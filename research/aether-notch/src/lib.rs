@@ -7,6 +7,7 @@ pub mod carry;
 pub mod lab;
 pub mod study;
 mod turn;
+pub mod twins;
 
 use aether_cradle::{
     joint::{Joint, Jointed},
