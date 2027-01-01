@@ -4,7 +4,7 @@
 use aether_loom::{
     cross::{trace, AFTER},
     flight::{exchange, prior, replay, Cord, Windows, N},
-    lab::{advance, date, survey, Balance, Ring, Screen, END, RATE, READ, SPEED},
+    lab::{date, survey, Ring, END, RATE, READ, SPEED},
     probe::check,
     recoil::{first, follow},
     shuttle::{middle, selected, Launch, Trial, WINDOW},
@@ -74,23 +74,9 @@ fn parse(s: &str) -> Result<Cord, &'static str> {
     }
     Ok(w)
 }
-fn run(mut w: Cord) {
-    let m = Motion::new(1., RATE).unwrap();
-    let mut board = Screen::default();
-    let mut b = Balance::new(&w);
-    let mut quiet = 0;
+fn run(w: Cord) {
     println!("time,place,side,origin,energy");
-    for t in 0..=2 * WINDOW {
-        if t > 0 {
-            advance(&m, &mut w, RATE / READ);
-        }
-        board.read(t, &w);
-        b.check(&w, 0.);
-        if board.count == 0 {
-            quiet += 1;
-        } else {
-            quiet = 0;
-        }
+    let r = aether_loom::reader::read(w, |t, w, board, quiet| {
         let time = |k: usize| k as f64 / READ as f64;
         if quiet == READ / 2 + 1 {
             println!(
@@ -111,7 +97,13 @@ fn run(mut w: Cord) {
                 );
             }
         }
-    }
+    });
+    eprintln!(
+        "First two records · {}, gap bound {:.6}, gain {:.6}",
+        r.result(),
+        r.lower,
+        r.gain
+    );
 }
 fn twins(n: u64) {
     let Some(s) = first(n, SPEED, RATE) else {
@@ -279,7 +271,7 @@ mod tests {
             let p = prepare(w);
             assert_eq!(p.split_whitespace().count(), 48);
             let mut back = parse(&p).unwrap();
-            advance(&Motion::new(1., RATE).unwrap(), &mut back, 24 * RATE);
+            aether_loom::lab::advance(&Motion::new(1., RATE).unwrap(), &mut back, 24 * RATE);
             assert!(back.difference(&w) < 1e-9);
         }
     }

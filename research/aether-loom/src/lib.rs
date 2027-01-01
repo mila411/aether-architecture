@@ -9,6 +9,7 @@ mod flow;
 pub mod lab;
 pub mod prepare;
 pub mod probe;
+pub mod reader;
 pub mod recoil;
 pub mod shuttle;
 
