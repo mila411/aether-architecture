@@ -346,10 +346,21 @@ impl Cradle {
         x: &mut State,
         dir: f64,
         f: &mut Flow,
+        joints: impl FnMut(usize, &mut State),
+    ) {
+        self.split::<COUNT>(x, dir, f, joints, |x, f| self.ends::<COUNT>(x, dir, f));
+    }
+    #[inline]
+    fn split<const COUNT: bool>(
+        &self,
+        x: &mut State,
+        dir: f64,
+        f: &mut Flow,
         mut joints: impl FnMut(usize, &mut State),
+        mut half: impl FnMut(&mut State, &mut Flow),
     ) {
         assert_eq!(self.size, x.0.len());
-        self.ends::<COUNT>(x, dir, f);
+        half(x, f);
         for phase in [0, 1, 0] {
             joints(phase, x);
             for t in &self.passes[phase] {
@@ -367,7 +378,7 @@ impl Cradle {
                 }
             }
         }
-        self.ends::<COUNT>(x, dir, f);
+        half(x, f);
     }
     pub fn step(&self, x: &mut State) {
         self.advance::<false>(x, 1., &mut Flow::default(), |_, _| {});

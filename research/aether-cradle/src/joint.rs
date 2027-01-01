@@ -204,6 +204,28 @@ impl Jointed {
                 }
             });
     }
+    /// Advance the original road and columns with a different local load.
+    /// The callback receives the six scaled U, V and F coordinates for
+    /// each receiver half pass, in spring/speed pairs. It owns the F cut.
+    /// Only the original port transfers are booked here.
+    ///
+    /// # Panics
+    /// The line must have a bridge and the state must match its size.
+    pub fn with_load(&self, x: &mut State, flow: &mut Flow, mut half: impl FnMut(&mut [f64; 6])) {
+        let range = self.line.receivers();
+        assert_eq!(range.len(), 6, "a replacement load requires a bridge");
+        self.line.split::<true>(
+            x,
+            1.,
+            flow,
+            |p, z| {
+                for r in &self.moving[p] {
+                    r.apply(z);
+                }
+            },
+            |x, _| half((&mut x.0[range.clone()]).try_into().unwrap()),
+        );
+    }
     pub fn metered(&self, x: &mut State, flow: &mut Flow) {
         self.line.advance::<true>(x, 1., flow, |p, z| {
             for r in &self.moving[p] {

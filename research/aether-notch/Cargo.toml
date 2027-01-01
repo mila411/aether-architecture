@@ -1,0 +1,17 @@
+[package]
+name = "aether-notch"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A warm mechanical record of a visit in the Cradle chamber"
+publish = false
+
+[dependencies]
+aether-cradle = { path = "../aether-cradle" }
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "notch"
+path = "src/main.rs"

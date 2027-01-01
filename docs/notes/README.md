@@ -146,6 +146,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **46 · [Cradle](ETHER_CRADLE.md)** warms both receivers. Five matching sets of local readings can hide opposite payments. A spring suspended between the receivers can reject their relative motion. [Replay](https://mila411.github.io/aether-architecture/cradle/#five) · [Missing mark](../cradle/MIXING.md) · [Check](../cradle/CHECKS.md)
 
+**47 · [Notch](ETHER_NOTCH.md)** puts a warm mass in charge of the record. It can prevent the visit it would remember. Two pasts share a local state. The record can push a second body even when the first visit never occurred. [Replay](https://mila411.github.io/aether-architecture/notch/#recoil) · [Two pasts](../notch/TWINS.md) · [Second body](../notch/CARRY.md) · [Check](../notch/CHECKS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

@@ -137,6 +137,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-notch"
+version = "0.1.0"
+dependencies = [
+ "aether-cradle",
+]
+
+[[package]]
 name = "aether-optics"
 version = "0.1.0"
 
