@@ -7,6 +7,7 @@ pub mod cross;
 mod flow;
 pub mod lab;
 pub mod prepare;
+pub mod probe;
 pub mod recoil;
 
 /// Forward differences of longitudinal and transverse displacement
