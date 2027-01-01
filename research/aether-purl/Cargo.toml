@@ -1,0 +1,17 @@
+[package]
+name = "aether-purl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A moving local reference, its reaction on a forming observer and histories it cannot tell apart"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+aether-loom = { path = "../aether-loom" }
+
+[[bin]]
+name = "purl"
+path = "src/main.rs"

@@ -6,7 +6,24 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the fifty research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the fifty-one research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 49 · Who remembers the gap?
+
+[Purl](../docs/notes/ETHER_PURL.md) leaves a third travelling motion in the medium. The force a newly formed observer feels can include a contribution from a place that has vanished. Every other compression has the same access to the wave.
+
+~~~sh
+cargo build --release --offline --locked -j 1 -p aether-purl --bin purl --example purl_present
+bin="${CARGO_TARGET_DIR:-target}/release"
+for h in return restart twin replay first other
+do
+  "$bin/examples/purl_present" "$h" | "$bin/purl"
+done
+~~~
+
+Inspect [the producer](aether-purl/examples/purl_present.rs) and [the reader](aether-purl/src/main.rs) separately. The reader has two bonds and three velocity triples. A later start changes the count without changing any physical value. A different past can agree at the chosen instant. An exchange that continues after an observer has gone can suppress or enable the next record.
+
+[Observatory](https://mila411.github.io/aether-architecture/purl/#local) · [Whole lives](../docs/purl/HISTORIES.md#one-entire-life) · [Recoil](../docs/purl/RECOIL.md) · [An operation](../docs/purl/OPERATION.md) · [Regenerate and check](../docs/purl/CHECKS.md)
 
 ## Construction 48 · What survives the place that held it?
 
