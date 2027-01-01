@@ -38,19 +38,23 @@ impl Setting {
         SETTINGS.into_iter().find(|x| x.seed == seed)
     }
     pub fn prepare(self, extra: u64, bits: u32) -> (Self, [Ring; 2]) {
-        assert!(bits <= 24);
+        self.scaled(extra, bits, 1.)
+    }
+    /// Change only the amplitude of a fixed disturbance before turning.
+    pub fn scaled(self, extra: u64, bits: u32, amplitude: f64) -> (Self, [Ring; 2]) {
+        assert!(bits <= 24 && (0.0..=1.).contains(&amplitude));
         let mut w = thermal::<16>(self.seed, 1.);
         let n = if bits == 0 { 0 } else { (extra % 16) as usize };
         if bits != 0 {
             let h = thermal::<16>(extra, 1. / (1u64 << bits) as f64);
             for i in 0..16 {
                 let (p, q) = (&mut w.line.0[i], h.line.0[i]);
-                p.x += q.x;
-                p.y += q.y;
-                p.a += q.a;
-                p.b += q.b;
-                w.wave[i].r += h.wave[i].r;
-                w.wave[i].p += h.wave[i].p;
+                p.x += amplitude * q.x;
+                p.y += amplitude * q.y;
+                p.a += amplitude * q.a;
+                p.b += amplitude * q.b;
+                w.wave[i].r += amplitude * h.wave[i].r;
+                w.wave[i].p += amplitude * h.wave[i].p;
             }
         }
         let b = turn(w, self.i, self.mode, self.turns);

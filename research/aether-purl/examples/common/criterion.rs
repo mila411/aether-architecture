@@ -137,7 +137,17 @@ fn trial(mut w: Ring, s: Setting, returning: bool, rate: usize) -> Trial {
     }
 }
 pub fn pair(out: &mut String, design: Setting, seed: u64, bits: u32, rate: usize) {
-    let (s, [w, v]) = design.prepare(seed, bits);
+    scaled(out, design, seed, bits, rate, 1.);
+}
+pub fn scaled(
+    out: &mut String,
+    design: Setting,
+    seed: u64,
+    bits: u32,
+    rate: usize,
+    amplitude: f64,
+) {
+    let (s, [w, v]) = design.scaled(seed, bits, amplitude);
     let a = trial(w, s, true, rate);
     let b = trial(v, s, false, rate);
     let h = a.history;
