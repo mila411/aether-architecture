@@ -4,6 +4,7 @@
 //! The preparation and conditional measurements live outside the time step.
 pub mod bend;
 pub mod cross;
+pub mod flight;
 mod flow;
 pub mod lab;
 pub mod prepare;
