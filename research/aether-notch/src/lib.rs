@@ -3,6 +3,7 @@
 //! Position and momentum are the only lasting state. Transfers and
 //! substep extrema are returned to the caller and cannot cause a move.
 
+pub mod carry;
 pub mod lab;
 pub mod study;
 mod turn;
