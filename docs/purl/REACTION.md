@@ -1,0 +1,13 @@
+# What does the chord give up?
+
+[Initial protocol](PROTOCOL.md) · [Purl](README.md)
+
+We fixed the local comparisons before the survey. Here are the exact limits of a second experiment. The survey and these controls use the same 2,048 warm preparations. All labels, interventions and deadlines in this document belong to the laboratory.
+
+* Stop each preparation at its first unique one-unit confirmation, within 64 units. Drop a tie for first. Keep the initial shapes and any short visits. From this common state compare **live**, **off** and **supply** for 48 units. Track all new confirmations including the nearest ones. Do not count further samples of an existing uninterrupted hold.
+* In **live** there is no change. In **off** remove both directions of exchange at the old chord only, keeping its physical slopes and velocities. In **supply**, drive the wave there but let an outside agent cancel the force on the two supports. All other chords still act in both directions. Stop the intervention at the first integration endpoint with s ≥ 0 at the old chord in that copy. The ordinary coupling is then zero. A later compression gets the ordinary law again.
+* Net work from the chord into the third motion through this opening is signed. Require more than 0.01 on the live arm to report a paid loss. Measure the separately supplied work. Exclude incomplete openings from the paid comparison. The intervention can change both the emitted wave and the remaining motion.
+* Report the first subsequent confirmation, the first disjoint one, how many confirmations occurred anywhere and how many on disjoint triples. A lost opportunity on one date can be a delay. For a stronger loss require no disjoint confirmation at any date in the window versus at least one in a companion copy. For the strict gap comparison require the first subsequent record itself to satisfy the original first-two tests. Preserve reversals.
+* Repeat the forks **after the loss**. Follow the free line until the first sampled disappearance of the old double minimum. Keep only cases where this happens before the first full opening and before any subsequent confirmation, within eight units of the original confirmation. Take the same 48-unit window from this later fork. Report how much of the previous compression is left. The three pasts now agree through the disappearance. The remnant can still drive a wave after the observer has gone.
+
+A later loss or recovery outside the chosen window remains possible. A large power exchange might be explained by the motion that was already present. In a closer examination we will distinguish a wave due to a specified source in isolation from its signed work in the whole wave.
