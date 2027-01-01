@@ -354,6 +354,98 @@ pub fn operations() {
         }
     });
 }
+/// Reconstruct only the motion emitted at the old chord. The laboratory
+/// decomposes this linear, forced wave on the observed path. Use all sixteen
+/// normal modes of a periodic line, independent of the split solver.
+#[derive(Default)]
+struct Radiation {
+    modes: [(f64, f64); 16],
+}
+impl Radiation {
+    // Two opposite unit sources at the supports of chord i, projected
+    // onto the cosine and sine of mode k.
+    fn pair(i: usize, k: usize) -> (f64, f64) {
+        let phase = |p: usize| (std::f64::consts::TAU * (k * p % 16) as f64 / 16.).sin_cos();
+        let (a, b) = phase(i + 15);
+        let (c, d) = phase(i + 1);
+        (b - d, a - c)
+    }
+    fn omega(k: usize) -> f64 {
+        2. * (std::f64::consts::PI * k as f64 / 16.).sin()
+    }
+    // Integrate the two temporal quadratures up to opening. The drive
+    // has gone smoothly to zero. Extend by one zero if Simpson needs it.
+    fn new(mut drive: Vec<f64>) -> Self {
+        assert_eq!(drive.last(), Some(&0.));
+        if drive.len() % 2 == 0 {
+            drive.push(0.);
+        }
+        Self {
+            modes: std::array::from_fn(|k| {
+                let w = Self::omega(k) * H;
+                let mut u = 0.;
+                let mut v = 0.;
+                for (step, &a) in drive.iter().enumerate() {
+                    let (sin, cos) = (w * step as f64).sin_cos();
+                    let weight = if step == 0 || step + 1 == drive.len() {
+                        1.
+                    } else if step % 2 == 0 {
+                        2.
+                    } else {
+                        4.
+                    };
+                    let h = weight * a * H / 3.;
+                    u += cos * h;
+                    v += sin * h;
+                }
+                (u, v)
+            }),
+        }
+    }
+    fn energy(&self, i: usize) -> f64 {
+        self.modes
+            .iter()
+            .enumerate()
+            .map(|(k, &(u, v))| {
+                let (a, b) = Self::pair(i, k);
+                (u * u + v * v) * (a * a + b * b)
+            })
+            .sum::<f64>()
+            / 32.
+    }
+    fn shear(&self, i: usize, j: usize, elapsed: f64) -> f64 {
+        self.modes
+            .iter()
+            .enumerate()
+            .map(|(k, &(u, v))| {
+                let (a, b) = Self::pair(i, k);
+                let (c, d) = Self::pair(j, k);
+                let (sin, cos) = (elapsed * Self::omega(k)).sin_cos();
+                -(a * c + b * d) * (u * cos + v * sin)
+            })
+            .sum::<f64>()
+            / (16. * 2f64.sqrt())
+    }
+}
+
+#[test]
+fn a_unit_impulse_moves_only_the_two_supports_at_release() {
+    let wave = Radiation {
+        modes: [(1., 0.); 16],
+    };
+    for i in 0..16 {
+        close(wave.energy(i), 1., 1e-14);
+        for j in 0..16 {
+            let expected = match (i + 16 - j) % 16 {
+                0 => -2.,
+                2 | 14 => 1.,
+                _ => 0.,
+            };
+            close(wave.shear(i, j, 0.), expected / 2f64.sqrt(), 1e-14);
+        }
+    }
+}
+
 pub fn reaction() {
     let set = cases("separation", |r| r.s("seed").to_owned(), "k");
     visit("release", |r| {
@@ -375,6 +467,42 @@ pub fn reaction() {
         let mut opened = 0;
         let mut s = Screen::default();
         let mut next = None;
+        // Compare the complete receiver force from the exchange to the
+        // component from the old chord alone at the 17 archived samples.
+        let seed = r.u("seed");
+        let j = r.u("j");
+        let mut drive = Vec::new();
+        let mut wave = Radiation::default();
+        // At 69 the free line has no record. Use the disconnected
+        // copy's first disjoint confirmation as the comparison date.
+        let mut tick = 0;
+        if r.s("arm") == "live" && seed != 306 {
+            let arm = if seed == 69 { "off" } else { "live" };
+            visit("lost", |v| {
+                if v.u("seed") == seed && v.s("arm") == arm {
+                    assert_eq!(v.u("k"), j);
+                    tick = v.u("away");
+                }
+            });
+            assert!(tick > 16);
+        }
+        let mut observations = BTreeMap::new();
+        if tick != 0 {
+            visit("motion", |v| {
+                if v.u("seed") == seed
+                    && v.s("arm") == "live"
+                    && (tick - 16..=tick).contains(&v.u("tick"))
+                {
+                    let elapsed = (v.u("tick") - r.u("fork")) * (R / 16);
+                    observations.insert(
+                        elapsed,
+                        (v.f("force"), v.f("source_force"), v.f("source_shear")),
+                    );
+                }
+            });
+            assert_eq!(observations.len(), 17);
+        }
+        let mut worst = 0.0_f64;
         for k in 0..=96 * R {
             if k > 0 {
                 body.step(H, port);
@@ -382,6 +510,30 @@ pub fn reaction() {
                     port.active = false;
                     opened = k;
                 }
+            }
+            if port.active {
+                drive.push(if port.off { 0. } else { contact(&body.q, i).1 });
+            } else if opened == k {
+                drive.push(0.);
+                wave = Radiation::new(std::mem::take(&mut drive));
+                println!(
+                    "energy residual {seed} {} {:.12e}",
+                    r.s("arm"),
+                    wave.energy(i) - r.f("emitted")
+                );
+                close(wave.energy(i), r.f("emitted"), 1e-8);
+            }
+            if let Some((full, source, shear)) = observations.remove(&k) {
+                assert!(opened > 0 && opened < k);
+                let part = wave.shear(i, j, k as f64 * H);
+                let d = (body.q[(j + 15) % 16][0] - body.q[(j + 1) % 16][0] - 2.).max(0.);
+                let f = -16. * d.powi(7) * part / (1. + d * d).powi(5);
+                let g = contact(&body.q, j).0;
+                assert!(f * g < 0. && source * full < 0.);
+                worst = worst
+                    .max((part - shear).abs())
+                    .max((g - full).abs())
+                    .max((f - source).abs());
             }
             let wells = std::array::from_fn(|j| body.well(j));
             if k <= 48 * R {
@@ -394,6 +546,11 @@ pub fn reaction() {
                 }
             }
         }
+        assert!(observations.is_empty());
+        if worst > 0. {
+            println!("opposed {seed} {worst:.5e}");
+        }
+        assert!(worst < 1e-6);
         let id = r.s("seed");
         println!(
             "source {id} {} {opened} {:.9} {:?} {next:?}",
