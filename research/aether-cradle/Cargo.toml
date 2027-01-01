@@ -1,0 +1,17 @@
+[package]
+name = "aether-cradle"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "Reciprocal warm receivers in a finite transverse aether"
+publish = false
+
+[[bin]]
+name = "cradle"
+path = "src/main.rs"
+
+[dev-dependencies]
+aether-murmur = { path = "../aether-murmur" }
+
+[lints]
+workspace = true
