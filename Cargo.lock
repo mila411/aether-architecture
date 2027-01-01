@@ -32,6 +32,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "aether-cradle"
+version = "0.1.0"
+dependencies = [
+ "aether-murmur",
+]
+
+[[package]]
 name = "aether-crease"
 version = "0.1.0"
 dependencies = [
