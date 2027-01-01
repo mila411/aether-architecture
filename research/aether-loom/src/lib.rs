@@ -4,6 +4,7 @@
 //! The preparation and conditional measurements live outside the time step.
 pub mod bend;
 mod flow;
+pub mod lab;
 pub mod prepare;
 
 /// Forward differences of longitudinal and transverse displacement
