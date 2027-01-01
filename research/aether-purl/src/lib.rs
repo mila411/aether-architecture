@@ -8,6 +8,7 @@ use std::f64::consts::FRAC_1_SQRT_2;
 mod flow;
 pub mod lab;
 pub mod recoil;
+pub mod twins;
 pub use flow::{Control, Exchange};
 
 /// Scaled slope to the right and speed at the left end of that bond.
