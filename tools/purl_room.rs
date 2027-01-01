@@ -15,7 +15,7 @@ fn embed() -> String {
         ("still","seed result f1 f2"),
         ("unheard","n rate k old_a old_b well_a well_b place side equal z force"),
         ("distance","n rate arm radius separated same energy third early old_last birth confirm last"),
-        ("motion","seed arm tick places s into part target well side z reserve"),
+        ("motion","seed arm tick places s into part target well side z reserve force source_force"),
         ("release","seed rate arm fork i j into external emitted any at span span_j next next_j"),
         ("windows","case role tick j k place side force"),
         ("narrow","design rate first second b first_a second_step first_b impulse_a impulse_b dense whole clean_a clean_b"),
