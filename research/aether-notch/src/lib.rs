@@ -4,6 +4,7 @@
 //! substep extrema are returned to the caller and cannot cause a move.
 
 pub mod lab;
+pub mod study;
 mod turn;
 
 use aether_cradle::{
