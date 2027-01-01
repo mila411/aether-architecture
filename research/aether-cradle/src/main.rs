@@ -5,7 +5,9 @@ use std::process::ExitCode;
 const HELP: &str = "Cradle · 32 ticks per unit
   cradle run      blank|like|opposite|left|buried SEED [DOSE]
   cradle bridge   blank|like|opposite|left|buried SEED [DOSE]
+  cradle unit     blank|like|opposite|left|buried SEED [DOSE]
   cradle exchange SEED
+Bridge uses stiffness 1/2, unit keeps stiffness 1.
 A whole equilibrium draw costs 20. A writing costs another 20 by default.
 Buried keeps just the unit signal's interior at age 32 with a fixed boost.
 Exchange interchanges two receivers in a copy of the unwritten chamber.";
@@ -34,7 +36,9 @@ fn compare(w: &Cradle, mut x: State, mut y: State, exchange: bool) {
             local += scale.infer(r, Reading::at(&x)).net();
         }
         peak = peak.max(Reading::at(&x).gap(Reading::at(&y)));
-        if i % rate == 0 && [0, 1, 2, 4, 8, 10, 16, 32, 64, 128].contains(&(i / rate)) {
+        if (i % rate == 0 && [0, 1, 2, 4, 8, 10, 16, 32, 64, 128].contains(&(i / rate)))
+            || (i == 3142 && w.setting().bridge.is_some())
+        {
             let delta = |j| x.pair(j) - start.pair(j);
             let z = if w.setting().bridge.is_some() {
                 delta(F)
@@ -42,8 +46,8 @@ fn compare(w: &Cradle, mut x: State, mut y: State, exchange: bool) {
                 0.
             };
             println!(
-                "{:3} {:+10.6} {:9.5} {:9.5} {:+10.6} {:+10.6} {:+10.6} {:+10.6} {:+10.6} {:9.2e}",
-                i / rate,
+                "{:8.4} {:+10.6} {:9.5} {:9.5} {:+10.6} {:+10.6} {:+10.6} {:+10.6} {:+10.6} {:9.2e}",
+                i as f64 / rate as f64,
                 a.net(),
                 a.out,
                 a.back,
@@ -73,8 +77,10 @@ fn run() -> Result<(), &'static str> {
             return Ok(());
         }
         ["exchange", s] => ("exchange", "blank", *s, "0"),
-        [mode @ ("run" | "bridge"), src, s] => (*mode, *src, *s, "20"),
-        [mode @ ("run" | "bridge"), src, s, cost] if *src != "blank" => (*mode, *src, *s, *cost),
+        [mode @ ("run" | "bridge" | "unit"), src, s] => (*mode, *src, *s, "20"),
+        [mode @ ("run" | "bridge" | "unit"), src, s, cost] if *src != "blank" => {
+            (*mode, *src, *s, *cost)
+        }
         _ => return Err("invalid command or number of parameters"),
     };
     let seed = seed.parse().map_err(|_| "invalid seed")?;
@@ -82,10 +88,14 @@ fn run() -> Result<(), &'static str> {
     if !(0.0..=10000.).contains(&dose) {
         return Err("dose must be between 0 and 10000");
     }
-    let w = Cradle::new(Setting {
-        bridge: (k == "bridge").then(Bridge::default),
-        ..Setting::default()
-    })?;
+    let w = if k == "bridge" {
+        Cradle::tuned()
+    } else {
+        Cradle::new(Setting {
+            bridge: (k == "unit").then(Bridge::default),
+            ..Setting::default()
+        })?
+    };
     let mut old = w.warm(seed, 20.);
     let x = match source {
         "like" => w.write(&old, Source::Like, dose, true),

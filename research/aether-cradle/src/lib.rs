@@ -170,6 +170,17 @@ fn debit(v: f64, y: f64) -> f64 {
 }
 
 impl Cradle {
+    /// Construction 46 with the midpoint spring selected on the cold line.
+    pub fn tuned() -> Self {
+        Self::new(Setting {
+            bridge: Some(Bridge {
+                stiffness: 0.5,
+                weight: 0.5,
+            }),
+            ..Setting::default()
+        })
+        .expect("fixed tuned setting")
+    }
     pub fn new(s: Setting) -> Result<Self, &'static str> {
         let valid = |x: f64| (0.01..=64.).contains(&x);
         if !(4..=65536).contains(&s.rate)
