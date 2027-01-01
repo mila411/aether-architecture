@@ -264,9 +264,15 @@ A reader still moving below clearance [restores the hand](docs/stylus/index.html
 
 [Two asymmetric springs](docs/cradle/MIXING.md) distinguish a cold optical cancellation from a disturbance that stays hidden even in a moving line. A writing can remove the only visit to a mark while leaving the recipient ahead at the time of the missing visit. The chamber never records a visit for us.
 
-### Next construction · Who keeps the mark?
+### Construction 47 · Can a record prevent its own event?
 
-1. **Give the mark a physical witness.** Replace the laboratory's [first crossing](docs/cradle/excursions.csv) with a warm body or a local change of shape that can hold a record, release it and push back. Charge any preparation away from equilibrium. Use the same initial motion with and without the witness, count false and lost marks in unwritten and written trials, and follow both after the spring falls below the mark. Can the attempt to remember [the crossing at 727](docs/cradle/index.html#edge) move or prevent it? Let a later motion act on the record without a scheduled read, a cold latch or a free reset.
+[Notch](docs/notch/README.md) gives the record a moving support and a warm mass. Give the mass only one resting place and the [old visit](docs/cradle/index.html#edge) survives at tick 727. Give it three and the first change of well at 213 helps prevent the visit. [Heat alone](docs/notch/EQUILIBRIUM.md) can leave a record even when the entire chamber cannot pay for a visit. A [pair of pasts](docs/notch/TWINS.md) agrees in all twelve local readings at one date.
+
+A second warm mass can [use the changed shape](docs/notch/CARRY.md). In 152 of 512 reserved trials with like light the visit, change of well and output excursion occur in the required order and the output gains energy. The added mass can also create or remove the original visit. The [higher bar](docs/notch/CARRY.md#after-the-last-visit) was set after inspecting those trials.
+
+### Next construction · What makes a place to write?
+
+1. **Remove the prepared resting places.** In [Notch](docs/notch/MODEL.md) the three wells exist before the first light and the middle remains available for the next one. Let the supports store motion, yield and change the shape of the potential. Can two distinguishable resting places form, disappear and form again without a prescribed blank? Follow the reaction on F and on the next warm body. Compare an unselected thermal start with an intentionally prepared one, charge any preparation and keep the [energy ceiling](docs/notch/EQUILIBRIUM.md#make-a-visit-energetically-impossible) as a control.
 2. **Charge the comparison itself.** A free position in Vane stores a difference without potential energy. Limit [the response](docs/vane/saturation.csv), then let the position relax and give the waste heat somewhere to go. Can the second body act without the laboratory naming two episodes, summing outlets or supplying an inquiry? Compare [overlapping reads](docs/vane/wear.csv) and [an older light reference](docs/ember/tap_delay.csv).
 3. **Bring the two constructions into contact.** Wake dispenses with heat. Murmur can briefly supply work from stored motion. Cradle can return that work and erase a mark. Can an isolated warm patch prepare the next receiver too? Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
 4. **Remove the common meeting step.** The [crossed spacing and delay trial](docs/foam/lattice.csv) exposes a preference for integer intersections. Preserve arrival energy and transport distance as far as possible while changing step size, update order and the treatment of crossings between samples. Test whether any [work after exit](docs/foam/index.html#survivor) survives those changes. Preserve failures to distinguish a [hidden worker](docs/kindling/services.csv) from a vanished one.
@@ -279,6 +285,7 @@ These questions have their own [construction records](docs/notes/README.md#indep
 
 | Established in a specific model | Boundary of the result |
 | --- | --- |
+| A warm record can move another body after a visit. | [The additional load](docs/notch/CARRY.md) can itself cause the visit. The wells are fixed and the recorder starts in a chosen middle. The laboratory scores the order. |
 | An old writing changes the work on a warm pair. | [Matching a blank](docs/cradle/EQUILIBRIUM.md) gives a causal difference. The observer gets only one history. A helpful writing can leave its recipient a net payer. |
 | A hand can rise from exact rest at the cost of internal motion. | [One cut](docs/murmur/MODEL.md#the-intervention) removes every visible pair. A [warm blank](docs/murmur/EQUILIBRIUM.md) can also move it. The two preparations with enforced rest are outside the stationary law. |
 | A deformed sheet retains a history after cooling. | A connected strip can transmit **less** energy. Calling it a route requires a transmission test. [Plasticity](docs/notes/PLASTICITY.md) |
@@ -395,6 +402,7 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | A correct record plus two paid departures authenticates a writing. | [Continue every match](docs/murmur/DOUBLE.md), then try a deliberately constructed second state. The grid and precision matter. |
 | A sampled trajectory fixes which side paid. | [Reveal the missing dates](docs/cradle/index.html#five). Opposite transfers fit the same twenty rounded readings. |
 | A cold cancellation persists on a warm trajectory. | [Turn the second joint](docs/cradle/index.html#mix). The warm background breaks optical cancellation in all 256 tested pairs. The local rocking stays hidden. |
+| A confined record certifies an earlier visit. | [Keep the local state and change 61 buried velocities](docs/notch/index.html#twins). One history visits and the other misses. Test how long they agree. |
 | A complete relative trace identifies the spring that forgot. | [Exchange the indicators and reverse their motion](docs/trestle/index.html#rulers). The gaps and their rates agree at every step. Only one hand loses its initial strain. |
 | An open direct joint isolates the receiver. | [Separate the two feet](docs/trestle/TRANSFER.md#which-samples-matter) and then join them. Test whether the retreat alone writes through the support. |
 

@@ -6,7 +6,27 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-eight research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-nine research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 47 · Can a record prevent its own event?
+
+[Notch](../docs/notes/ETHER_NOTCH.md) hangs a warm recorder on Cradle's spring. Follow the two loads until the first ridge changes the force. Try the same history with too little energy for an arrival, then ask for two different pasts that share every local reading. A second warm mass takes its motion from the recorder and can pull back.
+
+~~~sh
+cargo build --release --offline --locked -j 1 -p aether-notch
+c="${CARGO_TARGET_DIR:-target}/release/notch"
+"$c" edge
+"$c" bath 1978
+"$c" ceiling 1978
+"$c" twins
+"$c" carry like 8230
+"$c" carry blank 8487
+"$c" stream like 8230
+~~~
+
+The last command lets the chamber run without accumulating a score. Its raw coordinates go to standard output. Compare the [moving state](aether-notch/src/lib.rs) with the [laboratory record](aether-notch/src/study.rs).
+
+[Observatory](https://mila411.github.io/aether-architecture/notch/#recoil) · [Forces](../docs/notch/MODEL.md) · [Thermal control](../docs/notch/EQUILIBRIUM.md) · [Two pasts](../docs/notch/TWINS.md) · [Second body](../docs/notch/CARRY.md) · [Independent replay](../docs/notch/CHECKS.md)
 
 ## Construction 46 · Who moved whom?
 
