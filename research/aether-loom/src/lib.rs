@@ -3,6 +3,7 @@
 //! There is no site for a reader or a record in the equations.
 //! The preparation and conditional measurements live outside the time step.
 pub mod bend;
+pub mod cross;
 mod flow;
 pub mod lab;
 pub mod prepare;
