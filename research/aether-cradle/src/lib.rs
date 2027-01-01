@@ -3,6 +3,7 @@
 //! Displacements are spring extensions scaled by sqrt(k), momenta
 //! are speeds scaled by sqrt(m). No reservoir or clock drives a step.
 pub mod gauge;
+pub mod joint;
 pub mod lab;
 pub mod sight;
 
@@ -340,10 +341,17 @@ impl Cradle {
     }
 
     #[inline]
-    fn advance<const COUNT: bool>(&self, x: &mut State, dir: f64, f: &mut Flow) {
+    fn advance<const COUNT: bool>(
+        &self,
+        x: &mut State,
+        dir: f64,
+        f: &mut Flow,
+        mut joints: impl FnMut(usize, &mut State),
+    ) {
         assert_eq!(self.size, x.0.len());
         self.ends::<COUNT>(x, dir, f);
         for phase in [0, 1, 0] {
+            joints(phase, x);
             for t in &self.passes[phase] {
                 if COUNT && [2 * B + 1, 2 * L + 1].contains(&t.momentum[0].0) {
                     let before = [x.spring(U), x.spring(V)];
@@ -362,11 +370,11 @@ impl Cradle {
         self.ends::<COUNT>(x, dir, f);
     }
     pub fn step(&self, x: &mut State) {
-        self.advance::<false>(x, 1., &mut Flow::default());
+        self.advance::<false>(x, 1., &mut Flow::default(), |_, _| {});
     }
     /// Adjoint of one complete step, for the outside laboratory.
     pub fn back(&self, x: &mut State) {
-        self.advance::<false>(x, -1., &mut Flow::default());
+        self.advance::<false>(x, -1., &mut Flow::default(), |_, _| {});
     }
     pub fn run(&self, x: &mut State, n: usize) {
         for _ in 0..n {
@@ -374,6 +382,6 @@ impl Cradle {
         }
     }
     pub fn metered(&self, x: &mut State, f: &mut Flow) {
-        self.advance::<true>(x, 1., f);
+        self.advance::<true>(x, 1., f, |_, _| {});
     }
 }
