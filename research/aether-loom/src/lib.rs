@@ -6,6 +6,7 @@ pub mod bend;
 mod flow;
 pub mod lab;
 pub mod prepare;
+pub mod recoil;
 
 /// Forward differences of longitudinal and transverse displacement
 /// on a bond, and mass-scaled velocities at its left end.
