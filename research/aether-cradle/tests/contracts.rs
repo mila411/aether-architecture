@@ -244,3 +244,61 @@ fn a_rocking_pair_cannot_drive_the_midpoint() {
     }
     check(energy(&x.relative()), 1.);
 }
+
+#[test]
+fn midpoint_uses_only_local_motion_and_survives_undisclosed_order() {
+    for rate in [4, 32, 512, 65536] {
+        for k in [[4., 4.], [0.01, 0.3], [64., 64.]] {
+            let s = Setting {
+                rate,
+                k,
+                bridge: Some(Bridge::default()),
+                ..Setting::default()
+            };
+            let rigs = [false, true].map(|swapped| Cradle::new(Setting { swapped, ..s }).unwrap());
+            let mut x = rigs[0].warm(46, 20.);
+            let g = rigs[0].gauge();
+            for i in 0..100 {
+                let swapped = i % 3 == 1;
+                let w = &rigs[usize::from(swapped)];
+                let a = Reading::at(&x);
+                let start = w.received(&x);
+                w.step(&mut x);
+                let b = Reading::at(&x);
+                let work = w.received(&x) - start;
+                check(work, g.estimate(a, b, swapped));
+                for q in [0., 1e-6, 0.01] {
+                    let p = a.round(q);
+                    let r = b.round(q);
+                    let known = g.bound(p, r, q, Some(swapped)).unwrap();
+                    let any = g.bound(p, r, q, None).unwrap();
+                    assert!(known.low <= work + 1e-12 && known.high >= work - 1e-12);
+                    assert!(any.low <= known.low && any.high >= known.high);
+                    if let Some(sign) = any.sign() {
+                        assert!(work * f64::from(sign) >= -1e-12);
+                    }
+                }
+            }
+        }
+    }
+}
+#[test]
+fn inconsistent_readings_are_not_a_direction() {
+    let w = standard();
+    let g = w.gauge();
+    let p = Reading::at(&w.blank());
+    assert_eq!(g.bound(p, p, 0., None).unwrap().sign(), None);
+    assert!(g.bound(p, Reading { hand: 3., ..p }, 0., None).is_none());
+    assert!(g.bound(p, p, -1., None).is_none());
+    assert!(g
+        .bound(
+            p,
+            Reading {
+                probe: f64::NAN,
+                ..p
+            },
+            1.,
+            None
+        )
+        .is_none());
+}

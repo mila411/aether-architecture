@@ -2,6 +2,7 @@
 //! A closed, transverse chamber with two reciprocal receivers.
 //! Displacements are spring extensions scaled by sqrt(k), momenta
 //! are speeds scaled by sqrt(m). No reservoir or clock drives a step.
+pub mod gauge;
 pub mod lab;
 pub mod sight;
 
