@@ -35,7 +35,7 @@ pub enum Axis {
 
 impl<const N: usize> Line<N> {
     pub fn thermal(seed: u64, temp: f64) -> Self {
-        assert!((0.000001..=16.).contains(&temp));
+        assert!(((1. / 16_777_216.)..=16.).contains(&temp));
         let mut r = Draw {
             state: seed ^ 0x1440_a817_779e_6d07,
         };

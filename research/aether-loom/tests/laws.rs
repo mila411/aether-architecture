@@ -172,3 +172,16 @@ fn small_motion_has_no_place_to_write() {
         assert_eq!(w.places(), 0);
     }
 }
+
+#[test]
+fn weak_background_retains_all_four_constraints() {
+    let t = 1. / 16_777_216.;
+    for seed in 49152..49160 {
+        let line = aether_loom::Line::<16>::thermal(seed, t);
+        for sum in line.sums() {
+            assert!(sum.abs() < 1e-16);
+        }
+        assert!((t..100. * t).contains(&line.energy()));
+        assert_eq!(line.places(), 0);
+    }
+}
