@@ -8,6 +8,7 @@ use std::f64::consts::FRAC_1_SQRT_2;
 pub mod design;
 mod flow;
 pub mod lab;
+pub mod part;
 pub mod press;
 pub mod recoil;
 pub mod twins;

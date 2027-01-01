@@ -9,6 +9,8 @@ const B: f64 = 0.235_573_213_359_358_13;
 const C: f64 = -1.177_679_984_178_871;
 const D: f64 = 1. - 2. * (A + B + C);
 
+pub(super) const KICKS: [f64; 8] = [A, B, C, D, C, B, A, 0.];
+
 /// Only used by the counterfactual step. Muting detaches both ways.
 /// Driving without a reaction needs an external power supply.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -58,7 +60,7 @@ impl Medium {
             external: 0.,
         };
         let mut last = 0.;
-        for c in [A, B, C, D, C, B, A, 0.] {
+        for c in KICKS {
             let h = 0.5 * self.dt * (last + c);
             let old = w.line;
             for (i, z) in w.line.0.iter_mut().enumerate() {
