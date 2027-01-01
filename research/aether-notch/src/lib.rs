@@ -5,6 +5,7 @@
 
 pub mod carry;
 pub mod lab;
+pub mod scenes;
 pub mod study;
 mod turn;
 pub mod twins;
