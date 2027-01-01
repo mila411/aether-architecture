@@ -34,6 +34,15 @@ impl Medium {
     pub fn measure<const N: usize>(self, w: &mut Sea<N>, control: Control) -> Exchange<N> {
         self.compose::<true, N>(w, control, |_, _| {})
     }
+    /// Control ledger and geometric inspection of exactly the same drifts.
+    pub fn account<const N: usize>(
+        self,
+        w: &mut Sea<N>,
+        control: Control,
+        see: impl FnMut(&Line<N>, &Line<N>),
+    ) -> Exchange<N> {
+        self.compose::<true, N>(w, control, see)
+    }
     fn compose<const AUDIT: bool, const N: usize>(
         self,
         w: &mut Sea<N>,
