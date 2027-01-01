@@ -15,10 +15,11 @@ const HELP: &str = "loom thermal SEED
 loom recoil SEED
 loom twins SEED
 loom carry SEED DENOM
+loom emit SEED DENOM +|-
 loom prepare SEED DENOM +|-
 loom run < initial.txt
 DENOM sets T = 1/DENOM (1 to 1000000), or 0 for a cold line.
-Example: loom prepare 8192 4096 + | loom run";
+Example: loom emit 12331 256 + | loom run";
 fn seed(s: &str) -> Result<u64, &'static str> {
     s.parse().map_err(|_| "expected an unsigned seed")
 }
@@ -38,8 +39,11 @@ fn direction(s: &str) -> Result<usize, &'static str> {
 }
 fn prepare(w: Cord) -> String {
     let m = Motion::new(selected().speed, RATE).unwrap();
+    state(prior(&m, w, RATE * WINDOW / READ))
+}
+fn state(w: Cord) -> String {
     let mut s = String::new();
-    for Point { x, y, a, b } in prior(&m, w, RATE * WINDOW / READ).0 {
+    for Point { x, y, a, b } in w.0 {
         s += &format!("{x:.17e} {y:.17e} {a:.17e} {b:.17e}\n");
     }
     s
@@ -147,7 +151,7 @@ fn twins(n: u64) {
             c.bound
         );
         println!(
-            "Earlier and later minima {:.8} {:.8}, old absent at handoff {}",
+            "Minimum earlier and later reserves {:.8} {:.8}, old absent at handoff {}",
             c.previous, c.after, c.absent
         );
     } else {
@@ -159,7 +163,7 @@ fn carry(n: u64, temp: f64) {
     let mid = middle::<N>(c, n, temp, Launch::Both);
     let r = Trial::calculate(c, mid, RATE);
     println!(
-        "T={temp}, outcome {}, both gains at least 0.5 and signs distinct {}, first everywhere {}",
+        "T={temp}, outcome {}, both gains at least 0.5 and signs distinct {}, both records first on each arm {}",
         r.why, r.paid, r.first
     );
     if !r.paid {
@@ -236,6 +240,11 @@ fn execute(args: &[&str]) -> Result<(), &'static str> {
         }
         ["twins", s] => twins(seed(s)?),
         ["carry", s, d] => carry(seed(s)?, temperature(d)?),
+        ["emit", s, d, a] => {
+            let n = seed(s)?;
+            let w = middle::<N>(selected(), n, temperature(d)?, Launch::Both)[direction(a)?];
+            print!("{}", state(w.rotated((n % N as u64) as usize)));
+        }
         ["prepare", s, d, a] => {
             let w = middle::<N>(selected(), seed(s)?, temperature(d)?, Launch::Both)[direction(a)?];
             print!("{}", prepare(w));
