@@ -267,3 +267,14 @@ pub fn row(cfg: Setting, seed: u64, temp: f64, kind: Launch, v: Trial) -> String
  place(p.first[0]),place(p.first[1]),place(f.first[0]),place(f.first[1]),
  date(p.site),date(p.date),p.sides[0],p.sides[1],date(f.site),date(f.date),f.sides[0],f.sides[1],v.why,v.first,v.paid,v.reserve,f.gain[0],f.gain[1],p.err.max(f.err))
 }
+
+/// Row selected solely from the screen and training block.
+pub fn selected() -> Setting {
+    Setting {
+        id: 1103,
+        n: 12,
+        speed: 1.,
+        dose: 48.,
+        fraction: 15. / 16.,
+    }
+}
