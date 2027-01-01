@@ -11,3 +11,7 @@ aether-cradle = { path = "../aether-cradle" }
 
 [lints]
 workspace = true
+
+[[bin]]
+name = "notch"
+path = "src/main.rs"
