@@ -9,6 +9,7 @@ pub mod lab;
 pub mod prepare;
 pub mod probe;
 pub mod recoil;
+pub mod shuttle;
 
 /// Forward differences of longitudinal and transverse displacement
 /// on a bond, and mass-scaled velocities at its left end.
