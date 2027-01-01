@@ -32,6 +32,8 @@ pub struct Watch {
     pub swept: f64,
     pub first: Option<usize>,
     pub last: Option<usize>,
+    /// Most recent tick containing a visit anywhere on its split path.
+    pub last_swept: Option<usize>,
     pub visits: usize,
     pub energy_peak: f64,
     pub first_ridge: Option<usize>,
@@ -68,6 +70,7 @@ impl Watch {
         if present {
             self.first.get_or_insert(i);
             self.last = Some(i);
+            self.last_swept = Some(i);
             self.visits += usize::from(!self.active);
         }
         self.active = present;
@@ -124,6 +127,9 @@ impl Watch {
             first,
         } = w.measure(x);
         self.tick += 1;
+        if peak >= 1. {
+            self.last_swept = Some(self.tick);
+        }
         for (sum, r) in [&mut self.port, &mut self.tip, &mut self.pen, &mut self.load]
             .into_iter()
             .zip([port, tip, pen, load])
