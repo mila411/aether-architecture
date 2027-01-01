@@ -270,9 +270,15 @@ A reader still moving below clearance [restores the hand](docs/stylus/index.html
 
 A second warm mass can [use the changed shape](docs/notch/CARRY.md). In 152 of 512 reserved trials with like light the visit, change of well and output excursion occur in the required order and the output gains energy. The added mass can also create or remove the original visit. The [higher bar](docs/notch/CARRY.md#after-the-last-visit) was set after inspecting those trials.
 
-### Next construction · What makes a place to write?
+### Construction 48 · What survives the place that held it?
 
-1. **Remove the prepared resting places.** In [Notch](docs/notch/MODEL.md) the three wells exist before the first light and the middle remains available for the next one. Let the supports store motion, yield and change the shape of the potential. Can two distinguishable resting places form, disappear and form again without a prescribed blank? Follow the reaction on F and on the next warm body. Compare an unselected thermal start with an intentionally prepared one, charge any preparation and keep the [energy ceiling](docs/notch/EQUILIBRIUM.md#make-a-visit-energetically-impossible) as a control.
+[Loom](docs/loom/README.md) removes the recording mass and all its assigned resting places. A uniform line supports two stable heights locally only while the motion permits them. Of 1,635 thermal lines without any place to write at release, 765 produce a one-unit hold. Cancelling part of the [reaction](docs/loom/RESULTS.md) can shorten or extend the life of a place. A [change in one old height](docs/loom/INHERITANCE.md) can survive the disappearance of all such places as a change in a distant sign.
+
+A [constructed past](docs/loom/SHUTTLE.md) can pass a sign through two velocities and deliver energy to another triple. Give a [separate reader](docs/loom/READER_RESULTS.md) only the starting motion. None of 1,025 prepared pairs passes its first-two test. Two of 1,025 local launches repeat and one reverses. A record is an unreliable address for the difference that mattered.
+
+### Next construction · Who remembers a gap?
+
+1. **Remove the laboratory that keeps the dates.** The [first gap](docs/loom/READER.md) is visible only because we compare the entire ring, retain the first confirmation and choose a beginning for the work account. Let local motion alone register passage, with no global scan or cost-free time stamp. Can a later bend distinguish a return from the first mark it has ever met? Charge any motion that keeps the reference alive. Compare the same two histories when the reference disturbs their next encounter. Preserve the possibility that no such reading survives.
 2. **Charge the comparison itself.** A free position in Vane stores a difference without potential energy. Limit [the response](docs/vane/saturation.csv), then let the position relax and give the waste heat somewhere to go. Can the second body act without the laboratory naming two episodes, summing outlets or supplying an inquiry? Compare [overlapping reads](docs/vane/wear.csv) and [an older light reference](docs/ember/tap_delay.csv).
 3. **Bring the two constructions into contact.** Wake dispenses with heat. Murmur can briefly supply work from stored motion. Cradle can return that work and erase a mark. Can an isolated warm patch prepare the next receiver too? Compare equilibrium, repeated illumination and a single pulse at equal dose. Charge preparation, readout and restoration. Test [Kindling’s boundary count](docs/kindling/CALORIMETER.md) against a warm background.
 4. **Remove the common meeting step.** The [crossed spacing and delay trial](docs/foam/lattice.csv) exposes a preference for integer intersections. Preserve arrival energy and transport distance as far as possible while changing step size, update order and the treatment of crossings between samples. Test whether any [work after exit](docs/foam/index.html#survivor) survives those changes. Preserve failures to distinguish a [hidden worker](docs/kindling/services.csv) from a vanished one.
@@ -285,6 +291,7 @@ These questions have their own [construction records](docs/notes/README.md#indep
 
 | Established in a specific model | Boundary of the result |
 | --- | --- |
+| A new bend holds the old sign after the last place goes. | [Opposite outcomes](docs/loom/INHERITANCE.md) can survive, but unrelated unselected successions divide 249 to 250. The old height alone [fails to control](docs/loom/SHUTTLE.md#what-can-actually-be-rewritten) the prepared transfer. |
 | A warm record can move another body after a visit. | [The additional load](docs/notch/CARRY.md) can itself cause the visit. The wells are fixed and the recorder starts in a chosen middle. The laboratory scores the order. |
 | An old writing changes the work on a warm pair. | [Matching a blank](docs/cradle/EQUILIBRIUM.md) gives a causal difference. The observer gets only one history. A helpful writing can leave its recipient a net payer. |
 | A hand can rise from exact rest at the cost of internal motion. | [One cut](docs/murmur/MODEL.md#the-intervention) removes every visible pair. A [warm blank](docs/murmur/EQUILIBRIUM.md) can also move it. The two preparations with enforced rest are outside the stationary law. |
@@ -403,6 +410,7 @@ These questions have their own [construction records](docs/notes/README.md#indep
 | A sampled trajectory fixes which side paid. | [Reveal the missing dates](docs/cradle/index.html#five). Opposite transfers fit the same twenty rounded readings. |
 | A cold cancellation persists on a warm trajectory. | [Turn the second joint](docs/cradle/index.html#mix). The warm background breaks optical cancellation in all 256 tested pairs. The local rocking stays hidden. |
 | A confined record certifies an earlier visit. | [Keep the local state and change 61 buried velocities](docs/notch/index.html#twins). One history visits and the other misses. Test how long they agree. |
+| A gap supplies a natural zero for work. | [Keep the same final confirmation](docs/loom/READER_RESULTS.md#one-motion-two-accounts) and choose the first gap instead of the prepared middle. A gain of 9.94 becomes a loss of 2.85. |
 | A complete relative trace identifies the spring that forgot. | [Exchange the indicators and reverse their motion](docs/trestle/index.html#rulers). The gaps and their rates agree at every step. Only one hand loses its initial strain. |
 | An open direct joint isolates the receiver. | [Separate the two feet](docs/trestle/TRANSFER.md#which-samples-matter) and then join them. Test whether the retreat alone writes through the support. |
 

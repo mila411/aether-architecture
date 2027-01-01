@@ -148,6 +148,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **47 · [Notch](ETHER_NOTCH.md)** puts a warm mass in charge of the record. It can prevent the visit it would remember. Two pasts share a local state. The record can push a second body even when the first visit never occurred. [Replay](https://mila411.github.io/aether-architecture/notch/#recoil) · [Two pasts](../notch/TWINS.md) · [Second body](../notch/CARRY.md) · [Check](../notch/CHECKS.md)
 
+**48 · [Loom](ETHER_LOOM.md)** removes the fixed resting places. A line can lose every local double minimum and later hold different signs for different pasts. Who kept the date that made the work positive? [Replay](https://mila411.github.io/aether-architecture/loom/#passage) · [Motion](../loom/MODEL.md) · [The reader](../loom/READER_RESULTS.md) · [Check](../loom/CHECKS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

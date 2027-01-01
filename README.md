@@ -16,6 +16,24 @@ We build a succession of digital worlds in Rust. Each takes a demand once made o
 
 The experiments make claims about constructed media. Their historical sources, new assumptions, failed predictions and numerical limits are recorded together. Distributed computing supplied our first setting. A delivery system that fails can be a successful experiment.
 
+## What survives the place that held it?
+
+**[Loom · Construction 48](docs/loom/README.md)** &nbsp;·&nbsp; [Follow one pulse](https://mila411.github.io/aether-architecture/loom/#passage) &nbsp;·&nbsp; [Change one height](https://mila411.github.io/aether-architecture/loom/#twins) &nbsp;·&nbsp; [Remove the middle date](https://mila411.github.io/aether-architecture/loom/#reader)
+
+We took out the recorder. In 765 of 1,635 warm lines that started without a place to keep a sign, the motion made one and held the sign for a unit. What happens when that place goes away?
+
+In one pair of lines, site 3 and then site 9 record opposite signs in the two histories. Between records there is half a unit during which no point has two stable heights. The reader gets the starting motion alone. The pipe carries 48 numbers.
+
+~~~sh
+cargo build --release --offline --locked -p aether-loom -j 1
+target/release/loom emit 12331 256 + | target/release/loom run
+target/release/loom emit 12331 256 - | target/release/loom run
+~~~
+
+Two of 1,025 local pairs pass as repeats and one as a reversal. Of 1,025 pairs given carefully prepared pasts, none pass the same test. In the cold example even the sign of the work changes when the reader chooses the start of the account.
+
+[Field note](docs/notes/ETHER_LOOM.md) · [The mechanics](docs/loom/MODEL.md) · [The cost of holding](docs/loom/RESULTS.md) · [Two speeds](docs/loom/SHUTTLE.md) · [Data](docs/loom/TABLES.md) · [Independent checks](docs/loom/CHECKS.md)
+
 ## Can a record prevent its own event?
 
 **[Notch · Construction 47](docs/notch/README.md)** &nbsp;·&nbsp; [Watch the recoil](https://mila411.github.io/aether-architecture/notch/#recoil) &nbsp;·&nbsp; [Read two pasts](https://mila411.github.io/aether-architecture/notch/#twins) &nbsp;·&nbsp; [Move another body](https://mila411.github.io/aether-architecture/notch/#carry)
@@ -826,7 +844,7 @@ We tried carrying thirteen contacts of delay through 32 replacements of the mate
 
 ## Enter the observatories
 
-Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The fifty-six rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
+Download the [source archive](https://github.com/mila411/aether-architecture/archive/refs/heads/main.zip), extract it and open [`docs/index.html`](docs/index.html) in a browser. The fifty-seven rooms replay measurements offline. Each individual room also works as a standalone HTML file. GitHub’s code view displays HTML as source. The [Pages setup](docs/PUBLISHING.md) describes the static site.
 
 | Room | Intervention | Observation to look for |
 | --- | --- | --- |
@@ -886,6 +904,7 @@ Download the [source archive](https://github.com/mila411/aether-architecture/arc
 | [Murmur](docs/murmur/README.md) | Let thermal motion push the hand | A waiting load can mark again in the dark. An unwritten chamber can make the same marks. |
 | [Cradle](docs/cradle/README.md) | Let the recipients push first | The central hand can recover the net from consecutive readings. Its blindness to the two recipients’ difference lets a third mass reject their rocking. |
 | [Notch](docs/notch/README.md) | Give the record mass, elasticity and thermal motion | A record can prevent a visit. Heat can leave a record in a chamber that cannot afford a visit. |
+| [Loom](docs/loom/README.md) | Let a uniform medium make and lose its own recording sites | Six matched pairs distinguish pasts after all sites go. The choice of a starting date can change the sign of the work. |
 
 ## Who decides when to shine?
 
@@ -979,6 +998,7 @@ cargo test --release --offline --locked -p aether-kiln -j 1 --all-targets -- --t
 cargo test --release --offline --locked -p aether-murmur -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-cradle -j 1 --all-targets -- --test-threads=1
 cargo test --release --offline --locked -p aether-notch -j 1 --all-targets -- --test-threads=1
+cargo test --release --offline --locked -p aether-loom -j 1 --all-targets -- --test-threads=1
 cargo test --offline --locked -p aether-vane -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-accord -j 1 -- --test-threads=1
 cargo test --offline --locked -p aether-vigil -j 1 -- --test-threads=1
@@ -1043,6 +1063,7 @@ cargo test --offline --locked -p aether-optics --bin light_lab -j 1
 | [`research/aether-murmur`](research/aether-murmur/) | Thermal fluctuations, a return from rest and two moving receivers |
 | [`research/aether-cradle`](research/aether-cradle/) | Warm reciprocal receivers, local work measurements and common motion through a midpoint |
 | [`research/aether-notch`](research/aether-notch/) | A warm three-well recorder, hidden histories and a second load driven by the record |
+| [`research/aether-loom`](research/aether-loom/) | Conditional stable heights in an elastic line and a separate reader that receives only motion |
 | [`docs/`](docs/README.md) | The paper, replays, stage notes, controls and numerical records |
 | [`prototype/`](prototype/README.md) | The original addressless messaging experiment and service examples, with their own Cargo workspace |
 | [`tools/`](tools/) | Small publication checks built from the recorded data |

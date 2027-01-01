@@ -6,7 +6,27 @@ The research result is a reproducible account of what happens under stated assum
 
 [Research and evidence](../ARCHITECTURE.md#research) · [Historical sources and optics](../docs/notes/LIGHT.md) · [The medium in Rust](aether-optics/src/lib.rs)
 
-Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the forty-nine research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+Read from the most recent question backwards, or follow the [chronological index](../docs/notes/README.md). Run shell commands from the repository root. Rust and Cargo suffice for the fifty research crates. An example that names `prototype/Cargo.toml` uses the separate messaging workspace and needs its dependencies cached for `--offline`. Review each workload before running a sweep. The stored data and browser replays are readable without a build.
+
+## Construction 48 · What survives the place that held it?
+
+[Loom](../docs/notes/ETHER_LOOM.md) gives every point the same two kinds of motion. A bend can create two stable heights, lose them and affect another bend. Releasing the pressure can prevent a subsequent mark.
+
+~~~sh
+cargo build --release --offline --locked -j 1 -p aether-loom
+c="${CARGO_TARGET_DIR:-target}/release/loom"
+"$c" thermal 1624
+"$c" recoil 1846
+"$c" twins 1624
+"$c" carry 8192 4096
+"$c" prepare 8192 0 + | "$c" run
+"$c" emit 12331 256 + | "$c" run
+"$c" emit 12331 256 - | "$c" run
+~~~
+
+The pipe sends only four quantities per material point. The [first two events](aether-loom/src/reader.rs) must stand on their own. The cold prepared line has the same signs under two ways of reading, but its [account of the work](../docs/loom/READER_RESULTS.md#one-motion-two-accounts) changes sign.
+
+[Observatory](https://mila411.github.io/aether-architecture/loom/#passage) · [The elastic line](../docs/loom/MODEL.md) · [Change a height](../docs/loom/INHERITANCE.md) · [Two speeds](../docs/loom/SHUTTLE.md) · [Independent checks](../docs/loom/CHECKS.md)
 
 ## Construction 47 · Can a record prevent its own event?
 

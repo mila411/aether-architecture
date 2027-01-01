@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The forty-nine library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The fifty library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -78,6 +78,7 @@ The forty-nine library crates and their experiments form a family of models. The
 | [Murmur](research/aether-murmur/src/lib.rs) | Motion on 232 elastic pairs and two free output masses | Geometry, a bench, a time grid, initial phases and cold receivers | Can a hand distinguish a return from an equilibrium fluctuation? |
 | [Cradle](research/aether-cradle/src/lib.rs) | Two reciprocal receivers and a warm midpoint on a transverse line | A fixed bench, calibrated springs, a time grid and prepared thermal motion | Which direction of work can the hand recover from its own movements? |
 | [Notch](research/aether-notch/src/lib.rs) | A warm recording mass and an optional second load on the reciprocal chamber | Three fixed resting shapes, a lever and the conditions used to call a shape a record | Can recording an arrival prevent it? Could a record made in the dark move another body? |
+| [Loom](research/aether-loom/src/lib.rs) | A homogeneous line with transverse light and longitudinal reaction | Material order, a cadence, a global reader and the definition of a hold | Can a sign outlive every place able to hold it? |
 
 ## Build a system from a consequence
 
@@ -223,6 +224,10 @@ The [comparison](docs/kiln/READER.md) uses a contact that pays for sliding. [A s
 
 The [independent solver](tools/notch/bench.rs) uses absolute positions and brackets crossings. The [replay](tools/notch/replay.rs) checks a selected pair of [incompatible pasts](docs/notch/TWINS.md) and the [transfer](docs/notch/CARRY.md) to a second body. Reversed internal momenta are a construction in the laboratory. No part of the moving recorder can request a second history.
 
+[Loom](docs/notes/ETHER_LOOM.md) starts again with [one uniform line](research/aether-loom/src/lib.rs). Transverse waves change axial tension and receive its reaction. Only displacements and velocities move. The [conditional potential](research/aether-loom/src/bend.rs) describes when an observer could find two locally stable heights. It never updates the line. Removing [part of the axial response](research/aether-loom/src/recoil.rs) is charged to an external apparatus.
+
+The [constructed history](research/aether-loom/src/shuttle.rs) specifies a difference in two speeds at one date. A [forward replay](research/aether-loom/src/flight.rs) starts from a prepared past without intervention at that date. A [different reader](research/aether-loom/src/reader.rs) can receive only 48 numbers, take the first two records without an address and disagree with the first account of the work. An [independent integrator](tools/loom/rk.rs) repeats selected histories in absolute coordinates.
+
 ## Follow one observation through the code
 
 In the [fusion laboratory](research/aether-sea/src/lab/fusion.rs) the writer displaces a distribution at two phase windows. The [field driver](research/aether-sea/src/lab/fusion/field.rs) advances the state. The shared strain and its rate are the only additional material state in the inertial law. The law has no count of observers, stimulus string, ancestry flag or scheduled reunion.
@@ -323,6 +328,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - [Murmur](docs/murmur/EQUILIBRIUM.md) gives the same 41 pairs of local signs to a writing and a selected equilibrium blank. [Listening for both departures](docs/murmur/DOUBLE.md) separates every such blank in the sample. A deliberately prepared state passes both tests.
 - In [Cradle](docs/cradle/BLIND.md) a five-date history can conceal opposite net payments. [Adjacent readings](docs/cradle/SIGHT.md) restore the net. Swapping identical receivers leaves the payer's name uncertain even with every date.
 - In [Notch](docs/notch/EQUILIBRIUM.md) an unwritten equilibrium chamber can record an absent visit. Even all twelve local coordinates [at one date](docs/notch/TWINS.md) can belong to both a visiting and a nonvisiting history. Waiting long enough separates the selected pair.
+- In [Loom](docs/loom/READER_RESULTS.md) a gap in the availability of local minima leaves the line free to move. Using that gap to start a work account can change the sign of the result.
 
 ## Transport
 
