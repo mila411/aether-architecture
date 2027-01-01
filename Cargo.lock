@@ -152,6 +152,13 @@ name = "aether-optics"
 version = "0.1.0"
 
 [[package]]
+name = "aether-purl"
+version = "0.1.0"
+dependencies = [
+ "aether-loom",
+]
+
+[[package]]
 name = "aether-reed"
 version = "0.1.0"
 dependencies = [
