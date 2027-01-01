@@ -3,16 +3,17 @@ use super::{close, near, visit, Row};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn classify(r: Row<'_>) -> &'static str {
+    let fork = r.names.contains(&"fork");
     if r.i("first") < 0 {
         return "none";
     }
-    if r.u("ties1") != 1 {
+    if !fork && r.u("ties1") != 1 {
         return "tie1";
     }
     if r.i("second") < 0 {
         return "one";
     }
-    if r.u("ties2") != 1 {
+    if r.u(if fork { "ties" } else { "ties2" }) != 1 {
         return "tie2";
     }
     if r.u("initial") > 0 {
@@ -28,13 +29,18 @@ fn classify(r: Row<'_>) -> &'static str {
     if r.f("floor") <= 0. {
         return "unresolved";
     }
-    if r.u("born2") <= r.u("gap") {
+    if r.u(if fork { "born" } else { "born2" }) <= r.u("gap") {
         return "early";
     }
     if !r.yes("gone") {
         return "present";
     }
-    if r.i("side1") == r.i("side2") {
+    let (first, second) = if fork {
+        ("side", "sign")
+    } else {
+        ("side1", "side2")
+    };
+    if r.i(first) == r.i(second) {
         "repeat"
     } else {
         "opposite"
@@ -104,13 +110,22 @@ fn survey() {
 }
 
 fn reactions() {
+    #[derive(Clone, Copy)]
+    struct Outcome {
+        open: i64,
+        work: f64,
+        remote: bool,
+        anywhere: bool,
+        repeat: Option<usize>,
+    }
     for (name, expected) in [
-        ("held", [1005, 511, 47, 55, 39, 43]),
-        ("lost", [948, 439, 38, 42, 35, 30]),
+        ("held", [1005, 511, 47, 55, 39, 43, 13, 13]),
+        ("lost", [948, 439, 38, 42, 35, 30, 10, 10]),
     ] {
         let mut groups = BTreeMap::new();
         visit(name, |r| {
             assert!(r.f("s") < 0. && r.f("error") < 2e-6 && r.f("sums") < 1e-9);
+            assert_eq!(r.s("result"), classify(r));
             let date = r.u("fork");
             assert_eq!(date > r.u("first"), name == "lost");
             assert_eq!(r.i("away") > 0, r.u("remote") > 0);
@@ -132,22 +147,31 @@ fn reactions() {
                 .entry((r.u("seed"), date, r.u("i")))
                 .or_insert([None; 3]);
             assert!(v[k]
-                .replace((r.i("open"), w, r.u("remote"), r.u("all")))
+                .replace(Outcome {
+                    open: r.i("open"),
+                    work: w,
+                    remote: r.u("remote") > 0,
+                    anywhere: r.u("all") > 0,
+                    repeat: (classify(r) == "repeat").then(|| r.u("j")),
+                })
                 .is_none());
         });
-        let mut total = [0; 6];
+        let mut total = [0; 8];
         for g in groups.values() {
             let abc = g.map(Option::unwrap);
             total[0] += 1;
-            if abc[0].1 <= 0.01 || abc.iter().any(|x| x.0 < 0) {
+            if abc[0].work <= 0.01 || abc.iter().any(|x| x.open < 0) {
                 continue;
             }
             total[1] += 1;
             for key in [2, 4] {
-                let [a, b, c] = abc.map(|x| if key == 2 { x.2 > 0 } else { x.3 > 0 });
+                let [a, b, c] = abc.map(|x| if key == 2 { x.remote } else { x.anywhere });
                 total[key] += usize::from(!a && b && c);
                 total[key + 1] += usize::from(a && !b && !c);
             }
+            let [a, b, c] = abc;
+            total[6] += usize::from(!a.remote && b.repeat.is_some() && b.repeat == c.repeat);
+            total[7] += usize::from(a.repeat.is_some() && !b.remote && !c.remote);
         }
         assert_eq!(total, expected);
     }
