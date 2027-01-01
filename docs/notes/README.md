@@ -150,6 +150,8 @@ This series asks what can work by exploiting the properties exposed in the earli
 
 **48 · [Loom](ETHER_LOOM.md)** removes the fixed resting places. A line can lose every local double minimum and later hold different signs for different pasts. Who kept the date that made the work positive? [Replay](https://mila411.github.io/aether-architecture/loom/#passage) · [Motion](../loom/MODEL.md) · [The reader](../loom/READER_RESULTS.md) · [Check](../loom/CHECKS.md)
 
+**49 · [Purl](ETHER_PURL.md)** removes the record of the disappearance from the observer. Fifteen local inputs agree over a whole life. A wave from a vanished place can prevent or enable the next record. [Replay](https://mila411.github.io/aether-architecture/purl/#local) · [Two pasts](../purl/HISTORIES.md) · [Cost](../purl/RECOIL.md) · [Operation](../purl/OPERATION.md) · [Check](../purl/CHECKS.md)
+
 ## The original systems question
 
 [Prior work](PRIOR_ART.md) and the [measurement plan](VALIDATION.md) accompany the [messaging prototype](../../prototype/README.md). These are context and proposed controls. They do not establish a performance advantage.

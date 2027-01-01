@@ -15,7 +15,7 @@ A detected peak can be called a body. A concentration that can emit and receive,
 
 ## Which world is running?
 
-The fifty library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
+The fifty-one library crates and their experiments form a family of models. The rows below **do not accumulate into a single solver**. Moving between them can reintroduce an assumption removed in a previous experiment. This is especially important when talking about the emergence of space or time.
 
 | Model and implementation | State that persists | What the experimenter supplies | Useful challenge |
 | --- | --- | --- | --- |
@@ -79,6 +79,7 @@ The fifty library crates and their experiments form a family of models. The rows
 | [Cradle](research/aether-cradle/src/lib.rs) | Two reciprocal receivers and a warm midpoint on a transverse line | A fixed bench, calibrated springs, a time grid and prepared thermal motion | Which direction of work can the hand recover from its own movements? |
 | [Notch](research/aether-notch/src/lib.rs) | A warm recording mass and an optional second load on the reciprocal chamber | Three fixed resting shapes, a lever and the conditions used to call a shape a record | Can recording an arrival prevent it? Could a record made in the dark move another body? |
 | [Loom](research/aether-loom/src/lib.rs) | A homogeneous line with transverse light and longitudinal reaction | Material order, a cadence, a global reader and the definition of a hold | Can a sign outlive every place able to hold it? |
+| [Purl](research/aether-purl/src/lib.rs) | A third elastic motion exchanging energy with a compressed chord | Material order, a numerical step, interpretation of a force component and a laboratory for scoring | Can a new observer tell a first record from a return? |
 
 ## Build a system from a consequence
 
@@ -228,6 +229,10 @@ The [independent solver](tools/notch/bench.rs) uses absolute positions and brack
 
 The [constructed history](research/aether-loom/src/shuttle.rs) specifies a difference in two speeds at one date. A [forward replay](research/aether-loom/src/flight.rs) starts from a prepared past without intervention at that date. A [different reader](research/aether-loom/src/reader.rs) can receive only 48 numbers, take the first two records without an address and disagree with the first account of the work. An [independent integrator](tools/loom/rk.rs) repeats selected histories in absolute coordinates.
 
+[Purl](docs/notes/ETHER_PURL.md) couples a third wave to the instantaneous separation of two supports. [The free step](research/aether-purl/src/flow.rs) uses six physical fields and local differences. It never asks whether a place exists. A [one-shot reader](research/aether-purl/src/main.rs) receives just [fifteen current values](research/aether-purl/src/lib.rs) and can recover the held side and an exchange force. The supports feel that component even when the reader is absent.
+
+[Dates and confirmations](research/aether-purl/src/lab.rs), [interventions](research/aether-purl/src/recoil.rs) and the [decomposition by source](research/aether-purl/src/part.rs) belong to the laboratory. [Two long lines](research/aether-purl/examples/purl_distance.rs) give identical local trajectories with different remote pasts. In [a selected short pair](docs/purl/OPERATION.md) the same local sign accompanies opposite forces throughout the two lives. [A separate calculation](tools/purl/rk.rs) uses absolute displacements, a different step and the normal modes of the third wave.
+
 ## Follow one observation through the code
 
 In the [fusion laboratory](research/aether-sea/src/lab/fusion.rs) the writer displaces a distribution at two phase windows. The [field driver](research/aether-sea/src/lab/fusion/field.rs) advances the state. The shared strain and its rate are the only additional material state in the inertial law. The law has no count of observers, stimulus string, ancestry flag or scheduled reunion.
@@ -329,6 +334,7 @@ The [experimental driver](research/aether-sea/src/lab/backaction/afterlight/reca
 - In [Cradle](docs/cradle/BLIND.md) a five-date history can conceal opposite net payments. [Adjacent readings](docs/cradle/SIGHT.md) restore the net. Swapping identical receivers leaves the payer's name uncertain even with every date.
 - In [Notch](docs/notch/EQUILIBRIUM.md) an unwritten equilibrium chamber can record an absent visit. Even all twelve local coordinates [at one date](docs/notch/TWINS.md) can belong to both a visiting and a nonvisiting history. Waiting long enough separates the selected pair.
 - In [Loom](docs/loom/READER_RESULTS.md) a gap in the availability of local minima leaves the line free to move. Using that gap to start a work account can change the sign of the result.
+- In [Purl](docs/purl/HISTORIES.md) a new observer can share every local number of its life with another whose world has no prior record. A changed reaction after loss can also determine whether there is any later record to compare.
 
 ## Transport
 
