@@ -1,0 +1,14 @@
+[package]
+name = "aether-loom"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A homogeneous elastic line on which a place to write can appear and disappear"
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "loom"
+path = "src/main.rs"
