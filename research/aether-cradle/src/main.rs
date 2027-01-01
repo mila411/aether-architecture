@@ -7,6 +7,8 @@ const HELP: &str = "Cradle · 32 ticks per unit
   cradle bridge   blank|like|opposite|left|buried SEED [DOSE]
   cradle unit     blank|like|opposite|left|buried SEED [DOSE]
   cradle exchange SEED
+  cradle edge     SEED [RATE hand|probe]
+  cradle gauge    SEED RATE QUANTUM
 Bridge uses stiffness 1/2, unit keeps stiffness 1.
 A whole equilibrium draw costs 20. A writing costs another 20 by default.
 Buried keeps just the unit signal's interior at age 32 with a fixed boost.
@@ -68,6 +70,122 @@ fn compare(w: &Cradle, mut x: State, mut y: State, exchange: bool) {
         println!("With the receivers exchanged, read the V column for the second world's U.");
     }
 }
+
+fn clock(value: &str) -> Result<usize, &'static str> {
+    match value.parse::<usize>() {
+        Ok(r) if [16, 32, 64, 128, 256, 512].contains(&r) => Ok(r),
+        _ => Err("use a rate of 16, 32, 64, 128, 256 or 512"),
+    }
+}
+
+fn edge(seed: &str, rate: &str, order: &str) -> Result<(), &'static str> {
+    use aether_cradle::joint::{Joint, Jointed};
+    let seed = seed.parse().map_err(|_| "invalid seed")?;
+    let rate = clock(rate)?;
+    let swapped = match order {
+        "hand" => false,
+        "probe" => true,
+        _ => return Err("use hand or probe"),
+    };
+    let j = Joint::UPRIGHT;
+    let w = Jointed::new(
+        Setting {
+            rate,
+            swapped,
+            ..Cradle::tuned().setting()
+        },
+        2,
+        [j, j.turned()],
+    )?;
+    let z = w.warm(seed, 20.);
+    let first = z.pair(F);
+    let mut worlds = [
+        z.clone(),
+        w.write(&z, Source::Opposite, 20.),
+        w.write(&z, Source::Like, 20.),
+    ];
+    println!("Turned joint, seed {seed}, {rate} ticks/unit, {order} first");
+    println!("The mark is |scaled spring| >= 1. F includes the attachment.");
+    let mut peaks = [0_f64; 3];
+    let mut arrival = [None; 3];
+    for i in 0..=128 * rate {
+        for (k, x) in worlds.iter_mut().enumerate() {
+            if i > 0 {
+                w.step(x);
+            }
+            let f = x.spring(F);
+            if f.abs() > peaks[k].abs() {
+                peaks[k] = f;
+            }
+            if arrival[k].is_none() && f.abs() >= 1. {
+                arrival[k] = Some(i);
+            }
+        }
+        if arrival[0] == Some(i) {
+            println!(
+                "At the first blank mark, tick {i}, W at F is {:+.9} blank and {:+.9} opposite",
+                worlds[0].pair(F) - first,
+                worlds[1].pair(F) - first
+            );
+        }
+    }
+    for (k, name) in ["blank", "opposite", "like"].into_iter().enumerate() {
+        println!(
+            "{name:9} peak {:+.9}  first tick {:>6}  W at 128 {:+.9}",
+            peaks[k],
+            arrival[k].map_or_else(|| "none".to_owned(), |n| n.to_string()),
+            worlds[k].pair(F) - first
+        );
+    }
+    Ok(())
+}
+
+fn gauge(seed: &str, rate: &str, quantum: &str) -> Result<(), &'static str> {
+    let rate = clock(rate)?;
+    let seed = seed.parse().map_err(|_| "invalid seed")?;
+    let q: f64 = quantum.parse().map_err(|_| "invalid quantum")?;
+    if q != 0. && !(1e-10..=1.).contains(&q) {
+        return Err("use zero or a quantum between 1e-10 and 1");
+    }
+    println!("Like launch, seed {seed}, {rate} ticks/unit, q = {q}");
+    println!("Unknown order for the interval and sign. Point estimates know the order.");
+    for swapped in [false, true] {
+        let w = Cradle::new(Setting {
+            rate,
+            swapped,
+            ..Setting::default()
+        })?;
+        let mut x = w.write(&w.warm(seed, 20.), Source::Like, 20., true);
+        let scale = w.scale();
+        let g = w.gauge();
+        let (mut raw, mut midpoint, mut lo, mut hi) = (0., 0., 0., 0.);
+        let (mut active, mut certain) = (0, 0);
+        let e = w.received(&x);
+        for _ in 0..128 * rate {
+            let a = Reading::at(&x).round(q);
+            let mut f = Flow::default();
+            w.metered(&mut x, &mut f);
+            let b = Reading::at(&x).round(q);
+            raw += scale.infer(a, b).net();
+            midpoint += g.estimate(a, b, swapped);
+            let r = g.bound(a, b, q, None).ok_or("inconsistent readings")?;
+            lo += r.low;
+            hi += r.high;
+            if f.net().abs() > 1e-9 {
+                active += 1;
+                certain += usize::from(r.sign().is_some());
+            }
+        }
+        let which = if swapped { "probe" } else { "hand" };
+        println!(
+            "{which} first   actual {:+.9}   raw {raw:+.9}   midpoint {midpoint:+.9}",
+            w.received(&x) - e
+        );
+        println!("  Enclosure [{lo:+.9}, {hi:+.9}]   forced signs {certain}/{active} active");
+    }
+    Ok(())
+}
+
 fn run() -> Result<(), &'static str> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     let words = args.iter().map(String::as_str).collect::<Vec<_>>();
@@ -76,6 +194,9 @@ fn run() -> Result<(), &'static str> {
             println!("{HELP}");
             return Ok(());
         }
+        ["edge", s] => return edge(s, "32", "hand"),
+        ["edge", s, rate, order] => return edge(s, rate, order),
+        ["gauge", s, rate, quant] => return gauge(s, rate, quant),
         ["exchange", s] => ("exchange", "blank", *s, "0"),
         [mode @ ("run" | "bridge" | "unit"), src, s] => (*mode, *src, *s, "20"),
         [mode @ ("run" | "bridge" | "unit"), src, s, cost] if *src != "blank" => {
