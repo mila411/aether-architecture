@@ -125,3 +125,49 @@ impl Trace {
         t
     }
 }
+
+/// Setting 120, frozen on the sixteen fitting seeds in fit.csv.
+pub fn selected() -> Design {
+    Design {
+        ridge: 1.125,
+        lever: 0.75,
+        omega: 0.5,
+        reader: Some(Reader {
+            ratio: 0.5,
+            omega: 0.25,
+        }),
+        ..Design::default()
+    }
+}
+
+/// For controls preserve the initial local strains and scaled speeds.
+/// Where a support changes, absolute positions can consequently differ.
+pub fn release(w: &Machine, seed: u64, treatment: &str, cold: bool) -> World {
+    let d = w.design();
+    let mut a = if cold {
+        w.cold()
+    } else {
+        w.warm(seed, TEMP, true)
+    };
+    match treatment {
+        "heat" => {
+            assert!(!cold);
+            a.line = d.line().unwrap().warm(seed, a.line.energy() + 20.);
+            a
+        }
+        "plain" | "free" | "apart" => crate::study::write(w, &a, "like"),
+        _ => crate::study::write(w, &a, treatment),
+    }
+}
+pub fn treatment(d: Design, name: &str) -> Design {
+    match name {
+        "plain" => d.middle(),
+        "free" => Design {
+            reader: d.reader.map(|r| Reader { ratio: 0., ..r }),
+            ..d
+        },
+        "apart" => d.detached(),
+        "like" | "opposite" | "heat" | "blank" => d,
+        _ => panic!("unsupported treatment"),
+    }
+}
